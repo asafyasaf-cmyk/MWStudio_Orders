@@ -771,8 +771,8 @@ async function makeDrawing(){
   const cv=await buildSheetCanvas(S.lang),url=cv.toDataURL('image/jpeg',.9);
   const jsPDF=await loadJsPDF();const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
   pdf.addImage(url,'JPEG',0,0,420,297);
-  const base=S.name.replace(/\.[^.]+$/,'').replace(/[^\w֐-׿-]+/g,'_').slice(0,40);
-  const dwg={key,blob:pdf.output('blob'),url,name:`${S.id}_${base}_${S.lang==='he'?'ללקוח':'client'}.pdf`};
+  const base=S.name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'part'; // ASCII: some browsers drop non-Latin download names
+  const dwg={key,blob:pdf.output('blob'),url,name:`${S.id}_${base}_${S.lang.toUpperCase()}.pdf`};
   if(my!==dwgSeq)return S.dwg;
   S.dwg=dwg;$('dwgImg').src=url;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
   return dwg;
