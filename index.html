@@ -82,10 +82,15 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 #viewer canvas{display:block;width:100%;height:100%}
 .labels{position:absolute;inset:0;pointer-events:none}
 .dim-label{position:absolute;transform:translate(-50%,-50%);font:500 12px var(--f-mono);color:var(--dim);background:var(--surface);border:1px solid var(--dim);padding:1px 6px;border-radius:4px;white-space:nowrap;direction:ltr}
-.vbtn{position:absolute;top:10px;inset-inline-start:10px;font:600 13px var(--f-body);background:rgb(17 23 29 / .82);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+.vbtn{position:absolute;z-index:2;top:10px;inset-inline-start:10px;font:600 13px var(--f-body);background:rgb(17 23 29 / .82);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
 .vbtn:hover{border-color:var(--accent)}
 .preview{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:var(--viewer-bg)}
 .preview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
+.vbtn.alt{inset-inline-start:auto;inset-inline-end:10px}
+.aibox{display:flex;flex-direction:column;gap:6px;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 122 26 / .45);background:var(--accent-soft)}
+.aibox b{color:var(--accent)}
+.aibox ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13px}
+.aibox .q{color:var(--ink);font-weight:600}
 .filecard{display:grid;place-items:center;gap:8px;text-align:center;color:var(--muted)}
 .filecard svg{width:64px;height:64px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
 .filecard b{color:var(--ink);font-size:16px;direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere}
@@ -179,7 +184,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
     <div>
       <p class="eyebrow">חיתוך לייזר · כיפוף · צביעה</p>
       <h1 id="t1">מעלים קובץ.<br><span>מקבלים מחיר.</span></h1>
-      <p class="lede">קובץ DXF או STEP מקבל מחיר מיד ושרטוט לאישור. תמונה של שרטוט ביד או PDF נבדקים אצלנו, ונחזור אליכם עם מחיר.</p>
+      <p class="lede" id="lede">קובץ DXF או STEP מקבל מחיר מיד ושרטוט לאישור. תמונה של שרטוט ביד או PDF נבדקים אצלנו, ונחזור אליכם עם מחיר.</p>
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".dxf,.step,.stp,.pdf,image/*" aria-label="בחירת קובץ">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10M15 19l9-9 9 9"/><path d="M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
@@ -208,6 +213,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
       <div id="viewer">
         <div class="labels" id="labels"></div>
         <button type="button" class="vbtn" id="resetView" aria-label="איפוס תצוגה">⟲</button>
+        <button type="button" class="vbtn alt" id="origBtn" hidden>השרטוט המקורי</button>
         <div class="preview" id="preview" hidden></div>
       </div>
       <p class="facts" id="facts"></p>
@@ -219,6 +225,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
         <h2 id="t2">חומר וכמות</h2>
         <div class="filechip"><span class="kind" id="fileKind">DXF</span><b id="fileName"></b><button type="button" class="linkbtn" id="changeFile">החלפה</button></div>
         <p class="hint" id="fileNote"></p>
+        <div class="aibox" id="aiBox" hidden><div><b>קראנו את השרטוט:</b> <span id="aiReply"></span></div><ul id="aiAssume"></ul><div class="q" id="aiQ" hidden></div></div>
         <div class="fld"><span>חומר</span>
           <div class="seg" id="matSeg" role="group" aria-label="חומר">
             <button type="button" data-mat="steel" aria-pressed="true">ברזל שחור</button><button type="button" data-mat="galv" aria-pressed="false">מגולוון</button><button type="button" data-mat="ss" aria-pressed="false">נירוסטה</button><button type="button" data-mat="al" aria-pressed="false">אלומיניום</button>
@@ -421,7 +428,7 @@ function analyse(text){
 
 
 /* ---------- state ---------- */
-const S={file:null,kind:null,name:'',data:null,step:null,mat:'steel',t:3,tAuto:null,qty:1,paint:false,ral:'7016',finish:'matte',lang:'he',id:null,unit:0,total:0,dwg:null,dwgLang:null};
+const S={file:null,kind:null,name:'',data:null,step:null,ai:null,aiDxf:null,mat:'steel',t:3,tAuto:null,qty:1,paint:false,ral:'7016',finish:'matte',lang:'he',id:null,unit:0,total:0,dwg:null,dwgLang:null};
 const KIND_LABEL={dxf:'DXF',step:'STEP',pdf:'PDF',image:'תמונה'};
 
 /* ---------- step navigation ---------- */
@@ -447,8 +454,10 @@ async function takeFile(f){
   $('loading').hidden=false;$('loadingT').textContent=k==='step'?'טוען מנוע CAD וקורא את הקובץ… (בפעם הראשונה כמה שניות)':'קורא את הקובץ…';
   try{
     S.data=null;S.step=null;S.tAuto=null;
+    S.ai=null;S.aiDxf=null;S.aiErr=null;
     if(k==='dxf'){const txt=await f.text();S.data=analyse(txt);}
     else if(k==='step'){S.step=await analyzeStep(f);S.tAuto=S.step.t;}
+    else if(ORDERS_ENDPOINT){$('loadingT').textContent='קורא את השרטוט ובונה הדמיה… (עד חצי דקה)';await readDrawing(f,k);}
     S.file=f;S.kind=k;S.name=f.name;S.dwg=null;S.id=null;
   }catch(e){console.warn(e);$('loading').hidden=true;
     showErr(k==='step'?'לא הצלחנו לקרוא את קובץ ה-STEP. ודאו שהוא תקין, או שלחו אותו ונבדוק ידנית.':(e&&e.message)||'לא הצלחנו לקרוא את הקובץ.');return;}
@@ -462,10 +471,53 @@ const drop=$('drop');
 drop.addEventListener('drop',e=>{e.preventDefault();takeFile(e.dataTransfer.files[0]);});
 $('changeFile').addEventListener('click',()=>{go(1);});
 
+/* ---------- reading a photo / PDF of a drawing (Claude, through the Apps Script) ---------- */
+async function toJpeg(file){const bmp=await createImageBitmap(file),k=Math.min(1,1568/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.88).split(',')[1];}
+async function readDrawing(f,k){
+  try{
+    let data,type;
+    if(k==='pdf'){if(f.size>10*1024*1024)throw new Error('too_large');data=await b64(f);type='application/pdf';}
+    else{data=await toJpeg(f);type='image/jpeg';}
+    const res=await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({action:'read',data,type})});
+    const j=await res.json();if(!j||!j.ok)throw new Error(j&&j.error||'read_failed');
+    const r=j.result||{};if(!r.readable||!r.part)throw new Error('unreadable');
+    const dxf=partToDXF(r.part);S.data=analyse(dxf);S.aiDxf=dxf;S.ai=r;
+    if(r.part.thickness>0)S.tAuto=r.part.thickness;
+  }catch(e){console.warn('drawing not read',e);S.data=null;S.ai=null;S.aiDxf=null;S.aiErr=true;}
+}
+// flat part from the reader (mm, origin bottom-left) -> DXF text for the normal DXF pipeline and the laser
+function partToDXF(pt){
+  const f=n=>String(+(+n).toFixed(4)),o=['0','SECTION','2','HEADER','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES'];
+  const line=(a,b,c,d)=>o.push('0','LINE','8','0','10',f(a),'20',f(b),'11',f(c),'21',f(d));
+  const arc=(x,y,r,s,e)=>o.push('0','ARC','8','0','10',f(x),'20',f(y),'40',f(r),'50',f(s),'51',f(e));
+  const circ=(x,y,r)=>o.push('0','CIRCLE','8','0','10',f(x),'20',f(y),'40',f(r));
+  const rrect=(x0,y0,W,H,r)=>{r=Math.max(0,Math.min(r||0,W/2-.01,H/2-.01));
+    if(r>.01){line(x0+r,y0,x0+W-r,y0);arc(x0+W-r,y0+r,r,270,360);line(x0+W,y0+r,x0+W,y0+H-r);arc(x0+W-r,y0+H-r,r,0,90);line(x0+W-r,y0+H,x0+r,y0+H);arc(x0+r,y0+H-r,r,90,180);line(x0,y0+H-r,x0,y0+r);arc(x0+r,y0+r,r,180,270);}
+    else{line(x0,y0,x0+W,y0);line(x0+W,y0,x0+W,y0+H);line(x0+W,y0+H,x0,y0+H);line(x0,y0+H,x0,y0);}};
+  const ol=pt.outline||{};let W,H;
+  if(ol.kind==='circle'&&ol.d>0){circ(ol.d/2,ol.d/2,ol.d/2);W=H=ol.d;}
+  else if(ol.kind==='polygon'&&Array.isArray(ol.points)&&ol.points.length>=3){const P=ol.points;P.forEach((a,i)=>{const b=P[(i+1)%P.length];line(a.x,a.y,b.x,b.y);});W=Math.max(...P.map(p=>p.x));H=Math.max(...P.map(p=>p.y));}
+  else if(ol.w>0&&ol.h>0){rrect(0,0,ol.w,ol.h,ol.r);W=ol.w;H=ol.h;}
+  else throw new Error('no_outline');
+  for(const h of pt.holes||[]){
+    if(h.kind==='circle'&&h.d>0){if(h.x-h.d/2>0&&h.x+h.d/2<W&&h.y-h.d/2>0&&h.y+h.d/2<H)circ(h.x,h.y,h.d/2);}
+    else if(h.w>0&&h.h>0&&h.x-h.w/2>0&&h.x+h.w/2<W&&h.y-h.h/2>0&&h.y+h.h/2<H){
+      if(h.kind==='slot'){const r=Math.min(h.w,h.h)/2;if(h.w>=h.h){const a=h.x-h.w/2+r,b=h.x+h.w/2-r;line(a,h.y-r,b,h.y-r);arc(b,h.y,r,270,90);line(b,h.y+r,a,h.y+r);arc(a,h.y,r,90,270);}
+        else{const a=h.y-h.h/2+r,b=h.y+h.h/2-r;line(h.x+r,a,h.x+r,b);arc(h.x,b,r,0,180);line(h.x-r,b,h.x-r,a);arc(h.x,a,r,180,360);}}
+      else rrect(h.x-h.w/2,h.y-h.h/2,h.w,h.h,0);}
+  }
+  o.push('0','ENDSEC','0','EOF');return o.join('\n');
+}
+
 function enterStep2(){
   $('fileKind').textContent=KIND_LABEL[S.kind];$('fileName').textContent=S.name;
   const d=S.data;
-  $('fileNote').textContent=S.kind==='dxf'?`${S.data.parts.length>1?S.data.parts.length+' חלקים · ':''}${S.data.holes} חורים ופתחים${S.data.openCount?` · ${S.data.openCount} קווים פתוחים בקובץ`:''}`
+  const ai=S.ai;$('aiBox').hidden=!ai;
+  if(ai){$('aiReply').textContent=ai.reply||ai.part.name||'';$('aiAssume').innerHTML='';(ai.assumptions||[]).slice(0,6).forEach(a=>{const li=document.createElement('li');li.textContent=a;$('aiAssume').appendChild(li);});
+    $('aiQ').hidden=!ai.question;$('aiQ').textContent=ai.question?`שאלה: ${ai.question} (אפשר לענות בהערות)`:'';}
+  $('fileNote').textContent=ai?'בדקו את המידות בהדמיה. אם משהו לא נכון, כתבו בהערות או העלו שרטוט ברור יותר.':S.aiErr?'לא הצלחנו לקרוא את השרטוט אוטומטית. נבדוק אותו אצלנו ונחזור עם מחיר.':S.kind==='dxf'?`${S.data.parts.length>1?S.data.parts.length+' חלקים · ':''}${S.data.holes} חורים ופתחים${S.data.openCount?` · ${S.data.openCount} קווים פתוחים בקובץ`:''}`
     :S.kind==='step'?'המחיר יחושב לפי המודל. מחיר סופי לאחר אישור.':'נבדוק את השרטוט ונחזור עם מחיר. בחרו חומר וכמות כדי שנדע מה אתם צריכים.';
   // thickness
   const sel=$('thk');sel.innerHTML=THICK.map(t=>`<option value="${t}">${t}</option>`).join('');
@@ -519,29 +571,31 @@ let group=null,partGeo=null,edgeGeo=null,box=null,labels=[];
 // part geometry in a Y-up frame, millimetres, resting on y=0 and centred
 function partGeometry(){
   let g;
-  if(S.kind==='dxf'){
+  if(S.data){
     const shapes=S.data.parts.map(p=>{let o=p.pts.map(q=>new THREE.Vector2(q.x,q.y));if(p.a<0)o.reverse();const sh=new THREE.Shape(o);
       p.holes.forEach(h=>{let hp=h.pts.map(q=>new THREE.Vector2(q.x,q.y));if(h.a>0)hp.reverse();sh.holes.push(new THREE.Path(hp));});return sh;});
     g=new THREE.ExtrudeGeometry(shapes,{depth:S.t,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);
-  }else if(S.kind==='step'){
+  }else if(S.step){
     const m=S.step.mesh;g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(m.vertices,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(m.normals,3));g.setIndex(m.triangles);
     g.rotateX(-Math.PI/2);
   }else return null;
   g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);
-  if(S.kind==='dxf')g.computeVertexNormals();g.computeBoundingBox();
+  if(S.data)g.computeVertexNormals();g.computeBoundingBox();
   return g;
 }
 function clearViewer(){if(group){scene.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose();});}group=null;labels.forEach(l=>l.el.remove());labels=[];}
 function addLabel(txt,pos){const el=document.createElement('div');el.className='dim-label';el.textContent=txt;labelsEl.appendChild(el);labels.push({el,pos});}
 function buildViewer(){
   clearViewer();const pv=$('preview');pv.hidden=true;pv.innerHTML='';
+  $('origBtn').hidden=true;$('origBtn').textContent='השרטוט המקורי';
   if(S.kind==='image'||S.kind==='pdf'){
-    pv.hidden=false;
+    pv.hidden=!!S.data;
     if(S.kind==='image'&&!/heic|heif/i.test(S.file.type+S.name)){const im=new Image();im.alt='השרטוט שהועלה';im.src=URL.createObjectURL(S.file);pv.appendChild(im);}
     else pv.innerHTML=`<div class="filecard"><svg viewBox="0 0 48 48"><path d="M13 5h17l7 7v31H13z M30 5v7h7"/><path d="M18 24h14M18 30h14M18 36h9"/></svg><b></b><span>${S.kind==='pdf'?'PDF':'תמונה'} · ${(S.file.size/1024/1024).toFixed(1)} MB</span></div>`;
     if(pv.querySelector('b'))pv.querySelector('b').textContent=S.name;
-    $('facts').textContent='';partGeo=null;return;
+    if(!S.data){$('facts').textContent='';partGeo=null;return;}
+    $('origBtn').hidden=false;
   }
   partGeo=partGeometry();edgeGeo=new THREE.EdgesGeometry(partGeo,25);
   group=new THREE.Group();group.add(new THREE.Mesh(partGeo,mat));group.add(new THREE.LineSegments(edgeGeo,edgeMat));
@@ -560,6 +614,7 @@ function buildViewer(){
 function fitView(){if(!box)return;const W=box.max.x-box.min.x,D=box.max.z-box.min.z,H=box.max.y,M=Math.max(W,D,H),d=M*1.7;
   controls.target.set(0,H/2,0);camera.position.set(d*.55,d*.7,d*.85);camera.near=M/100;camera.far=M*100;camera.updateProjectionMatrix();controls.update();}
 $('resetView').addEventListener('click',fitView);
+$('origBtn').addEventListener('click',()=>{const pv=$('preview');pv.hidden=!pv.hidden;$('origBtn').textContent=pv.hidden?'השרטוט המקורי':'חזרה להדמיה';});
 function resize(){const r=viewer.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(viewer);
 const v3=new THREE.Vector3();
@@ -572,7 +627,7 @@ function applyColor(){const r=ralInfo();
 
 /* ---------- step 2 controls ---------- */
 $('matSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(!b)return;S.mat=b.dataset.mat;[...$('matSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));applyColor();update();});
-$('thk').addEventListener('change',e=>{S.t=+e.target.value;if(S.kind==='dxf')buildViewer();update();});
+$('thk').addEventListener('change',e=>{S.t=+e.target.value;if(S.data)buildViewer();update();});
 const setQty=v=>{S.qty=Math.max(1,Math.min(100000,Math.round(v)||1));$('qty').value=S.qty;update();};
 $('qty').addEventListener('input',e=>{const v=parseInt(e.target.value);if(v>0){S.qty=v;update();}});
 $('qty').addEventListener('change',e=>setQty(+e.target.value));
@@ -590,8 +645,8 @@ $('back2').addEventListener('click',()=>go(2));
 
 /* ---------- price ---------- */
 function measures(){ // per part: cut mm, pierces, kg, painted m², overall W×D (mm)
-  if(S.kind==='dxf'){const d=S.data;return{cut:d.cut,pierces:d.pierces,kg:d.bbArea*S.t*DENSITY[S.mat],m2:d.net/1e6*2,W:d.W,D:d.H,H:S.t,est:false};}
-  if(S.kind==='step'){const s=S.step,dims=s.dims.slice().sort((a,b)=>b-a);return{cut:s.cut,pierces:s.pierces,kg:s.V*DENSITY[S.mat],m2:s.A/1e6,W:dims[0],D:dims[1],H:dims[2],est:true};}
+  if(S.data){const d=S.data;return{cut:d.cut,pierces:d.pierces,kg:d.bbArea*S.t*DENSITY[S.mat],m2:d.net/1e6*2,W:d.W,D:d.H,H:S.t,est:!!S.ai};}
+  if(S.step){const s=S.step,dims=s.dims.slice().sort((a,b)=>b-a);return{cut:s.cut,pierces:s.pierces,kg:s.V*DENSITY[S.mat],m2:s.A/1e6,W:dims[0],D:dims[1],H:dims[2],est:true};}
   return null;
 }
 function update(){
@@ -603,7 +658,7 @@ function update(){
   $('totCell').textContent=money(S.total);$('unitLine').textContent=`${money(S.unit)} ליח׳ × ${S.qty}`;
   const rows=[['חיתוך לייזר',`${Math.round(m.cut).toLocaleString('en-US')} מ״מ${m.est?' (משוער)':''}`,cut],['פריצות',`${m.pierces} × ₪${PRICE.perPierce}`,pier],['חומר',`${m.kg.toFixed(2)} ק״ג`,wt],['צביעה',S.paint&&r?`RAL ${r.k} · ${m.m2.toFixed(2)} מ״ר`:'ללא',paint]];
   $('priceBody').innerHTML=rows.map(([a,b,v])=>`<tr><td>${a}<span class="det">${b}</span></td><td>${money(Math.round(v))}</td></tr>`).join('');
-  $('priceNote').textContent=m.est?'חושב לפי מודל ה-STEP. המחיר הסופי יאושר מול השרטוט.':'';
+  $('priceNote').textContent=S.ai?'חושב לפי קריאת השרטוט. נאשר את המידות והמחיר לפני ייצור.':m.est?'חושב לפי מודל ה-STEP. המחיר הסופי יאושר מול השרטוט.':'';
   $('facts').innerHTML=[`${fmt(m.W)}×${fmt(m.D)} מ״מ`,`עובי ${fmt(S.t)} מ״מ`,`${m.kg.toFixed(2)} ק״ג ליח׳`].map(x=>`<bdi>${x}</bdi>`).join(' · ');
   if(!$('s3').hidden)makeDrawingSoon();
 }
@@ -735,14 +790,14 @@ let jsPdfReady=null;
 function loadJsPDF(){if(!jsPdfReady){jsPdfReady=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
   s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jsPdfReady=null;rej(new Error('jspdf'));};document.head.appendChild(s);});}return jsPdfReady;}
 function holeNote(lang){ // DXF: round holes grouped by diameter, e.g. "4 × Ø12"
-  if(S.kind!=='dxf')return '';const g={};
+  if(!S.data)return '';const g={};
   for(const p of S.data.parts)for(const h of p.holes){const b=bbox(h.pts);if(Math.abs(b.w-b.h)>.02*b.w)continue;const d=Math.round(b.w*10)/10;if(Math.abs(h.abs-Math.PI*d*d/4)>.03*h.abs)continue;g[d]=(g[d]||0)+1;}
   return Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`${n} × Ø${fmt(+d)}`).join('  ·  ');
 }
 async function buildSheetCanvas(lang){
   await document.fonts.ready;
   const sh=new Sheet(lang),m=measures(),r=ralInfo(),t=k=>sh.t(k);
-  const base=S.name.replace(/\.[^.]+$/,'').slice(0,34),d=new Date(),p=x=>String(x).padStart(2,'0'),date=`${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`;
+  const base=(S.ai&&S.ai.part.name||S.name.replace(/\.[^.]+$/,'')).slice(0,34),d=new Date(),p=x=>String(x).padStart(2,'0'),date=`${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`;
   sh.newSheet(base);
   const top=viewSegs('top'),front=viewSegs('front'),side=viewSegs('side');
   const R1={x:22,y:116,w:252,h:148},R2={x:22,y:60,w:150,h:54},R3={x:190,y:60,w:88,h:54};
@@ -789,7 +844,7 @@ function newOrderId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `
 function orderText(){
   const m=measures(),r=ralInfo();
   return [`הזמנה חדשה ${S.id}`,`שם: ${$('cName').value.trim()}`,`טלפון: ${$('cPhone').value.trim()}`,$('cEmail').value.trim()?`מייל: ${$('cEmail').value.trim()}`:'',
-    `קובץ: ${S.name} (${KIND_LABEL[S.kind]})`,m?`מידות: ${fmt(m.W)} × ${fmt(m.D)} מ״מ`:'',
+    `קובץ: ${S.name} (${KIND_LABEL[S.kind]})`,S.ai?`נקרא אוטומטית מהשרטוט: ${S.ai.part.name}${(S.ai.assumptions||[]).length?` · הנחות: ${S.ai.assumptions.join('; ')}`:''}`:'',m?`מידות: ${fmt(m.W)} × ${fmt(m.D)} מ״מ`:'',
     `חומר: ${MAT_NAME[S.mat]} ${fmt(S.t)} מ״מ`,`כמות: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
     m?`מחיר ליחידה: ${money(S.unit)}`:'',m?`סה״כ: ${money(S.total)} לפני מע״מ${m.est?' (משוער)':''}`:'מחיר: לאחר בדיקת השרטוט',
     $('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(Boolean).join('\n');
@@ -809,10 +864,11 @@ $('orderForm').addEventListener('submit',async e=>{
   else{
     try{
       const files=[{name:S.name,type:S.file.type||'application/octet-stream',data:await b64(S.file)}];
+      if(S.aiDxf)files.push({name:`${S.id}_from-drawing.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(S.aiDxf)))});
       if(measures()){await makeDrawing();if(S.dwg)files.push({name:S.dwg.name,type:'application/pdf',data:await b64(S.dwg.blob)});}
       const res=await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({id:S.id,name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),text:orderText(),files,website:$('cWeb').value})});
       const j=await res.json();if(!j||!j.ok)throw new Error(j&&j.error);
-      st={ok:true,msg:`${S.dwg?'ההזמנה, הקובץ והשרטוט':'ההזמנה והקובץ'} נשלחו במייל ל-MW Studio. נחזור אליכם בהקדם.`};
+      st={ok:true,msg:`${S.dwg?'ההזמנה, הקבצים והשרטוט':'ההזמנה והקובץ'} נשלחו במייל ל-MW Studio. נחזור אליכם בהקדם.`};
     }catch(_){st={ok:false,msg:'השליחה במייל נכשלה. שלחו את ההזמנה בוואטסאפ וצרפו את הקובץ.'};}
   }
   btn.disabled=false;btn.textContent='שליחת ההזמנה';
@@ -825,9 +881,10 @@ $('orderForm').addEventListener('submit',async e=>{
   go(4);
 });
 $('newOrder').addEventListener('click',reset);
-function reset(){S.file=null;S.kind=null;S.data=null;S.step=null;S.dwg=null;S.id=null;clearViewer();$('orderForm').reset();setQty(1);go(1);}
+function reset(){S.file=null;S.kind=null;S.data=null;S.step=null;S.ai=null;S.aiDxf=null;S.dwg=null;S.id=null;clearViewer();$('orderForm').reset();setQty(1);go(1);}
 
 /* ---------- start ---------- */
+if(ORDERS_ENDPOINT)$('lede').textContent='קובץ DXF או STEP, או גם צילום של שרטוט ביד או PDF: המערכת קוראת את המידות, בונה הדמיה ונותנת מחיר ושרטוט לאישור.';
 updateRal();go(1);
 </script>
 </body></html>

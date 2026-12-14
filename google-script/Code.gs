@@ -1,7 +1,9 @@
 /**
- * MW Studio – order mailer.
- * The website sends each order here; this script emails it, with the customer's file and the drawing PDF attached,
- * to the shop. Paste into script.google.com → New project, then Deploy → Web app (see README.md).
+ * MW Studio – order mailer and drawing reader.
+ * 1. action "read": the website sends a photo or PDF of a drawing; Claude reads the part and returns its flat geometry.
+ * 2. otherwise: the website sends an order; it is emailed to the shop with the customer's file, DXF and drawing PDF.
+ * Paste into script.google.com → New project, then Deploy → Web app (see README.md).
+ * The Anthropic API key lives in Project Settings → Script properties as ANTHROPIC_API_KEY, never in this file.
  */
 const OWNER_EMAIL = 'MWstudio66@gmail.com';   // where orders arrive
 const MAX_BYTES = 20 * 1024 * 1024;            // total attachments per order (Gmail allows 25 MB)
@@ -9,6 +11,7 @@ const MAX_BYTES = 20 * 1024 * 1024;            // total attachments per order (G
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
+  if (d && d.action === 'read') return json_(readDrawing_(d));
   if (!d || d.website) return json_({ ok: true });                       // hidden field filled = bot
   if (!d.id || !d.name || !d.phone) return json_({ ok: false, error: 'missing_fields' });
   try {
@@ -39,3 +42,83 @@ function testMail() {
 const clip_ = (v, n) => String(v == null ? '' : v).slice(0, n);
 const safeName_ = n => clip_(n || 'file', 120).replace(/[\\/:*?"<>|\r\n]+/g, '_');
 const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+/* ---------- reading a drawing with Claude ---------- */
+const AI_MODEL = 'claude-opus-5-5';
+const AI_DAILY_LIMIT = 150;                     // drawings read per day, against misuse
+
+const AI_SYSTEM = `You read customer drawings for MW Studio, an Israeli laser-cutting and sheet-metal shop. Drawings are often hand sketches in pen photographed on a phone, sometimes CAD PDFs, with Hebrew notes. Turn the drawing into the FLAT laser-cut part so the website can show it in 3D, price it and draw it.
+
+Return the part in millimetres, origin at the bottom-left corner of the part's bounding box, x to the right, y up:
+- outline.kind "rect": w, h and r (corner radius, 0 = sharp). "circle": d. "polygon": points listed in order around the outline (for shapes that are not rectangles or circles; approximate arcs with several points).
+- holes: every hole or cut-out drawn inside the part. kind "circle" with x, y (centre) and d; "rect" with x, y (centre), w, h; "slot" (rounded ends) with x, y (centre), w (overall length along x), h (width).
+- Fill fields that do not apply with 0 and an empty points list.
+- thickness in mm if written ("עובי", "t=", "מ\"מ"), else 0.
+- name: a short Hebrew name for the part (e.g. "פלטת עיגון", "תושבת").
+
+Reading rules: numbers are millimetres unless the drawing says ס"מ / cm / m. "Ø" or "קוטר" is a diameter; a bolt Mx needs a hole of x+1 mm. Chained dimensions add up from one edge. Holes drawn symmetric are symmetric. If a part is drawn bent (L, U, box), return its flat blank and say so in assumptions. Never invent holes that are not drawn. If a dimension is missing or unreadable, use the most plausible value, list it in assumptions, and ask about the most important one in question. If the image is not a drawing of a part, set readable false and part null.
+
+reply: one short Hebrew sentence (max 20 words) naming what you read. assumptions: short Hebrew items. question: one Hebrew question or "".`;
+
+const NUM = { type: 'number' };
+const PART_SCHEMA = { type: 'object', additionalProperties: false, required: ['name', 'thickness', 'outline', 'holes'],
+  properties: {
+    name: { type: 'string' }, thickness: NUM,
+    outline: { type: 'object', additionalProperties: false, required: ['kind', 'w', 'h', 'r', 'd', 'points'],
+      properties: { kind: { type: 'string', enum: ['rect', 'circle', 'polygon'] }, w: NUM, h: NUM, r: NUM, d: NUM,
+        points: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['x', 'y'], properties: { x: NUM, y: NUM } } } } },
+    holes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['kind', 'x', 'y', 'd', 'w', 'h'],
+      properties: { kind: { type: 'string', enum: ['circle', 'rect', 'slot'] }, x: NUM, y: NUM, d: NUM, w: NUM, h: NUM } } } } };
+const READ_SCHEMA = { type: 'object', additionalProperties: false, required: ['readable', 'reply', 'part', 'assumptions', 'question'],
+  properties: { readable: { type: 'boolean' }, reply: { type: 'string' }, part: { anyOf: [{ type: 'null' }, PART_SCHEMA] },
+    assumptions: { type: 'array', items: { type: 'string' } }, question: { type: 'string' } } };
+
+function readDrawing_(d) {
+  const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+  if (!key) return { ok: false, error: 'ai_not_configured' };
+  const data = String(d.data || ''), type = String(d.type || '');
+  if (!data) return { ok: false, error: 'no_file' };
+  if (data.length > 14000000) return { ok: false, error: 'too_large' };
+  const images = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  let block;
+  if (type === 'application/pdf') block = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: data } };
+  else if (images.indexOf(type) >= 0) block = { type: 'image', source: { type: 'base64', media_type: type, data: data } };
+  else return { ok: false, error: 'bad_type' };
+  if (!countToday_()) return { ok: false, error: 'rate_limited' };
+  const note = clip_(d.note, 500);
+  const body = {
+    model: AI_MODEL,
+    max_tokens: 8000,
+    fallbacks: 'default',
+    system: AI_SYSTEM,
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: READ_SCHEMA } },
+    messages: [{ role: 'user', content: [block, { type: 'text', text: 'קראו את החלק מהשרטוט.' + (note ? '\nהערת הלקוח: ' + note : '') }] }]
+  };
+  const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  const code = res.getResponseCode();
+  let j = {};
+  try { j = JSON.parse(res.getContentText() || '{}'); } catch (err) { /* keep empty */ }
+  if (code === 429 || code === 529) return { ok: false, error: 'rate_limited' };
+  if (code >= 400) return { ok: false, error: 'api_error', status: code, detail: clip_(j.error && j.error.message, 300) };
+  if (j.stop_reason === 'refusal') return { ok: false, error: 'refused' };
+  if (j.stop_reason === 'max_tokens') return { ok: false, error: 'incomplete' };
+  const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  try { return { ok: true, result: JSON.parse(text) }; } catch (err) { return { ok: false, error: 'invalid_json' }; }
+}
+
+// Counts today's readings; false once AI_DAILY_LIMIT is reached.
+function countToday_() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const k = 'ai_' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd');
+    const n = Number(props.getProperty(k) || 0);
+    if (n >= AI_DAILY_LIMIT) return false;
+    props.setProperty(k, String(n + 1));
+    return true;
+  } finally { lock.releaseLock(); }
+}
