@@ -25,7 +25,8 @@ function doPost(e) {
     const opts = { attachments: attachments, name: 'MW Studio – הזמנות' };
     const email = String(d.email || '').trim();
     if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) opts.replyTo = email;  // "Reply" answers the customer
-    MailApp.sendEmail(OWNER_EMAIL, `הזמנה חדשה ${clip_(d.id, 40)} – ${clip_(d.name, 60)}`, clip_(d.text, 10000), opts);
+    const what = [clip_(d.product, 60), clip_(d.project, 60)].filter(String).join(' / ');
+    MailApp.sendEmail(OWNER_EMAIL, `הזמנה חדשה ${clip_(d.id, 40)} – ${clip_(d.name, 60)}${what ? ' – ' + what : ''}`, clip_(d.text, 10000), opts);
     return json_({ ok: true, id: d.id });
   } catch (err) {
     return json_({ ok: false, error: String(err).slice(0, 200) });
