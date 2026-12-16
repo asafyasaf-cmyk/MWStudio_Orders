@@ -98,6 +98,26 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 @media(min-width:700px){.pop{align-items:center}}
 .btns button:focus-visible,.pills button:focus-visible,.stages button:focus-visible,.tb button:focus-visible,.fbtn:focus-visible,.ral-chip:focus-visible,.drop:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:700px){.brand{display:none}.top h1{font-size:14px}}
+/* part panel – AiAD idiom */
+.ppanel{position:absolute;top:52px;left:8px;width:300px;max-height:calc(100% - 108px);overflow:auto;z-index:6;background:rgba(4,26,75,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(150,180,255,.14);color:#EAF0FF;scrollbar-width:thin}
+.ppanel[hidden]{display:none}
+.pp-head{position:sticky;top:0;display:flex;align-items:center;gap:8px;background:rgba(4,26,75,.97);padding:6px 6px 6px 10px;min-height:31px}
+.pp-title{flex:1;font:600 11px/1.3 "Segoe UI",Heebo,system-ui,sans-serif;letter-spacing:.08em;color:#7684AC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-head button{width:26px;height:24px;border:1px solid rgba(150,180,255,.14);background:transparent;color:#9FB0D8;border-radius:5px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.pp-head button:hover{color:#fff;border-color:rgba(150,180,255,.35)}
+.pp-name{padding:8px 12px 2px;font:600 15px/1.35 Heebo,"Segoe UI",sans-serif;color:#F2F6FF}
+.pp-sub{padding:0 12px 6px;font:600 11px "Segoe UI",system-ui,sans-serif;letter-spacing:.08em;color:#7684AC}
+.pp-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding:4px 12px 8px;font-size:12px}
+.pp-kv b{font-weight:400;color:#8299C9}.pp-kv span{font-family:"Cascadia Mono","JetBrains Mono",ui-monospace,Consolas,monospace;color:#F2F6FF;font-size:12px;overflow-wrap:anywhere}
+.pp-flat{margin:2px 12px 8px;background:#061B47;border:1px solid #1C3D7E;border-radius:4px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pp-flat svg{display:block;max-width:100%;height:auto}.pp-flat small{font:10.5px "JetBrains Mono",ui-monospace,monospace;color:#9EC2FF;margin-bottom:4px}
+.pp-outs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 12px}
+.pp-outs button{height:36px;border:1px solid rgba(150,180,255,.14);background:transparent;color:#9FB0D8;border-radius:5px;font:600 11px "Segoe UI",Heebo,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;padding:2px 4px;line-height:1.15}
+.pp-outs button:hover:not(:disabled){color:#fff;border-color:rgba(233,184,114,.6);background:rgba(233,184,114,.08)}
+.pp-outs button.on{color:#E9B872;border-color:rgba(233,184,114,.55)}.pp-outs button:disabled{opacity:.38;cursor:default}
+.pp-msg{padding:0 12px 10px;font-size:11.5px;color:#8299C9;min-height:0}.pp-msg:empty{display:none}
+.ppanel.fold>:not(.pp-head){display:none}
+@media(max-width:700px){.isobar{inset-inline-end:8px}.ppanel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);background:rgba(4,26,75,.94)}}
 @media(min-width:960px){body{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto minmax(0,1fr)}
 .top{grid-column:1/-1}.stages,.stinfo{grid-column:1}.fig{grid-column:1;margin-bottom:12px}.panel{grid-column:2;grid-row:2/5;max-height:none;margin:10px 12px 12px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -122,7 +142,8 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
     <div class="fmts"><span>DXF</span><span>STEP</span><span>PDF</span><span>JPG · PNG</span></div>
   </label>
   <div class="preview" id="preview" hidden></div>
-  <div class="mice" id="mice"><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span></div>
+  <aside class="ppanel" id="ppanel" hidden aria-label="החלק"></aside>
+  <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span></div>
   <div class="tb glass" id="tb"><button type="button" id="dimBtn" class="on">מידות</button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"></div>
 </div>
 
@@ -389,6 +410,7 @@ function go(n){
   $('welcome').hidden=n!==1;$('drop').hidden=n!==2;$('tb').hidden=$('mice').hidden=!partGeo||n<=2;$('resetView').hidden=!partGeo||n<=2;
   if(n<=2)$('preview').hidden=true;else if(S.file&&!partGeo)$('preview').hidden=false;
   if(group)group.visible=n>2;labelsEl.hidden=n<=2||!showDims;setStatus();
+  if(n<=2)ppEl.hidden=true;else if(ppOpen)renderPart();
   if(n===4){$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');}
   requestAnimationFrame(resize);
   $('s'+n).parentElement.scrollTop=0;
@@ -489,6 +511,7 @@ function enterStep2(){
   sel.value=String(S.t);
   $('thkNote').hidden=!S.tAuto;$('thkNote').className='hint ok';$('thkNote').textContent=S.tAuto?`זוהה מהקובץ: ${fmt(S.tAuto)} מ״מ`:'';
   buildViewer();go(3);update();
+  if(measures()&&matchMedia('(min-width:701px)').matches)openPart();else closePart();
 }
 
 /* ---------- STEP reading (OpenCascade, loaded on first STEP) ---------- */
@@ -610,6 +633,60 @@ function applyColor(){const r=ralInfo();
   if(S.paint&&r){mat.color.set(r.hex).convertSRGBToLinear();mat.metalness=.05;mat.roughness={matte:.85,satin:.5,gloss:.22}[S.finish];mat.envMapIntensity=.35;}
   else{const m=RAW[S.mat];mat.color.set(m.c).convertSRGBToLinear();mat.metalness=m.m;mat.roughness=m.r;mat.envMapIntensity=1;}mat.needsUpdate=true;}
 
+/* ---------- part panel (same idiom as the display-shelves page) ---------- */
+const ppEl=$('ppanel');let ppOpen=false;
+function flatSVG(){ // flat blank: outline in grey, holes and cut-outs in pink; a STEP part shows its top-view edges
+  let segs=[],W,H,outl=[],holes=[];
+  if(S.data){const b=bbox(S.data.parts.flatMap(p=>p.pts));W=b.w;H=b.h;const f=q=>[q.x-b.x0,b.y1-q.y];
+    S.data.parts.forEach(p=>{outl.push(p.pts.map(f));p.holes.forEach(h=>holes.push(h.pts.map(f)));});}
+  else if(S.step&&edgeGeo){const V=viewSegs('top');W=V.w;H=V.h;segs=V.segs.map(([a,b])=>[[a[0]-V.u0,V.v1-a[1]],[b[0]-V.u0,V.v1-b[1]]]);}
+  else return '';
+  const pad=Math.max(4,Math.max(W,H)*.01455),vw=W+2*pad,vh=H+2*pad;let dw=276,dh=276*vh/vw;if(dh>120){dh=120;dw=120*vw/vh;}
+  const sw=(vw/276).toFixed(3),P=pts=>'M'+pts.map(([x,y])=>`${(x+pad).toFixed(2)},${(y+pad).toFixed(2)}`).join(' L')+' Z';
+  const body=segs.length?`<path d="${segs.map(([a,b])=>`M${(a[0]+pad).toFixed(2)},${(a[1]+pad).toFixed(2)} L${(b[0]+pad).toFixed(2)},${(b[1]+pad).toFixed(2)}`).join(' ')}" stroke="#C7CDD8"/>`
+    :outl.map(o=>`<path d="${P(o)}" stroke="#C7CDD8"/>`).join('')+holes.map(h=>`<path d="${P(h)}" stroke="#FF4FA0"/>`).join('');
+  flatSVG.cap=`${fmt(W)} × ${fmt(H)}`;
+  return `<svg viewBox="0 0 ${vw.toFixed(2)} ${vh.toFixed(2)}" width="${dw.toFixed(0)}" height="${dh.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round"><g stroke-width="${sw}">${body}</g></svg>`;
+}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+function renderPart(){
+  const m=measures();if(!m||!ppOpen){ppEl.hidden=true;return;}
+  const fold=ppEl.classList.contains('fold');ppEl.innerHTML='';
+  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  const head=el('div','pp-head'),tt=el('span','pp-title',`החלק · ${KIND_LABEL[S.kind]}`),fb=el('button',null,fold?'▸':'▾');fb.title='קיפול';fb.setAttribute('aria-label','קיפול החלון');
+  fb.onclick=()=>{ppEl.classList.toggle('fold');fb.textContent=ppEl.classList.contains('fold')?'▸':'▾'};
+  const x=el('button',null,'✕');x.title='סגירה';x.setAttribute('aria-label','סגירה');x.onclick=closePart;head.append(tt,fb,x);
+  const r=ralInfo();
+  ppEl.append(head,el('div','pp-name',$('cProduct').value.trim()||S.name),el('div','pp-sub',`${S.id||S.name} · ${S.kind==='step'?'חיתוך לייזר לפי STEP':'חיתוך לייזר פח'}`));
+  const kv=el('div','pp-kv'),row=(a,b)=>{if(b==null||b==='')return;kv.append(el('b',null,a),el('span',null,String(b)))};
+  row('חומר',`${MAT_NAME[S.mat]} · ${fmt(S.t)} מ"מ`);row('מידות',`${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}`);row('כמות',`${S.qty} יח'`);
+  row("משקל ליח'",`${m.kg.toFixed(2)} ק"ג`);if(S.qty>1)row('משקל כולל',`${(m.kg*S.qty).toFixed(2)} ק"ג`);
+  row('חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`);row('פריצות',m.pierces);row('צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא');
+  ppEl.append(kv);
+  const svg=flatSVG();if(svg){const f=el('div','pp-flat'),w=document.createElement('div');w.innerHTML=svg;f.append(w.firstChild,el('small',null,flatSVG.cap));ppEl.append(f);}
+  const outs=el('div','pp-outs'),msg=el('div','pp-msg');
+  const mk=(t,fn,dis,cls)=>{const b=el('button',cls,t);b.onclick=fn;b.disabled=!!dis;outs.append(b);return b};
+  const base=S.name.replace(/\.[^.]+$/,'');
+  mk('STEP',()=>saveBlob(S.file,S.name),S.kind!=='step');
+  mk('DXF',()=>S.kind==='dxf'?saveBlob(S.file,S.name):saveBlob(new Blob([S.aiDxf],{type:'image/vnd.dxf'}),`${base}_from-drawing.dxf`),S.kind!=='dxf'&&!S.aiDxf);
+  mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{await makeDrawing();downloadDwg();msg.textContent='';}catch(_){msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
+  mk('התקרבות',fitView);
+  mk('מידות',()=>{$('dimBtn').click();renderPart();},false,showDims?'on':'');
+  mk('השרטוט המקורי',()=>{$('origBtn').click();renderPart();},$('origBtn').hidden,$('preview').hidden?'':'on');
+  ppEl.append(outs,msg);
+  if(S.kind==='image'||S.kind==='pdf')msg.textContent='DXF נבנה מקריאת השרטוט.';
+  ppEl.hidden=false;
+}
+function openPart(){ppOpen=true;renderPart();}
+function closePart(){ppOpen=false;ppEl.hidden=true;}
+// a click (not a drag) on the part opens its window, as on the shelves page
+{let down=null;const ray=new THREE.Raycaster();
+  renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  renderer.domElement.addEventListener('pointerup',e=>{if(!down||!group||e.button!==0)return;if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+    const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
+    if(ray.intersectObject(group.children[0],false).length)openPart();});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ppEl.hidden)closePart();});
+
 /* ---------- step 2 controls ---------- */
 $('matSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(!b)return;S.mat=b.dataset.mat;[...$('matSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));applyColor();update();});
 $('thk').addEventListener('change',e=>{S.t=+e.target.value;if(S.data)buildViewer();update();});
@@ -646,6 +723,7 @@ function update(){
   $('priceNote').textContent=S.ai?'חושב לפי קריאת השרטוט. נאשר את המידות והמחיר לפני ייצור.':m.est?'חושב לפי מודל ה-STEP. המחיר הסופי יאושר מול השרטוט.':'';
   setStatus();
   if(!$('s4').hidden)makeDrawingSoon();
+  if(ppOpen)renderPart();
 }
 
 /* ---------- MW STUDIO drawing sheet (A3, navy) ---------- */
@@ -814,7 +892,7 @@ async function makeDrawing(){
   const base=S.name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'part'; // ASCII: some browsers drop non-Latin download names
   const dwg={key,blob:pdf.output('blob'),url,name:`${S.id}_${base}_${S.lang.toUpperCase()}.pdf`};
   if(my!==dwgSeq)return S.dwg;
-  S.dwg=dwg;$('dwgImg').src=url;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
+  S.dwg=dwg;if(ppOpen)renderPart();$('dwgImg').src=url;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
   return dwg;
 }
 function downloadDwg(){if(!S.dwg)return;const a=document.createElement('a');a.href=URL.createObjectURL(S.dwg.blob);a.download=S.dwg.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
@@ -865,7 +943,7 @@ $('orderForm').addEventListener('submit',async e=>{
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){S.file=null;S.kind=null;S.data=null;S.step=null;S.ai=null;S.aiDxf=null;S.dwg=null;S.id=null;clearViewer();$('cNote').value='';setQty(1);go(1);}
+function reset(){closePart();S.file=null;S.kind=null;S.data=null;S.step=null;S.ai=null;S.aiDxf=null;S.dwg=null;S.id=null;clearViewer();$('cNote').value='';setQty(1);go(1);}
 
 /* ---------- start ---------- */
 $('welcomeLogo').src=document.querySelector('.top img').src;
