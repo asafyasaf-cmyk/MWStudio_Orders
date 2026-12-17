@@ -156,6 +156,8 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 .job button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pills.thick button{min-width:46px;font-family:var(--mono)}
 #sizeSel{width:100%}
+.linkbtn{border:0;background:none;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer;padding:0 6px;text-decoration:underline;min-height:32px}
+.warnbox{border-color:rgba(233,184,114,.55);background:var(--gold-wash)}.warnbox h2{color:var(--gold)}
 .nest-big{display:flex;align-items:baseline;gap:8px}.nest-big b{font:700 40px/1 var(--mono);color:var(--gold)}.nest-big span{font-size:17px;font-weight:600}
 .nest-sub{color:var(--mute);font-size:12.5px;margin:2px 0 10px}
 .nest-bar{height:8px;border-radius:99px;background:var(--wash);overflow:hidden;margin-bottom:8px;border:1px solid var(--line)}.nest-bar i{display:block;height:100%;background:linear-gradient(90deg,#E9B872,#F3D3A0)}
@@ -208,7 +210,8 @@ body[data-stage="6"] .fig,body[data-stage="7"] .fig{flex:0 0 26dvh;min-height:15
       <div class="fld" style="margin-top:8px"><label for="cProduct">שם המוצר</label><input id="cProduct" placeholder="למשל: תושבת מדף לקיר"></div>
       <div class="fld" style="margin-top:8px"><label for="cProject">שם הפרויקט (לא חובה)</label><input id="cProject" placeholder="למשל: בית משפחת כהן"></div>
       <div class="msg err" id="detErr" hidden></div>
-      <div class="btns next"><button type="submit" class="pri grow" id="toFile">המשך</button></div>
+      <div class="btns next"><button type="button" id="skipDet">דילוג</button><button type="submit" class="pri grow" id="toFile">המשך</button></div>
+      <p class="hint" id="skipHint" style="margin-top:8px;text-align:center">אפשר לדלג ולמלא את הפרטים בהמשך, לפני השליחה.</p>
     </form>
   </section>
 
@@ -303,7 +306,8 @@ body[data-stage="6"] .fig,body[data-stage="7"] .fig{flex:0 0 26dvh;min-height:15
     </div>
     <form id="orderForm" novalidate>
       <div class="grp">הערות</div>
-      <div class="kv"><span>לקוח</span><b id="sumWho"></b></div>
+      <div class="card warnbox" id="detMissing" hidden><h2>חסרים פרטים</h2><p class="hint">כדי לשלוח צריך שם, טלפון ושם מוצר.</p><div class="btns"><button type="button" class="pri grow" id="fillDet">מילוי פרטים</button></div></div>
+      <div class="kv"><span>לקוח</span><b id="sumWho"></b><button type="button" class="linkbtn" id="editDet">עריכה</button></div>
       <div class="kv"><span>מוצר</span><b id="sumWhat"></b></div>
       <div class="fld" style="margin-top:8px"><label for="cNote">הערות להזמנה</label><textarea id="cNote" rows="2"></textarea></div>
       <input id="cWeb" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -633,11 +637,12 @@ function go(n){
   labelsEl.hidden=!showDims||n===RENDER;
   if(n<5){$('preview').hidden=true;closePop();}
   if(n!==RENDER){hideCtx();if(S.iso)exitIso(true);setPStage(PSTAGES().length-1,true);}
+  if(n===1){$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
   if(n===2)[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.job===S.job));
   if(n===3){renderCatalog();rebuildStock(true);}
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
   if(n===RENDER){setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
-  if(n===6){$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
+  if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
   stinfo();setStatus();requestAnimationFrame(()=>resize());
   $('s'+n).parentElement.scrollTop=0;
 }
@@ -645,7 +650,7 @@ function stinfo(){const si=$('stinfo');si.innerHTML='';const bb=document.createE
   if(stage===RENDER){const ps=PSTAGES()[S.pstage];bb.textContent=`שלב ייצור ${S.pstage+1} – ${ps.name}: `;si.append(bb,document.createTextNode(ps.desc));return;}
   let txt=STAGE_INFO[stage-1][1];if((stage===3||stage===4)&&S.job)txt=`${JOB_NAME[S.job]} · ${MAT_NAME[S.mat]} · ${stockLabel()}`;
   bb.textContent=`שלב ${stage} – ${STAGE_INFO[stage-1][0]}: `;si.append(bb,document.createTextNode(txt));}
-[1,2,3,4,5,6].forEach(i=>$('st'+i).addEventListener('click',()=>{if(i<stage&&stage<7)go(i);}));
+[1,2,3,4,5,6].forEach(i=>$('st'+i).addEventListener('click',()=>{if(i<stage&&stage<7){if(i===1)openDetails(stage);else go(i);}}));
 const DETAILS=[['cName',v=>v.trim().length>1,'כתבו שם מלא.'],['cPhone',v=>v.replace(/\D/g,'').length>=9,'כתבו מספר טלפון.'],
   ['cEmail',v=>!v.trim()||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),'כתובת המייל לא תקינה.'],['cProduct',v=>v.trim().length>1,'כתבו את שם המוצר.']];
 function checkDetails(){
@@ -654,7 +659,14 @@ function checkDetails(){
   if(miss){$(miss[0]).setAttribute('aria-invalid','true');$('detErr').textContent=miss[2];return miss[0];}
   return null;
 }
-$('detailsForm').addEventListener('submit',e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}go(2);});
+// details can be skipped and filled in later; they are required only to send
+let detReturn=0;
+function detailsOk(){return !DETAILS.some(([id,ok])=>!ok($(id).value));}
+function openDetails(back){detReturn=back||0;go(1);}
+$('detailsForm').addEventListener('submit',e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
+$('skipDet').addEventListener('click',()=>{checkDetailsClear();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
+function checkDetailsClear(){for(const [id] of DETAILS)$(id).removeAttribute('aria-invalid');$('detErr').hidden=true;}
+$('fillDet').addEventListener('click',()=>openDetails(6));$('editDet').addEventListener('click',()=>openDetails(6));
 
 /* ---------- step 2: files ---------- */
 function kindOf(f){const n=f.name.toLowerCase();if(n.endsWith('.dxf'))return'dxf';if(n.endsWith('.dwg'))return'dwg';if(n.endsWith('.step')||n.endsWith('.stp'))return'step';if(n.endsWith('.pdf')||f.type==='application/pdf')return'pdf';if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif|gif)$/.test(n))return'image';return null;}
@@ -1398,7 +1410,7 @@ function orderText(){
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=$('formErr');err.hidden=true;
-  const bad=checkDetails();if(bad){go(1);$(bad).focus();return;}
+  if(!detailsOk()){openDetails(6);checkDetails();const bad=DETAILS.find(([id,ok])=>!ok($(id).value));if(bad)$(bad[0]).focus();return;}
   const btn=$('sendBtn');btn.disabled=true;btn.textContent='שולח…';
   S.id=S.id||newOrderId();
   let st;
