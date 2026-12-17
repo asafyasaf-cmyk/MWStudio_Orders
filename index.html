@@ -675,8 +675,8 @@ let busy=Promise.resolve();
 function takeFiles(list){[...list].forEach(f=>{busy=busy.then(()=>addFile(f));});}
 async function addFile(f){
   showErr('');const k=kindOf(f);
-  const ok=S.job==='prof'?['step']:['dxf','dwg','pdf','image'];
-  if(!k||!ok.includes(k)){showErr(`${f.name}: ${S.job==='prof'?'בחיתוך פרופילים וצינורות מעלים קובץ STEP.':k==='step'?'בחיתוך פחים מעלים DXF או DWG. ל-STEP של צינורות בחרו "חיתוך פרופילים וצינורות".':'סוג הקובץ לא נתמך. אפשר DXF, DWG, PDF או צילום.'}`);return;}
+  const ok=S.job==='prof'?['step']:['dxf','dwg'];
+  if(!k||!ok.includes(k)){showErr(`${f.name}: ${S.job==='prof'?'בחיתוך פרופילים וצינורות מעלים קובץ STEP.':k==='step'?'בחיתוך פחים מעלים DXF או DWG. ל-STEP של צינורות בחרו "חיתוך פרופילים וצינורות".':'בחיתוך פחים מעלים רק DXF או DWG.'}`);return;}
   if(f.size>20*1024*1024){showErr(`${f.name}: גדול מ-20MB. שלחו אותו בוואטסאפ.`);return;}
   $('loading').hidden=false;$('loadingT').textContent=k==='step'?`קורא ${f.name}… (בפעם הראשונה כמה שניות)`:k==='dxf'?`קורא ${f.name}…`:k==='dwg'?`ממיר ${f.name} ל-DXF… (בפעם הראשונה כמה שניות)`:ORDERS_ENDPOINT?`קורא את השרטוט ${f.name}… (עד חצי דקה)`:`מוסיף ${f.name}…`;
   const F={fid:++fidSeq,file:f,name:f.name,kind:k,ai:null,aiDxf:null,note:''};let parts=[];
@@ -978,11 +978,17 @@ $('sizeSel').addEventListener('change',e=>{S.prof.size=e.target.value;stockChang
 $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;
   if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;}
   S.job=b.dataset.job;[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
-function setupUpload(){const sheet=S.job==='sheet',acc=sheet?'.dxf,.dwg,.pdf,image/*':'.step,.stp';$('file').accept=acc;$('file2').accept=acc;
+// file picker shows only the job's files: extensions plus the MIME types phones use for them.
+// iPhone and iPad grey out every file whose type they do not know (DXF, DWG and STEP have no system type there),
+// so on iOS the picker stays open and other files are refused with a message.
+const ACCEPT={sheet:'.dxf,.dwg,image/vnd.dxf,image/x-dxf,application/dxf,application/x-dxf,image/vnd.dwg,image/x-dwg,application/acad,application/x-acad,application/dwg,application/x-dwg',
+  prof:'.step,.stp,model/step,model/x-step,application/step,application/x-step,application/STEP'};
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function setupUpload(){const sheet=S.job==='sheet',acc=IOS?'':ACCEPT[S.job]||'';for(const id of ['file','file2']){if(acc)$(id).setAttribute('accept',acc);else $(id).removeAttribute('accept');}
   $('upTitle').textContent=sheet?'קובץ DXF או DWG':'קובץ STEP';
-  $('upHint').textContent=sheet?`החלקים לחיתוך מ${stockLabel()}. אפשר כמה קבצים, וגם צילום או PDF של שרטוט.`:`החלקים לחיתוך מ${stockLabel()}. STEP של מסגרת מתפרק לחלקים, וכל חלק נחתך מהמוט.`;
+  $('upHint').textContent=sheet?`החלקים לחיתוך מ${stockLabel()}. מעלים DXF או DWG, אפשר כמה קבצים.`:`החלקים לחיתוך מ${stockLabel()}. STEP של מסגרת מתפרק לחלקים, וכל חלק נחתך מהמוט.`;
   $('dropTitle').textContent=sheet?'גררו לכאן DXF או DWG, או לחצו לבחירה':'גררו לכאן STEP, או לחצו לבחירה';
-  $('dropFmts').innerHTML=sheet?'<span>DXF</span><span>DWG</span><span>PDF · צילום</span>':'<span>STEP</span><span>STP</span>';
+  $('dropFmts').innerHTML=sheet?'<span>DXF</span><span>DWG</span>':'<span>STEP</span><span>STP</span>';
   $('lede').textContent=sheet?'המערכת קוראת את החלקים ומסדרת אותם על הפח.':'המערכת מזהה את אורך כל חלק ומסדרת אותם על מוטות של 6 מטר.';}
 
 /* DWG → DXF in the browser (LibreDWG, loaded on the first DWG) */
