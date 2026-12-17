@@ -981,8 +981,8 @@ $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');
 // file picker shows only the job's files: extensions plus the MIME types phones use for them.
 // iPhone and iPad grey out every file whose type they do not know (DXF, DWG and STEP have no system type there),
 // so on iOS the picker stays open and other files are refused with a message.
-const ACCEPT={sheet:'.dxf,.dwg,image/vnd.dxf,image/x-dxf,application/dxf,application/x-dxf,image/vnd.dwg,image/x-dwg,application/acad,application/x-acad,application/dwg,application/x-dwg',
-  prof:'.step,.stp,model/step,model/x-step,application/step,application/x-step,application/STEP'};
+// Android files carry the system MIME type: DXF = image/vnd.dxf, DWG = image/vnd.dwg, STEP = model/step.
+const ACCEPT={sheet:'.dxf,.dwg,image/vnd.dxf,image/vnd.dwg',prof:'.step,.stp,model/step,application/step,application/x-step'};
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function setupUpload(){const sheet=S.job==='sheet',acc=IOS?'':ACCEPT[S.job]||'';for(const id of ['file','file2']){if(acc)$(id).setAttribute('accept',acc);else $(id).removeAttribute('accept');}
   $('upTitle').textContent=sheet?'קובץ DXF או DWG':'קובץ STEP';
