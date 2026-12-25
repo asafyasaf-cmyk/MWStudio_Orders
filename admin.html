@@ -26,7 +26,8 @@ button:disabled{opacity:.5;cursor:default}
 input,select,textarea{min-height:40px;padding:6px 10px;border:1px solid var(--line2);background:#0F3A70;width:100%}
 .card{border:1px solid var(--line2);background:rgba(18,63,120,.85);padding:14px;margin-bottom:10px}
 .hint{color:var(--mute);font-size:13px}.err{color:#FF9F9F}
-.bar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:auto 2fr 1fr 1fr auto;gap:8px;margin-bottom:12px}
+#newCard h2{margin:0 0 10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.who{font-size:13px;min-height:1.2em}
 .o{border:1px solid var(--line2);background:rgba(18,63,120,.85);margin-bottom:8px}
 .o>button.sum{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:start;padding:12px 14px;border:0;background:none;min-height:0}
 .sum b{font-size:16px}.sum .s{color:var(--mute);font-size:13px}.sum .c{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
@@ -44,7 +45,7 @@ pre{white-space:pre-wrap;font:12.5px/1.6 Assistant,sans-serif;color:var(--ink2);
 .demo{border:1px dashed var(--line2);padding:8px 10px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
 a{color:var(--acc)}
 .uid{font:600 14px/1.4 monospace;direction:ltr;background:#0F3A70;padding:8px;border:1px solid var(--line2);word-break:break-all;user-select:all}
-@media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
+@media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input,#newBtn{grid-column:1/-1}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
 </style>
 </head>
 <body>
@@ -57,10 +58,36 @@ a{color:var(--acc)}
     <p class="hint">כדי לתת הרשאה: Firebase console ← Firestore Database ← אוסף <b>admins</b> ← מסמך חדש, ובשדה Document ID מדביקים את המזהה הזה (שדה אחד כלשהו, למשל name):</p>
     <div class="uid" id="uid"></div><p class="hint">אחר כך מרעננים את העמוד.</p></div>
   <section id="app" hidden>
-    <div class="bar"><input id="q" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
+    <div class="bar"><button type="button" class="pri" id="newBtn">+ הזמנה חדשה</button><input id="q" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
       <select id="fSt" aria-label="סטטוס"><option value="">כל הסטטוסים</option></select>
       <select id="fPay" aria-label="תשלום"><option value="">כל התשלומים</option></select>
       <button type="button" id="reload">רענון</button></div>
+    <div class="card" id="newCard" hidden>
+      <h2>הזמנה חדשה</h2>
+      <div class="g3">
+        <div><label class="l" for="nPhone">טלפון</label><input id="nPhone" type="tel" inputmode="tel"></div>
+        <div><label class="l" for="nName">שם הלקוח</label><input id="nName"></div>
+        <div><label class="l" for="nEmail">מייל</label><input id="nEmail" type="email" dir="ltr"></div>
+      </div>
+      <div class="who hint" id="nWho"></div>
+      <div class="g2" style="margin-top:6px">
+        <div><label class="l" for="nProduct">שם המוצר</label><input id="nProduct"></div>
+        <div><label class="l" for="nProject">שם הפרויקט</label><input id="nProject"></div>
+      </div>
+      <div class="g3" style="margin-top:10px">
+        <div><label class="l" for="nTotal">סכום (₪, לפני מע״מ)</label><input id="nTotal" type="number" inputmode="decimal"></div>
+        <div><label class="l" for="nStatus">סטטוס</label><select id="nStatus"></select></div>
+        <div><label class="l" for="nPay">תשלום</label><select id="nPay"></select></div>
+      </div>
+      <div style="margin-top:10px"><label class="l" for="nDesc">פירוט ההזמנה (חומר, עובי, כמויות…)</label><textarea id="nDesc" rows="3"></textarea></div>
+      <div style="margin-top:10px"><label class="l" for="nNote">הודעה ללקוח (מופיעה באזור האישי)</label><input id="nNote"></div>
+      <div class="g2" style="margin-top:10px">
+        <label class="up"><input type="file" id="nFiles" multiple><span id="nFilesL">+ קבצים (DXF, STEP, PDF…)</span></label>
+        <label class="up"><input type="file" id="nDwg" accept="application/pdf,.pdf"><span id="nDwgL">+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)</span></label>
+      </div>
+      <p class="msgline err" id="nErr"></p>
+      <div style="display:flex;gap:8px"><button type="button" class="pri" id="nSave">שמירת ההזמנה</button><button type="button" id="nCancel">ביטול</button></div>
+    </div>
     <p class="hint" id="count"></p>
     <div id="list"></div>
   </section>
@@ -76,7 +103,7 @@ const tsD=v=>v&&v.toDate?v.toDate():v?new Date(v):null;
 const fdate=v=>{const d=tsD(v);return d?d.toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';};
 const safe=n=>String(n).replace(/[\/\\#?\[\]*]/g,'_').slice(-120);
 let orders=[],openId=null;
-STEPS.forEach(([k,n])=>$('fSt').append(new Option(n,k)));PAY.forEach(([k,n])=>$('fPay').append(new Option(n,k)));
+STEPS.forEach(([k,n])=>{$('fSt').append(new Option(n,k));$('nStatus').append(new Option(n,k));});PAY.forEach(([k,n])=>{$('fPay').append(new Option(n,k));$('nPay').append(new Option(n,k));});
 function load(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s);});}
 async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;return;}
   if(DEMO)await load('firebase-demo.js');else{const b=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;await load(b+'firebase-app-compat.js');await Promise.all(['auth','firestore','storage'].map(m=>load(b+`firebase-${m}-compat.js`)));}
@@ -138,6 +165,36 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   if(o.email){const m=el('a',null,o.email);m.href='mailto:'+o.email;ct.append(m,document.createTextNode(' · '));}ct.append(document.createTextNode(o.customer||''));E.append(ct);
   if(o.text){const d=el('details');d.append(el('summary',null,'פירוט ההזמנה'),el('pre',null,o.text));E.append(d);}
   E.append(msg);return E;}
+/* ---------- new order (by phone / in person). A registered customer with this phone sees it in the personal area ---------- */
+const dig=v=>String(v||'').replace(/\D/g,'').replace(/^972/,'0');
+let users=null,nUser=null;
+function newId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;}
+function newReset(){['nPhone','nName','nEmail','nProduct','nProject','nTotal','nDesc','nNote'].forEach(i=>$(i).value='');$('nStatus').value='received';$('nPay').value='unset';$('nFiles').value='';$('nDwg').value='';
+  $('nFilesL').textContent='+ קבצים (DXF, STEP, PDF…)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
+$('newBtn').onclick=async()=>{newReset();$('newCard').hidden=false;$('nPhone').focus();
+  if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data()));}catch(e){console.warn(e);users=[];}}};
+$('nCancel').onclick=()=>{$('newCard').hidden=true;};
+$('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (DXF, STEP, PDF…)';};
+$('nDwg').onchange=()=>{const f=$('nDwg').files[0];$('nDwgL').textContent=f?f.name:'+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';};
+$('nPhone').addEventListener('input',()=>{const k=dig($('nPhone').value);nUser=k.length>=9&&users?users.find(u=>dig(u.phone)===k)||null:null;
+  if(nUser){if(!$('nName').value)$('nName').value=nUser.name||'';if(!$('nEmail').value)$('nEmail').value=nUser.email||'';$('nWho').className='who ok';$('nWho').textContent=`לקוח רשום: ${nUser.name||''} – ההזמנה תופיע גם באזור האישי שלו.`;}
+  else{$('nWho').className='who hint';$('nWho').textContent=k.length>=9?'הטלפון לא רשום באתר – ההזמנה תישמר כאן במסך הניהול.':'';}});
+$('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
+  const name=$('nName').value.trim(),phone=$('nPhone').value.trim(),product=$('nProduct').value.trim();
+  if(name.length<2||dig(phone).length<9||product.length<2){err.textContent='צריך שם, טלפון ושם מוצר.';return;}
+  const b=$('nSave');b.disabled=true;b.textContent='שומר…';
+  try{const id=newId(),db=firebase.firestore(),st=firebase.storage(),FV=firebase.firestore.FieldValue,ref=db.collection('orders').doc(id);
+    const total=$('nTotal').value===''?null:Number($('nTotal').value),desc=$('nDesc').value.trim(),project=$('nProject').value.trim(),email=$('nEmail').value.trim();
+    const text=[`הזמנה ${id} (נפתחה במסך הניהול)`,`שם: ${name}`,`טלפון: ${phone}`,email?`מייל: ${email}`:'',`מוצר: ${product}`,project?`פרויקט: ${project}`:'',desc?`\n${desc}`:'',total!=null?`\nסה״כ: ${money(total)} לפני מע״מ`:''].filter(Boolean).join('\n');
+    await ref.set({id,uid:nUser?nUser.uid:null,name,phone,email,product,project,customer:nUser?'לקוח רשום (הזמנה ידנית)':'הזמנה ידנית',job:'',material:'',stock:'',qty:1,total,text,
+      status:$('nStatus').value,payment:$('nPay').value,payUrl:'',adminNote:$('nNote').value.trim(),invoices:[],files:[],drawing:null,createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});
+    const files=[];for(const f of $('nFiles').files){const path=`orders/${id}/files/${Date.now()}_${safe(f.name)}`;await st.ref(path).put(f,{contentType:f.type||'application/octet-stream'});files.push({name:f.name,label:f.name,path,size:f.size,by:'admin',at:Date.now()});}
+    const upd={};if(files.length)upd.files=files;
+    const d=$('nDwg').files[0];if(d){const path=`orders/${id}/drawing/${Date.now()}_${safe(d.name)}`;await st.ref(path).put(d,{contentType:'application/pdf'});upd.drawing={name:d.name,path};}
+    if(Object.keys(upd).length)await ref.update(upd);
+    $('newCard').hidden=true;openId=id;await loadOrders();}
+  catch(e){console.warn(e);err.textContent='השמירה נכשלה: '+(e.code||e.message);}
+  b.disabled=false;b.textContent='שמירת ההזמנה';};
 boot().catch(e=>{console.warn(e);$('noCfg').hidden=false;});
 </script>
 </body>

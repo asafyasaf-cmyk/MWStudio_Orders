@@ -20,8 +20,9 @@ service cloud.firestore {
     // orders = the customer's projects
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // MW Studio may open an order for anyone (from admin.html);
       // a customer creates its own order; status, payment, price link and invoices start empty
-      allow create: if signedIn()
+      allow create: if isAdmin() || signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'received'
         && request.resource.data.payment == 'unset'
