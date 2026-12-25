@@ -568,8 +568,6 @@ function builtinCatalog(){
        .map(([a,t,r,kgm])=>({id:X(a,t),label:XL(a,a,t),d:{a,t,r},kgm}))},
     {id:'flat',name:'פס שטוח',std:'EN 10058',mats:ALL,stock:[6000],def:'40x5',dims:[['b','רוחב'],['t','עובי']],
      sizes:[15,20,25,30,35,40,50,60,70,80,100,120,150,200].flatMap(b=>[2,3,4,5,6,8,10,12,15,20,25].filter(t=>t<=b/2&&(t<=12||b>=40)).map(t=>({id:X(b,t),label:XL(b,t),d:{b,t}})))},
-    {id:'round',name:'מוט עגול',std:'EN 10060',mats:ALL,stock:[6000],def:'12',dims:[['d','קוטר']],
-     sizes:[6,8,10,12,14,16,18,20,22,25,30,35,40,50,60].map(d=>({id:n(d),label:'Ø'+d,d:{d}}))},
     {id:'upn',name:'UPN',std:'DIN 1026-1 (U)',mats:STR,stock:[6000],def:'100',dims:[['h','גובה'],['b','רוחב כנף'],['tw','דופן'],['tf','כנף']],
      sizes:beam([[50,50,38,5,7,7,5.59],[65,65,42,5.5,7.5,7.5,7.09],[80,80,45,6,8,8,8.64],[100,100,50,6,8.5,8.5,10.6],[120,120,55,7,9,9,13.4],[140,140,60,7,10,10,16.0],[160,160,65,7.5,10.5,10.5,18.8],[180,180,70,8,11,11,22.0],[200,200,75,8.5,11.5,11.5,25.3],[220,220,80,9,12.5,12.5,29.4],[240,240,85,9.5,13,13,33.2],[260,260,90,10,14,14,37.9],[300,300,100,10,16,16,46.2]])},
     {id:'ipe',name:'IPE',std:'EN 10365',mats:STR,stock:[6000],def:'200',dims:[['h','גובה'],['b','רוחב כנף'],['tw','דופן'],['tf','כנף']],
@@ -649,10 +647,10 @@ async function solidPartsFromSTEP(file,fid){
   const groups=new Map();
   for(const sd of solids){const a=analyzeSolid(R,sd);if(!(a.V>0))continue;
     const key=[Math.round(a.V),Math.round(a.A),...a.dims.map(Math.round)].join('|');
-    if(groups.has(key)){const g=groups.get(key);g.qty++;g.solid.inst.push(a.mesh);continue;}
+    if(groups.has(key)){const g=groups.get(key);g.qty++;g.solid.inst.push(a.mesh);g.solid.shapes.push(sd);continue;}
     const [W,D,H]=a.dims;
     groups.set(key,{fid,src:'step',kind:'solid',qty:1,t:+a.t.toFixed(2),tAuto:a.t,
-      solid:{...a,bent:S.job==='prof'?false:a.bent,inst:[a.mesh]},name:S.job==='prof'?`${profNow().f.name} L${fmt(W)}`:a.bent?`חלק מכופף ⁦${fmt(W)}×${fmt(D)}×${fmt(H)}⁩`:`פלטה ⁦${fmt(W)}×${fmt(D)}⁩`,cut:a.cut,pierces:a.pierces});}
+      solid:{...a,bent:S.job==='prof'?false:a.bent,inst:[a.mesh],shapes:[sd]},name:S.job==='prof'?`${profNow().f.name} L${fmt(W)}`:a.bent?`חלק מכופף ⁦${fmt(W)}×${fmt(D)}×${fmt(H)}⁩`:`פלטה ⁦${fmt(W)}×${fmt(D)}⁩`,cut:a.cut,pierces:a.pierces});}
   return [...groups.values()];
 }
 
@@ -800,6 +798,7 @@ async function addFile(f){
 const secCache=new Map();
 function secOf(f,s){const k=f.id+'|'+s.id;if(!secCache.has(k))secCache.set(k,section(f.id,s.d));return secCache.get(k);}
 function partSec(P){const d=P.solid.dims,L=d[0]||1;return {a:d[1],b:d[2],area:P.solid.V/L};}
+function secExact(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.025;}
 function secFits(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.12;}
 function estWall(ps,fam){const A=ps.area,a=ps.a,b=ps.b;
   if(fam==='chs'){const D=a;return (D-Math.sqrt(Math.max(0,D*D-4*A/Math.PI)))/2;}
@@ -819,14 +818,28 @@ function fileSize(ps){const f=profNow().f,t=Math.round(estWall(ps,f.id)*10)/10,R
   const v=f.id==='shs'?{B:R(ps.a),t}:f.id==='rhs'?{B:R(ps.a),H:R(ps.b),t}:f.id==='chs'?{D:R(ps.a),t}:f.id==='angle'?{a:R(ps.a),t}:f.id==='flat'?{b:R(ps.a),t:R(ps.b)}:{d:R(ps.a)};
   return customValid(f,v)?v:null;}
 S.ack=new Set();S.checkNotes=[];
+function profKey(){return S.prof.fam+'|'+S.prof.size+'|'+(S.prof.size==='custom'?JSON.stringify(S.prof.cv):'');}
+function partMatches(P){return P.kind==='solid'&&(P.fit===profKey()||secExact(partSec(P),profNow().sec));}
 function profCheck(){if(S.job!=='prof')return [];const p=profNow(),out=[],seen=new Set();
-  for(const P of S.parts){if(P.kind!=='solid')continue;const ps=partSec(P);if(secFits(ps,p.sec))continue;
+  for(const P of S.parts){if(P.kind!=='solid'||partMatches(P))continue;const ps=partSec(P);
+    if(secFits(ps,p.sec)){const key='r';const prev=out.find(o=>o.key===key);if(prev){prev.ids.push(P.id);continue;}out.push({key,kind:'radii',ids:[P.id],ps});continue;}
     const key=`${Math.round(ps.a*2)}x${Math.round(ps.b*2)}x${Math.round(ps.area/Math.max(1,ps.area*.03))}`;const prev=out.find(o=>o.key===key);if(prev){prev.ids.push(P.id);continue;}
-    if(S.ack.has(key))continue;const match=findCatalog(ps);out.push({key,ids:[P.id],ps,match,near:match?null:findNearest(ps)});}
+    if(S.ack.has(key))continue;const sd=[p.sec.w,p.sec.h].sort((x,y)=>y-x),outerOk=Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1;
+    const match=findCatalog(ps);out.push({key,kind:outerOk?'wall':'outer',ids:[P.id],ps,match,near:match?null:findNearest(ps)});}
   return out;}
 function renderProfWarn(){const w=$('profWarn');if(!w)return;w.innerHTML='';const list=profCheck();w.hidden=!list.length;if(!list.length)return;
   const p=profNow();w.append(el('b',null,'הקובץ לא תואם לפרופיל שנבחר'));
   for(const o of list){const sd=[p.sec.w,p.sec.h].sort((x,y)=>y-x),diffs=[];
+    if(o.kind==='radii'){const row=el('div','pw-row');row.append(el('p',null,`${o.ids.join(', ')}: המידות והעובי תואמים, אבל הרדיוסים (או פרטי החתך) בקובץ שונים מהפרופיל בקטלוג. שימו לב לעובי ולרדיוסים.`));
+      const b=el('button','pw-btn',`התאמת הקובץ לפרופיל מהקטלוג: ${p.f.name} ⁦${p.s.label}⁩`);b.type='button';b.addEventListener('click',()=>fitParts(o.ids,b));row.append(b);w.append(row);continue;}
+    if(o.kind==='wall'){const t=estWall(o.ps,p.f.id),tt=Math.round(t*10)/10,row=el('div','pw-row');
+      row.append(el('p',null,`${o.ids.join(', ')}: ${p.f.split?`עובי הדופן בקובץ כ־${fmt(tt)} מ״מ, בפרופיל שנבחר ${fmt(p.s.tt)} מ״מ`:`שטח החתך בקובץ שונה מהפרופיל שנבחר`}. שימו לב לעובי ולרדיוסים.`));
+      row.append(el('p','pw-miss',o.match?`יש לחזור לשלב החומר ולבחור עובי ${fmt(o.match.s.tt||tt)} מ״מ (${o.match.f.name} ⁦${o.match.s.label}⁩ קיים בקטלוג).`:'העובי מהקובץ לא נמצא בקטלוג. אפשר לחזור לשלב החומר ולבחור עובי אחר, או להמשיך ונבדוק איתך.'));
+      const b=el('button','pw-btn','חזרה לשלב החומר לשינוי העובי');b.type='button';b.addEventListener('click',()=>{go(3);setTimeout(()=>{const e=$('wallSel');if(e&&!e.closest('[hidden]')){e.focus();e.scrollIntoView({block:'center'});}},300);});row.append(b);
+      if(!o.match){const k=el('button','pw-btn alt','להמשיך בכל זאת – נבדוק איתך אם קיים');k.type='button';
+        k.addEventListener('click',()=>{const v=fileSize(o.ps);S.checkNotes.push(`${o.ids.join(', ')}: עובי כ־${fmt(tt)} מ״מ – מהקובץ, לבדוק זמינות`);
+          if(v&&list.length===1){S.prof.cv=v;S.prof.cfam=p.f.id;S.prof.size='custom';}else S.ack.add(o.key);stockChanged();renderProfWarn();if(stage===4)go(4);});row.append(k);}
+      w.append(row);continue;}
     if(Math.abs(o.ps.a-sd[0])>1||Math.abs(o.ps.b-sd[1])>1)diffs.push(`מידה חיצונית ⁦${fmt(o.ps.a)}×${fmt(o.ps.b)}⁩ במקום ⁦${fmt(sd[0])}×${fmt(sd[1])}⁩`);
     else{const t=estWall(o.ps,p.f.id);diffs.push(p.f.split&&t>0?`עובי דופן כ־${fmt(Math.round(t*10)/10)} מ״מ במקום ${fmt(p.s.tt)} מ״מ`:`שטח החתך שונה (${fmt(Math.round(o.ps.area))} במקום ${fmt(Math.round(p.sec.area))} מ״מ²)`);}
     const row=el('div','pw-row');row.append(el('p',null,`${o.ids.join(', ')}: ${diffs.join(' · ')}.`));
@@ -841,6 +854,28 @@ function renderProfWarn(){const w=$('profWarn');if(!w)return;w.innerHTML='';cons
         if(v&&list.length===1){S.prof.cv=v;S.prof.cfam=p.f.id;S.prof.size='custom';}else S.ack.add(o.key);
         stockChanged();renderProfWarn();if(stage===4)go(4);});row.append(k);}
     w.append(row);}}
+/* ---------- fitting a STEP part to the catalog profile ----------
+   The part is turned into the bar frame, the catalog section (its standard radii) is extruded along its length, and the
+   two are intersected: the result keeps the file's cuts, holes and mitres on the exact catalog section. It is turned back
+   to the file's position for the assembly view. Only offered when the outside sizes and the wall already agree. */
+async function fitParts(ids,btn){const R=await loadOCC(),p=profNow(),sec=p.sec,key=profKey();
+  if(btn){btn.disabled=true;btn.textContent='מתאים את הקובץ לפרופיל…';}
+  const loopSolid=(loop,L)=>{let d=R.draw([loop[0].y,-(loop[0].x-sec.w/2)]);for(let i=1;i<loop.length;i++)d=d.lineTo([loop[i].y,-(loop[i].x-sec.w/2)]);return d.close().sketchOnPlane('YZ').extrude(L);};
+  let changed=0;
+  try{for(const P of S.parts.filter(P=>ids.includes(P.id)&&P.kind==='solid')){
+    if(!P.solid.orig)P.solid.orig={inst:P.solid.inst,V:P.solid.V};const inst=[];let fb=null,V=0;
+    for(let i=0;i<P.solid.shapes.length;i++){const m=P.solid.orig.inst[i],F=barFrame(m,sec);let sh=P.solid.shapes[i].clone();
+      for(const [a,d] of F.ops)sh=sh.rotate(d,[0,0,0],a==='x'?[1,0,0]:a==='y'?[0,1,0]:[0,0,1]);sh=sh.translate(F.tr);
+      const L=sh.boundingBox.bounds[1][0]+2;let cat=loopSolid(sec.outer,L).translate([-1,0,0]);for(const h of sec.holes)cat=cat.cut(loopSolid(h,L).translate([-1,0,0]));
+      let fit=cat.intersect(sh);if(!fb)fb=rawGeo(fit.mesh({tolerance:.05,angularTolerance:.25}));V=R.measureVolume(fit);
+      let back=fit.translate(F.tr.map(x=>-x));for(const [a,d] of [...F.ops].reverse())back=back.rotate(-d,[0,0,0],a==='x'?[1,0,0]:a==='y'?[0,1,0]:[0,0,1]);
+      inst.push(back.mesh({tolerance:.05,angularTolerance:.25}));}
+    P.solid.inst=inst;P.solid.V=V;P.fitBar=fb;P.fit=key;delete P._bg;delete P._be;changed++;
+    S.checkNotes=S.checkNotes.filter(n=>!n.startsWith(P.id+':'));S.checkNotes.push(`${P.id}: הקובץ הותאם לפרופיל מהקטלוג ${p.f.name} ${p.s.label} (רדיוסים לפי התקן)`);}}
+  catch(e){console.warn('fit failed',e);if(btn){btn.disabled=false;btn.textContent='ההתאמה נכשלה – לנסות שוב';}return;}
+  if(changed){sceneDirty=true;computeNest();rebuildStock(false);update();renderPartsTable();renderProfWarn();if(stage===4)go(4);}}
+// a fitted part goes back to the file's own shape when the profile changes
+function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!==k&&P.solid.orig){P.solid.inst=P.solid.orig.inst;P.solid.V=P.solid.orig.V;delete P.fit;delete P.fitBar;delete P._bg;delete P._be;sceneDirty=true;}}
 function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 function renderFiles(){
@@ -992,7 +1027,7 @@ function famIcon(f){const s=f.sizes.find(x=>x.id===f.def)||f.sizes[0],sec=sectio
   const path=q=>'M'+q.map(p=>`${(ox+p.x*k).toFixed(1)} ${(40-oy-p.y*k).toFixed(1)}`).join('L')+'Z';
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="${path(sec.outer)}${sec.holes.map(path).join('')}"/></svg>`;}
 // a size typed by the customer: built from the family's dimension list
-const CUSTOM_OK=['shs','rhs','chs','angle','flat','round'];
+const CUSTOM_OK=['shs','rhs','chs','angle','flat'];
 function customSize(f,v){const X=(...a)=>a.map(fmt).join('×');let d,label,o,tt=v.t;
   if(f.id==='shs'){d={B:v.B,H:v.B,t:v.t};label=X(v.B,v.B,v.t);o=X(v.B,v.B);}
   else if(f.id==='rhs'){d={B:v.B,H:v.H,t:v.t};label=X(v.B,v.H,v.t);o=X(v.B,v.H);}
@@ -1103,11 +1138,37 @@ const softEdge=new THREE.LineBasicMaterial({color:0x0A1430,transparent:true,opac
 const goldEdge=new THREE.LineBasicMaterial({color:0x0B3A6E,transparent:true,opacity:.85});
 function sectionGeo(sec,L){const sh=new THREE.Shape(sec.outer.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)));sec.holes.forEach(h=>sh.holes.push(new THREE.Path(h.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)))));
   const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false,curveSegments:1});g.rotateY(Math.PI/2);g.computeVertexNormals();return g;}
+/* ---------- laying a STEP part on the bar the right way ----------
+   Bar frame: length along +X from 0, section height along Y from 0, width along Z centred (as sectionGeo draws it).
+   The part's longest side goes to X; then the 8 turns (4 about the length axis, with or without end-for-end) are scored
+   by box size against the catalog section and by where the surface centroid falls, so an angle or a channel lies on
+   the same face as the catalog profile. The same turns are applied to the OCC shape when the part is fitted. */
+const AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+function rawGeo(m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.vertices,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(m.normals,3));g.setIndex(m.triangles);return g;}
+function secPerimCentroid(sec){let L=0,cx=0,cy=0;for(const loop of [sec.outer,...sec.holes])for(let i=0;i<loop.length;i++){const a=loop[i],b=loop[(i+1)%loop.length],l=Math.hypot(b.x-a.x,b.y-a.y);L+=l;cx+=l*(a.x+b.x)/2;cy+=l*(a.y+b.y)/2;}
+  return {y:cy/L,z:-(cx/L-sec.w/2)};}
+function opsMatrix(ops){const M=new THREE.Matrix4();for(const [a,d] of ops)M.premultiply(new THREE.Matrix4().makeRotationAxis(AX[a],d*Math.PI/180));return M;}
+function barFrame(m,sec){const v=m.vertices,t=m.triangles,n=v.length/3;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],v[3*i+k]);mx[k]=Math.max(mx[k],v[3*i+k]);}
+  const ext=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]],L=Math.max(...ext),r0=ext[0]===L?[]:ext[1]===L?[['z',-90]]:[['y',90]];
+  const C=secPerimCentroid(sec),p=new THREE.Vector3(),q=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];let best=null;
+  for(const flip of [0,1])for(let k=0;k<4;k++){const ops=[...r0,...(flip?[['y',180]]:[]),...(k?[['x',90*k]]:[])],M=opsMatrix(ops);
+    const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++){p.set(v[3*i],v[3*i+1],v[3*i+2]).applyMatrix4(M);lo[0]=Math.min(lo[0],p.x);lo[1]=Math.min(lo[1],p.y);lo[2]=Math.min(lo[2],p.z);hi[0]=Math.max(hi[0],p.x);hi[1]=Math.max(hi[1],p.y);hi[2]=Math.max(hi[2],p.z);}
+    let A=0,cy=0,cz=0;for(let i=0;i<t.length;i+=3){for(let j=0;j<3;j++){const a=t[i+j];q[j].set(v[3*a],v[3*a+1],v[3*a+2]).applyMatrix4(M);}
+      const ar=new THREE.Vector3().subVectors(q[1],q[0]).cross(new THREE.Vector3().subVectors(q[2],q[0])).length()/2;A+=ar;cy+=ar*(q[0].y+q[1].y+q[2].y)/3;cz+=ar*(q[0].z+q[1].z+q[2].z)/3;}
+    const ey=hi[1]-lo[1],ez=hi[2]-lo[2],mid=(lo[2]+hi[2])/2,sc=(Math.abs(ey-sec.h)+Math.abs(ez-sec.w))*10+Math.hypot(cy/A-lo[1]-C.y,cz/A-mid-C.z)+(flip?.01:0)+k*.001;
+    if(!best||sc<best.sc)best={sc,ops,tr:[-lo[0],-lo[1],-mid],M};}
+  best.M.premultiply(new THREE.Matrix4().makeTranslation(...best.tr));return best;}
 // a profile part from STEP, turned so its length runs along X, sitting in the bar's section (y 0..h, z centred)
-function barPartGeo(P,h){if(P._bg)return P._bg;const g=meshGeo(P.solid.inst[0]);g.computeBoundingBox();let s=g.boundingBox.getSize(new THREE.Vector3());
-  if(s.z>=s.x&&s.z>=s.y)g.rotateY(Math.PI/2);else if(s.y>=s.x&&s.y>=s.z)g.rotateZ(-Math.PI/2);
-  g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,h/2-(b.min.y+b.max.y)/2,-(b.min.z+b.max.z)/2);g.computeBoundingBox();g.computeVertexNormals();P._bg=g;return g;}
-function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geometry&&!x.geometry.userData.keep)x.geometry.dispose();if(x.material)for(const q of [].concat(x.material))if(q!==edgeMat&&q!==goldEdge&&q!==softEdge&&q!==shadowMat&&q!==dimMat){if(q.map&&q.map!==q.roughnessMap)q.map.dispose();else if(q.map)q.map.dispose();q.dispose();}});G.remove(o);}
+function barPartGeo(P){if(P._bg)return P._bg;const sec=profNow().sec;let g;
+  if(P.fitBar)g=P.fitBar.clone();else{const F=barFrame(P.solid.inst[0],sec);g=rawGeo(P.solid.inst[0]);g.applyMatrix4(F.M);}
+  g.computeVertexNormals();g.computeBoundingBox();P._bg=g;return g;}
+// cut lines and openings of a part lying on the bar: its edges, without the long edges that run along the bar
+function cutEdges(g){const e=new THREE.EdgesGeometry(g,30),a=e.attributes.position.array,keep=[];
+  for(let i=0;i<a.length;i+=6){const dx=Math.abs(a[i+3]-a[i]),dy=Math.abs(a[i+4]-a[i+1]),dz=Math.abs(a[i+5]-a[i+2]);if(dx>15&&dy<.6&&dz<.6)continue;keep.push(a[i],a[i+1],a[i+2],a[i+3],a[i+4],a[i+5]);}
+  e.dispose();const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(keep,3));return o;}
+const cutLine=new THREE.LineBasicMaterial({color:0xFFB547});
+function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geometry&&!x.geometry.userData.keep)x.geometry.dispose();if(x.material)for(const q of [].concat(x.material))if(q!==edgeMat&&q!==goldEdge&&q!==softEdge&&q!==cutLine&&q!==shadowMat&&q!==dimMat){if(q.map&&q.map!==q.roughnessMap)q.map.dispose();else if(q.map)q.map.dispose();q.dispose();}});G.remove(o);}
   labels=labels.filter(l=>{if(l.g===G){l.el.remove();return false;}return true;});}
 function addLabel(G,txt,pos){const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:G});}
 function rebuildStock(fit){
@@ -1129,7 +1190,10 @@ function rebuildStock(fit){
     bars.forEach((b,i)=>{const z=i*step;
       if(!b){const m=new THREE.Mesh(sectionGeo(sec,L),barMats(1));m.castShadow=true;m.position.z=z;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),softEdge));stockRoot.add(m);return;}
       const cm=cutMat();
-      for(const c of b.cuts){const g=barPartGeo(c.P,sec.h);g.userData.keep=true;if(!c.P._be){c.P._be=new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}const n=new THREE.Group(),m=new THREE.Mesh(g,cm);m.castShadow=true;n.add(m,new THREE.LineSegments(c.P._be,goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
+      const bm=barMats(1)[1];
+      for(const c of b.cuts){const g=barPartGeo(c.P);g.userData.keep=true;const on=partMatches(c.P);
+        if(!c.P._be){c.P._be=on?cutEdges(g):new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}
+        const n=new THREE.Group(),m=new THREE.Mesh(g,on?bm:cm);m.castShadow=true;n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
       if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
       if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),barMats(.38));m.position.set(0,0,z);stockRoot.add(m);}
       const tag=el('div','dim-label',`${i+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
@@ -1172,7 +1236,7 @@ function renderCatalog(){
     fillSel('outSel',[...outs.map(o=>[o,o,!cus&&o===p.s.o]),...(canC?[['__custom','מידה אחרת',cus]]:[])]);
     renderCustom(p,cus);
     $('wallBox').hidden=!p.f.split||!!cus;$('wallLbl').textContent=(p.f.id==='flat'||p.f.id==='angle'?'עובי':'עובי דופן')+' (מ״מ)';
-    fillSel('wallSel',p.f.split?p.f.sizes.filter(x=>x.o===p.s.o).map(x=>[x.id,fmt(x.tt),x.id===p.s.id]):[]);
+    fillSel('wallSel',p.f.split?[...p.f.sizes.filter(x=>x.o===p.s.o).map(x=>[x.id,fmt(x.tt),x.id===p.s.id]),...(CUSTOM_OK.includes(p.f.id)?[['__custom','אחר',false]]:[])]:[]);
     $('famStd').textContent=`${p.f.std} · מוט 6 מטר`;}
   else{const std=SHEETS.some(([w,h])=>S.sheet.w===w&&S.sheet.h===h)&&!S.sheet.cs,stdT=THICK.includes(S.sheet.t)&&!S.sheet.ct;
     fillSel('sizeSel',[...SHEETS.map(([w,h])=>[`${w}x${h}`,`${w}×${h}`,std&&S.sheet.w===w&&S.sheet.h===h]),['__custom','מידה אחרת',!std]]);
@@ -1181,7 +1245,7 @@ function renderCatalog(){
   if(!mats.includes(S.mat))S.mat=mats[0];
   renderMats(mats);
   renderStockCard();}
-function stockChanged(){setTimeout(renderProfWarn);syncStock();for(const P of S.parts){delete P._bg;delete P._be;}renderCatalog();computeNest();rebuildStock(true);sceneDirty=true;update();stinfo();}
+function stockChanged(){unfitStale();setTimeout(renderProfWarn);syncStock();for(const P of S.parts){delete P._bg;delete P._be;}renderCatalog();computeNest();rebuildStock(true);sceneDirty=true;update();stinfo();}
 $('sizeSel').addEventListener('change',e=>{if(e.target.value==='__custom'){S.sheet.cs=true;stockChanged();$('csW').focus();return;}
   const [w,h]=e.target.value.split('x').map(Number);S.sheet.cs=false;S.sheet.w=w;S.sheet.h=h;stockChanged();});
 $('thickSel').addEventListener('change',e=>{if(e.target.value==='__custom'){S.sheet.ct=true;stockChanged();$('csT').focus();return;}S.sheet.ct=false;S.sheet.t=+e.target.value;stockChanged();});
@@ -1193,7 +1257,8 @@ $('outSel').addEventListener('change',e=>{const p=profNow();
   if(e.target.value==='__custom'){const s=p.s,dd=s.d,v={};for(const [k] of p.f.dims)v[k]=k==='B'?dd.B:k==='H'?dd.H:dd[k];S.prof.cv=S.prof.cfam===p.f.id&&S.prof.cv||v;S.prof.cfam=p.f.id;S.prof.size='custom';$('customBox').innerHTML='';stockChanged();return;}
   const c=p.f.sizes.filter(x=>x.o===e.target.value);
   const keep=c.reduce((a,x)=>Math.abs(x.tt-(p.s.tt||0))<Math.abs(a.tt-(p.s.tt||0))?x:a,c[0]);S.prof.size=keep.id;stockChanged();});
-$('wallSel').addEventListener('change',e=>{S.prof.size=e.target.value;stockChanged();});
+$('wallSel').addEventListener('change',e=>{if(e.target.value==='__custom'){$('outSel').value='__custom';$('outSel').dispatchEvent(new Event('change'));setTimeout(()=>{const i=$('cd_t');if(i){i.focus();i.select();}},50);return;}
+  S.prof.size=e.target.value;stockChanged();});
 $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;
   if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;}
   S.job=b.dataset.job;[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
