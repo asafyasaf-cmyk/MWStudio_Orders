@@ -359,6 +359,12 @@ select.dd option{background:#0C3060;color:#fff}
       <div class="grp">מחיר</div>
       <div id="priceBody"></div>
       <div class="kv"><span>חומר גלם</span><b id="stockCell"></b></div>
+      <div id="remBox" hidden>
+        <div class="kv"><span>שארית חומר גלם <small id="remKg"></small></span><b id="remCost"></b></div>
+        <div class="pills" id="remSeg" role="group" aria-label="שארית"><button type="button" data-rem="take" aria-pressed="true">השארית אליי</button><button type="button" data-rem="credit" aria-pressed="false">זיכוי על השארית</button></div>
+        <p class="hint" id="remHint" style="margin:6px 0"></p>
+        <div class="kv" id="remCreditRow" hidden><span>זיכוי על השארית</span><b id="remCredit" style="color:#7CF29C"></b></div>
+      </div>
       <div class="kv"><span>מחיר למוצר</span><b id="unitCell">₪0</b></div>
       <div class="kv tot"><span id="totLabel">סה״כ לפני מע״מ</span><b id="totCell">₪0</b></div>
       <div class="msg" id="priceNote"></div>
@@ -406,7 +412,7 @@ select.dd option{background:#0C3060;color:#fff}
 const SHOP_WHATSAPP='972536568342';           // WhatsApp of the shop, without + or leading 0
 const ORDERS_ENDPOINT='';                      // Google Apps Script web app that emails the order (google-script/README.md). Empty = WhatsApp only
 // Price per piece = cut_mm × cutPerMm + pierces × perPierce + kg × perKg + painted m² × paintPerM2, rounded up
-const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},paintPerM2:70};
+const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},paintPerM2:70,remnantCredit:.7}; // remnantCredit: share of the leftover's price credited when the leftover stays at the shop
 const DENSITY={steel:0.00000785,galv:0.00000785,ss:0.00000793,ss316:0.000008,al:0.0000027}; // kg/mm³
 const MAT_NAME={steel:'ברזל שחור',galv:'מגולוון',ss:'נירוסטה 304',ss316:'נירוסטה 316L',al:'אלומיניום'};
 // professional grade and standard of each material, per job (sheet / profile)
@@ -845,7 +851,10 @@ function piecePrice(P){const m=measure(P),r=ralInfo();if(!m)return null;
   return {...c,unit:Math.ceil(c.cut+c.pier+c.mat+c.paint),m};}
 function totals(){let unit=0,kg=0,priced=0,quote=0;
   for(const P of S.parts){const pp=piecePrice(P);if(!pp){quote++;continue;}priced++;unit+=pp.unit*P.qty;kg+=pp.m.kg*P.qty;}
-  return {unit,total:unit*S.qty,kg,priced,quote};}
+  // leftover raw material = stock from the nesting minus the parts. It is charged; when the customer leaves it at the shop it is credited.
+  const N=S.nest,stockKg=N&&N.count?N.count*stockUnitKg():0,remKg=Math.max(0,stockKg-kg*S.qty),remCost=Math.ceil(remKg*PRICE.perKg[S.mat]);
+  const credit=S.remCredit?Math.round(remCost*PRICE.remnantCredit):0;
+  return {unit,total:unit*S.qty+remCost-credit,parts:unit*S.qty,kg,priced,quote,stockKg,remKg,remCost,credit};}
 
 /* ---------- 3D scene (MW STUDIO assembly-browser look) ---------- */
 const viewer=$('viewer'),labelsEl=$('labels');
@@ -1394,7 +1403,8 @@ $('finish').addEventListener('change',e=>{S.finish=e.target.value;applyLook();})
 $('back1').addEventListener('click',()=>go(1));$('back2').addEventListener('click',()=>go(2));
 $('toFiles').addEventListener('click',()=>go(4));$('back3m').addEventListener('click',()=>go(3));
 $('toRender').addEventListener('click',()=>go(5));$('back4r').addEventListener('click',()=>go(4));
-$('to5').addEventListener('click',()=>go(6));$('back5').addEventListener('click',()=>go(5));
+$('to5').addEventListener('click',()=>go(6));
+$('remSeg').addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(!b)return;S.remCredit=b.dataset.rem==='credit';update();});$('back5').addEventListener('click',()=>go(5));
 
 /* ---------- step 5: price ---------- */
 function update(){
@@ -1405,6 +1415,10 @@ function update(){
   $('priceBody').innerHTML='';$('stockCell').textContent=nestSummary()||stockLabel();
   for(const P of S.parts){const pp=piecePrice(P);if(!pp)continue;const kv=el('div','kv'),sp=el('span',null,`${P.id} · ${P.name}`);
     sp.append(el('small',null,`${S.job==='prof'?`L ${fmt(pp.m.len)}`:`${fmt(P.t)} מ"מ`} · ⁦${P.qty} × ${money(pp.unit)}⁩${pp.m.est?' · משוער':''}`));kv.append(sp,el('b',null,money(pp.unit*P.qty)));$('priceBody').append(kv);}
+  $('remBox').hidden=!(t.remKg>0.05);if(t.remKg>0.05){$('remKg').textContent=`${t.remKg.toFixed(1)} ק״ג`;$('remCost').textContent=money(t.remCost);
+    $('remCreditRow').hidden=!S.remCredit;$('remCredit').textContent='−'+money(t.credit);
+    [...$('remSeg').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.rem==='credit')===!!S.remCredit));
+    $('remHint').textContent=S.remCredit?`השארית נשארת אצלנו, ומקבלים זיכוי של ${Math.round(PRICE.remnantCredit*100)}% ממחירה.`:'השארית נמסרת לכם יחד עם החלקים.';}
   $('unitCell').textContent=money(t.unit);$('totCell').textContent=money(t.total);$('totLabel').textContent=`סה״כ ${S.qty} מוצרים לפני מע״מ`;
   const est=S.parts.some(P=>{const m=measure(P);return m&&m.est;});
   $('priceNote').textContent=(est?'חלק מהמחירים חושבו לפי מודל או קריאת שרטוט ויאושרו לפני ייצור. ':'')+(t.quote?`לא כולל ${t.quote} פריטים לבדיקה.`:'');
@@ -1599,7 +1613,7 @@ function orderText(){
     `מוצר: ${$('cProduct').value.trim()}`,$('cProject').value.trim()?`פרויקט: ${$('cProject').value.trim()}`:'',
     `קבצים: ${S.files.map(F=>F.name).join(', ')}`,'',`חלקים (למוצר):`,...lines,'',
     `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${MAT_NAME[S.mat]} ${matGrade(S.mat,S.job)[0]} (${matGrade(S.mat,S.job)[1]}) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
-    t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
+    t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced&&t.remKg>0.05?`שארית חומר גלם: ${t.remKg.toFixed(1)} ק״ג · ${money(t.remCost)} · ${S.remCredit?`השארית נשארת במפעל – זיכוי ${money(t.credit)}`:'השארית נמסרת ללקוח'}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
     $('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
 $('orderForm').addEventListener('submit',async e=>{
