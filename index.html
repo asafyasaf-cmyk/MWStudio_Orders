@@ -1,5 +1,8 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>הזמנת חיתוך וכיפוף</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#164A8A">
+<meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: workshop engineering – exact, calm
@@ -210,6 +213,9 @@ select.dd option{background:#0C3060;color:#fff}
 .pw-btn{width:100%;padding:10px 12px;background:#FF9F43;color:#2A1500;border:0;font-weight:700;cursor:pointer;font-size:13.5px}
 .pw-btn+.pw-btn{margin-top:6px}.pw-btn.alt{background:transparent;color:#FFC58A;border:1.5px solid #FF9F43}
 .pw-miss{font-weight:700;color:#FF9F43}
+/* phones in dark mode (Samsung Internet, Chrome auto-dark) must not recolour the blueprint: the page says it is already dark */
+html{background:#164A8A}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark}html{background:#164A8A}}
 .famgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .famgrid button{display:grid;justify-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line2);background:var(--wash);color:var(--ink2);font-size:11.5px;cursor:pointer}
 .famgrid svg{width:34px;height:34px;fill:var(--gold);opacity:.9}
