@@ -191,6 +191,18 @@ body{font-family:Assistant,Heebo,"Segoe UI",Arial,sans-serif}
 .sheetbg{position:fixed;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
 body.minimal .sheetbg{opacity:.2}
 body.minimal .panel{position:relative;z-index:1}
+/* material tabs, profile family icons, outer size + wall thickness */
+.mtabs{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line2)}
+.mtabs button{display:grid;gap:2px;justify-items:center;padding:8px 3px;border:0;border-inline-start:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer;min-height:54px;align-content:center}
+.mstd{margin:6px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--gold)}
+.mtabs button:first-child{border-inline-start:0}
+.mtabs b{font:700 11px/1.15 var(--mono);direction:ltr;color:var(--ink);text-align:center;word-break:break-word}.mtabs span{font-size:12px}.mtabs small{font:10px/1.1 var(--mono);direction:ltr;opacity:.75}
+.mtabs button[aria-pressed="true"]{background:var(--gold);color:#06294F}.mtabs button[aria-pressed="true"] b{color:#06294F}
+.famgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.famgrid button{display:grid;justify-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line2);background:var(--wash);color:var(--ink2);font-size:11.5px;cursor:pointer}
+.famgrid svg{width:34px;height:34px;fill:var(--gold);opacity:.9}
+.famgrid button[aria-pressed="true"]{background:var(--gold);color:#06294F;font-weight:700}.famgrid button[aria-pressed="true"] svg{fill:#06294F}
+.pills.dims button{font-family:var(--mono);direction:ltr}
 /* step 2: abstract job icons and file-type tags shaped like a file */
 #jobSeg button{grid-template-columns:64px 1fr auto;grid-template-rows:auto auto;column-gap:18px;row-gap:4px;padding:18px 20px;min-height:104px;align-items:center}
 #jobSeg .ic{grid-row:1/3;width:64px;height:64px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:miter}
@@ -275,9 +287,8 @@ body.minimal .panel{position:relative;z-index:1}
   <!-- 3: material from the catalog -->
   <section id="s3" hidden>
     <div class="grp">חומר</div>
-    <div class="pills" id="matSeg" role="group" aria-label="חומר">
-      <button type="button" data-mat="steel" aria-pressed="true">ברזל שחור</button><button type="button" data-mat="galv" aria-pressed="false">מגולוון</button><button type="button" data-mat="ss" aria-pressed="false">נירוסטה</button><button type="button" data-mat="al" aria-pressed="false">אלומיניום</button>
-    </div>
+    <div class="mtabs" id="matSeg" role="tablist" aria-label="חומר"></div>
+    <p class="hint mstd" id="matStd"></p>
     <div id="sheetCat">
       <div class="grp">מידת פח</div>
       <div class="pills" id="sizeSeg" role="group" aria-label="מידת פח"></div>
@@ -286,9 +297,11 @@ body.minimal .panel{position:relative;z-index:1}
     </div>
     <div id="profCat" hidden>
       <div class="grp">סוג פרופיל</div>
-      <div class="pills" id="famSeg" role="group" aria-label="סוג פרופיל"></div>
-      <div class="grp">מידה</div>
-      <div class="fld"><select id="sizeSel" aria-label="מידת פרופיל"></select></div>
+      <div class="famgrid" id="famSeg" role="group" aria-label="סוג פרופיל"></div>
+      <div class="grp">מידה חיצונית</div>
+      <div class="pills dims" id="outSeg" role="group" aria-label="מידה חיצונית"></div>
+      <div id="wallBox"><div class="grp" id="wallLbl">עובי דופן</div>
+      <div class="pills thick" id="wallSeg" role="group" aria-label="עובי"></div></div>
       <p class="hint" id="famStd" style="margin-top:6px"></p>
     </div>
     <div class="card" id="stockCard" style="margin-top:12px"></div>
@@ -385,12 +398,17 @@ body.minimal .panel{position:relative;z-index:1}
 const SHOP_WHATSAPP='972536568342';           // WhatsApp of the shop, without + or leading 0
 const ORDERS_ENDPOINT='';                      // Google Apps Script web app that emails the order (google-script/README.md). Empty = WhatsApp only
 // Price per piece = cut_mm × cutPerMm + pierces × perPierce + kg × perKg + painted m² × paintPerM2, rounded up
-const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,al:32},paintPerM2:70};
-const DENSITY={steel:0.00000785,galv:0.00000785,ss:0.00000793,al:0.0000027}; // kg/mm³
-const MAT_NAME={steel:'ברזל שחור',galv:'מגולוון',ss:'נירוסטה',al:'אלומיניום'};
-const MAT_EN={steel:'Black steel',galv:'Galvanized steel',ss:'Stainless steel',al:'Aluminium'};
+const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},paintPerM2:70};
+const DENSITY={steel:0.00000785,galv:0.00000785,ss:0.00000793,ss316:0.000008,al:0.0000027}; // kg/mm³
+const MAT_NAME={steel:'ברזל שחור',galv:'מגולוון',ss:'נירוסטה 304',ss316:'נירוסטה 316L',al:'אלומיניום'};
+// professional grade and standard of each material, per job (sheet / profile)
+const MAT_GRADE={steel:{sheet:['S235JR','EN 10025-2'],prof:['S235JRH','EN 10219']},galv:{sheet:['DX51D Z275','EN 10346'],prof:['S235 + HDG','EN ISO 1461']},
+  ss:{sheet:['AISI 304','1.4301 · EN 10088'],prof:['AISI 304','1.4301 · EN 10088']},ss316:{sheet:['AISI 316L','1.4404 · EN 10088'],prof:['AISI 316L','1.4404 · EN 10088']},
+  al:{sheet:['5754 H111','EN 485'],prof:['6060 T66','EN 755']}};
+const matGrade=(m,j)=>(MAT_GRADE[m]||MAT_GRADE.steel)[j==='prof'?'prof':'sheet'];
+const MAT_EN={steel:'Black steel',galv:'Galvanized steel',ss:'Stainless steel 304',ss316:'Stainless steel 316L',al:'Aluminium'};
 const THICK=[0.8,1,1.5,2,3,4,5,6,8,10,12,15,20];
-const RAW={steel:{c:'#6C737A',m:.85,r:.48},galv:{c:'#B4BBC0',m:.85,r:.38},ss:{c:'#D3D7DC',m:.92,r:.26},al:{c:'#DADDE1',m:.8,r:.34}};
+const RAW={steel:{c:'#5B6168',m:.8,r:.55,tex:'mill'},galv:{c:'#B9C0C5',m:.85,r:.4,tex:'spangle'},ss:{c:'#D0D4D9',m:.95,r:.28,tex:'brush'},ss316:{c:'#CDD2D8',m:.95,r:.26,tex:'brush'},al:{c:'#D9DCE0',m:.85,r:.36,tex:'brush'}};
 
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):n.toFixed(1);
@@ -516,7 +534,7 @@ function analyse(text){
 
 /* ---------- profile catalog (built-in tables of European standard sections) ---------- */
 function builtinCatalog(){
-  const ALL=['steel','galv','ss','al'],STR=['steel','galv'];
+  const ALL=['steel','galv','ss','ss316','al'],STR=['steel','galv'];
   const n=x=>String(x),X=(...a)=>a.join('x'),XL=(...a)=>a.join('×');
   const beam=rows=>rows.map(([id,h,b,tw,tf,r,kgm])=>({id:n(id),label:n(id),d:{h,b,tw,tf,r},kgm}));
   return [
@@ -900,10 +918,19 @@ function applyLook(){
 const SHEETS=[[1000,2000],[1250,2500],[1500,3000]];      // standard sheet sizes, mm
 const NEST={gap:6,margin:10,kerf:3,trim:10,bar:6000};    // part spacing and sheet edge (mm); saw/laser kerf and end trim for bars
 let CATALOG=builtinCatalog();
+// each size gets its outer dimension (o) and wall thickness (tt); I/H/U beams and round bars have no separate thickness
+function splitSizes(){for(const f of CATALOG){const beam=['ipe','hea','heb','upn'].includes(f.id);f.split=!beam&&f.id!=='round';
+  for(const s of f.sizes){if(!f.split){s.o=f.id==='round'?s.label:`${f.name} ${s.label}`;s.tt=null;continue;}
+    const parts=s.label.split('×');s.tt=+parts.pop();s.o=(f.id==='chs'?'Ø':'')+parts.join('×');}}}
+splitSizes();
+// small icon of a profile family, drawn from its real cross-section
+function famIcon(f){const s=f.sizes.find(x=>x.id===f.def)||f.sizes[0],sec=section(f.id,s.d),k=34/Math.max(sec.w,sec.h),ox=(40-sec.w*k)/2,oy=(40-sec.h*k)/2;
+  const path=q=>'M'+q.map(p=>`${(ox+p.x*k).toFixed(1)} ${(40-oy-p.y*k).toFixed(1)}`).join('L')+'Z';
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="${path(sec.outer)}${sec.holes.map(path).join('')}"/></svg>`;}
 function profNow(){const f=CATALOG.find(x=>x.id===S.prof.fam)||CATALOG[0],s=f.sizes.find(x=>x.id===S.prof.size)||f.sizes.find(x=>x.id===f.def)||f.sizes[0];
   S.prof.fam=f.id;S.prof.size=s.id;const sec=section(f.id,s.d),t=s.d.t||s.d.tw||s.d.d||s.d.D||3;
   const kgm=s.kgm?s.kgm*DENSITY[S.mat]/DENSITY.steel:sec.area*1000*DENSITY[S.mat];
-  const sl=`⁦${s.label}⁩`;return {f,s,sec,t,kgm,sl,label:`${f.name} ${sl}`};}
+  const sl=`⁦${s.label}⁩`;return {f,s,sec,t,kgm,sl,label:`${f.name} ${sl}`,grade:matGrade(S.mat,'prof')};}
 const JOB_NAME={sheet:'חיתוך פחים',prof:'חיתוך פרופילים וצינורות'};
 function stockLabel(){if(S.job==='prof'){const p=profNow();return `${p.label} · מוט 6 מ׳`;}const {w,h,t}=S.sheet;return `פח ⁦${w}×${h}⁩ · ${fmt(t)} מ״מ`;}
 function stockUnitKg(){if(S.job==='prof')return profNow().kgm*NEST.bar/1000;const {w,h,t}=S.sheet;return w*h*t*DENSITY[S.mat];}
@@ -976,8 +1003,27 @@ function addGround(parent,b){const s=b.getSize(new THREE.Vector3()),c=b.getCente
   const g=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),gm);g.rotation.x=-Math.PI/2;g.position.set(c.x,b.min.y-.05,c.z);
   const sp=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),shadowMat);sp.rotation.x=-Math.PI/2;sp.position.set(c.x,b.min.y-.02,c.z);sp.receiveShadow=true;parent.add(g,sp);
   sun.position.set(c.x-.45*M*2,.9*M*2,c.z+.55*M*2);sun.target.position.copy(c);const sc=sun.shadow.camera;sc.left=sc.bottom=-M;sc.right=sc.top=M;sc.near=M*.1;sc.far=M*6;sc.updateProjectionMatrix();}
-function rawMat(op){const q=RAW[S.mat],m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),metalness:q.m,roughness:q.r+.08,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
+// procedural metal surfaces: mill scale (black steel), spangle (galvanized), brushed (stainless, aluminium)
+const METAL_TEX={};
+function metalTex(kind){if(METAL_TEX[kind])return METAL_TEX[kind];const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  let seed=kind.length*977;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  g.fillStyle='#d8d8d8';g.fillRect(0,0,N,N);
+  if(kind==='brush'){for(let i=0;i<2600;i++){const x=rnd()*N,v=150+rnd()*105|0;g.strokeStyle=`rgba(${v},${v},${v},${.25+rnd()*.35})`;g.lineWidth=.5+rnd()*1.2;g.beginPath();g.moveTo(x,0);g.lineTo(x+(rnd()-.5)*2,N);g.stroke();}}
+  else if(kind==='mill'){for(let i=0;i<900;i++){const x=rnd()*N,y=rnd()*N,r=6+rnd()*46,v=120+rnd()*120|0;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${v},${v},${v+6},.45)`);gr.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+    for(let i=0;i<500;i++){const x=rnd()*N,v=170+rnd()*60|0;g.strokeStyle=`rgba(${v},${v},${v},.18)`;g.beginPath();g.moveTo(x,0);g.lineTo(x,N);g.stroke();}}
+  else{for(let i=0;i<260;i++){const x=rnd()*N,y=rnd()*N,r=14+rnd()*40,v=150+rnd()*100|0;g.fillStyle=`rgba(${v},${v},${v},.55)`;g.beginPath();const k=5+rnd()*4|0;
+      for(let j=0;j<k;j++){const a=j/k*Math.PI*2+rnd()*.6,q=r*(.6+rnd()*.4);g[j?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;METAL_TEX[kind]=t;return t;}
+// rep: texture repeat; sides of extruded bars carry UVs in mm, boxes 0..1 per face
+function rawMat(op,rep){const q=RAW[S.mat],tex=metalTex(q.tex||'brush').clone();tex.needsUpdate=true;tex.repeat.set(...(rep||[1/160,1/1800]));
+  const m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),map:tex,roughnessMap:tex,metalness:q.m,roughness:q.r+.08,envMapIntensity:1.15,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
+// freshly cut end face: bright and fine
+function capMat(op){const q=RAW[S.mat],m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).offsetHSL(0,0,.12).convertSRGBToLinear(),metalness:.95,roughness:.22,envMapIntensity:1.3,side:THREE.DoubleSide});
+  if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
+const barMats=op=>[capMat(op),rawMat(op)];
 function cutMat(){return new THREE.MeshStandardMaterial({color:new THREE.Color('#A8E6FF').convertSRGBToLinear(),metalness:.55,roughness:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});}
+const softEdge=new THREE.LineBasicMaterial({color:0x0A1430,transparent:true,opacity:.18});
 const goldEdge=new THREE.LineBasicMaterial({color:0x0B3A6E,transparent:true,opacity:.85});
 function sectionGeo(sec,L){const sh=new THREE.Shape(sec.outer.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)));sec.holes.forEach(h=>sh.holes.push(new THREE.Path(h.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)))));
   const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false,curveSegments:1});g.rotateY(Math.PI/2);g.computeVertexNormals();return g;}
@@ -985,7 +1031,7 @@ function sectionGeo(sec,L){const sh=new THREE.Shape(sec.outer.map(q=>new THREE.V
 function barPartGeo(P,h){if(P._bg)return P._bg;const g=meshGeo(P.solid.inst[0]);g.computeBoundingBox();let s=g.boundingBox.getSize(new THREE.Vector3());
   if(s.z>=s.x&&s.z>=s.y)g.rotateY(Math.PI/2);else if(s.y>=s.x&&s.y>=s.z)g.rotateZ(-Math.PI/2);
   g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,h/2-(b.min.y+b.max.y)/2,-(b.min.z+b.max.z)/2);g.computeBoundingBox();g.computeVertexNormals();P._bg=g;return g;}
-function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geometry&&!x.geometry.userData.keep)x.geometry.dispose();if(x.material&&x.material!==edgeMat&&x.material!==goldEdge&&x.material!==shadowMat&&x.material!==dimMat)x.material.dispose();});G.remove(o);}
+function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geometry&&!x.geometry.userData.keep)x.geometry.dispose();if(x.material)for(const q of [].concat(x.material))if(q!==edgeMat&&q!==goldEdge&&q!==softEdge&&q!==shadowMat&&q!==dimMat){if(q.map&&q.map!==q.roughnessMap)q.map.dispose();else if(q.map)q.map.dispose();q.dispose();}});G.remove(o);}
   labels=labels.filter(l=>{if(l.g===G){l.el.remove();return false;}return true;});}
 function addLabel(G,txt,pos){const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:G});}
 function rebuildStock(fit){
@@ -993,7 +1039,7 @@ function rebuildStock(fit){
   const nested=stage===4&&S.nest&&S.nest.count&&!S.nest.approx;
   if(S.job==='sheet'){
     const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),t=S.sheet.t;
-    const sh=new THREE.Mesh(new THREE.BoxGeometry(W,t,H),rawMat(1));sh.position.set(W/2,t/2,-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(W,t,H),rawMat(1,[W/420,H/420]));sh.position.set(W/2,t/2,-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
     if(nested){const pg=S.nest.sheets[S.nestPage]||S.nest.sheets[0],geos=new Map(),cm=cutMat();
       for(const u of pg.used){let G=geos.get(u.P);if(!G){const g=flatGeo(u.P);G={g,e:new THREE.EdgesGeometry(g,25)};geos.set(u.P,G);}
         const n=new THREE.Group(),m=new THREE.Mesh(G.g,cm);m.castShadow=true;n.add(m,new THREE.LineSegments(G.e,goldEdge));
@@ -1005,15 +1051,18 @@ function rebuildStock(fit){
     const P0=profNow(),sec=P0.sec,L=NEST.bar,step=Math.max(sec.w,sec.h)*2.6+40;
     const bars=nested?S.nest.bars.slice(0,12):[null];
     bars.forEach((b,i)=>{const z=i*step;
-      if(!b){const m=new THREE.Mesh(sectionGeo(sec,L),rawMat(1));m.castShadow=true;m.position.z=z;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),edgeMat));stockRoot.add(m);return;}
+      if(!b){const m=new THREE.Mesh(sectionGeo(sec,L),barMats(1));m.castShadow=true;m.position.z=z;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),softEdge));stockRoot.add(m);return;}
       const cm=cutMat();
       for(const c of b.cuts){const g=barPartGeo(c.P,sec.h);g.userData.keep=true;if(!c.P._be){c.P._be=new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}const n=new THREE.Group(),m=new THREE.Mesh(g,cm);m.castShadow=true;n.add(m,new THREE.LineSegments(c.P._be,goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
-      if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),rawMat(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
-      if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),rawMat(.38));m.position.set(0,0,z);stockRoot.add(m);}
+      if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
+      if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),barMats(.38));m.position.set(0,0,z);stockRoot.add(m);}
       const tag=el('div','dim-label',`${i+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
     const zMax=(bars.length-1)*step;
     addLabel(stockRoot,'6000',new THREE.Vector3(L/2,0,zMax+sec.w/2+20));if(!nested)addLabel(stockRoot,P0.sl,new THREE.Vector3(0,sec.h+10,0));
     stockBox=new THREE.Box3(new THREE.Vector3(0,0,-sec.w/2),new THREE.Vector3(L,sec.h,zMax+sec.w/2));stockDir.set(.25,.55,.95);
+    if(!nested){const S0=Math.max(sec.w,sec.h),Lv=Math.min(L,S0*4.5+70);addGround(stockRoot,new THREE.Box3(new THREE.Vector3(0,0,-S0*3),new THREE.Vector3(Lv*2.2,sec.h,S0*3)));
+      stockBox=new THREE.Box3(new THREE.Vector3(0,0,-sec.w/2),new THREE.Vector3(Lv,sec.h,sec.w/2));stockDir.set(-.5,.38,.78);
+      if(fit||!stockRoot.userData.fitted){fitView(null,!fit);stockRoot.userData.fitted=true;}setStatus();return;}
     if(nested&&S.nest.bars.length>12){const e=el('div','dim-label',`+${S.nest.bars.length-12} מוטות`);labelsEl.appendChild(e);labels.push({el:e,pos:new THREE.Vector3(L/2,0,zMax+step*.8),g:stockRoot});}
   }
   addGround(stockRoot,stockBox);
@@ -1021,26 +1070,36 @@ function rebuildStock(fit){
   setStatus();
 }
 function renderStockCard(){const c=$('stockCard');if(!c)return;c.innerHTML='';
-  if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`${p.f.std} · ${MAT_NAME[S.mat]}`));
+  if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`⁦${p.f.std} · ${p.grade[0]} (${p.grade[1]})⁩`));
     for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
-  else{const {w,h,t}=S.sheet;c.append(el('h2',null,`פח ⁦${w}×${h}⁩`),el('div','id',`${fmt(t)} מ״מ · ${MAT_NAME[S.mat]}`));
+  else{const {w,h,t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,`פח ⁦${w}×${h}⁩`),el('div','id',`${fmt(t)} מ״מ · ⁦${g[0]} (${g[1]})⁩`));
     for(const [a,b] of [['שטח',`${(w*h/1e6).toFixed(2)} מ״ר`],['משקל פח',`${stockUnitKg().toFixed(1)} ק״ג`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}}
+function renderMats(mats){const j=S.job==='prof'?'prof':'sheet';
+  $('matSeg').innerHTML='';for(const m of mats){const [g,std]=matGrade(m,j),b=el('button');b.type='button';b.dataset.mat=m;b.setAttribute('role','tab');b.setAttribute('aria-selected',m===S.mat);b.setAttribute('aria-pressed',m===S.mat);
+    b.title=`${MAT_NAME[m]} · ${g} (${std})`;b.append(el('b',null,g),el('span',null,MAT_NAME[m].replace(/ (304|316L)$/,'')));$('matSeg').append(b);}
+  const [g,std]=matGrade(S.mat,j);$('matStd').textContent=`${MAT_NAME[S.mat]} · ⁦${g} (${std})⁩`;}
 function renderCatalog(){
   $('sheetCat').hidden=S.job!=='sheet';$('profCat').hidden=S.job!=='prof';
-  let mats=['steel','galv','ss','al'];
+  let mats=['steel','galv','ss','ss316','al'];
   if(S.job==='prof'){const p=profNow();mats=p.f.mats;
-    $('famSeg').innerHTML='';for(const f of CATALOG){const b=el('button',null,f.name);b.type='button';b.dataset.fam=f.id;b.setAttribute('aria-pressed',f.id===p.f.id);$('famSeg').append(b);}
-    $('sizeSel').innerHTML=p.f.sizes.map(s=>`<option value="${s.id}"${s.id===p.s.id?' selected':''}>⁦${s.label}⁩</option>`).join('');$('famStd').textContent=`${p.f.std} · מוט 6 מטר`;}
+    $('famSeg').innerHTML='';for(const f of CATALOG){const b=el('button');b.type='button';b.dataset.fam=f.id;b.setAttribute('aria-pressed',f.id===p.f.id);b.innerHTML=famIcon(f);b.append(el('span',null,f.name));$('famSeg').append(b);}
+    const outs=[...new Set(p.f.sizes.map(x=>x.o))];
+    $('outSeg').innerHTML='';for(const o of outs){const b=el('button',null,`⁦${o}⁩`);b.type='button';b.dataset.o=o;b.setAttribute('aria-pressed',o===p.s.o);$('outSeg').append(b);}
+    $('wallBox').hidden=!p.f.split;$('wallLbl').textContent=p.f.id==='flat'||p.f.id==='angle'?'עובי':'עובי דופן';
+    $('wallSeg').innerHTML='';if(p.f.split)for(const x of p.f.sizes.filter(x=>x.o===p.s.o)){const b=el('button',null,fmt(x.tt));b.type='button';b.dataset.size=x.id;b.setAttribute('aria-pressed',x.id===p.s.id);$('wallSeg').append(b);}
+    $('famStd').textContent=`${p.f.std} · מוט 6 מטר`;}
   else{$('sizeSeg').innerHTML='';for(const [w,h] of SHEETS){const b=el('button',null,`⁦${w}×${h}⁩`);b.type='button';b.dataset.w=w;b.dataset.h=h;b.setAttribute('aria-pressed',S.sheet.w===w&&S.sheet.h===h);$('sizeSeg').append(b);}
     $('thickSeg').innerHTML='';for(const t of THICK){const b=el('button',null,String(t));b.type='button';b.dataset.t=t;b.setAttribute('aria-pressed',S.sheet.t===t);$('thickSeg').append(b);}}
   if(!mats.includes(S.mat))S.mat=mats[0];
-  [...$('matSeg').children].forEach(x=>{x.hidden=!mats.includes(x.dataset.mat);x.setAttribute('aria-pressed',x.dataset.mat===S.mat);});
+  renderMats(mats);
   renderStockCard();}
 function stockChanged(){syncStock();for(const P of S.parts){delete P._bg;delete P._be;}renderCatalog();computeNest();rebuildStock(true);sceneDirty=true;update();stinfo();}
 $('sizeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;S.sheet.w=+b.dataset.w;S.sheet.h=+b.dataset.h;stockChanged();});
 $('thickSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.sheet.t=+b.dataset.t;stockChanged();});
 $('famSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;S.prof.fam=b.dataset.fam;const f=CATALOG.find(x=>x.id===S.prof.fam);S.prof.size=f.def;stockChanged();});
-$('sizeSel').addEventListener('change',e=>{S.prof.size=e.target.value;stockChanged();});
+$('outSeg').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const p=profNow(),c=p.f.sizes.filter(x=>x.o===b.dataset.o);
+  const keep=c.reduce((a,x)=>Math.abs(x.tt-p.s.tt)<Math.abs(a.tt-p.s.tt)?x:a,c[0]);S.prof.size=keep.id;stockChanged();});
+$('wallSeg').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;S.prof.size=b.dataset.size;stockChanged();});
 $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;
   if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;}
   S.job=b.dataset.job;[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
@@ -1255,7 +1314,7 @@ function renderPartsTable(){const w=$('partsTable');w.innerHTML='';const t=el('t
     tr.append(tdQ);tb.append(tr);}
   t.append(tb);w.append(t);}
 function qtyChanged(){computeNest();if(stage===4)rebuildStock();update();setStatus();}
-$('matSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(!b)return;S.mat=b.dataset.mat;[...$('matSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));S.dwg=null;renderStockCard();if(stage===3||stage===4)rebuildStock();applyLook();update();stinfo();});
+$('matSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(!b)return;S.mat=b.dataset.mat;S.dwg=null;stockChanged();applyLook();});
 const setQty=v=>{S.qty=Math.max(1,Math.min(100000,Math.round(v)||1));$('qty').value=S.qty;S.dwg=null;qtyChanged();};
 $('qty').addEventListener('change',e=>setQty(+e.target.value));
 $('qtyMinus').addEventListener('click',()=>setQty(S.qty-1));$('qtyPlus').addEventListener('click',()=>setQty(S.qty+1));
@@ -1474,7 +1533,7 @@ function orderText(){
   return [`הזמנה חדשה ${S.id}`,`שם: ${$('cName').value.trim()}`,`סוג לקוח: ${S.cust==='member'?'לקוח רשום':'לקוח מזדמן'}`,`טלפון: ${$('cPhone').value.trim()}`,$('cEmail').value.trim()?`מייל: ${$('cEmail').value.trim()}`:'',
     `מוצר: ${$('cProduct').value.trim()}`,$('cProject').value.trim()?`פרויקט: ${$('cProject').value.trim()}`:'',
     `קבצים: ${S.files.map(F=>F.name).join(', ')}`,'',`חלקים (למוצר):`,...lines,'',
-    `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${MAT_NAME[S.mat]} · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
+    `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${MAT_NAME[S.mat]} ${matGrade(S.mat,S.job)[0]} (${matGrade(S.mat,S.job)[1]}) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
     t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
     $('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
