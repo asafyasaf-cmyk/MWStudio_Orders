@@ -5,7 +5,7 @@
  * Paste into script.google.com → New project, then Deploy → Web app (see README.md).
  * The Anthropic API key lives in Project Settings → Script properties as ANTHROPIC_API_KEY, never in this file.
  */
-const OWNER_EMAIL = 'MWstudio66@gmail.com';   // where orders arrive
+const OWNER_EMAIL = 'mwstudiofiles@gmail.com';   // where orders arrive
 const MAX_BYTES = 20 * 1024 * 1024;            // total attachments per order (Gmail allows 25 MB)
 
 function doPost(e) {
@@ -16,7 +16,7 @@ function doPost(e) {
   if (!d.id || !d.name || !d.phone) return json_({ ok: false, error: 'missing_fields' });
   try {
     let total = 0;
-    const attachments = (Array.isArray(d.files) ? d.files : []).slice(0, 4).map(f => {
+    const attachments = (Array.isArray(d.files) ? d.files : []).slice(0, 60).map(f => {
       const bytes = Utilities.base64Decode(String(f.data || ''));
       total += bytes.length;
       return Utilities.newBlob(bytes, String(f.type || 'application/octet-stream'), safeName_(f.name));

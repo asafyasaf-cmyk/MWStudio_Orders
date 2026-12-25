@@ -470,7 +470,7 @@ details.card summary{cursor:pointer;font-weight:600}
 <script>
 /* ---------- shop settings ---------- */
 const SHOP_WHATSAPP='972536568342';           // WhatsApp of the shop, without + or leading 0
-const ORDERS_ENDPOINT='';                      // Google Apps Script web app that emails the order (google-script/README.md). Empty = WhatsApp only
+const ORDERS_ENDPOINT='https://script.google.com/macros/s/AKfycbwAY8Ui6B2-F3Km9btmcPtMyg63D7POnl9xtqKfZe11EFSO7aUOAhA5Z9Bmkq2s5XrINA/exec'; // Google Apps Script web app that emails the order (google-script/README.md). Empty = WhatsApp only
 // Price per piece = cut_mm × cutPerMm + pierces × perPierce + kg × perKg + painted m² × paintPerM2, rounded up
 const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},paintPerM2:70,remnantCredit:.7}; // remnantCredit: share of the leftover's price credited when the leftover stays at the shop
 const DENSITY={steel:0.00000785,galv:0.00000785,ss:0.00000793,ss316:0.000008,al:0.0000027}; // kg/mm³
