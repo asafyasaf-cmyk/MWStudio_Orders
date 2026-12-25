@@ -45,3 +45,13 @@ python3 -m http.server 8000   # ואז http://localhost:8000
 ```
 
 הגרסה הקודמת (תבניות, קטלוג פרופילים, חורים וחירוצים, צ׳אט) שמורה בהיסטוריה של git, ב-commit `62f48db`.
+
+### אימות SMS וכניסה עם Google (Firebase)
+עד שמגדירים את Firebase, הכניסה עובדת בלי קוד ובלי כפתור Google. כדי להפעיל:
+1. נכנסים ל-https://console.firebase.google.com ויוצרים פרויקט.
+2. **Authentication ← Sign-in method**: מפעילים **Phone** ו-**Google**.
+3. **Authentication ← Settings ← Authorized domains**: מוסיפים `asafyasaf-cmyk.github.io`.
+4. לשליחת SMS: מעבר לתוכנית **Blaze** (חיוב לפי שימוש).
+5. **Project settings ← Your apps ← Web app**: יוצרים אפליקציית ווב ומעתיקים את ה-`firebaseConfig` אל `FIREBASE_CONFIG` בקוד. הערכים האלה ציבוריים מטבעם; ההגנה היא reCAPTCHA ורשימת הדומיינים המורשים.
+6. לבדיקה בלי SMS אמיתי: **Phone numbers for testing** בהגדרות ה-Phone.
+מספר שאומת נשמר במכשיר ל-30 יום.

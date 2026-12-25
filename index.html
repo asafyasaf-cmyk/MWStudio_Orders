@@ -216,6 +216,12 @@ select.dd option{background:#0C3060;color:#fff}
 /* phones in dark mode (Samsung Internet, Chrome auto-dark) must not recolour the blueprint: the page says it is already dark */
 html{background:#164A8A}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark}html{background:#164A8A}}
+.otp{font:700 28px/1 var(--mono);letter-spacing:.5em;text-align:center;direction:ltr}
+.otp-links{display:flex;justify-content:space-between;margin-top:8px}.otp-links .linkbtn:disabled{opacity:.5;cursor:default}
+.gauth{display:grid;gap:10px;margin-top:14px}.gor{text-align:center;color:var(--mute);font-size:13px;display:flex;align-items:center;gap:10px}
+.gor:before,.gor:after{content:"";flex:1;border-top:1px solid var(--line2)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15px/1 inherit;cursor:pointer}
+.gbtn svg{width:20px;height:20px}
 .famgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .famgrid button{display:grid;justify-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line2);background:var(--wash);color:var(--ink2);font-size:11.5px;cursor:pointer}
 .famgrid svg{width:34px;height:34px;fill:var(--gold);opacity:.9}
@@ -269,12 +275,23 @@ html{background:#164A8A}
         <button type="button" id="gMember"><svg viewBox="0 0 76 57"><circle cx="38" cy="19" r="10"/><path d="M18 52c2-12 10-18 20-18s18 6 20 18"/><path d="M58 10l4 4 8-8"/></svg><b>כניסה – לקוח רשום</b><small id="gMemberSub">נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.</small></button>
         <button type="button" id="gGuest"><svg viewBox="0 0 76 57"><circle cx="38" cy="19" r="10"/><path d="M18 52c2-12 10-18 20-18s18 6 20 18"/><path d="M8 8h12M14 2v12"/></svg><b>לקוח מזדמן</b><small>הזמנה חד־פעמית, בלי הרשמה.</small></button>
       </div>
+      <div class="gauth" id="gAuth" hidden><span class="gor">או</span>
+        <button type="button" class="gbtn" id="gGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
+        <div class="msg err" id="gErr" hidden></div></div>
     </div>
     <form id="loginForm" novalidate hidden>
       <div class="hero small"><h2>כניסה – לקוח רשום</h2><p class="hint">כתבו את מספר הטלפון שאיתו נרשמתם.</p></div>
       <div class="fld"><label for="lPhone">טלפון</label><input id="lPhone" class="num" type="tel" autocomplete="tel" inputmode="tel"></div>
       <div class="msg err" id="lErr" hidden></div>
-      <div class="btns next"><button type="button" id="lBack">חזרה</button><button type="submit" class="pri grow">כניסה</button></div>
+      <div class="btns next"><button type="button" id="lBack">חזרה</button><button type="submit" class="pri grow" id="lSubmit">כניסה</button></div>
+      <div id="recaptchaBox"></div>
+    </form>
+    <form id="otpForm" novalidate hidden>
+      <div class="hero small"><h2>קוד אימות</h2><p class="hint" id="otpHint">שלחנו קוד בן 6 ספרות ב-SMS.</p></div>
+      <div class="fld"><label for="otpCode">הקוד מההודעה</label><input id="otpCode" class="num otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>
+      <div class="msg err" id="otpErr" hidden></div>
+      <div class="otp-links"><button type="button" class="linkbtn" id="otpResend" disabled>שליחה מחדש</button><button type="button" class="linkbtn" id="otpChange">שינוי מספר</button></div>
+      <div class="btns next"><button type="button" id="otpBack">חזרה</button><button type="submit" class="pri grow" id="otpSubmit">אימות וכניסה</button></div>
     </form>
     <form id="detailsForm" novalidate hidden>
       <div class="hero small"><h2 id="detTitle">מילוי פרטים</h2><p class="hint" id="detSub"></p></div>
@@ -754,7 +771,7 @@ const digits=v=>String(v||'').replace(/\D/g,'');
 function custDB(){try{return JSON.parse(localStorage.getItem(CUST_KEY)||'{}')||{};}catch(e){return {};}}
 function custLast(){try{return localStorage.getItem(LAST_KEY)||'';}catch(e){return '';}}
 function custSave(){const k=digits($('cPhone').value);if(k.length<9)return;try{const db=custDB();db[k]={name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim()};localStorage.setItem(CUST_KEY,JSON.stringify(db));localStorage.setItem(LAST_KEY,k);}catch(e){}}
-function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login';$('detailsForm').hidden=v!=='details';
+function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login';$('otpForm').hidden=v!=='otp';$('detailsForm').hidden=v!=='details';
   if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
   if(v==='details')$('saveRow').hidden=S.cust!=='member';}
 function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textContent=sub||'';$('detSub').hidden=!sub;}
@@ -762,11 +779,70 @@ $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('לקוח מ
 $('gMember').addEventListener('click',()=>{const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
 $('lBack').addEventListener('click',()=>showS1('gate'));
 $('toGate').addEventListener('click',()=>{S.cust=null;checkDetailsClear();showS1('gate');});
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();const k=digits($('lPhone').value);
+// after the phone is known (and verified when Firebase is set up): fill the details from this device, or register once
+function loginDone(phone){const k=digits(phone);S.cust='member';const c=custDB()[k];
+  if(c){$('cName').value=c.name||'';$('cPhone').value=c.phone||phone;$('cEmail').value=c.email||'';setDetHead(`שלום ${c.name||''}`.trim(),'הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');showS1('details');$('cProduct').focus();}
+  else{$('cPhone').value=phone;setDetHead('הרשמה – פעם אחת','המספר הזה עוד לא רשום במכשיר. ממלאים פעם אחת, ובפעם הבאה נכנסים רק עם הטלפון.');showS1('details');$('cName').focus();}}
+/* ---------- SMS verification code (Firebase phone sign-in) ----------
+   Fill FIREBASE_CONFIG with the web-app config from the Firebase console (Project settings → Your apps). Those values are
+   public by design (they identify the project; abuse is stopped by reCAPTCHA and the authorised-domains list).
+   While it is null, login works as before without a code. A number verified on this device is remembered for 30 days. */
+const FIREBASE_CONFIG=null;
+const FB_VER='10.12.2';
+let fbReady=null,fbConfirm=null,fbVerifier=null,otpPhone='',otpTimer=null;
+const OTP_KEEP=30*864e5;
+const verifiedMap=()=>{try{return JSON.parse(localStorage.getItem('mw_verified')||'{}');}catch(_){return {};}};
+function markVerified(k){const m=verifiedMap();m[k]=Date.now();try{localStorage.setItem('mw_verified',JSON.stringify(m));}catch(_){}}
+const isVerified=k=>{const t=verifiedMap()[k];return t&&Date.now()-t<OTP_KEEP;};
+function toE164(p){let d=digits(p);if(d.startsWith('972'))return '+'+d;if(d.startsWith('0'))d=d.slice(1);return '+972'+d;}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s);});}
+function loadFirebase(){if(!fbReady)fbReady=(async()=>{const base=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;
+    await loadScript(base+'firebase-app-compat.js');await loadScript(base+'firebase-auth-compat.js');
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);const a=firebase.auth();a.languageCode='he';return a;})();
+  fbReady.catch(()=>{fbReady=null;});return fbReady;}
+const OTP_ERR={'auth/invalid-phone-number':'מספר הטלפון לא תקין.','auth/too-many-requests':'יותר מדי ניסיונות. נסו שוב מאוחר יותר.','auth/quota-exceeded':'לא ניתן לשלוח הודעות כרגע. נסו שוב מאוחר יותר.',
+  'auth/invalid-verification-code':'הקוד לא נכון. בדקו את ההודעה ונסו שוב.','auth/code-expired':'תוקף הקוד פג. שלחו קוד חדש.','auth/captcha-check-failed':'בדיקת האבטחה נכשלה. רעננו את העמוד ונסו שוב.','auth/network-request-failed':'אין חיבור לאינטרנט.'};
+const otpMsg=e=>OTP_ERR[e&&e.code]||'משהו השתבש בשליחת הקוד. נסו שוב.';
+function resendCountdown(sec){clearInterval(otpTimer);const b=$('otpResend');b.disabled=true;let n=sec;b.textContent=`שליחה מחדש (${n})`;
+  otpTimer=setInterval(()=>{n--;if(n<=0){clearInterval(otpTimer);b.disabled=false;b.textContent='שליחה מחדש';}else b.textContent=`שליחה מחדש (${n})`;},1000);}
+async function sendCode(phone){const auth=await loadFirebase();
+  if(!fbVerifier){fbVerifier=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'});}
+  fbConfirm=await auth.signInWithPhoneNumber(toE164(phone),fbVerifier);}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const k=digits($('lPhone').value),phone=$('lPhone').value.trim();
   if(k.length<9){$('lErr').hidden=false;$('lErr').textContent='כתבו מספר טלפון מלא.';$('lPhone').setAttribute('aria-invalid','true');$('lPhone').focus();return;}
-  $('lPhone').removeAttribute('aria-invalid');$('lErr').hidden=true;S.cust='member';const c=custDB()[k];
-  if(c){$('cName').value=c.name||'';$('cPhone').value=c.phone||$('lPhone').value.trim();$('cEmail').value=c.email||'';setDetHead(`שלום ${c.name||''}`.trim(),'הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');showS1('details');$('cProduct').focus();}
-  else{$('cPhone').value=$('lPhone').value.trim();setDetHead('הרשמה – פעם אחת','המספר הזה עוד לא רשום במכשיר. ממלאים פעם אחת, ובפעם הבאה נכנסים רק עם הטלפון.');showS1('details');$('cName').focus();}});
+  $('lPhone').removeAttribute('aria-invalid');$('lErr').hidden=true;
+  if(!FIREBASE_CONFIG||isVerified(k)){loginDone(phone);return;}
+  const btn=$('lSubmit');btn.disabled=true;btn.textContent='שולח קוד…';
+  try{await sendCode(phone);otpPhone=phone;$('otpHint').textContent=`שלחנו קוד בן 6 ספרות ב-SMS למספר ⁦${phone}⁩.`;$('otpCode').value='';$('otpErr').hidden=true;showS1('otp');$('otpCode').focus();resendCountdown(30);}
+  catch(err){console.warn('sms',err);$('lErr').hidden=false;$('lErr').textContent=otpMsg(err);if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
+  finally{btn.disabled=false;btn.textContent='כניסה';}});
+$('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('otpForm').requestSubmit();});
+$('otpForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('otpCode').value;
+  if(code.length!==6){$('otpErr').hidden=false;$('otpErr').textContent='הקוד בן 6 ספרות.';$('otpCode').focus();return;}
+  const btn=$('otpSubmit');btn.disabled=true;btn.textContent='בודק…';
+  try{await fbConfirm.confirm(code);markVerified(digits(otpPhone));clearInterval(otpTimer);loginDone(otpPhone);}
+  catch(err){$('otpErr').hidden=false;$('otpErr').textContent=otpMsg(err);$('otpCode').select();}
+  finally{btn.disabled=false;btn.textContent='אימות וכניסה';}});
+$('otpResend').addEventListener('click',async()=>{$('otpErr').hidden=true;try{await sendCode(otpPhone);resendCountdown(60);}catch(err){$('otpErr').hidden=false;$('otpErr').textContent=otpMsg(err);}});
+$('otpChange').addEventListener('click',()=>{clearInterval(otpTimer);showS1('login');$('lPhone').focus();});
+$('otpBack').addEventListener('click',()=>{clearInterval(otpTimer);showS1('login');});
+/* ---------- sign in with Google (same Firebase project) ----------
+   Name and e-mail come from the Google account; a customer saved on this device with that e-mail is filled in full,
+   otherwise only the phone is left to type. Popup first; where popups are blocked, a redirect. */
+if(FIREBASE_CONFIG)$('gAuth').hidden=false;
+function googleDone(u){if(!u)return;S.cust='member';const email=(u.email||'').toLowerCase(),db=custDB(),hit=Object.values(db).find(c=>(c.email||'').toLowerCase()===email);
+  $('cName').value=(hit&&hit.name)||u.displayName||'';$('cEmail').value=u.email||'';$('cPhone').value=(hit&&hit.phone)||u.phoneNumber||'';
+  if(hit)setDetHead(`שלום ${$('cName').value}`.trim(),'הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');
+  else setDetHead(`שלום ${u.displayName||''}`.trim(),'השם והמייל מולאו מחשבון Google. נשאר להוסיף טלפון ושם מוצר.');
+  showS1('details');($('cPhone').value?$('cProduct'):$('cPhone')).focus();}
+const G_ERR={'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/unauthorized-domain':'הכניסה עם Google עוד לא הופעלה לכתובת הזו.','auth/operation-not-allowed':'הכניסה עם Google לא הופעלה בפרויקט.','auth/network-request-failed':'אין חיבור לאינטרנט.'};
+$('gGoogle').addEventListener('click',async()=>{$('gErr').hidden=true;const b=$('gGoogle');b.disabled=true;
+  try{const auth=await loadFirebase(),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+    try{const r=await auth.signInWithPopup(prov);googleDone(r.user);}
+    catch(err){if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment')){try{sessionStorage.setItem('mw_gredir','1');}catch(_){}await auth.signInWithRedirect(prov);}else throw err;}}
+  catch(err){console.warn('google',err);const m=G_ERR[err&&err.code];if(m!==''){$('gErr').hidden=false;$('gErr').textContent=m||'הכניסה עם Google לא הצליחה. אפשר להיכנס עם מספר טלפון.';}}
+  finally{b.disabled=false;}});
+if(FIREBASE_CONFIG&&(()=>{try{const f=sessionStorage.getItem('mw_gredir');sessionStorage.removeItem('mw_gredir');return f;}catch(_){return null;}})())loadFirebase().then(a=>a.getRedirectResult()).then(r=>r&&r.user&&googleDone(r.user)).catch(()=>{});
 $('detailsForm').addEventListener('submit',e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}if(S.cust==='member'&&$('cSave').checked)custSave();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
 $('skipDet').addEventListener('click',()=>{checkDetailsClear();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
 function checkDetailsClear(){for(const [id] of DETAILS)$(id).removeAttribute('aria-invalid');$('detErr').hidden=true;}
