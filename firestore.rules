@@ -27,7 +27,8 @@ service cloud.firestore {
         && request.resource.data.status == 'received'
         && request.resource.data.payment == 'unset'
         && request.resource.data.payUrl == ''
-        && request.resource.data.invoices.size() == 0;
+        && request.resource.data.invoices.size() == 0
+        && !request.resource.data.keys().hasAny(['discount', 'payAmt']);   // set only in the back office
       // the customer may only rename the project / product and add or rename files; everything else is MW Studio's
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'files', 'updatedAt']));

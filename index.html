@@ -1891,6 +1891,12 @@ async function afterAuth(u){ME=u;S.cust='member';meUI();let p=null;try{p=await g
 function meUI(){$('meBtn').hidden=!ME;if(ME&&!$('gate').hidden)$('gMemberSub').textContent='אתם מחוברים. לחיצה לכניסה לאזור האישי.';}
 async function signOut(){try{await firebase.auth().signOut();}catch(_){}ME=null;S.cust=null;['cName','cPhone','cEmail','cProduct','cProject'].forEach(i=>$(i).value='');meUI();go(1);showS1('gate');}
 
+/* what the customer pays: price before VAT, minus the discount given in the back office, plus VAT.
+   payAmt is the amount the payment link was made for; if the price changes afterwards the link is no longer offered. */
+const VAT=.18,r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+function sums(o){if(o.total==null||o.total==='')return null;const t=Number(o.total),d=o.discount,disc=!d||!(d.value>0)?0:r2(Math.min(t,d.type==='pct'?t*d.value/100:d.value)),net=r2(t-disc),vat=r2(net*VAT);return {total:t,disc,net,vat,due:r2(net+vat)};}
+const money2=n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const linkOk=o=>{const s=sums(o);return !!(o.payUrl&&/^https:\/\//.test(o.payUrl)&&s&&s.due>0&&(o.payAmt==null||Math.abs(o.payAmt-s.due)<.005));};
 /* the personal area screen */
 function showPortal(){go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
   $('pHello').textContent=`שלום ${$('cName').value.trim()}`.trim();$('pDemo').hidden=!DEMO;pBack();loadOrders();}
@@ -1905,7 +1911,7 @@ function renderList(){const L=$('pList');L.innerHTML='';
   for(const o of pOrders){const b=el('button','pcard');b.type='button';
     const t=el('div','pc-top');t.append(el('b',null,o.project||o.product||o.id),chip('st-'+o.status,STATUS_NAME[o.status]||o.status));
     const m=el('div','pc-sub',[o.project?o.product:'',o.id,fmtDate(o.createdAt)].filter(Boolean).join(' · '));
-    const f=el('div','pc-foot');f.append(el('span','num',o.total!=null?money(o.total):'מחיר לאחר בדיקה'),chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
+    const f=el('div','pc-foot');f.append(el('span','num',sums(o)?money2(sums(o).due)+' כולל מע״מ':'מחיר לאחר בדיקה'),chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
     b.append(t,m,f);b.onclick=()=>openOrder(o.id);L.append(b);}}
 async function linkFor(path,label,cls){const a=el('a',cls||'pfile',label);a.target='_blank';a.rel='noopener';
   try{a.href=await fbSt().ref(path).getDownloadURL();}catch(e){a.removeAttribute('href');a.classList.add('off');a.title='הקובץ לא זמין';}return a;}
@@ -1927,8 +1933,11 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
   D.append(c2);
   // payment
   const c3=el('div','card');c3.append(el('div','grp','תשלום'));
-  const kv=el('div','kv tot');kv.append(el('span',null,'סה״כ לפני מע״מ'),el('b',null,o.total!=null?money(o.total):'לאחר בדיקה'));c3.append(kv,chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
-  if(o.payment==='required'){if(o.payUrl&&/^https:\/\//.test(o.payUrl)){const a=el('a','pri payb','תשלום באשראי');a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint',FILES_ON?'אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.':'אחרי התשלום MW Studio מאשרת אותו ושולחת את השרטוט.'));}
+  const Z=sums(o),kvr=(k,v,c)=>{const x=el('div','kv'+(c||''));x.append(el('span',null,k),el('b',null,v));c3.append(x);};
+  if(!Z)kvr('סה״כ','לאחר בדיקה',' tot');else{if(Z.disc){kvr('מחיר',money2(Z.total));kvr(`הנחה${o.discount.type==='pct'?` (${o.discount.value}%)`:''}`,'−'+money2(Z.disc));}
+    kvr('לפני מע״מ',money2(Z.net));kvr('מע״מ 18%',money2(Z.vat));kvr('סה״כ לתשלום',money2(Z.due),' tot');}
+  c3.append(chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
+  if(o.payment==='required'){if(linkOk(o)){const a=el('a','pri payb',`תשלום באשראי · ${money2(Z.due)}`);a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint',FILES_ON?'אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.':'אחרי התשלום MW Studio מאשרת אותו ושולחת את השרטוט.'));}
     else c3.append(el('p','hint',FILES_ON?'אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר, השרטוט ייפתח להורדה.':'אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר נשלח את השרטוט.'));}
   else if(o.payment==='unset')c3.append(el('p','hint','נבדוק את ההזמנה ונעדכן כאן את הסכום לתשלום.'));
   D.append(c3);
