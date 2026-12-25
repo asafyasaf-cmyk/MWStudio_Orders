@@ -304,7 +304,7 @@ details.card summary{cursor:pointer;font-weight:600}
         <div class="msg err" id="gErr" hidden></div></div>
     </div>
     <form id="loginForm" novalidate hidden>
-      <div class="hero small"><h2>כניסה – לקוח רשום</h2><p class="hint">כתבו את מספר הטלפון שאיתו נרשמתם.</p></div>
+      <div class="hero small"><h2>כניסה – לקוח רשום</h2><p class="hint">כתבו מספר טלפון נייד ונשלח אליו קוד ב-SMS. בכניסה הראשונה ממלאים פרטים פעם אחת.</p></div>
       <div class="fld"><label for="lPhone">טלפון</label><input id="lPhone" class="num" type="tel" autocomplete="tel" inputmode="tel"></div>
       <div class="msg err" id="lErr" hidden></div>
       <div class="btns next"><button type="button" id="lBack">חזרה</button><button type="submit" class="pri grow" id="lSubmit">כניסה</button></div>
@@ -807,7 +807,7 @@ function custDB(){try{return JSON.parse(localStorage.getItem(CUST_KEY)||'{}')||{
 function custLast(){try{return localStorage.getItem(LAST_KEY)||'';}catch(e){return '';}}
 function custSave(){const k=digits($('cPhone').value);if(k.length<9)return;try{const db=custDB();db[k]={name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim()};localStorage.setItem(CUST_KEY,JSON.stringify(db));localStorage.setItem(LAST_KEY,k);}catch(e){}}
 function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login';$('otpForm').hidden=v!=='otp';$('detailsForm').hidden=v!=='details';
-  if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=ME?'אתם מחוברים. לחיצה לכניסה לאזור האישי.':GOOGLE_ONLY?'נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.':c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
+  if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=ME?'אתם מחוברים. לחיצה לכניסה לאזור האישי.':GOOGLE_ONLY?'נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.':SMS_ON?'נכנסים עם מספר טלפון וקוד שמגיע ב-SMS.':c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
   if(v==='details')$('saveRow').hidden=S.cust!=='member'||!!FIREBASE_CONFIG;}
 function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textContent=sub||'';$('detSub').hidden=!sub;}
 $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('לקוח מזדמן – מילוי פרטים','');showS1('details');$('cName').focus();});
@@ -1997,7 +1997,7 @@ async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw 
 function stampPreview(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=1400,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
   x.save();x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.fillStyle='rgba(200,30,30,.16)';x.font=`700 ${Math.round(w/16)}px Assistant,Arial,sans-serif`;x.textAlign='center';
   for(let k=-2;k<=2;k++)x.fillText('לאישור בלבד · MW STUDIO · PREVIEW',0,k*h/3.2);x.restore();res(c.toDataURL('image/jpeg',.78));};im.onerror=()=>res(url);im.src=url;});}
-if(GOOGLE_ONLY)$('gMemberSub').textContent='נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.';
+if(GOOGLE_ONLY)$('gMemberSub').textContent='נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.';else if(SMS_ON)$('gMemberSub').textContent='נכנסים עם מספר טלפון וקוד שמגיע ב-SMS.';
 if(DWG_LOCK){$('dwgDl').hidden=true;$('dwgLock').hidden=false;if(!FILES_ON)$('dwgLock').querySelector('span').textContent='זה שרטוט לאישור בלבד. קובץ השרטוט המלא יישלח אליכם אחרי התשלום.';}
 if(FIREBASE_CONFIG){if(DEMO)$('demoNote').hidden=false;loadFirebase().then(a=>a.onAuthStateChanged(u=>{ME=u;meUI();})).catch(e=>console.warn('firebase',e));}
 

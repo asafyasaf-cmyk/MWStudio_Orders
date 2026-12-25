@@ -11,7 +11,8 @@ window.MW_FIREBASE = {
   messagingSenderId: "415716775414",
   appId: "1:415716775414:web:ecb7ab4c21204f30f0a3d7"
 };
-// What the Firebase plan allows. Both need the paid Blaze plan; turn on after upgrading:
+// Both need the Blaze plan (on since 2026-12-26, free trial of 90 days). If billing ever stops, set them to false:
+// customers then sign in with Google and guests order without a code.
 // sms   – phone sign-in and the phone check before a guest order (Authentication → Phone)
 // files – customer files, drawings and invoices in the personal area (Storage + storage.rules)
-window.MW_FEATURES = { sms: false, files: false };
+window.MW_FEATURES = { sms: true, files: true };
