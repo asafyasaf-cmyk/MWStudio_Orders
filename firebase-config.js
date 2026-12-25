@@ -3,4 +3,15 @@
 // window.MW_FIREBASE = { apiKey: "…", authDomain: "….firebaseapp.com", projectId: "…", storageBucket: "….appspot.com", messagingSenderId: "…", appId: "…" };
 // These values are public by design. Access is protected by firestore.rules, storage.rules and the authorised domains.
 // While it is null the site works as before: no SMS code, no Google button, no personal area.
-window.MW_FIREBASE = null;
+window.MW_FIREBASE = {
+  apiKey: "AIzaSyCwyLknW342b4aC_gU084TUzMshj9-3MNI",
+  authDomain: "mw-studio-orders.firebaseapp.com",
+  projectId: "mw-studio-orders",
+  storageBucket: "mw-studio-orders.firebasestorage.app",
+  messagingSenderId: "415716775414",
+  appId: "1:415716775414:web:ecb7ab4c21204f30f0a3d7"
+};
+// What the Firebase plan allows. Both need the paid Blaze plan; turn on after upgrading:
+// sms   – phone sign-in and the phone check before a guest order (Authentication → Phone)
+// files – customer files, drawings and invoices in the personal area (Storage + storage.rules)
+window.MW_FEATURES = { sms: false, files: false };

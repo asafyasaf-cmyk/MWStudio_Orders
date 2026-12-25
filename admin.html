@@ -35,6 +35,7 @@ input,select,textarea{min-height:40px;padding:6px 10px;border:1px solid var(--li
 .st-received,.st-review{color:#CFE0F7}.st-quote{color:#FFD27A}.st-production{color:#A8E6FF}.st-ready,.st-done{color:#7CF29C}.st-canceled{color:#FF8A8A}
 .pay-unset{color:#CFE0F7}.pay-required{color:#FF9F43}.pay-paid{color:#7CF29C}
 .ed{border-top:1px solid var(--line);padding:14px;display:grid;gap:12px}
+[hidden]{display:none!important}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label.l{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
 .seg{display:flex;gap:0}.seg button{flex:1;border-inline-start-width:0}.seg button:first-child{border-inline-start-width:1px}.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
@@ -95,7 +96,7 @@ a{color:var(--acc)}
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
-const DEMO=/[?&]demo\b/.test(location.search),CFG=DEMO?{demo:true}:(window.MW_FIREBASE||null),FB_VER='10.12.2';
+const DEMO=/[?&]demo\b/.test(location.search),CFG=DEMO?{demo:true}:(window.MW_FIREBASE||null),FB_VER='10.12.2',FILES_ON=DEMO||!window.MW_FEATURES||window.MW_FEATURES.files!==false;
 const STEPS=[['received','התקבלה'],['review','בבדיקה'],['quote','הצעת מחיר'],['production','בייצור'],['ready','מוכן לאיסוף'],['done','נמסרה'],['canceled','בוטלה']];
 const STN=Object.fromEntries(STEPS),PAY=[['unset','ממתין לאישור מחיר'],['required','ממתין לתשלום'],['paid','שולם']],PAYN=Object.fromEntries(PAY);
 const money=n=>n==null||n===''?'—':'₪'+Math.round(n).toLocaleString('he-IL');
@@ -154,11 +155,11 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   if(o.drawing)link(o.drawing.path,o.drawing.name).then(a=>dc.insertBefore(a,dc.children[1]||null));else dc.append(el('span',null,'אין שרטוט'));
   const du=el('label','up');const dI=el('input');dI.type='file';dI.accept='application/pdf,.pdf';du.append(dI,document.createTextNode(o.drawing?'החלפת השרטוט (PDF)':'העלאת שרטוט (PDF)'));
   dI.onchange=async()=>{const f=dI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/drawing/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});await patch(o,{drawing:{name:f.name,path}},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
-  dc.append(du);g3.append(fc,dc);E.append(g3);
+  dc.append(du);g3.append(fc,dc);if(FILES_ON)E.append(g3);else E.append(el('p','hint','הקבצים והשרטוט של ההזמנה נמצאים במייל ההזמנה (חיפוש לפי מספר ההזמנה).'));
   const ic=el('div','files');ic.append(el('label','l','חשבוניות'));(o.invoices||[]).forEach(async v=>ic.append(await link(v.path,`${v.name} · ${fdate(v.at)}`)));if(!(o.invoices||[]).length)ic.append(el('span',null,'אין עדיין'));
   const iu=el('label','up');const iI=el('input');iI.type='file';iI.accept='application/pdf,.pdf';iu.append(iI,document.createTextNode('+ העלאת חשבונית (PDF)'));
   iI.onchange=async()=>{const f=iI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/invoices/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});await patch(o,{invoices:(o.invoices||[]).concat([{name:f.name,path,at:Date.now()}])},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
-  ic.append(iu);E.append(ic);
+  ic.append(iu);if(FILES_ON)E.append(ic);
   // contact + order text
   const ct=el('div','hint');const ph=String(o.phone||'').replace(/\D/g,'').replace(/^0/,'972');
   if(ph){const wa=el('a',null,'וואטסאפ ללקוח');wa.target='_blank';wa.rel='noopener';wa.href=`https://wa.me/${ph}?text=${encodeURIComponent(`שלום ${o.name||''}, עדכון על הזמנה ${o.id}${o.project?` (${o.project})`:''}: ${STN[o.status]||''} · ${PAYN[o.payment]||''}`)}`;ct.append(wa,document.createTextNode(' · '));}
@@ -173,6 +174,7 @@ function newReset(){['nPhone','nName','nEmail','nProduct','nProject','nTotal','n
   $('nFilesL').textContent='+ קבצים (DXF, STEP, PDF…)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
 $('newBtn').onclick=async()=>{newReset();$('newCard').hidden=false;$('nPhone').focus();
   if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data()));}catch(e){console.warn(e);users=[];}}};
+if(!FILES_ON)$('nFiles').closest('.g2').hidden=true;
 $('nCancel').onclick=()=>{$('newCard').hidden=true;};
 $('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (DXF, STEP, PDF…)';};
 $('nDwg').onchange=()=>{const f=$('nDwg').files[0];$('nDwgL').textContent=f?f.name:'+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';};

@@ -807,11 +807,11 @@ function custDB(){try{return JSON.parse(localStorage.getItem(CUST_KEY)||'{}')||{
 function custLast(){try{return localStorage.getItem(LAST_KEY)||'';}catch(e){return '';}}
 function custSave(){const k=digits($('cPhone').value);if(k.length<9)return;try{const db=custDB();db[k]={name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim()};localStorage.setItem(CUST_KEY,JSON.stringify(db));localStorage.setItem(LAST_KEY,k);}catch(e){}}
 function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login';$('otpForm').hidden=v!=='otp';$('detailsForm').hidden=v!=='details';
-  if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
+  if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=ME?'אתם מחוברים. לחיצה לכניסה לאזור האישי.':GOOGLE_ONLY?'נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.':c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
   if(v==='details')$('saveRow').hidden=S.cust!=='member'||!!FIREBASE_CONFIG;}
 function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textContent=sub||'';$('detSub').hidden=!sub;}
 $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('לקוח מזדמן – מילוי פרטים','');showS1('details');$('cName').focus();});
-$('gMember').addEventListener('click',()=>{if(ME){afterAuth(ME);return;}const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
+$('gMember').addEventListener('click',()=>{if(ME){afterAuth(ME);return;}if(GOOGLE_ONLY){$('gGoogle').click();return;}const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
 $('lBack').addEventListener('click',()=>showS1('gate'));
 $('toGate').addEventListener('click',()=>{S.cust=null;checkDetailsClear();showS1('gate');});
 // after the phone is known (and verified when Firebase is set up): fill the details from this device, or register once
@@ -824,6 +824,7 @@ function loginDone(phone){const k=digits(phone);S.cust='member';const c=custDB()
    While it is null, login works as before without a code. ?demo runs everything on a local mock (firebase-demo.js). */
 const DEMO=/[?&]demo\b/.test(location.search);
 const FIREBASE_CONFIG=DEMO?{demo:true}:(window.MW_FIREBASE||null);
+const FEAT=Object.assign({sms:true,files:true},DEMO?{}:window.MW_FEATURES||{}),SMS_ON=!!FIREBASE_CONFIG&&FEAT.sms,FILES_ON=!!FIREBASE_CONFIG&&FEAT.files,GOOGLE_ONLY=!!FIREBASE_CONFIG&&!SMS_ON;
 const FB_VER='10.12.2';
 let fbReady=null,fbConfirm=null,fbVerifier=null,otpPhone='',otpTimer=null;
 function toE164(p){let d=digits(p);if(d.startsWith('972'))return '+'+d;if(d.startsWith('0'))d=d.slice(1);return '+972'+d;}
@@ -875,7 +876,7 @@ $('gGoogle').addEventListener('click',async()=>{$('gErr').hidden=true;const b=$(
   try{const auth=await loadFirebase(),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
     try{const r=await auth.signInWithPopup(prov);googleDone(r.user);}
     catch(err){if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment')){try{sessionStorage.setItem('mw_gredir','1');}catch(_){}await auth.signInWithRedirect(prov);}else throw err;}}
-  catch(err){console.warn('google',err);const m=G_ERR[err&&err.code];if(m!==''){$('gErr').hidden=false;$('gErr').textContent=m||'הכניסה עם Google לא הצליחה. אפשר להיכנס עם מספר טלפון.';}}
+  catch(err){console.warn('google',err);const m=G_ERR[err&&err.code];if(m!==''){$('gErr').hidden=false;$('gErr').textContent=m||(GOOGLE_ONLY?'הכניסה עם Google לא הצליחה. נסו שוב, או המשיכו כלקוח מזדמן.':'הכניסה עם Google לא הצליחה. אפשר להיכנס עם מספר טלפון.');}}
   finally{b.disabled=false;}});
 if(FIREBASE_CONFIG&&(()=>{try{const f=sessionStorage.getItem('mw_gredir');sessionStorage.removeItem('mw_gredir');return f;}catch(_){return null;}})())loadFirebase().then(a=>a.getRedirectResult()).then(r=>r&&r.user&&googleDone(r.user)).catch(()=>{});
 $('detailsForm').addEventListener('submit',async e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}
@@ -1826,7 +1827,7 @@ $('orderForm').addEventListener('submit',async e=>{
   const err=$('formErr');err.hidden=true;
   if(!detailsOk()){openDetails(6);checkDetails();const bad=DETAILS.find(([id,ok])=>!ok($(id).value));if(bad)$(bad[0]).focus();return;}
   if(FIREBASE_CONFIG){let auth=null;try{auth=await loadFirebase();}catch(e){console.warn('firebase',e);}
-    if(auth&&!auth.currentUser){startVerify();return;}}
+    if(SMS_ON&&auth&&!auth.currentUser){startVerify();return;}}
   const btn=$('sendBtn');btn.disabled=true;btn.textContent='שולח…';
   S.id=S.id||newOrderId();
   cloudSt=null;if(FIREBASE_CONFIG&&window.firebase&&firebase.auth().currentUser){btn.textContent='שומר באזור האישי…';try{cloudSt=await saveOrderCloud();}catch(e){console.warn('cloud',e);cloudSt=false;}btn.textContent='שולח…';}
@@ -1850,7 +1851,7 @@ $('orderForm').addEventListener('submit',async e=>{
   $('waBtn').href=`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(wa)}`;
   $('waBtn').textContent=st.ok?'שליחה גם בוואטסאפ':'שליחה בוואטסאפ';
   $('dwgDl2').hidden=!S.dwg||DWG_LOCK;
-  $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
+  $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?!FILES_ON?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס ואת התשלום.':'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
   go(7);
 });
 $('newOrder').addEventListener('click',reset);
@@ -1927,13 +1928,14 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
   // payment
   const c3=el('div','card');c3.append(el('div','grp','תשלום'));
   const kv=el('div','kv tot');kv.append(el('span',null,'סה״כ לפני מע״מ'),el('b',null,o.total!=null?money(o.total):'לאחר בדיקה'));c3.append(kv,chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
-  if(o.payment==='required'){if(o.payUrl&&/^https:\/\//.test(o.payUrl)){const a=el('a','pri payb','תשלום באשראי');a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint','אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.'));}
-    else c3.append(el('p','hint','אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר, השרטוט ייפתח להורדה.'));}
+  if(o.payment==='required'){if(o.payUrl&&/^https:\/\//.test(o.payUrl)){const a=el('a','pri payb','תשלום באשראי');a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint',FILES_ON?'אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.':'אחרי התשלום MW Studio מאשרת אותו ושולחת את השרטוט.'));}
+    else c3.append(el('p','hint',FILES_ON?'אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר, השרטוט ייפתח להורדה.':'אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר נשלח את השרטוט.'));}
   else if(o.payment==='unset')c3.append(el('p','hint','נבדוק את ההזמנה ונעדכן כאן את הסכום לתשלום.'));
   D.append(c3);
   // drawing: only once paid
   const c4=el('div','card');c4.append(el('div','grp','שרטוט'));
-  if(!o.drawing)c4.append(el('p','hint','אין שרטוט להזמנה הזו.'));
+  if(!FILES_ON)c4.append(el('p','hint','קובץ השרטוט המלא יישלח אליכם אחרי התשלום.'));
+  else if(!o.drawing)c4.append(el('p','hint','אין שרטוט להזמנה הזו.'));
   else if(o.payment==='paid')c4.append(await linkFor(o.drawing.path,'הורדת השרטוט (PDF)','pri payb'));
   else{const lk=el('div','plock');lk.append(el('i',null,'🔒'),el('span',null,'השרטוט ייפתח להורדה אחרי התשלום.'));c4.append(lk);}
   D.append(c4);
@@ -1950,12 +1952,12 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
       try{await fbSt().ref(path).put(fi,{contentType:fi.type||'application/octet-stream'});added.push({name:fi.name,label:fi.name,path,size:fi.size,by:'customer',at:Date.now()});}catch(e){console.warn(e);}}
     if(added.length){try{const all=(o.files||[]).concat(added);await fbDb().collection('orders').doc(o.id).update({files:all,updatedAt:FV().serverTimestamp()});o.files=all;openOrder(o.id);return;}catch(e){console.warn(e);}}
     rm.textContent='ההעלאה נכשלה. נסו שוב.';};
-  const r5=el('div','btns');r5.append(add,rn,rm);c5.append(r5);D.append(c5);
+  const r5=el('div','btns');r5.append(add,rn,rm);c5.append(r5);if(FILES_ON)D.append(c5);
   // invoices
   const c6=el('div','card');c6.append(el('div','grp','חשבוניות'));
   if(!(o.invoices||[]).length)c6.append(el('p','hint','עדיין אין חשבוניות להזמנה הזו.'));
   for(const v of o.invoices||[])c6.append(await linkFor(v.path,`${v.name}${v.at?` · ${fmtDate(v.at)}`:''}`));
-  D.append(c6);
+  if(FILES_ON)D.append(c6);
   if(o.text){const dt=el('details','card'),sm2=el('summary',null,'פירוט ההזמנה'),pre=el('pre','ptext',o.text);dt.append(sm2,pre);D.append(dt);}
   D.parentElement.scrollTop=0;}
 $('pNew').addEventListener('click',()=>{S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),$('cPhone').value.trim()?'הזמנה חדשה: כתבו את שם המוצר.':'הזמנה חדשה: הוסיפו טלפון וכתבו את שם המוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
@@ -1971,12 +1973,12 @@ async function startVerify(){const phone=$('cPhone').value.trim(),btn=$('sendBtn
   finally{btn.disabled=false;btn.textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';}}
 function resetVerifier(){if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
 async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw new Error('no user');S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);
-  let dw=null;if(t.priced){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
+  let dw=null;if(FILES_ON&&t.priced){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
   const g=matGrade(S.mat,S.job);
   await ref.set({id:S.id,uid:u.uid,name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),
     customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן (טלפון אומת)',job:JOB_NAME[S.job]||'',material:`${MAT_NAME[S.mat]} ${g[0]}`,stock:nestSummary()||stockLabel(),qty:S.qty,
     total:t.priced?Math.round(t.total):null,text:orderText(),status:'received',payment:'unset',payUrl:'',adminNote:'',invoices:[],files:[],drawing:dw,createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()});
-  const files=[];for(const F of S.files){const path=`orders/${S.id}/files/${Date.now()}_${safeName(F.name)}`;
+  const files=[];if(FILES_ON)for(const F of S.files){const path=`orders/${S.id}/files/${Date.now()}_${safeName(F.name)}`;
     try{await st.ref(path).put(F.file,{contentType:F.file.type||'application/octet-stream'});files.push({name:F.name,label:F.name,path,size:F.file.size,by:'customer',at:Date.now()});}catch(e){console.warn('upload',e);}}
   if(files.length)await ref.update({files,updatedAt:FV().serverTimestamp()});
   if(dw){try{await st.ref(dw.path).put(S.dwg.blob,{contentType:'application/pdf'});}catch(e){console.warn('drawing upload',e);}}
@@ -1986,7 +1988,8 @@ async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw 
 function stampPreview(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=1400,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
   x.save();x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.fillStyle='rgba(200,30,30,.16)';x.font=`700 ${Math.round(w/16)}px Assistant,Arial,sans-serif`;x.textAlign='center';
   for(let k=-2;k<=2;k++)x.fillText('לאישור בלבד · MW STUDIO · PREVIEW',0,k*h/3.2);x.restore();res(c.toDataURL('image/jpeg',.78));};im.onerror=()=>res(url);im.src=url;});}
-if(DWG_LOCK){$('dwgDl').hidden=true;$('dwgLock').hidden=false;}
+if(GOOGLE_ONLY)$('gMemberSub').textContent='נכנסים עם חשבון Google, ורואים את כל ההזמנות והסטטוס.';
+if(DWG_LOCK){$('dwgDl').hidden=true;$('dwgLock').hidden=false;if(!FILES_ON)$('dwgLock').querySelector('span').textContent='זה שרטוט לאישור בלבד. קובץ השרטוט המלא יישלח אליכם אחרי התשלום.';}
 if(FIREBASE_CONFIG){if(DEMO)$('demoNote').hidden=false;loadFirebase().then(a=>a.onAuthStateChanged(u=>{ME=u;meUI();})).catch(e=>console.warn('firebase',e));}
 
 /* ---------- start ---------- */
