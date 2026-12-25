@@ -191,6 +191,15 @@ body{font-family:Assistant,Heebo,"Segoe UI",Arial,sans-serif}
 .sheetbg{position:fixed;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
 body.minimal .sheetbg{opacity:.2}
 body.minimal .panel{position:relative;z-index:1}
+/* step 2: abstract job icons and file-type tags shaped like a file */
+#jobSeg button{grid-template-columns:64px 1fr auto;grid-template-rows:auto auto;column-gap:18px;row-gap:4px;padding:18px 20px;min-height:104px;align-items:center}
+#jobSeg .ic{grid-row:1/3;width:64px;height:64px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:miter}
+.fts{grid-column:3;grid-row:1/3;display:flex;gap:6px;align-items:center;direction:ltr}
+.ft{position:relative;display:grid;place-items:center;width:38px;height:46px;background:var(--gold);color:#06294F;font:800 11px/1 var(--mono);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);padding-top:10px}
+.ft:before{content:"";position:absolute;top:0;right:0;width:11px;height:11px;background:#5FA9D6;clip-path:polygon(0 0,0 100%,100% 100%)}
+.ft:after{content:"";position:absolute;left:7px;right:7px;top:12px;height:1.5px;background:#06294F;opacity:.25;box-shadow:0 4px 0 #06294F}
+.backbtn{gap:8px}.backbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){#jobSeg button{grid-template-columns:52px 1fr;grid-template-rows:auto auto auto;column-gap:14px;padding:16px}#jobSeg .ic{width:52px;height:52px}.fts{grid-column:2;grid-row:3;justify-content:flex-end;margin-top:8px}}
 /* sharp corners everywhere: no rounded shapes (the logo image is untouched) */
 *,*::before,*::after{border-radius:0!important}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-top:10px;cursor:pointer}.chk input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
@@ -257,10 +266,10 @@ body.minimal .panel{position:relative;z-index:1}
   <section id="s2" hidden>
     <div class="hero small"><h2>מה חותכים?</h2><p class="hint">בוחרים סוג עבודה, ובשלב הבא את החומר מהקטלוג.</p></div>
     <div class="job" id="jobSeg">
-      <button type="button" data-job="sheet"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 30 L34 16 L58 26 L30 40 Z"/><path d="M6 30 v3 L30 43 v-3 M30 43 L58 29 v-3"/><circle cx="31" cy="27" r="3"/><rect x="38" y="22" width="8" height="5" transform="skewY(-8)"/></svg><b>חיתוך פחים</b><small>פח 1000×2000 · 1250×2500 · 1500×3000 · קובץ DXF או DWG</small></button>
-      <button type="button" data-job="prof"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 32 L44 10 L56 16 L18 38 Z"/><path d="M6 32 v6 L18 44 v-6 M18 44 L56 22 v-6"/><circle cx="12" cy="40" r="0"/></svg><b>חיתוך פרופילים וצינורות</b><small>קטלוג פרופילים · מוט 6 מטר · קובץ STEP</small></button>
+      <button type="button" data-job="sheet"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44L32 30L60 40L32 54Z"/><path d="M4 36L32 22L60 32"/><path d="M4 28L32 14L60 24"/></svg><b>חיתוך פחים</b><small>פח &lrm;1000×2000 · 1250×2500 · 1500×3000&lrm;</small><span class="fts" aria-label="קבצים: DXF או DWG"><span class="ft">DXF</span><span class="ft">DWG</span></span></button>
+      <button type="button" data-job="prof"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 14h48v8H4zM4 28h48v8H4zM4 42h48v8H4z"/><path d="M52 14l6 4v8l-6-4M52 28l6 4v8l-6-4M52 42l6 4v8l-6-4"/></svg><b>חיתוך פרופילים וצינורות</b><small>קטלוג פרופילים · מוט 6 מטר</small><span class="fts" aria-label="קובץ: STEP"><span class="ft">STEP</span></span></button>
     </div>
-    <div class="btns"><button type="button" id="back1">חזרה</button></div>
+    <div class="btns"><button type="button" id="back1" class="backbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה</button></div>
   </section>
 
   <!-- 3: material from the catalog -->
