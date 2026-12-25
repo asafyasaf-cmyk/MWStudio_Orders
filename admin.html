@@ -16,7 +16,8 @@ html{background:#164A8A}
 body{margin:0;min-height:100dvh;color:var(--ink);font:15px/1.5 Assistant,system-ui,sans-serif;background:#164A8A;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:24px 24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px;padding:10px 14px;border:2px solid var(--line2);background:#123F78}
 header h1{margin:0;font:700 30px/1 Karantina,Assistant,sans-serif;letter-spacing:.02em}
-header .r{display:flex;align-items:center;gap:10px}header img{height:30px}
+header .r{display:flex;align-items:center;gap:12px}header img{height:34px;filter:brightness(0) invert(1)}
+header .tag{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--acc);direction:ltr;white-space:nowrap}
 main{max-width:1000px;margin:0 auto;padding:0 12px 40px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:40px;padding:0 14px;border:1px solid var(--line2);background:var(--wash);cursor:pointer}
@@ -43,11 +44,11 @@ pre{white-space:pre-wrap;font:12.5px/1.6 Assistant,sans-serif;color:var(--ink2);
 .demo{border:1px dashed var(--line2);padding:8px 10px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
 a{color:var(--acc)}
 .uid{font:600 14px/1.4 monospace;direction:ltr;background:#0F3A70;padding:8px;border:1px solid var(--line2);word-break:break-all;user-select:all}
-@media(max-width:700px){.bar{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
+@media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input{grid-column:1/-1}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
 </style>
 </head>
 <body>
-<header><h1>ניהול הזמנות</h1><div class="r"><button type="button" id="out" hidden>יציאה</button><img src="assets/logo-mark.svg" alt="MW STUDIO"></div></header>
+<header><h1>ניהול הזמנות</h1><div class="r"><button type="button" id="out" hidden>יציאה</button><span class="tag">LASER · SHEET METAL · DESIGN</span><img src="assets/logo-mark.svg" alt="MW STUDIO"></div></header>
 <main>
   <div class="demo" id="demo" hidden>מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה. ההזמנות שנשלחו מהאתר עם ?demo מופיעות כאן.</div>
   <div class="card" id="noCfg" hidden><h2>Firebase עוד לא מחובר</h2><p class="hint">ממלאים את firebase-config.js לפי ההוראות ב-README. לניסיון: <a href="?demo">admin.html?demo</a></p></div>
