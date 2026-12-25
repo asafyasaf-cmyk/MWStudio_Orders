@@ -1,0 +1,29 @@
+rules_version = '2';
+// MW Studio – Storage rules. Paste in Firebase console → Storage → Rules → Publish.
+// They read the order in Firestore (the console asks once to allow that).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function order(id) { return firestore.get(/databases/(default)/documents/orders/$(id)).data; }
+    function isAdmin() { return request.auth != null && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)); }
+    function owns(id) { return request.auth != null && order(id).uid == request.auth.uid; }
+    function small() { return request.resource.size < 50 * 1024 * 1024; }
+
+    // files the customer uploaded
+    match /orders/{id}/files/{name} {
+      allow read: if isAdmin() || owns(id);
+      allow create: if (isAdmin() || owns(id)) && small();
+      allow update, delete: if isAdmin();
+    }
+    // the drawing: the customer downloads it only after the order is marked paid
+    match /orders/{id}/drawing/{name} {
+      allow read: if isAdmin() || (owns(id) && order(id).payment == 'paid');
+      allow create: if (isAdmin() || owns(id)) && small();
+      allow update, delete: if isAdmin();
+    }
+    // invoices: uploaded by MW Studio, read by the customer
+    match /orders/{id}/invoices/{name} {
+      allow read: if isAdmin() || owns(id);
+      allow write: if isAdmin() && small();
+    }
+  }
+}

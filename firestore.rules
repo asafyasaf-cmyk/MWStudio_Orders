@@ -1,0 +1,36 @@
+rules_version = '2';
+// MW Studio – Firestore rules. Paste in Firebase console → Firestore Database → Rules → Publish.
+// Admins: a document admins/{uid} (any content) for each admin account; its UID is shown on admin.html.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;            // added by hand in the console
+    }
+
+    // saved customer details
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // orders = the customer's projects
+    match /orders/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // a customer creates its own order; status, payment, price link and invoices start empty
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'received'
+        && request.resource.data.payment == 'unset'
+        && request.resource.data.payUrl == ''
+        && request.resource.data.invoices.size() == 0;
+      // the customer may only rename the project / product and add or rename files; everything else is MW Studio's
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'files', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+  }
+}

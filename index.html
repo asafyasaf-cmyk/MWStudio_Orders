@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
+<script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -222,6 +223,28 @@ html{background:#164A8A}
 .gor:before,.gor:after{content:"";flex:1;border-top:1px solid var(--line2)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15px/1 inherit;cursor:pointer}
 .gbtn svg{width:20px;height:20px}
+.mebtn{font:600 12.5px/1 inherit;min-height:34px;padding:0 12px;border:1px solid var(--acc,#A8E6FF);background:transparent;color:var(--acc,#A8E6FF);cursor:pointer;white-space:nowrap}
+.mebtn[hidden]{display:none}
+.msg.demo{border:1px dashed var(--line2);padding:8px 10px;margin-bottom:10px;font-size:12.5px;color:var(--ink2)}
+.ptools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ptools button{min-height:44px}
+.pcard{display:grid;gap:4px;width:100%;text-align:start;padding:12px 14px;margin-bottom:8px;border:1px solid rgba(255,255,255,.3);background:var(--wash);color:var(--ink);font:inherit;cursor:pointer}
+.pcard:hover{border-color:var(--gold)}.pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pc-top b{font-size:16px}
+.pc-sub{color:var(--mute);font-size:12.5px}.pc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border:1px solid currentColor;white-space:nowrap}
+.st-received,.st-review{color:#CFE0F7}.st-quote{color:#FFD27A}.st-production{color:#A8E6FF}.st-ready,.st-done{color:#7CF29C}.st-canceled{color:#FF8A8A}
+.pay-unset{color:#CFE0F7}.pay-required{color:#FF9F43}.pay-paid{color:#7CF29C}
+.ptl{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:4px 0 0}.ptl li{flex:1 1 auto;text-align:center;font-size:12px;padding:6px 4px;border:1px solid var(--line2);color:var(--mute)}
+.ptl li.done{color:var(--ink2);border-color:rgba(124,242,156,.5)}.ptl li.cur{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.pnote{margin-top:10px;padding:8px 10px;border:1px solid var(--line2)}
+.payb{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;text-decoration:none;font-weight:700;background:var(--gold);color:var(--gold-ink)}
+.plock{display:flex;gap:10px;align-items:center;padding:10px;border:1px dashed rgba(255,159,67,.7);color:#FFC58A;font-size:13.5px;margin-top:8px}.plock[hidden]{display:none}.plock i{font-style:normal}
+.pfiles{display:grid;gap:6px}.pfrow{display:flex;gap:8px;align-items:center}.pfrow input{flex:1;min-width:0}
+a.pfile{color:var(--gold);font-size:13.5px;white-space:nowrap;display:inline-block;padding:6px 0}a.pfile.off{color:var(--mute);text-decoration:line-through}
+.card>a.pfile{display:block}
+.addf{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line2);cursor:pointer;font-size:13.5px}.addf input{display:none}
+.ptext{white-space:pre-wrap;font:12.5px/1.6 inherit;color:var(--ink2);margin:8px 0 0}
+details.card summary{cursor:pointer;font-weight:600}
+#recaptchaBox{position:fixed;bottom:0;left:0;z-index:40}
 .famgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .famgrid button{display:grid;justify-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line2);background:var(--wash);color:var(--ink2);font-size:11.5px;cursor:pointer}
 .famgrid svg{width:34px;height:34px;fill:var(--gold);opacity:.9}
@@ -243,7 +266,7 @@ html{background:#164A8A}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mw" viewBox="0 0 251.5 265.0"><path fill-rule="evenodd" d="M248.9 262.5L247.6 261.9L245.9 260.8L244.1 259.8L242.1 258.7L240.1 257.6L239.2 257.1L238.3 256.6L235.1 254.8L231.9 253L231.5 252.7L231.1 252.5L228.9 251.2L226.6 249.9L225.6 249.4L224.6 248.8L222.2 247.5L219.9 246.1L218.5 245.3L217.1 244.6L214.5 243.1L211.9 241.6L206.9 238.8L201.9 236L201.5 235.7L201.1 235.5L198.1 233.8L195 232L194.9 232L194.8 232L193.4 231.1L192 230.3L190.9 230L189.7 229.7L189.2 229.5L188.6 229.2L187.2 228L185.9 226.8L182.9 225.1L179.9 223.5L178.4 222.6L176.9 221.7L175 220.7L173.1 219.7L172.8 219.4L172.4 219.1L171.2 218.4L170.1 217.8L168.4 216.9L166.6 215.9L161.6 213L156.6 210.2L153.8 208.6L150.9 207L150.5 206.7L150.1 206.5L147 204.7L143.9 203L143.5 202.7L143.1 202.5L140 200.7L136.9 199L136.5 198.7L136.1 198.5L133.1 196.8L130 195L129.9 195L129.8 195L128.2 194L126.7 193L125.8 193L124.9 193L123.3 193.9L121.6 194.8L119.8 195.9L118 197L117.9 197L117.7 197L115.3 198.4L112.9 199.9L111.5 200.6L110.1 201.3L107.9 202.7L105.7 204L105.6 204L105.5 204L102.4 205.8L99.4 207.5L99 207.8L98.6 208L94.8 210.2L90.9 212.3L88.5 213.6L86.1 214.9L84.9 215.7L83.6 216.5L82 217.4L80.3 218.2L78.3 219.4L76.4 220.6L75.2 221.2L74.1 221.8L72.5 222.7L70.9 223.6L69.8 224.3L68.8 225L68.6 225L68.5 225L65.3 226.8L62.2 228.6L61.3 229.1L60.4 229.6L59 230.4L57.6 231.1L56.5 231.8L55.4 232.5L55 232.5L54.6 232.5L54.4 232.1L54.2 231.7L54.3 162.7L54.3 93.6L54.5 93.2L54.7 92.9L57.1 94.1L59.4 95.3L59.7 95.6L60 95.8L63.4 97.7L66.9 99.7L70.8 101.8L74.6 104L75 104.3L75.4 104.5L78.5 106.3L81.6 108L82 108.3L82.4 108.5L85.4 110.2L88.5 112L88.7 112L89 112L89.6 112.8L90.2 113.5L90.3 140.9L90.3 168.2L90.4 168.6L90.6 169L91.3 169L92 169L94.2 167.8L96.4 166.7L98.6 165.3L100.8 164L100.9 164L101 164L104.8 161.8L108.6 159.7L110.2 158.8L111.9 157.9L114.2 156.5L116.6 155.2L117.6 154.6L118.6 154.1L121 152.7L123.3 151.4L124.3 150.8L125.3 150.2L125.8 150.2L126.2 150.2L127.3 150.8L128.4 151.4L130 152.4L131.6 153.4L133.5 154.4L135.4 155.4L138.4 157.2L141.5 159L141.6 159L141.7 159L143.1 159.8L144.4 160.7L146.9 162.1L149.4 163.4L151 164.4L152.6 165.3L154.2 166.2L155.9 167.1L157 167.7L158.1 168.4L161.4 170.2L164.6 172L165 172.3L165.4 172.5L168.4 174.2L171.5 176L171.6 176L171.7 176L173.9 177.3L176.1 178.7L177.8 179.6L179.4 180.5L182.4 182.2L185.4 183.9L186.1 184.3L186.9 184.7L190.4 186.7L193.9 188.7L197.8 190.8L201.6 193L202 193.3L202.4 193.5L205.4 195.2L208.5 197L208.6 197L208.7 197L210.1 197.9L211.5 198.8L212.1 199L212.7 199.2L213.1 199L213.5 198.7L214.1 197.7L214.6 196.6L214.8 109L214.9 21.4L215.3 20.7L215.7 20.1L217.9 18.8L220.1 17.4L221.5 16.7L222.9 15.9L225.5 14.4L228.1 12.8L230.1 11.6L232.1 10.4L233.5 9.7L234.9 9L236 8.3L237.1 7.6L239.6 6.1L242.1 4.7L243.4 3.8L244.7 3L244.9 3L245 3L247.6 1.5L250.2 -0L250.6 -0L251 -0L251.2 0.5L251.5 1L251.5 131.5L251.5 262L251.2 262.6L251 263.2L250.6 263.2L250.1 263.2L248.9 262.5ZM1.4 262.6L1.2 262.4L1.2 259.8L1.2 257.1L0.8 255.9L0.4 254.6L0.2 213.2L-0 171.9L0.1 86.3L0.2 0.7L0.5 0.4L0.8 0.1L1.6 0.6L2.4 1.1L4.9 2.5L7.5 4L7.6 4L7.7 4L9.1 4.8L10.4 5.7L12.9 7.1L15.4 8.4L18.1 10L20.9 11.5L22.6 12.5L24.4 13.4L26 14.4L27.6 15.4L29.5 16.4L31.4 17.4L34.4 19.2L37.5 21L37.6 21L37.7 21L39.1 21.8L40.4 22.7L42.6 23.9L44.9 25.1L45.8 25.6L46.6 26.2L50.1 28.1L53.5 30L53.6 30L53.8 30L54.5 30.5L55.2 31L57.8 32.5L60.5 34L60.6 34L60.7 34L62.9 35.4L65.2 36.7L66.9 37.6L68.6 38.5L69.8 39.2L70.9 39.9L72.9 41L74.9 42.1L76 42.7L77.1 43.4L80.3 45.2L83.5 47L83.6 47L83.7 47L85.9 48.3L88.1 49.7L89.8 50.5L91.4 51.4L93.3 52.6L95.3 53.8L97 54.6L98.6 55.5L100.2 56.5L101.9 57.4L107.7 60.7L113.5 64L113.6 64L113.7 64L115.9 65.3L118.1 66.7L119.8 67.6L121.4 68.4L122.9 69.3L124.4 70.2L124.9 70.4L125.5 70.5L127 69.7L128.6 68.9L130.2 68L131.8 67L131.9 67L132 67L135.2 65.2L138.3 63.4L139.2 62.9L140.1 62.4L143.4 60.5L146.6 58.7L147.4 58.3L148.1 57.9L151.1 56.2L154.1 54.5L155.9 53.5L157.6 52.5L160.2 51.1L162.9 49.6L164.1 48.9L165.4 48.2L167 47.3L168.6 46.4L169.7 45.7L170.7 45L170.8 45L171 45L174.8 42.9L178.6 40.7L179.4 40.3L180.1 39.9L183.1 38.2L186.1 36.5L187.5 35.7L188.9 34.9L191.6 33.4L194.4 31.9L195 31.5L195.6 31.1L196.2 30.9L196.7 30.7L197.1 31.1L197.5 31.5L197.5 100.3L197.5 169L197.2 169.5L197 170L196.3 170L195.7 170L195 169.5L194.4 169.1L191.1 167.3L187.9 165.6L186 164.6L184.1 163.6L181 161.8L177.9 160.1L175.5 158.8L173.1 157.6L170 155.8L166.9 154.1L164.3 152.8L161.8 151.4L161.5 150.8L161.2 150.2L161.2 122.5L161.3 94.8L161.1 94.4L160.9 94L160.5 94L160.1 94L159.2 94.5L158.4 95.1L157.1 95.7L155.9 96.4L153.1 97.9L150.4 99.3L149.4 100L148.4 100.6L146 101.8L143.6 103.1L140.5 104.8L137.4 106.6L136.1 107.2L134.9 107.9L132.6 109.1L130.4 110.3L129.4 110.9L128.5 111.5L127.1 112.3L125.7 113L125.3 113L124.8 113L122.9 111.9L120.9 110.7L116 108L111.1 105.2L109.6 104.4L108.1 103.6L105.5 102.1L102.9 100.6L101.1 99.6L99.3 98.6L96.7 97.1L94.1 95.6L93 95L91.8 94.4L89.4 93L86.9 91.6L85.1 90.6L83.3 89.6L80.2 87.8L77 86L76.9 86L76.8 86L74.6 84.7L72.4 83.3L69.9 82L67.4 80.7L65.6 79.6L63.8 78.6L62.2 77.7L60.6 76.8L58.2 75.5L55.9 74.1L54.2 73.2L52.6 72.3L50.1 70.9L47.7 69.5L45.9 68.5L44.1 67.5L41.1 65.8L38 64L37.3 63.8L36.7 63.7L36.5 64L36.3 64.4L36.3 153.9L36.2 243.4L35.8 243.8L35.4 244.2L33.4 245.4L31.4 246.6L28.8 248L26.1 249.3L23.9 250.7L21.7 252L21.6 252L21.5 252L17.6 254.2L13.6 256.4L12.8 256.9L11.9 257.4L8.3 259.4L4.7 261.4L3.6 262.1L2.4 262.7L2 262.7L1.6 262.8L1.4 262.6Z"/></symbol></svg>
 <div class="sheetbg" id="sheetBg" aria-hidden="true"></div>
-<header class="top"><div class="httl"><h1>הזמנת חיתוך לייזר וכיפוף</h1><small>פחים · פרופילים וצינורות</small></div><div class="hlogo"><span>LASER · SHEET METAL · DESIGN</span><img src="data:image/png;base64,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" alt="MW STUDIO"></div></header>
+<header class="top"><div class="httl"><h1>הזמנת חיתוך לייזר וכיפוף</h1><small>פחים · פרופילים וצינורות</small></div><div class="hlogo"><button type="button" class="mebtn" id="meBtn" hidden>האזור שלי</button><span>LASER · SHEET METAL · DESIGN</span><img src="data:image/png;base64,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" alt="MW STUDIO"></div></header>
 <nav class="stages" id="stages" aria-label="שלבי ההזמנה">
   <button type="button" id="st1">1 · כניסה ופרטים</button><button type="button" id="st2">2 · סוג עבודה</button><button type="button" id="st3">3 · חומר</button><button type="button" id="st4">4 · קובץ ונסטינג</button><button type="button" id="st5">5 · הדמיה</button><button type="button" id="st6">6 · מחיר ושליחה</button><button type="button" id="st7">7 · נשלח</button>
 </nav>
@@ -269,6 +292,7 @@ html{background:#164A8A}
 <aside class="panel" dir="rtl">
   <!-- 1: details (minimal screen) -->
   <section id="s1">
+    <div class="msg demo" id="demoNote" hidden>מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה, ולא נשלח SMS. קוד האימות: 123456</div>
     <div id="gate">
       <div class="hero"><img src="data:image/png;base64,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" alt=""><h2>הזמנת חיתוך לייזר</h2><p class="hint">פחים, פרופילים וצינורות.<br>איך נכנסים?</p></div>
       <div class="job">
@@ -284,7 +308,6 @@ html{background:#164A8A}
       <div class="fld"><label for="lPhone">טלפון</label><input id="lPhone" class="num" type="tel" autocomplete="tel" inputmode="tel"></div>
       <div class="msg err" id="lErr" hidden></div>
       <div class="btns next"><button type="button" id="lBack">חזרה</button><button type="submit" class="pri grow" id="lSubmit">כניסה</button></div>
-      <div id="recaptchaBox"></div>
     </form>
     <form id="otpForm" novalidate hidden>
       <div class="hero small"><h2>קוד אימות</h2><p class="hint" id="otpHint">שלחנו קוד בן 6 ספרות ב-SMS.</p></div>
@@ -300,13 +323,22 @@ html{background:#164A8A}
         <div class="fld"><label for="cPhone">טלפון</label><input id="cPhone" class="num" type="tel" autocomplete="tel"></div>
         <div class="fld"><label for="cEmail">מייל (לא חובה)</label><input id="cEmail" class="num" type="email" autocomplete="email"></div>
       </div>
-      <div class="fld" style="margin-top:8px"><label for="cProduct">שם המוצר</label><input id="cProduct" placeholder="למשל: תושבת מדף לקיר"></div>
-      <div class="fld" style="margin-top:8px"><label for="cProject">שם הפרויקט (לא חובה)</label><input id="cProject" placeholder="למשל: בית משפחת כהן"></div>
+      <div id="prodRows"><div class="fld" style="margin-top:8px"><label for="cProduct">שם המוצר</label><input id="cProduct" placeholder="למשל: תושבת מדף לקיר"></div>
+      <div class="fld" style="margin-top:8px"><label for="cProject">שם הפרויקט (לא חובה)</label><input id="cProject" placeholder="למשל: בית משפחת כהן"></div></div>
       <label class="chk" id="saveRow"><input type="checkbox" id="cSave" checked> שמירת הפרטים לכניסה הבאה (במכשיר הזה)</label>
       <div class="msg err" id="detErr" hidden></div>
       <div class="btns next"><button type="button" id="skipDet">דילוג</button><button type="submit" class="pri grow" id="toFile">המשך</button></div>
       <p class="hint" id="skipHint" style="margin-top:8px;text-align:center">אפשר לדלג ולמלא את הפרטים בהמשך, לפני השליחה. <button type="button" class="linkbtn" id="toGate">החלפת סוג כניסה</button></p>
     </form>
+  </section>
+
+  <!-- personal area -->
+  <section id="portal" hidden>
+    <div class="hero small"><h2>האזור שלי</h2><p class="hint" id="pHello"></p></div>
+    <div class="msg demo" id="pDemo" hidden>מצב הדגמה. סטטוס, תשלום וחשבוניות מעדכנים במסך הניהול: admin.html?demo</div>
+    <div class="btns ptools" id="pTools"><button type="button" class="pri grow" id="pNew">+ הזמנה חדשה</button><button type="button" id="pProfile">פרטים אישיים</button><button type="button" id="pOut">יציאה</button></div>
+    <div id="pList"></div>
+    <div id="pDetail" hidden></div>
   </section>
 
   <!-- 2: job type -->
@@ -402,6 +434,7 @@ html{background:#164A8A}
       <img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden>
       <div class="msg" id="dwgPages"></div>
       <div class="btns"><button type="button" id="dwgDl" disabled>הורדת השרטוט (PDF)</button></div>
+      <div class="plock" id="dwgLock" hidden><i>🔒</i><span>זה שרטוט לאישור בלבד. קובץ השרטוט ייפתח להורדה באזור האישי אחרי התשלום.</span></div>
     </div>
     <form id="orderForm" novalidate>
       <div class="grp">הערות</div>
@@ -423,11 +456,13 @@ html{background:#164A8A}
       <div class="done-no" id="orderNo"></div>
       <div class="status-line" id="mailStatus"><i></i><span></span></div>
       <div class="btns"><a class="wa grow" id="waBtn" href="#" target="_blank" rel="noopener">שליחה גם בוואטסאפ</a></div>
+      <div id="cloudBox" hidden><p class="hint" id="cloudMsg"></p><div class="btns"><button type="button" class="pri grow" id="toPortal">לאזור האישי</button></div></div>
       <div class="btns"><button type="button" id="dwgDl2" hidden>הורדת השרטוט (PDF)</button><button type="button" id="newOrder">הזמנה חדשה</button></div>
     </div>
   </section>
 </aside>
 <div class="ctx" id="ctx" hidden role="menu"></div>
+<div id="recaptchaBox"></div>
 <div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -728,7 +763,7 @@ const STAGE_INFO=[['כניסה ופרטים','לקוח רשום או לקוח מ
 let stage=1;
 function go(n){
   stage=n;document.body.dataset.stage=n;document.body.classList.toggle('minimal',n<=2);
-  for(let i=1;i<=7;i++)$('s'+i).hidden=n!==i;
+  for(let i=1;i<=7;i++)$('s'+i).hidden=n!==i;$('portal').hidden=true;
   for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
   const stockOn=(n===3||n===4)&&!!S.job,prodOn=n>=5&&S.parts.some(p=>p.kind!=='quote');
   if(n>=5&&sceneDirty)rebuildScene();
@@ -739,7 +774,7 @@ function go(n){
   labelsEl.hidden=!showDims||n===RENDER;
   if(n<5){$('preview').hidden=true;closePop();}
   if(n!==RENDER){hideCtx();if(S.iso)exitIso(true);setPStage(PSTAGES().length-1,true);}
-  if(n===1){showS1(detReturn||S.cust?'details':'gate');$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
+  if(n===1){setDetMode('order');showS1(detReturn||S.cust?'details':'gate');$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
   if(n===2)[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.job===S.job));
   if(n===3){renderCatalog();rebuildStock(true);}
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
@@ -757,7 +792,7 @@ const DETAILS=[['cName',v=>v.trim().length>1,'כתבו שם מלא.'],['cPhone',
   ['cEmail',v=>!v.trim()||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),'כתובת המייל לא תקינה.'],['cProduct',v=>v.trim().length>1,'כתבו את שם המוצר.']];
 function checkDetails(){
   for(const [id] of DETAILS)$(id).removeAttribute('aria-invalid');
-  const miss=DETAILS.find(([id,ok])=>!ok($(id).value));$('detErr').hidden=!miss;
+  const miss=DETAILS.find(([id,ok])=>!(id==='cProduct'&&detMode==='profile')&&!ok($(id).value));$('detErr').hidden=!miss;
   if(miss){$(miss[0]).setAttribute('aria-invalid','true');$('detErr').textContent=miss[2];return miss[0];}
   return null;
 }
@@ -776,7 +811,7 @@ function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login'
   if(v==='details')$('saveRow').hidden=S.cust!=='member';}
 function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textContent=sub||'';$('detSub').hidden=!sub;}
 $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('לקוח מזדמן – מילוי פרטים','');showS1('details');$('cName').focus();});
-$('gMember').addEventListener('click',()=>{const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
+$('gMember').addEventListener('click',()=>{if(ME){afterAuth(ME);return;}const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
 $('lBack').addEventListener('click',()=>showS1('gate'));
 $('toGate').addEventListener('click',()=>{S.cust=null;checkDetailsClear();showS1('gate');});
 // after the phone is known (and verified when Firebase is set up): fill the details from this device, or register once
@@ -784,20 +819,18 @@ function loginDone(phone){const k=digits(phone);S.cust='member';const c=custDB()
   if(c){$('cName').value=c.name||'';$('cPhone').value=c.phone||phone;$('cEmail').value=c.email||'';setDetHead(`שלום ${c.name||''}`.trim(),'הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');showS1('details');$('cProduct').focus();}
   else{$('cPhone').value=phone;setDetHead('הרשמה – פעם אחת','המספר הזה עוד לא רשום במכשיר. ממלאים פעם אחת, ובפעם הבאה נכנסים רק עם הטלפון.');showS1('details');$('cName').focus();}}
 /* ---------- SMS verification code (Firebase phone sign-in) ----------
-   Fill FIREBASE_CONFIG with the web-app config from the Firebase console (Project settings → Your apps). Those values are
-   public by design (they identify the project; abuse is stopped by reCAPTCHA and the authorised-domains list).
-   While it is null, login works as before without a code. A number verified on this device is remembered for 30 days. */
-const FIREBASE_CONFIG=null;
+   The config comes from firebase-config.js (window.MW_FIREBASE, the web-app config from the Firebase console). Those values
+   are public by design (they identify the project; abuse is stopped by reCAPTCHA, the authorised-domains list and the rules).
+   While it is null, login works as before without a code. ?demo runs everything on a local mock (firebase-demo.js). */
+const DEMO=/[?&]demo\b/.test(location.search);
+const FIREBASE_CONFIG=DEMO?{demo:true}:(window.MW_FIREBASE||null);
 const FB_VER='10.12.2';
 let fbReady=null,fbConfirm=null,fbVerifier=null,otpPhone='',otpTimer=null;
-const OTP_KEEP=30*864e5;
-const verifiedMap=()=>{try{return JSON.parse(localStorage.getItem('mw_verified')||'{}');}catch(_){return {};}};
-function markVerified(k){const m=verifiedMap();m[k]=Date.now();try{localStorage.setItem('mw_verified',JSON.stringify(m));}catch(_){}}
-const isVerified=k=>{const t=verifiedMap()[k];return t&&Date.now()-t<OTP_KEEP;};
 function toE164(p){let d=digits(p);if(d.startsWith('972'))return '+'+d;if(d.startsWith('0'))d=d.slice(1);return '+972'+d;}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s);});}
 function loadFirebase(){if(!fbReady)fbReady=(async()=>{const base=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;
-    await loadScript(base+'firebase-app-compat.js');await loadScript(base+'firebase-auth-compat.js');
+    if(DEMO)await loadScript('firebase-demo.js');
+    else{await loadScript(base+'firebase-app-compat.js');await Promise.all(['auth','firestore','storage'].map(m=>loadScript(base+`firebase-${m}-compat.js`)));}
     if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);const a=firebase.auth();a.languageCode='he';return a;})();
   fbReady.catch(()=>{fbReady=null;});return fbReady;}
 const OTP_ERR={'auth/invalid-phone-number':'מספר הטלפון לא תקין.','auth/too-many-requests':'יותר מדי ניסיונות. נסו שוב מאוחר יותר.','auth/quota-exceeded':'לא ניתן לשלוח הודעות כרגע. נסו שוב מאוחר יותר.',
@@ -811,26 +844,28 @@ async function sendCode(phone){const auth=await loadFirebase();
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const k=digits($('lPhone').value),phone=$('lPhone').value.trim();
   if(k.length<9){$('lErr').hidden=false;$('lErr').textContent='כתבו מספר טלפון מלא.';$('lPhone').setAttribute('aria-invalid','true');$('lPhone').focus();return;}
   $('lPhone').removeAttribute('aria-invalid');$('lErr').hidden=true;
-  if(!FIREBASE_CONFIG||isVerified(k)){loginDone(phone);return;}
+  if(!FIREBASE_CONFIG){loginDone(phone);return;}
   const btn=$('lSubmit');btn.disabled=true;btn.textContent='שולח קוד…';
-  try{await sendCode(phone);otpPhone=phone;$('otpHint').textContent=`שלחנו קוד בן 6 ספרות ב-SMS למספר ⁦${phone}⁩.`;$('otpCode').value='';$('otpErr').hidden=true;showS1('otp');$('otpCode').focus();resendCountdown(30);}
-  catch(err){console.warn('sms',err);$('lErr').hidden=false;$('lErr').textContent=otpMsg(err);if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
+  try{const auth=await loadFirebase();if(auth.currentUser&&auth.currentUser.phoneNumber===toE164(phone)){afterAuth(auth.currentUser);return;}
+    await sendCode(phone);otpPhone=phone;otpReturn=0;$('otpChange').textContent='שינוי מספר';$('otpHint').textContent=`שלחנו קוד בן 6 ספרות ב-SMS למספר ⁦${phone}⁩.`;$('otpCode').value='';$('otpErr').hidden=true;showS1('otp');$('otpCode').focus();resendCountdown(30);}
+  catch(err){console.warn('sms',err);$('lErr').hidden=false;$('lErr').textContent=otpMsg(err);resetVerifier();}
   finally{btn.disabled=false;btn.textContent='כניסה';}});
 $('otpCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('otpForm').requestSubmit();});
 $('otpForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('otpCode').value;
   if(code.length!==6){$('otpErr').hidden=false;$('otpErr').textContent='הקוד בן 6 ספרות.';$('otpCode').focus();return;}
   const btn=$('otpSubmit');btn.disabled=true;btn.textContent='בודק…';
-  try{await fbConfirm.confirm(code);markVerified(digits(otpPhone));clearInterval(otpTimer);loginDone(otpPhone);}
+  try{const res=await fbConfirm.confirm(code);clearInterval(otpTimer);
+    if(otpReturn){ME=res.user;meUI();otpReturn=0;go(6);$('orderForm').requestSubmit();}else afterAuth(res.user);}
   catch(err){$('otpErr').hidden=false;$('otpErr').textContent=otpMsg(err);$('otpCode').select();}
   finally{btn.disabled=false;btn.textContent='אימות וכניסה';}});
 $('otpResend').addEventListener('click',async()=>{$('otpErr').hidden=true;try{await sendCode(otpPhone);resendCountdown(60);}catch(err){$('otpErr').hidden=false;$('otpErr').textContent=otpMsg(err);}});
-$('otpChange').addEventListener('click',()=>{clearInterval(otpTimer);showS1('login');$('lPhone').focus();});
-$('otpBack').addEventListener('click',()=>{clearInterval(otpTimer);showS1('login');});
+$('otpChange').addEventListener('click',()=>{clearInterval(otpTimer);if(otpReturn){otpReturn=0;openDetails(6);$('cPhone').focus();return;}showS1('login');$('lPhone').focus();});
+$('otpBack').addEventListener('click',()=>{clearInterval(otpTimer);if(otpReturn){otpReturn=0;go(6);return;}showS1('login');});
 /* ---------- sign in with Google (same Firebase project) ----------
    Name and e-mail come from the Google account; a customer saved on this device with that e-mail is filled in full,
    otherwise only the phone is left to type. Popup first; where popups are blocked, a redirect. */
 if(FIREBASE_CONFIG)$('gAuth').hidden=false;
-function googleDone(u){if(!u)return;S.cust='member';const email=(u.email||'').toLowerCase(),db=custDB(),hit=Object.values(db).find(c=>(c.email||'').toLowerCase()===email);
+function googleDone(u){if(!u)return;if(FIREBASE_CONFIG){afterAuth(u);return;}S.cust='member';const email=(u.email||'').toLowerCase(),db=custDB(),hit=Object.values(db).find(c=>(c.email||'').toLowerCase()===email);
   $('cName').value=(hit&&hit.name)||u.displayName||'';$('cEmail').value=u.email||'';$('cPhone').value=(hit&&hit.phone)||u.phoneNumber||'';
   if(hit)setDetHead(`שלום ${$('cName').value}`.trim(),'הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');
   else setDetHead(`שלום ${u.displayName||''}`.trim(),'השם והמייל מולאו מחשבון Google. נשאר להוסיף טלפון ושם מוצר.');
@@ -843,7 +878,10 @@ $('gGoogle').addEventListener('click',async()=>{$('gErr').hidden=true;const b=$(
   catch(err){console.warn('google',err);const m=G_ERR[err&&err.code];if(m!==''){$('gErr').hidden=false;$('gErr').textContent=m||'הכניסה עם Google לא הצליחה. אפשר להיכנס עם מספר טלפון.';}}
   finally{b.disabled=false;}});
 if(FIREBASE_CONFIG&&(()=>{try{const f=sessionStorage.getItem('mw_gredir');sessionStorage.removeItem('mw_gredir');return f;}catch(_){return null;}})())loadFirebase().then(a=>a.getRedirectResult()).then(r=>r&&r.user&&googleDone(r.user)).catch(()=>{});
-$('detailsForm').addEventListener('submit',e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}if(S.cust==='member'&&$('cSave').checked)custSave();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
+$('detailsForm').addEventListener('submit',async e=>{e.preventDefault();const bad=checkDetails();if(bad){$(bad).focus();return;}
+  if(ME){const b=$('toFile');b.disabled=true;try{await saveProfile();}catch(err){console.warn('profile',err);}b.disabled=false;}
+  if(detMode==='profile'){setDetMode('order');showPortal();return;}
+  if(S.cust==='member'&&$('cSave').checked)custSave();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
 $('skipDet').addEventListener('click',()=>{checkDetailsClear();const r=detReturn;detReturn=0;go(r||(S.job?3:2));});
 function checkDetailsClear(){for(const [id] of DETAILS)$(id).removeAttribute('aria-invalid');$('detErr').hidden=true;}
 $('fillDet').addEventListener('click',()=>openDetails(6));$('editDet').addEventListener('click',()=>openDetails(6));
@@ -1438,7 +1476,7 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   const mk=(t,fn,dis,cls)=>{const b=el('button',cls,t);b.type='button';b.onclick=fn;b.disabled=!!dis;outs.append(b);return b};
   mk('STEP',()=>saveBlob(P.solid.shape.blobSTEP(),`${S.id||'MW'}-${P.id}.step`),P.kind!=='solid');
   mk('DXF',()=>saveBlob(new Blob([partDXF(P)],{type:'image/vnd.dxf'}),`${S.id||'MW'}-${P.id}.dxf`),P.kind!=='flat');
-  mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
+  if(!DWG_LOCK)mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
   mk(S.iso===id?'כל המודל':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);openPop(id);},false,S.iso===id?'on':'');
   mk('התקרבות',()=>fitView(I=>I.P.id===id));
   mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();});
@@ -1539,7 +1577,7 @@ $('zipAll').addEventListener('click',async()=>{const msg=$('msgAll'),b=$('zipAll
     for(const P of S.parts){if(P.kind==='quote')continue;msg.textContent=`מכין ${P.id}…`;
       if(P.kind==='flat')files.push([`${id}/${P.id}.dxf`,enc.encode(partDXF(P))]);
       if(P.kind==='solid')files.push([`${id}/${P.id}.step`,new Uint8Array(await P.solid.shape.blobSTEP().arrayBuffer())]);
-      files.push([`${id}/${P.id}_${S.lang.toUpperCase()}.pdf`,new Uint8Array(await (await partPDF(P)).arrayBuffer())]);}
+      if(!DWG_LOCK)files.push([`${id}/${P.id}_${S.lang.toUpperCase()}.pdf`,new Uint8Array(await (await partPDF(P)).arrayBuffer())]);}
     for(const F of S.files)files.push([`${id}/original/${F.name}`,new Uint8Array(await F.file.arrayBuffer())]);
     files.push([`${id}/BOM.csv`,enc.encode('﻿'+['מק"ט,שם,כמות למוצר,עובי,מידות,משקל ק"ג'].concat(S.parts.map(P=>{const m=measure(P);return [P.id,`"${P.name}"`,P.qty,m?fmt(P.t):'',m?`${fmt(m.W)}x${fmt(m.D)}x${fmt(m.H)}`:'',m?m.kg.toFixed(2):''].join(',');})).join('\n'))]);
     saveBlob(zip(files),`${id}_files.zip`);msg.textContent=`${files.length} קבצים`;}
@@ -1761,7 +1799,7 @@ async function makeDrawing(){
     const url=(await buildSheetCanvas(S.lang,parts[i],i+1,parts.length)).toDataURL('image/jpeg',.9);if(i)pdf.addPage('a3','landscape');pdf.addImage(url,'JPEG',0,0,420,297);if(!i)first=url;}
   const dwg={key,blob:pdf.output('blob'),url:first,pages:parts.length,name:`${S.id}_drawing_${S.lang.toUpperCase()}.pdf`};
   if(my!==dwgSeq)return S.dwg;
-  S.dwg=dwg;$('dwgImg').src=first;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
+  S.dwg=dwg;$('dwgImg').src=DWG_LOCK?await stampPreview(first):first;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
   $('dwgPages').textContent=parts.length>1?`${parts.length} עמודים · עמוד לכל חלק`:'';
   return dwg;
 }
@@ -1787,8 +1825,11 @@ $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=$('formErr');err.hidden=true;
   if(!detailsOk()){openDetails(6);checkDetails();const bad=DETAILS.find(([id,ok])=>!ok($(id).value));if(bad)$(bad[0]).focus();return;}
+  if(FIREBASE_CONFIG){let auth=null;try{auth=await loadFirebase();}catch(e){console.warn('firebase',e);}
+    if(auth&&!auth.currentUser){startVerify();return;}}
   const btn=$('sendBtn');btn.disabled=true;btn.textContent='שולח…';
   S.id=S.id||newOrderId();
+  cloudSt=null;if(FIREBASE_CONFIG&&window.firebase&&firebase.auth().currentUser){btn.textContent='שומר באזור האישי…';try{cloudSt=await saveOrderCloud();}catch(e){console.warn('cloud',e);cloudSt=false;}btn.textContent='שולח…';}
   let st;
   if(!ORDERS_ENDPOINT){st={ok:false,msg:'שליחה במייל עדיין לא מחוברת. שלחו את ההזמנה בוואטסאפ וצרפו את הקבצים.'};}
   else{
@@ -1808,12 +1849,142 @@ $('orderForm').addEventListener('submit',async e=>{
   const wa=orderText()+(st.ok?'\n(הקבצים נשלחו במייל)':'\n(אצרף את הקבצים כאן)');
   $('waBtn').href=`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(wa)}`;
   $('waBtn').textContent=st.ok?'שליחה גם בוואטסאפ':'שליחה בוואטסאפ';
-  $('dwgDl2').hidden=!S.dwg;
+  $('dwgDl2').hidden=!S.dwg||DWG_LOCK;
+  $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
   go(7);
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
 function reset(){closePop();S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+
+/* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
+   orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
+   The drawing file opens only once MW Studio marks the order paid (enforced by storage.rules, not only here).
+   firestore.rules / storage.rules / admin.html in the repository complete it. */
+let ME=null,detMode='order',otpReturn=0,cloudSt=null,pOrders=[],pCur=null;
+const DWG_LOCK=!!FIREBASE_CONFIG;
+const ORDER_STEPS=[['received','התקבלה'],['review','בבדיקה'],['quote','הצעת מחיר'],['production','בייצור'],['ready','מוכן לאיסוף'],['done','נמסרה']];
+const STATUS_NAME=Object.assign(Object.fromEntries(ORDER_STEPS),{canceled:'בוטלה'});
+const PAY_NAME={unset:'ממתין לאישור מחיר',required:'ממתין לתשלום',paid:'שולם'};
+const tsDate=v=>v&&v.toDate?v.toDate():v?new Date(v):null;
+const fmtDate=v=>{const d=tsDate(v);return d?d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'}):'';};
+function fromE164(p){if(!p)return '';let d=digits(p);if(d.startsWith('972'))d='0'+d.slice(3);return d.length===10?`${d.slice(0,3)}-${d.slice(3)}`:d;}
+const fbDb=()=>firebase.firestore(),fbSt=()=>firebase.storage(),FV=()=>firebase.firestore.FieldValue;
+const safeName=n=>String(n).replace(/[\/\\#?\[\]*]/g,'_').slice(-120);
+async function getProfile(uid){const d=await fbDb().collection('users').doc(uid).get();return d.exists?d.data():null;}
+async function saveProfile(){const u=ME||(window.firebase&&firebase.auth().currentUser);if(!u)return;
+  await fbDb().collection('users').doc(u.uid).set({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),updatedAt:FV().serverTimestamp()},{merge:true});}
+function fillDetails(p){$('cName').value=p.name||'';$('cPhone').value=p.phone||'';$('cEmail').value=p.email||'';}
+// details form in "profile" mode: name, phone and e-mail only (registration and editing personal details)
+function setDetMode(m){detMode=m;const prof=m==='profile';$('prodRows').hidden=prof;$('skipDet').hidden=prof;$('skipHint').hidden=prof||!!detReturn;
+  $('toFile').textContent=prof?'שמירה וכניסה לאזור האישי':detReturn?'שמירה וחזרה להזמנה':'המשך';if(FIREBASE_CONFIG)$('saveRow').hidden=true;}
+async function afterAuth(u){ME=u;S.cust='member';meUI();let p=null;try{p=await getProfile(u.uid);}catch(e){console.warn('profile',e);}
+  const local=custDB()[digits(fromE164(u.phoneNumber))]||{};
+  if(p&&p.name&&p.phone){fillDetails(p);showPortal();return;}
+  $('cName').value=(p&&p.name)||local.name||u.displayName||$('cName').value;$('cPhone').value=(p&&p.phone)||local.phone||fromE164(u.phoneNumber)||$('cPhone').value;$('cEmail').value=(p&&p.email)||local.email||u.email||$('cEmail').value;
+  go(1);setDetMode('profile');setDetHead('הרשמה – פעם אחת','ממלאים פעם אחת. בפעם הבאה נכנסים עם הטלפון או עם Google, והפרטים כבר כאן.');showS1('details');
+  (['cName','cPhone'].map($).find(x=>!x.value.trim())||$('toFile')).focus();}
+function meUI(){$('meBtn').hidden=!ME;if(ME&&!$('gate').hidden)$('gMemberSub').textContent='אתם מחוברים. לחיצה לכניסה לאזור האישי.';}
+async function signOut(){try{await firebase.auth().signOut();}catch(_){}ME=null;S.cust=null;['cName','cPhone','cEmail','cProduct','cProject'].forEach(i=>$(i).value='');meUI();go(1);showS1('gate');}
+
+/* the personal area screen */
+function showPortal(){go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
+  $('pHello').textContent=`שלום ${$('cName').value.trim()}`.trim();$('pDemo').hidden=!DEMO;pBack();loadOrders();}
+function pBack(){pCur=null;$('pDetail').hidden=true;$('pDetail').innerHTML='';$('pList').hidden=false;$('pTools').hidden=false;}
+async function loadOrders(){const L=$('pList');L.innerHTML='';L.append(el('p','loading','טוען פרויקטים…'));
+  try{const q=await fbDb().collection('orders').where('uid','==',ME.uid).get();pOrders=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(tsDate(b.createdAt)||0)-(tsDate(a.createdAt)||0));renderList();}
+  catch(e){console.warn('orders',e);L.innerHTML='';L.append(el('div','msg err','לא הצלחנו לטעון את הפרויקטים. נסו לרענן.'));}}
+function chip(cls,txt){return el('span','chip '+cls,txt);}
+function renderList(){const L=$('pList');L.innerHTML='';
+  if(!pOrders.length){const c=el('div','card');c.append(el('h2',null,'עדיין אין פרויקטים'),el('p','hint','הזמנה שתשלחו תופיע כאן, עם הסטטוס, התשלום והשרטוט.'));L.append(c);return;}
+  L.append(el('div','grp',`הפרויקטים שלי · ${pOrders.length}`));
+  for(const o of pOrders){const b=el('button','pcard');b.type='button';
+    const t=el('div','pc-top');t.append(el('b',null,o.project||o.product||o.id),chip('st-'+o.status,STATUS_NAME[o.status]||o.status));
+    const m=el('div','pc-sub',[o.project?o.product:'',o.id,fmtDate(o.createdAt)].filter(Boolean).join(' · '));
+    const f=el('div','pc-foot');f.append(el('span','num',o.total!=null?money(o.total):'מחיר לאחר בדיקה'),chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
+    b.append(t,m,f);b.onclick=()=>openOrder(o.id);L.append(b);}}
+async function linkFor(path,label,cls){const a=el('a',cls||'pfile',label);a.target='_blank';a.rel='noopener';
+  try{a.href=await fbSt().ref(path).getDownloadURL();}catch(e){a.removeAttribute('href');a.classList.add('off');a.title='הקובץ לא זמין';}return a;}
+async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCur=o;$('pList').hidden=true;$('pTools').hidden=true;const D=$('pDetail');D.hidden=false;D.innerHTML='';
+  const back=el('button','linkbtn','→ כל הפרויקטים');back.type='button';back.onclick=pBack;D.append(back);
+  // names (editable)
+  const c1=el('div','card');c1.append(el('div','id',`הזמנה ${o.id} · ${fmtDate(o.createdAt)}`));
+  const fP=el('div','fld'),lP=el('label',null,'שם הפרויקט'),iP=el('input');iP.value=o.project||'';iP.id='pProj';lP.htmlFor='pProj';fP.append(lP,iP);
+  const fD=el('div','fld'),lD=el('label',null,'שם המוצר'),iD=el('input');iD.value=o.product||'';iD.id='pProd';lD.htmlFor='pProd';fD.append(lD,iD);fD.style.marginTop='8px';
+  const sv=el('button',null,'שמירת השמות');sv.type='button';sv.disabled=true;const sm=el('span','pp-msg');
+  [iP,iD].forEach(i=>i.oninput=()=>{sv.disabled=false;sm.textContent='';});
+  sv.onclick=async()=>{sv.disabled=true;try{await fbDb().collection('orders').doc(o.id).update({project:iP.value.trim(),product:iD.value.trim(),updatedAt:FV().serverTimestamp()});o.project=iP.value.trim();o.product=iD.value.trim();sm.textContent='נשמר ✓';}catch(e){console.warn(e);sm.textContent='השמירה נכשלה.';sv.disabled=false;}};
+  const r1=el('div','btns');r1.append(sv,sm);c1.append(fP,fD,r1);D.append(c1);
+  // status
+  const c2=el('div','card');c2.append(el('div','grp','סטטוס'));
+  if(o.status==='canceled')c2.append(chip('st-canceled','ההזמנה בוטלה'));
+  else{const tl=el('ol','ptl'),cur=ORDER_STEPS.findIndex(s=>s[0]===o.status);ORDER_STEPS.forEach(([k,n],i)=>{tl.append(el('li',i<cur?'done':i===cur?'cur':'',n));});c2.append(tl);}
+  if(o.adminNote){const n=el('div','msg pnote');n.append(el('b',null,'הודעה מ-MW Studio: '),document.createTextNode(o.adminNote));c2.append(n);}
+  D.append(c2);
+  // payment
+  const c3=el('div','card');c3.append(el('div','grp','תשלום'));
+  const kv=el('div','kv tot');kv.append(el('span',null,'סה״כ לפני מע״מ'),el('b',null,o.total!=null?money(o.total):'לאחר בדיקה'));c3.append(kv,chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
+  if(o.payment==='required'){if(o.payUrl&&/^https:\/\//.test(o.payUrl)){const a=el('a','pri payb','תשלום באשראי');a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint','אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.'));}
+    else c3.append(el('p','hint','אפשר לשלם בהעברה בנקאית, בביט או במפעל. אחרי שהתשלום יאושר, השרטוט ייפתח להורדה.'));}
+  else if(o.payment==='unset')c3.append(el('p','hint','נבדוק את ההזמנה ונעדכן כאן את הסכום לתשלום.'));
+  D.append(c3);
+  // drawing: only once paid
+  const c4=el('div','card');c4.append(el('div','grp','שרטוט'));
+  if(!o.drawing)c4.append(el('p','hint','אין שרטוט להזמנה הזו.'));
+  else if(o.payment==='paid')c4.append(await linkFor(o.drawing.path,'הורדת השרטוט (PDF)','pri payb'));
+  else{const lk=el('div','plock');lk.append(el('i',null,'🔒'),el('span',null,'השרטוט ייפתח להורדה אחרי התשלום.'));c4.append(lk);}
+  D.append(c4);
+  // files: download, rename, add
+  const c5=el('div','card');c5.append(el('div','grp','קבצים'));const fl=el('div','pfiles');c5.append(fl);
+  const files=(o.files||[]).map(f=>Object.assign({},f));
+  for(const f of files){const row=el('div','pfrow'),inp=el('input');inp.value=f.label||f.name;inp.setAttribute('aria-label','שם הקובץ');inp.oninput=()=>{f.label=inp.value.trim()||f.name;rn.disabled=false;rm.textContent='';};row.append(inp,await linkFor(f.path,'הורדה'));fl.append(row);}
+  if(!files.length)fl.append(el('p','hint','אין קבצים.'));
+  const rn=el('button',null,'שמירת שמות הקבצים');rn.type='button';rn.disabled=true;rn.hidden=!files.length;const rm=el('span','pp-msg');
+  rn.onclick=async()=>{rn.disabled=true;try{await fbDb().collection('orders').doc(o.id).update({files,updatedAt:FV().serverTimestamp()});o.files=files;rm.textContent='נשמר ✓';}catch(e){console.warn(e);rm.textContent='השמירה נכשלה.';rn.disabled=false;}};
+  const add=el('label','addf');const ai=el('input');ai.type='file';ai.multiple=true;ai.accept='.dxf,.dwg,.step,.stp,.pdf,.jpg,.jpeg,.png,application/pdf,image/*';add.append(ai,document.createTextNode('+ הוספת קבצים'));
+  ai.onchange=async()=>{const list=[...ai.files];if(!list.length)return;rm.textContent=`מעלה ${list.length} קבצים…`;const added=[];
+    for(const fi of list){if(fi.size>50*1024*1024){rm.textContent=`${fi.name} גדול מ-50MB`;continue;}const path=`orders/${o.id}/files/${Date.now()}_${safeName(fi.name)}`;
+      try{await fbSt().ref(path).put(fi,{contentType:fi.type||'application/octet-stream'});added.push({name:fi.name,label:fi.name,path,size:fi.size,by:'customer',at:Date.now()});}catch(e){console.warn(e);}}
+    if(added.length){try{const all=(o.files||[]).concat(added);await fbDb().collection('orders').doc(o.id).update({files:all,updatedAt:FV().serverTimestamp()});o.files=all;openOrder(o.id);return;}catch(e){console.warn(e);}}
+    rm.textContent='ההעלאה נכשלה. נסו שוב.';};
+  const r5=el('div','btns');r5.append(add,rn,rm);c5.append(r5);D.append(c5);
+  // invoices
+  const c6=el('div','card');c6.append(el('div','grp','חשבוניות'));
+  if(!(o.invoices||[]).length)c6.append(el('p','hint','עדיין אין חשבוניות להזמנה הזו.'));
+  for(const v of o.invoices||[])c6.append(await linkFor(v.path,`${v.name}${v.at?` · ${fmtDate(v.at)}`:''}`));
+  D.append(c6);
+  if(o.text){const dt=el('details','card'),sm2=el('summary',null,'פירוט ההזמנה'),pre=el('pre','ptext',o.text);dt.append(sm2,pre);D.append(dt);}
+  D.parentElement.scrollTop=0;}
+$('pNew').addEventListener('click',()=>{S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),'הזמנה חדשה: כתבו את שם המוצר.');showS1('details');$('cProduct').focus();});
+$('pProfile').addEventListener('click',()=>{go(1);setDetMode('profile');setDetHead('פרטים אישיים','השינויים נשמרים לחשבון שלכם.');showS1('details');$('cName').focus();});
+$('pOut').addEventListener('click',signOut);
+$('meBtn').addEventListener('click',()=>{if(ME)afterAuth(ME);});
+$('toPortal').addEventListener('click',()=>{if(ME)afterAuth(ME);});
+
+/* guest (or anyone not signed in): verify the phone by SMS before the order is sent; then it is saved to the account */
+async function startVerify(){const phone=$('cPhone').value.trim(),btn=$('sendBtn');btn.disabled=true;btn.textContent='שולח קוד…';$('formErr').hidden=true;
+  try{await sendCode(phone);otpPhone=phone;otpReturn=6;go(1);showS1('otp');$('otpHint').textContent=`לפני השליחה מאמתים את מספר הטלפון. שלחנו קוד בן 6 ספרות ב-SMS למספר ⁦${phone}⁩.`;$('otpCode').value='';$('otpErr').hidden=true;$('otpChange').textContent='תיקון המספר';$('otpCode').focus();resendCountdown(30);}
+  catch(err){console.warn('sms',err);$('formErr').hidden=false;$('formErr').textContent=otpMsg(err);resetVerifier();}
+  finally{btn.disabled=false;btn.textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';}}
+function resetVerifier(){if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
+async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw new Error('no user');S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);
+  let dw=null;if(t.priced){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
+  const g=matGrade(S.mat,S.job);
+  await ref.set({id:S.id,uid:u.uid,name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),
+    customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן (טלפון אומת)',job:JOB_NAME[S.job]||'',material:`${MAT_NAME[S.mat]} ${g[0]}`,stock:nestSummary()||stockLabel(),qty:S.qty,
+    total:t.priced?Math.round(t.total):null,text:orderText(),status:'received',payment:'unset',payUrl:'',adminNote:'',invoices:[],files:[],drawing:dw,createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()});
+  const files=[];for(const F of S.files){const path=`orders/${S.id}/files/${Date.now()}_${safeName(F.name)}`;
+    try{await st.ref(path).put(F.file,{contentType:F.file.type||'application/octet-stream'});files.push({name:F.name,label:F.name,path,size:F.file.size,by:'customer',at:Date.now()});}catch(e){console.warn('upload',e);}}
+  if(files.length)await ref.update({files,updatedAt:FV().serverTimestamp()});
+  if(dw){try{await st.ref(dw.path).put(S.dwg.blob,{contentType:'application/pdf'});}catch(e){console.warn('drawing upload',e);}}
+  try{await saveProfile();}catch(e){console.warn('profile',e);}
+  return true;}
+// a preview of the drawing for approval: watermarked and smaller while the real file waits for payment
+function stampPreview(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=1400,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+  x.save();x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.fillStyle='rgba(200,30,30,.16)';x.font=`700 ${Math.round(w/16)}px Assistant,Arial,sans-serif`;x.textAlign='center';
+  for(let k=-2;k<=2;k++)x.fillText('לאישור בלבד · MW STUDIO · PREVIEW',0,k*h/3.2);x.restore();res(c.toDataURL('image/jpeg',.78));};im.onerror=()=>res(url);im.src=url;});}
+if(DWG_LOCK){$('dwgDl').hidden=true;$('dwgLock').hidden=false;}
+if(FIREBASE_CONFIG){if(DEMO)$('demoNote').hidden=false;loadFirebase().then(a=>a.onAuthStateChanged(u=>{ME=u;meUI();})).catch(e=>console.warn('firebase',e));}
 
 /* ---------- start ---------- */
 if(REDUCED){const a=document.getElementById('sweepAnim');if(a)a.remove();}
