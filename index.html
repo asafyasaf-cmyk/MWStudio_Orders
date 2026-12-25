@@ -808,7 +808,7 @@ function custLast(){try{return localStorage.getItem(LAST_KEY)||'';}catch(e){retu
 function custSave(){const k=digits($('cPhone').value);if(k.length<9)return;try{const db=custDB();db[k]={name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim()};localStorage.setItem(CUST_KEY,JSON.stringify(db));localStorage.setItem(LAST_KEY,k);}catch(e){}}
 function showS1(v){$('gate').hidden=v!=='gate';$('loginForm').hidden=v!=='login';$('otpForm').hidden=v!=='otp';$('detailsForm').hidden=v!=='details';
   if(v==='gate'){const c=custDB()[custLast()];$('gMemberSub').textContent=c&&c.name?`להמשיך כ־${c.name}, או להיכנס עם טלפון אחר.`:'נכנסים עם מספר הטלפון, והפרטים מתמלאים לבד.';}
-  if(v==='details')$('saveRow').hidden=S.cust!=='member';}
+  if(v==='details')$('saveRow').hidden=S.cust!=='member'||!!FIREBASE_CONFIG;}
 function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textContent=sub||'';$('detSub').hidden=!sub;}
 $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('לקוח מזדמן – מילוי פרטים','');showS1('details');$('cName').focus();});
 $('gMember').addEventListener('click',()=>{if(ME){afterAuth(ME);return;}const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
@@ -1880,7 +1880,10 @@ function setDetMode(m){detMode=m;const prof=m==='profile';$('prodRows').hidden=p
   $('toFile').textContent=prof?'שמירה וכניסה לאזור האישי':detReturn?'שמירה וחזרה להזמנה':'המשך';if(FIREBASE_CONFIG)$('saveRow').hidden=true;}
 async function afterAuth(u){ME=u;S.cust='member';meUI();let p=null;try{p=await getProfile(u.uid);}catch(e){console.warn('profile',e);}
   const local=custDB()[digits(fromE164(u.phoneNumber))]||{};
-  if(p&&p.name&&p.phone){fillDetails(p);showPortal();return;}
+  if(p&&p.name){fillDetails(p);showPortal();return;}
+  // Google: name and e-mail come from the account, so straight in (the phone is asked when an order is sent)
+  if(u.displayName||u.email){$('cName').value=u.displayName||local.name||'';$('cEmail').value=u.email||'';$('cPhone').value=local.phone||'';
+    try{await saveProfile();}catch(e){console.warn('profile',e);}showPortal();return;}
   $('cName').value=(p&&p.name)||local.name||u.displayName||$('cName').value;$('cPhone').value=(p&&p.phone)||local.phone||fromE164(u.phoneNumber)||$('cPhone').value;$('cEmail').value=(p&&p.email)||local.email||u.email||$('cEmail').value;
   go(1);setDetMode('profile');setDetHead('הרשמה – פעם אחת','ממלאים פעם אחת. בפעם הבאה נכנסים עם הטלפון או עם Google, והפרטים כבר כאן.');showS1('details');
   (['cName','cPhone'].map($).find(x=>!x.value.trim())||$('toFile')).focus();}
@@ -1955,7 +1958,7 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
   D.append(c6);
   if(o.text){const dt=el('details','card'),sm2=el('summary',null,'פירוט ההזמנה'),pre=el('pre','ptext',o.text);dt.append(sm2,pre);D.append(dt);}
   D.parentElement.scrollTop=0;}
-$('pNew').addEventListener('click',()=>{S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),'הזמנה חדשה: כתבו את שם המוצר.');showS1('details');$('cProduct').focus();});
+$('pNew').addEventListener('click',()=>{S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),$('cPhone').value.trim()?'הזמנה חדשה: כתבו את שם המוצר.':'הזמנה חדשה: הוסיפו טלפון וכתבו את שם המוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
 $('pProfile').addEventListener('click',()=>{go(1);setDetMode('profile');setDetHead('פרטים אישיים','השינויים נשמרים לחשבון שלכם.');showS1('details');$('cName').focus();});
 $('pOut').addEventListener('click',signOut);
 $('meBtn').addEventListener('click',()=>{if(ME)afterAuth(ME);});
