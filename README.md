@@ -2,7 +2,7 @@
 
 אתר הזמנות פשוט: **מעלים קובץ ← חומר וכמות ← מחיר ושרטוט ← שליחה**.
 
-**האתר:** https://asafyasaf-cmyk.github.io/MWStudio_Orders/
+**האתר:** https://orders.mwstudio.ai/
 
 ## איך זה עובד ללקוח
 1. **כניסה ופרטים:** מסך פתיחה מינימלי בצבעי בלופרינט, עם שתי אפשרויות: **לקוח רשום** נכנס עם מספר טלפון, והשם, הטלפון והמייל מתמלאים לבד (בפעם הראשונה נרשמים פעם אחת; הפרטים נשמרים בדפדפן של המכשיר הזה בלבד). **לקוח מזדמן** ממלא פרטים בלי הרשמה. בהזמנה שנשלחת מופיע "סוג לקוח". אחר כך: שם, טלפון, מייל, שם המוצר ושם הפרויקט. אפשר לדלג ולמלא בהמשך; לפני השליחה המערכת מבקשת את הפרטים החסרים וחוזרת להזמנה.
@@ -62,7 +62,7 @@ python3 -m http.server 8000   # ואז http://localhost:8000
 
 **הגדרה (פעם אחת):**
 1. https://console.firebase.google.com: יוצרים פרויקט ועוברים לתוכנית **Blaze**. היא נדרשת ל-SMS ול-Storage; אפשר להגדיר תקרת תקציב.
-2. **Authentication ← Sign-in method**: מפעילים **Phone** ו-**Google**. ב-**Settings ← Authorized domains** מוסיפים `asafyasaf-cmyk.github.io`.
+2. **Authentication ← Sign-in method**: מפעילים **Phone** ו-**Google**. ב-**Settings ← Authorized domains** מוסיפים `orders.mwstudio.ai`.
 3. **Firestore Database**: יוצרים מסד (אזור `eur3` או `me-west1`). ב-**Rules** מדביקים את התוכן של `firestore.rules` ולוחצים Publish.
 4. **Storage**: מפעילים. ב-**Rules** מדביקים את `storage.rules` ולוחצים Publish (מאשרים את הגישה ל-Firestore כשמתבקשים).
 5. **Project settings ← Your apps ← Web app**: מעתיקים את `firebaseConfig` לקובץ `firebase-config.js`, במקום `null`.
