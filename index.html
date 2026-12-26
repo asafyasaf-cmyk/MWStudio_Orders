@@ -278,6 +278,8 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
 .bendb{display:block;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--gold);background:var(--gold-wash);color:var(--gold);font:700 14px inherit;cursor:pointer}.bendb.need{background:#FF9F43;border-color:#FF9F43;color:#2A1500}
 #bendDlg{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink);overflow:auto}#bendDlg::backdrop{background:rgba(4,20,45,.75)}.behead{display:flex;gap:8px;align-items:center}.behead h2{flex:1;margin:0;font-size:17px;min-width:0;overflow-wrap:anywhere}.behead button{width:42px;height:38px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font-size:18px}
 #beSvg{max-height:42dvh;overflow:auto;background:#0A2C52;border:1px solid var(--line2);margin:8px 0}#beSvg svg{display:block;max-height:none}#beSvg path{fill:none;vector-effect:non-scaling-stroke;stroke-width:1.6;stroke:#CFE0F7}#beSvg .bn{stroke-width:3.4;stroke-dasharray:9 5}#beSvg .un{stroke:#fff}#beSvg .up{stroke:#7CF29C}#beSvg .down{stroke:#FF9F43}#beSvg .hit{stroke:transparent;stroke-width:26;cursor:pointer;pointer-events:stroke}#beSvg .nb{fill:#0A2C52;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}#beSvg text{fill:#fff;font-family:var(--mono);font-weight:700;text-anchor:middle;pointer-events:none}
+#beGen{border:1px solid var(--gold);padding:10px;margin:8px 0}#beGen .lbl{font-size:13px;color:var(--ink2);margin:8px 0 4px}#geSide{gap:6px;margin:0}#geSide button{flex:1;padding:4px;min-height:40px}#geSide button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}.ge3{align-items:end;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ge3 label{font-size:12.5px;color:var(--ink2)}.ge3 input{width:100%;margin-top:4px}.ge3 input:disabled{opacity:.45}#beSvg .ehit{stroke:transparent;stroke-width:24;cursor:pointer;pointer-events:stroke}#beSvg .eon{stroke:#FFC46B;stroke-width:4.5}#beSvg .gen{stroke:#A8E6FF;stroke-width:3.4;stroke-dasharray:9 5}#beSvg .gdim{stroke:#FFC46B;stroke-width:1.4}#beSvg text.gt{fill:#FFC46B}
+.bendui .bendb{margin-top:6px}.bendui .hint{margin:4px 0 0}.isobar.nsel{flex-wrap:wrap}.isobar.nsel .bendui{flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:4px}.isobar.nsel .bendui[hidden]{display:none}.isobar.nsel .chk{margin:0}.isobar.nsel .bendb{width:auto;margin:0;border-radius:6px;flex:1}.isobar.nsel .hint{display:none}#ppanel .bendui{padding:0 12px 10px}
 .berow{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}.berow .grow{flex:1;font-size:13px}.berow button{min-height:40px;min-width:48px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:700 13px inherit;cursor:pointer}.berow .on.up{background:#7CF29C;color:#06331A}.berow .on.down{background:#FF9F43;color:#2A1500}.berow input{width:58px;text-align:center;padding:5px}.berow .x{min-width:38px}
 #modelDlg{width:min(460px,calc(100vw - 32px));padding:18px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink)}#modelDlg h2{margin:0 0 8px;font-size:18px}#modelDlg::backdrop{background:rgba(4,20,45,.8)}
 .payb.alt{background:var(--wash)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;width:100%}#dwgView{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#08203F;color:var(--ink)}#dwgView[open]{display:flex;flex-direction:column}.dvbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0A2C52}.dvbar b{font-size:15px}.dvbar span{flex:1}.dvbar button{min-width:44px;min-height:40px;padding:0 12px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 15px inherit;cursor:pointer}#dvMsg{padding:14px;margin:0}.dvscroll{flex:1;overflow:auto;-webkit-user-select:none;user-select:none}#dvPages canvas{display:block;width:100%;height:auto;margin-bottom:10px}@media(max-width:600px){.dvbar span{font-size:0}}@media print{#dwgView,#lightbox,#dwgImg{display:none!important}}
@@ -309,7 +311,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
   <div class="isobar glass" id="isoBar" hidden><span></span><button type="button">חזרה למודל המלא</button></div>
   <div class="vcube" id="vcube" tabindex="0" role="application" aria-label="קוביית מבט: גוררים כדי לסובב, לוחצים על צד, קצה או פינה כדי להסתכל משם. במקלדת: חצים" title="גררו לסיבוב · לחצו על צד, קצה או פינה" hidden></div>
   <div class="pgbar glass" id="pgBar" hidden><button type="button" id="pgPrev" aria-label="הקודם">‹</button><span id="pgTxt" aria-live="polite"></span><button type="button" id="pgNext" aria-label="הבא">›</button><button type="button" id="pgAll" aria-pressed="false"></button></div>
-  <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button></div>
+  <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button><div id="nBend" hidden></div></div>
   <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span><span title="קליק ימני: תפריט · התקרבות, הסתרה, בידוד">R</span></div>
   <div class="tb glass" id="tb"><button type="button" id="bAll">כל השלבים</button><button type="button" id="bExp">פירוק</button><button type="button" id="bEdit" hidden>הזזת חלקים</button><button type="button" id="bNest" hidden></button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"><span class="edt" id="edt" hidden><button type="button" class="ic" id="edL" aria-label="סיבוב 90° שמאלה" title="סיבוב 90° שמאלה">⟲</button><button type="button" class="ic" id="edR" aria-label="סיבוב 90° ימינה" title="סיבוב 90° ימינה">⟳</button><label>זווית<input id="edA" type="number" step="1" min="-360" max="360" inputmode="numeric" aria-label="זווית החלק במעלות"></label><button type="button" id="edU">ביטול</button><button type="button" id="edAuto">אוטומטי</button></span></div>
 </div>
@@ -441,6 +443,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
     <div class="grp">רשימת חלקים</div>
     <div id="bomWrap"></div>
     <div class="btns next vclose"><button type="button" class="pri grow" id="viewClose">חזרה להזמנה</button></div>
+    <div class="msg err vhide" id="holdMsg5" hidden></div>
     <div class="btns next vhide"><button type="button" id="back4r">חזרה</button><button type="button" class="pri grow" id="to5">המשך למחיר</button></div>
   </section>
 
@@ -512,8 +515,13 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
   <div class="btns"><button type="button" class="pri grow" id="aaYes">עדכן</button><button type="button" id="aaNo">לא, רק למשלוח הזה</button></div></dialog>
 <dialog id="dwgView" aria-labelledby="dvTitle"><div class="dvbar"><b id="dvTitle"></b><span class="hint">לצפייה בלבד</span><button type="button" id="dvOut" aria-label="הקטנה">−</button><button type="button" id="dvIn" aria-label="הגדלה">+</button><button type="button" id="dvClose">סגירה</button></div><p class="hint" id="dvMsg"></p><div class="dvscroll" dir="ltr"><div id="dvPages"></div></div></dialog>
 <dialog id="bendDlg" aria-labelledby="beTitle"><div class="behead"><h2 id="beTitle"></h2><button type="button" id="beOut" aria-label="הקטנה">−</button><button type="button" id="beIn" aria-label="הגדלה">+</button></div>
-  <p class="hint">לחצו על קו כדי לסמן או לבטל. לכל קו בוחרים Up או Down, ובכמה מעלות מכופפים מהמצב השטוח.</p>
-  <div id="beSvg" dir="ltr"></div><div class="btns" id="beAll" hidden><button type="button" data-all="up">הכול Up</button><button type="button" data-all="down">הכול Down</button></div><div id="beList"></div>
+  <p class="hint" id="beHint"></p>
+  <div id="beSvg" dir="ltr"></div><div class="btns" id="beAll" hidden><button type="button" data-all="up">הכול Up</button><button type="button" data-all="down">הכול Down</button></div><button type="button" class="bendb" id="beNew">+ קו כיפוף חדש</button>
+  <div id="beGen" hidden><b>קו כיפוף חדש</b><div class="lbl" id="geL">מאיזו פאה מודדים? (אפשר גם ללחוץ על פאה בשרטוט)</div><div class="btns" id="geSide" role="group" aria-labelledby="geL"><button type="button" data-s="b">תחתונה</button><button type="button" data-s="t">עליונה</button><button type="button" data-s="r">ימנית</button><button type="button" data-s="l">שמאלית</button></div>
+    <div class="ge3"><label>מרחק מהפאה (מ״מ)<input id="geD" type="number" min="0" step="any" class="num" inputmode="decimal"></label><label>מ־ (מ״מ)<input id="geA" type="number" step="any" class="num" inputmode="decimal" disabled></label><label>עד (מ״מ)<input id="geB" type="number" step="any" class="num" inputmode="decimal" disabled></label></div>
+    <label class="chk"><input type="checkbox" id="geF" checked> לכל אורך החלק</label><p class="hint">המרחק נמדד על הפריסה השטוחה, עד מרכז הקו. "מ־" ו"עד" נמדדים לאורך הפאה, מהנקודה 0 שבשרטוט.</p><p class="msg err" id="geE" hidden></p>
+    <div class="btns"><button type="button" class="pri grow" id="geOk">הוספת הקו</button><button type="button" id="geNo">ביטול</button></div></div>
+  <div id="beList"></div>
   <div class="msg err" id="beErr" hidden></div><div class="btns"><button type="button" class="pri grow" id="beOk">אישור</button><button type="button" id="beNo">ביטול</button></div></dialog>
 <dialog id="modelDlg" aria-labelledby="mdTitle"><h2 id="mdTitle">הכנת הדמיה</h2><p class="hint" id="mdMsg"></p><div class="fld"><label for="mdFile">קובץ STEP או DXF</label><input type="file" id="mdFile" accept=".step,.stp,.dxf,.dwg" multiple></div>
   <div class="row2" style="margin-top:8px"><div class="fld"><label for="mdMat">חומר</label><select id="mdMat"></select></div><div class="fld"><label for="mdT">עובי פח (רק ל-DXF)</label><input id="mdT" type="number" min="0.5" step="0.1" class="num"></div></div>
@@ -747,13 +755,13 @@ let fidSeq=0;
 const r1=v=>Math.round(v*10)/10;
 function renumber(){S.parts.forEach((p,i)=>p.id='P'+String(i+1).padStart(2,'0'));}
 function flatPartsFromDXF(text,fid,src,thick,nameHint,marks){
-  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys())),groups=new Map();
+  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys())),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2});
   for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0);
-    const bends=mk?d.bends.filter(q=>inside({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2},p.pts)).map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang})):[];
+    const own=lines.filter(q=>inside(mid(q),p.pts)),bends=mk?own.map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang})):[],eis=mk?own.map(q=>q.ei):[],want=!mk&&own.length>0;
     const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort()].join('|');
-    if(groups.has(key)){groups.get(key).qty++;continue;}
+    if(groups.has(key)){const g=groups.get(key);g.qty++;g.eis.push(...eis);g.wantBend=g.wantBend||want;continue;}
     const W=Math.max(b.w,b.h),D=Math.min(b.w,b.h);
-    groups.set(key,{fid,src,kind:'flat',qty:1,t:thick||3,tAuto:thick||null,flat:p,b,net,bends,
+    groups.set(key,{fid,src,kind:'flat',qty:1,t:thick||3,tAuto:thick||null,flat:p,b,net,bends,eis:[...eis],eis0:eis,wantBend:want,
       name:`${nameHint||(p.holes.length?'פלטה':'פח')} ⁦${fmt(W)}×${fmt(D)}⁩`,
       cut:plen(p.pts,true)+p.holes.reduce((s,h)=>s+plen(h.pts,true),0),pierces:1+p.holes.length});}
   return {parts:[...groups.values()],open:d.openCount,bends:d.bends.length,box:[d.W,d.H]};
@@ -986,7 +994,7 @@ async function addFile(f){
   try{
     if(k==='dxf'||k==='dwg'){const txt=k==='dwg'?await dwgToDXF(f):await f.text();if(k==='dwg')F.conv=txt;F.dxf=txt;let r;
       try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null);}catch(e){if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
-      parts=r.parts;F.bendOn=r.bends>0;
+      parts=r.parts;F.open=r.open;
       F.note=F.broken?'לא נמצא קו מתאר סגור. אם יש בקובץ קווי כיפוף, סמנו אותם.':`${(n=>n===1?'חלק אחד':n+' חלקים')(parts.reduce((s,p)=>s+p.qty,0))}${r.open?` · ${r.open} קווים פתוחים`:''}`;}
     else if(k==='step'){parts=await solidPartsFromSTEP(f,F.fid);F.note=`${parts.reduce((s,p)=>s+p.qty,0)} חלקים · ${parts.length} סוגים`;}
     else if(ORDERS_ENDPOINT){try{const r=await readDrawing(f,k);F.ai=r.ai;F.aiDxf=r.dxf;
@@ -1138,8 +1146,15 @@ function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!=
 function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 // what still has to be done before going on to the 3D view
-function fileHold(){const f=S.files.find(F=>F.broken||(F.bendOn&&!F.marks));return !f?'':f.broken?`${f.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`:`${f.name}: סמנו את קווי הכיפוף, כיוון וזווית.`;}
-function gate(){const h=fileHold(),N=S.nest;$('toRender').disabled=!S.parts.length||!!(N&&N.big.length)||!!h||NQ.busy;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;}
+function fileHold(){const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
+  const P=S.parts.find(P=>P.wantBend&&!(P.bends||[]).length);return P?`${P.id} · ${fileOf(P).name}: הוסיפו קווי כיפוף, או בטלו את הסימון "חלק מכופף".`:'';}
+/* "bent part" on a part: in the file list, on the sheet and in the part window. The tick opens the button that leads to the bend lines */
+const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&!viewBack&&!modelOn;};
+const isBent=P=>!!P.wantBend||(P.bends||[]).length>0;
+function setBent(P,on){const F=fileOf(P);if(on){P.wantBend=true;renderFiles();}else{P.wantBend=false;if((P.eis||[]).length){F.marks=(F.marks||[]).filter(m=>!P.eis.includes(m.ei));if(!F.marks.length)F.marks=null;reparse(F);}else renderFiles();}gate();}
+function bendUI(P,again){const w=el('div','bendui'),l=el('label','chk'),k=el('input'),n=(P.bends||[]).length;k.type='checkbox';k.checked=isBent(P);l.append(k,document.createTextNode('חלק מכופף'));w.append(l);k.onchange=()=>{const id=P.id;setBent(P,k.checked);if(again)again(id);};
+  if(isBent(P)){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי כיפוף · ${n}`:'הוסף קווי כיפוף');b.type='button';b.onclick=()=>openBends(fileOf(P),P);w.append(b);if(n)w.append(el('p','hint',bendText(P)));}return w;}
+function gate(){const h=fileHold(),N=S.nest;$('toRender').disabled=!S.parts.length||!!(N&&N.big.length)||!!h||NQ.busy;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;$('to5').disabled=!!h;$('holdMsg5').hidden=!h;$('holdMsg5').textContent=h;}
 function stepper(v,label,set){const w=el('div','stepper sm'),i=el('input','num'),b=(t,d,l)=>{const x=el('button',null,t);x.type='button';x.setAttribute('aria-label',l);x.onclick=()=>go2(+i.value+d);return x;},go2=n=>{n=Math.max(1,Math.min(100000,Math.round(n)||1));i.value=n;set(n);};
   i.type='number';i.min=1;i.value=v;i.inputMode='numeric';i.setAttribute('aria-label',label);i.onchange=()=>go2(+i.value);w.append(b('−',-1,'פחות'),i,b('+',1,'יותר'));return w;}
 function renderFiles(){
@@ -1147,49 +1162,87 @@ function renderFiles(){
   for(const F of S.files){const c=el('div','card fcard'),ps=S.parts.filter(p=>p.fid===F.fid),one=ps.length===1;c.append(el('h2',null,F.name),el('div','id',`${KIND_LABEL[F.kind]} · ${F.note}`));
     const size=P=>{const m=measure(P);return !m?'לבדיקה':S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩`;},rows=[];
     if(one)c.append(el('p','hint fpart',`${ps[0].id} · ${ps[0].name}${/[0-9]/.test(ps[0].name)?'':' · '+size(ps[0])}`));
-    else for(const P of ps){const r=el('div','frow'),st=stepper(P.qty,`כמות ${P.id}`,n=>{P.qty=n;F.mult=1;for(const q of ps)delete q.base;S.dwg=null;qtyChanged();});rows.push([P,st]);r.append(el('b','i',P.id),el('span','grow',`${P.name} · ${size(P)}`),st);c.append(r);}
+    else for(const P of ps){const r=el('div','frow'),st=stepper(P.qty,`כמות ${P.id}`,n=>{P.qty=n;F.mult=1;for(const q of ps)delete q.base;S.dwg=null;qtyChanged();});rows.push([P,st]);r.append(el('b','i',P.id),el('span','grow',`${P.name} · ${size(P)}`),st);c.append(r);if(canBend(P))c.append(bendUI(P));}
     // quantity of the file and its removal, side by side
     const a=el('div','frow fact'),rm=el('button','frm','הסרה');rm.type='button';rm.onclick=()=>removeFile(F.fid);
     if(ps.length){a.append(el('span','fl',one?'כמות':'כמות סטים'),one?stepper(ps[0].qty,`כמות ${F.name}`,n=>{ps[0].qty=n;S.dwg=null;qtyChanged();}):stepper(F.mult||1,`כמות סטים ${F.name}`,n=>{for(const P of ps){if(!P.base)P.base=P.qty/(F.mult||1);P.qty=Math.max(1,Math.round(P.base*n));}F.mult=n;S.dwg=null;for(const [P,st] of rows)st.querySelector('input').value=P.qty;qtyChanged();}));}
     a.append(rm);c.append(a);
-    if(F.dxf&&(F.kind==='dxf'||F.kind==='dwg')){const l=el('label','chk'),k=el('input');k.type='checkbox';k.checked=!!F.bendOn;l.append(k,document.createTextNode('קובץ עם קווי כיפוף'));c.append(l);
-      k.onchange=()=>{F.bendOn=k.checked;if(k.checked){renderFiles();openBends(F);}else{F.marks=null;reparse(F);}};
-      if(F.bendOn){const n=(F.marks||[]).length,b=el('button','bendb'+(F.marks?'':' need'),F.marks?`עריכת כיפופים · ${n}`:'סימון קווי כיפוף');b.type='button';b.onclick=()=>openBends(F);c.append(b);for(const P of ps)if(bendText(P))c.append(el('p','hint',`${P.id}: ${bendText(P)}`));}}
+    if(one&&canBend(ps[0]))c.append(bendUI(ps[0]));
+    if(F.broken){const b=el('button','bendb need','סימון קווי כיפוף');b.type='button';b.onclick=()=>openBends(F);c.append(b);}
     if(F.ai){const x=el('div','aibox');x.innerHTML='<b>קראנו את השרטוט:</b> ';x.append(F.ai.reply||'');if((F.ai.assumptions||[]).length){const ul=el('ul');F.ai.assumptions.slice(0,5).forEach(z=>ul.append(el('li',null,z)));x.append(ul);}
       if(F.ai.question)x.append(el('div','q',`שאלה: ${F.ai.question} (אפשר לענות בהערות)`));c.append(x);}
     w.append(c);}
   $('nestBox').hidden=!S.parts.length;gate();
 }
 // the file is read again with the marked bend lines taken out of the cut
-function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.bendOn?F.marks:null);
-  if(old.length===r.parts.length)r.parts.forEach((p,i)=>p.qty=old[i].qty);S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
-  F.note=`${n===1?'חלק אחד':n+' חלקים'}${r.open?` · ${r.open} קווים פתוחים`:''}`;renumber();syncStock();S.sel=null;S.dwg=null;sceneDirty=true;rebuildStock();update();afterParts();}
+function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks),sel=stage===RENDER&&ppId?S.parts.findIndex(p=>p.id===ppId):-1;
+  if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>p.wantBend=p.bends.length>0);F.open=r.open;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
+  F.note=`${n===1?'חלק אחד':n+' חלקים'}${r.open?` · ${r.open} קווים פתוחים`:''}`;renumber();syncStock();S.sel=null;S.dwg=null;sceneDirty=true;rebuildStock();update();afterParts();
+  if(stage===RENDER){if(S.iso)exitIso(true);rebuildScene();setPStage(PSTAGES().length-1);renderBom();const P=S.parts[sel];if(P){select(P.id);openPop(P.id);zoomTo(instBox(INST.filter(I=>I.P===P)));}else{closePop();renderCard();fitView(null,true);}}}
 /* ---------- marking the bend lines: tap a line, choose Up or Down and the angle ---------- */
 let BE=null,beZoom=1;
-function openBends(F){let q;try{q=bendCandidates(F.dxf);}catch(e){console.warn(e);return;}
-  const M=new Map((F.marks||[]).map(b=>[b.ei,{...b}]));if(!F.marks)for(const c of q.cand)if(c.guess)M.set(c.ei,{ei:c.ei,dir:c.dir,ang:90});
-  BE={F,q,M};beZoom=1;$('beErr').hidden=true;$('beTitle').textContent=`קווי כיפוף · ${F.name}`;drawBends();if(!$('bendDlg').open)$('bendDlg').showModal();}
-function drawBends(){const {q,M}=BE,b=q.b,p=Math.max(b.w,b.h)*.05+1,W=b.w+2*p,H=b.h+2*p,X=x=>(x-b.x0+p).toFixed(2),Y=y=>(b.y1-y+p).toFixed(2),L=s=>`M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}`,fs=Math.max(W,H)/34;let h='',n=0;
+let genSeq=0;
+// P: only this part of the file (when it holds several). A file with one part, or with an outline that does not close, is shown whole
+function openBends(F,P){let q;try{q=bendCandidates(F.dxf);}catch(e){console.warn(e);return;}const all=q.cand,ps=S.parts.filter(p=>p.fid===F.fid),scoped=!!P&&!F.broken&&several(F,P,q.cand);if(!P&&ps.length===1)P=ps[0];
+  if(scoped){const b=P.b,e=Math.max(b.w,b.h)*.002+.05,on=(x,y)=>x>=b.x0-e&&x<=b.x0+b.w+e&&y>=b.y0-e&&y<=b.y0+b.h+e;q={cand:q.cand.filter(c=>on(c.s[0],c.s[1])&&on(c.s[2],c.s[3])),ctx:q.ctx.filter(c=>c.pts.every(z=>on(z.x,z.y))),b};}
+  const mine=(F.marks||[]).filter(m=>!scoped||(P.eis0||[]).includes(m.ei)),M=new Map(mine.map(b=>[b.ei,{...b}]));if(!mine.length)for(const c of q.cand)if(c.guess)M.set(c.ei,{ei:c.ei,dir:c.dir,ang:90});
+  BE={F,P,q,M,all,scoped,rest:scoped?(F.marks||[]).filter(m=>!(P.eis||[]).includes(m.ei)):[],gen:null};beZoom=1;$('beErr').hidden=true;$('beTitle').textContent=`קווי כיפוף · ${P?P.id+' · ':''}${F.name}`;$('beNew').hidden=!P;drawGen();drawBends();if(!$('bendDlg').open)$('bendDlg').showModal();$('bendDlg').scrollTop=0;}
+// the file holds several closed parts, and this is one of them, once the likely bend lines are left out
+function several(F,P,cand){try{const d=analyse(F.dxf,new Set([...(F.marks||[]).map(m=>m.ei),...cand.filter(c=>c.guess).map(c=>c.ei)]));return !d.openCount&&d.parts.length>1&&d.parts.some(p=>{const b=bbox(p.pts);return Math.abs(b.x0-P.b.x0)+Math.abs(b.y0-P.b.y0)+Math.abs(b.w-P.b.w)+Math.abs(b.h-P.b.h)<.2;});}catch(_){return false;}}
+/* a bend line that is not in the file: parallel to a side of the part, at a distance from it, along all of it or from … to … */
+function genOutline(){const {F,P,M}=BE;try{const d=analyse(F.dxf,new Set([...M.keys(),...BE.rest.map(m=>m.ei)])),c={x:P.b.x0+P.b.w/2,y:P.b.y0+P.b.h/2},near=p=>{const b=bbox(p.pts);return Math.hypot(b.x0+b.w/2-c.x,b.y0+b.h/2-c.y);};return (BE.scoped?[...d.parts].sort((a,b)=>near(a)-near(b)):[...d.parts].sort((a,b)=>b.abs-a.abs))[0].pts;}catch(_){return P.flat.pts;}}
+function genEdges(pts){const b=bbox(pts),v=MW_CUT.arcs(pts).v||[],E=[],x1=b.x0+b.w,y1=b.y0+b.h;
+  const side={b:{k:'b',a:[b.x0,b.y0],t:[1,0],n:[0,1],L:b.w,name:'התחתונה'},t:{k:'t',a:[b.x0,y1],t:[1,0],n:[0,-1],L:b.w,name:'העליונה'},l:{k:'l',a:[b.x0,b.y0],t:[0,1],n:[1,0],L:b.h,name:'השמאלית'},r:{k:'r',a:[x1,b.y0],t:[0,1],n:[-1,0],L:b.h,name:'הימנית'}};
+  v.forEach((p,i)=>{if(p.b)return;let q=v[(i+1)%v.length],a=[p.x,p.y],c=[q.x,q.y];const L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<Math.max(b.w,b.h)*.03)return;if(c[0]<a[0]-1e-6||(Math.abs(c[0]-a[0])<=1e-6&&c[1]<a[1]))[a,c]=[c,a];const t=[(c[0]-a[0])/L,(c[1]-a[1])/L];let n=[-t[1],t[0]];const m={x:(a[0]+c[0])/2+n[0]*.02,y:(a[1]+c[1])/2+n[1]*.02};if(!inside(m,pts))n=[-n[0],-n[1]];E.push({k:'e'+i,a,t,n,L,name:'שנבחרה בשרטוט'});});
+  return {side,E};}
+// where the line at distance d runs over the part: [[from,to]…] along the side
+function genRuns(g,d){const o=[g.edge.a[0]+g.edge.n[0]*d,g.edge.a[1]+g.edge.n[1]*d],{t,n}=g.edge,u=[],P=g.pts;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],sa=(a.x-o[0])*n[0]+(a.y-o[1])*n[1],sb=(b.x-o[0])*n[0]+(b.y-o[1])*n[1];if((sa>=0)!==(sb>=0)){const f=sa/(sa-sb);u.push((a.x+(b.x-a.x)*f-o[0])*t[0]+(a.y+(b.y-a.y)*f-o[1])*t[1]);}}
+  u.sort((a,b)=>a-b);const r=[];for(let i=0;i+1<u.length;i+=2)if(u[i+1]-u[i]>.5)r.push([u[i],u[i+1]]);return r;}
+const genSeg=(g,d,r)=>{const e=g.edge,x=u=>e.a[0]+e.n[0]*d+e.t[0]*u,y=u=>e.a[1]+e.n[1]*d+e.t[1]*u;return [x(r[0]),y(r[0]),x(r[1]),y(r[1])];};
+function genNow(){const g=BE.gen,d=parseFloat($('geD').value);if(!g||!(d>0))return {err:'כתבו מרחק מהפאה במ״מ.'};const runs=genRuns(g,d);if(!runs.length)return {d,err:'המרחק הזה מחוץ לחלק. כתבו מרחק קטן יותר או בחרו פאה אחרת.'};
+  if($('geF').checked)return {d,runs,use:runs};const a=parseFloat($('geA').value),b=parseFloat($('geB').value);if(!(b-a>.5))return {d,runs,err:'"עד" צריך להיות גדול מ"מ־".'};
+  const hit=runs.find(r=>(a+b)/2>r[0]&&(a+b)/2<r[1]);if(!hit||a<hit[0]-.05||b>hit[1]+.05)return {d,runs,use:[[a,b]],err:`הקו יוצא מהחלק. במרחק הזה אפשר ${runs.map(r=>`מ-${fmt(r[0])} עד ${fmt(r[1])}`).join(', או ')}.`};
+  return {d,runs,use:[[a,b]],part:a>hit[0]+1||b<hit[1]-1};}
+function drawGen(){const g=BE.gen;$('beGen').hidden=!g;$('beOk').parentElement.style.display=g?'none':'';$('beNew').hidden=!!g||!BE.P;$('beHint').textContent=g?'בחרו פאה, מרחק, ומאיפה עד איפה. הקו מופיע בשרטוט תוך כדי.':'לחצו על קו בשרטוט כדי לסמן אותו כקו כיפוף, ואז בחרו Up או Down ומעלות. אין קו בקובץ? הוסיפו קו חדש.';if(!g)return;
+  for(const b of $('geSide').children)b.setAttribute('aria-pressed',b.dataset.s===g.edge.k);const full=$('geF').checked,r=genNow();$('geA').disabled=$('geB').disabled=full;if(full&&r.runs){$('geA').value=+r.runs[0][0].toFixed(2);$('geB').value=+r.runs[r.runs.length-1][1].toFixed(2);}
+  const e=$('geE'),t=$('geD').value===''?'':r.err||(r.part?'הקו לא מגיע עד קצה החלק. בייצור צריך חריץ שחרור בקצה שלו, ובהדמיה הכיפוף מוצג לכל הרוחב.':'');e.hidden=!t;e.textContent=t;e.className=r.err?'msg err':'hint';}
+$('beNew').addEventListener('click',()=>{const pts=genOutline(),E=genEdges(pts);BE.gen={pts,...E,edge:E.side.b};$('geD').value='';$('geA').value='';$('geB').value='';$('geF').checked=true;$('beErr').hidden=true;drawGen();drawBends();$('geD').focus();});
+$('geSide').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;BE.gen.edge=BE.gen.side[b.dataset.s];drawGen();drawBends();});
+for(const i of ['geD','geA','geB'])$(i).addEventListener('input',()=>{drawGen();drawBends();});$('geF').addEventListener('change',()=>{drawGen();drawBends();if(!$('geF').checked)$('geA').focus();});
+$('geNo').addEventListener('click',()=>{BE.gen=null;drawGen();drawBends();});
+$('geOk').addEventListener('click',()=>{const r=genNow(),g=BE.gen;if(r.err){$('geE').hidden=false;$('geE').className='msg err';$('geE').textContent=r.err;return;}for(const u of r.use){const ei='g'+(++genSeq);BE.M.set(ei,{ei,g:true,s:genSeg(g,r.d,u),dir:'',ang:90,info:`${fmt(r.d)} מ״מ מהפאה ${g.edge.name}`});}BE.gen=null;$('beErr').hidden=true;drawGen();drawBends();$('beList').scrollIntoView({block:'nearest'});});
+$('beGen').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('geOk').click();}});
+function drawBends(){const {q,M}=BE,b=q.b,p=Math.max(b.w,b.h)*(BE.gen?.1:.05)+1,W=b.w+2*p,H=b.h+2*p,X=x=>(x-b.x0+p).toFixed(2),Y=y=>(b.y1-y+p).toFixed(2),L=s=>`M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}`,fs=Math.max(W,H)/34;let h='',n=0;
   for(const c of q.ctx)h+=`<path class="cx" d="M${c.pts.map(z=>X(z.x)+' '+Y(z.y)).join('L')}${c.closed?'Z':''}"/>`;
   const ord=[...M.keys()];for(const c of q.cand){const m=M.get(c.ei);h+=`<path class="${m?'bn '+(m.dir||'un'):'cx'}" d="${L(c.s)}"/>`;}
   for(const c of q.cand){const m=M.get(c.ei);if(m){const i=ord.indexOf(c.ei)+1,x=(+X(c.s[0])+ +X(c.s[2]))/2,y=(+Y(c.s[1])+ +Y(c.s[3]))/2;h+=`<circle class="nb ${m.dir||'un'}" cx="${x}" cy="${y}" r="${fs*.8}"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}">${i}</text>`;}}
-  for(const c of q.cand)h+=`<path class="hit" data-ei="${c.ei}" d="${L(c.s)}"/>`;
+  for(const m of M.values())if(m.g){const i=ord.indexOf(m.ei)+1,x=(+X(m.s[0])+ +X(m.s[2]))/2,y=(+Y(m.s[1])+ +Y(m.s[3]))/2;h+=`<path class="bn ${m.dir||'un'}" d="${L(m.s)}"/><circle class="nb ${m.dir||'un'}" cx="${x}" cy="${y}" r="${fs*.8}"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}">${i}</text>`;}
+  if(BE.gen){const g=BE.gen,e=g.edge,r=genNow(),E=[e.a[0],e.a[1],e.a[0]+e.t[0]*e.L,e.a[1]+e.t[1]*e.L],T=(x,y,t)=>`<text class="gt" x="${X(x)}" y="${+Y(y)+fs*.36}" font-size="${fs}">${t}</text>`,o=fs*1.1;h+=`<path class="eon" d="${L(E)}"/>`+T(E[0]-e.n[0]*o,E[1]-e.n[1]*o,'0')+T(E[2]-e.n[0]*o,E[3]-e.n[1]*o,fmt(e.L));
+    for(const u of r.use||[])h+=`<path class="gen" d="${L(genSeg(g,r.d,u))}"/>`;if(r.use){const u=(r.use[0][0]+r.use[0][1])/2,x=e.a[0]+e.t[0]*u,y=e.a[1]+e.t[1]*u;h+=`<path class="gdim" d="${L([x,y,x+e.n[0]*r.d,y+e.n[1]*r.d])}"/>`+T(x+e.n[0]*r.d/2+e.t[0]*o*1.3,y+e.n[1]*r.d/2+e.t[1]*o*1.3,fmt(r.d));}
+    g.E.forEach((z,i)=>h+=`<path class="ehit" data-e="${i}" d="${L([z.a[0],z.a[1],z.a[0]+z.t[0]*z.L,z.a[1]+z.t[1]*z.L])}"/>`);}
+  else for(const c of q.cand)h+=`<path class="hit" data-ei="${c.ei}" d="${L(c.s)}"/>`;
   $('beSvg').innerHTML=`<svg viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" style="width:${beZoom*100}%">${h}</svg>`;
-  const w=$('beList');w.innerHTML='';if(!ord.length)w.append(el('p','hint','לחצו בשרטוט על כל קו שבו מכופפים.'));
-  ord.forEach((ei,i)=>{const m=M.get(ei),c=q.cand.find(z=>z.ei===ei),r=el('div','berow'),ln=c?Math.hypot(c.s[2]-c.s[0],c.s[3]-c.s[1]):0;r.append(el('b','i',String(i+1)),el('span','grow',`קו ${fmt(ln)} מ״מ`));
+  const w=$('beList');w.innerHTML='';if(!ord.length)w.append(el('p','hint','עוד לא סומנו קווי כיפוף.'));$('beList').hidden=!!BE.gen;
+  ord.forEach((ei,i)=>{const m=M.get(ei),c=m.g?m:q.cand.find(z=>z.ei===ei),r=el('div','berow'),ln=c?Math.hypot(c.s[2]-c.s[0],c.s[3]-c.s[1]):0;r.append(el('b','i',String(i+1)),el('span','grow',`קו ${fmt(ln)} מ״מ${m.info?` · ${m.info}`:''}`));
     for(const [d,t] of [['up','Up'],['down','Down']]){const x=el('button',m.dir===d?'on '+d:'',t);x.type='button';x.setAttribute('aria-pressed',m.dir===d);x.onclick=()=>{m.dir=d;drawBends();};r.append(x);}
     const a=el('input','num');a.type='number';a.min=1;a.max=179;a.value=m.ang;a.inputMode='decimal';a.setAttribute('aria-label',`זווית כיפוף ${i+1}`);a.onchange=()=>{m.ang=+a.value;};const g=el('span','deg','°'),x=el('button','x','✕');x.type='button';x.setAttribute('aria-label',`ביטול קו ${i+1}`);x.onclick=()=>{M.delete(ei);drawBends();};r.append(a,g,x);w.append(r);});
   $('beAll').hidden=ord.length<2;}
-$('beSvg').addEventListener('click',e=>{const h=e.target.closest('[data-ei]');if(!h)return;const ei=+h.dataset.ei;if(BE.M.has(ei))BE.M.delete(ei);else BE.M.set(ei,{ei,dir:'',ang:90});$('beErr').hidden=true;drawBends();});
+$('beSvg').addEventListener('click',e=>{const z=e.target.closest('[data-e]');if(z&&BE.gen){BE.gen.edge=BE.gen.E[+z.dataset.e];drawGen();drawBends();return;}const h=e.target.closest('[data-ei]');if(!h)return;const ei=+h.dataset.ei;if(BE.M.has(ei))BE.M.delete(ei);else BE.M.set(ei,{ei,dir:'',ang:90});$('beErr').hidden=true;drawBends();});
 $('beAll').addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(!b)return;for(const m of BE.M.values())m.dir=b.dataset.all;drawBends();});
 for(const [i,k] of [['beIn',1.5],['beOut',1/1.5]])$(i).addEventListener('click',()=>{beZoom=Math.max(1,Math.min(8,beZoom*k));drawBends();});
-$('beNo').addEventListener('click',()=>{const F=BE.F;$('bendDlg').close();if(!F.marks&&!F.broken)renderFiles();});
-$('beOk').addEventListener('click',()=>{const {F,q,M}=BE,L=[...M.values()],bad=t=>{$('beErr').hidden=false;$('beErr').textContent=t;};
-  if(!L.length)return bad('לא סומן אף קו. לחצו על קו בשרטוט.');const i=L.findIndex(m=>!m.dir);if(i>=0)return bad(`בחרו Up או Down לקו ${i+1}.`);const j=L.findIndex(m=>!(m.ang>=1&&m.ang<=179));if(j>=0)return bad(`הזווית של קו ${j+1} צריכה להיות בין 1 ל-179.`);
-  let d;try{d=analyse(F.dxf,new Set(M.keys()));}catch(e){return bad('בלי הקווים שסומנו קו המתאר לא נסגר. כנראה סומן גם קו חיתוך.');}
-  if(d.W<q.b.w*.985||d.H<q.b.h*.985)return bad('אחד הקווים שסומנו הוא חלק מקו החיתוך. בטלו אותו.');
-  const out=d.bends.filter(b=>!d.parts.some(p=>inside({x:(b.s[0]+b.s[2])/2,y:(b.s[1]+b.s[3])/2},p.pts)));if(out.length)return bad(`קו ${[...M.keys()].indexOf(out[0].ei)+1} נמצא מחוץ לחלק.`);
-  F.marks=L.map(m=>({...m}));F.bendOn=true;$('bendDlg').close();reparse(F);});
+$('beNo').addEventListener('click',()=>$('bendDlg').close());
+$('beOk').addEventListener('click',()=>{const {F,P,q,M,rest,scoped}=BE,L=[...M.values()],keys=[...M.keys()],bad=t=>{$('beErr').hidden=false;$('beErr').textContent=t;$('beErr').scrollIntoView({block:'nearest'});};
+  if(BE.gen)return bad('סיימו קודם את הקו החדש: "הוספת הקו" או "ביטול".');
+  if(!L.length)return bad('לא סומן אף קו. לחצו על קו בשרטוט, או הוסיפו קו חדש.');const i=L.findIndex(m=>!m.dir);if(i>=0)return bad(`בחרו Up או Down לקו ${i+1}.`);const j=L.findIndex(m=>!(m.ang>=1&&m.ang<=179));if(j>=0)return bad(`הזווית של קו ${j+1} צריכה להיות בין 1 ל-179.`);
+  let d;try{d=analyse(F.dxf,new Set([...keys,...rest.map(m=>m.ei)]));}catch(e){return bad('בלי הקווים שסומנו קו המתאר לא נסגר. כנראה סומן גם קו חיתוך.');}
+  const same=(b,c)=>Math.abs(b.w-c.w)<=Math.max(.2,c.w*.015)&&Math.abs(b.h-c.h)<=Math.max(.2,c.h*.015),p0=scoped?d.parts.find(p=>{const b=bbox(p.pts);return same(b,P.b)&&Math.hypot(b.x0-P.b.x0,b.y0-P.b.y0)<1;}):null;
+  if(scoped?!p0:d.W<q.b.w*.985||d.H<q.b.h*.985)return bad('אחד הקווים שסומנו הוא חלק מקו החיתוך. בטלו אותו.');
+  const mid=m=>{const z=m.g?m.s:q.cand.find(c=>c.ei===m.ei).s;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2};},host=scoped?[p0]:d.parts,o=L.findIndex(m=>!host.some(p=>inside(mid(m),p.pts)));if(o>=0)return bad(`קו ${o+1} נמצא מחוץ לחלק.`);
+  const add=[];if(p0){ // identical copies of the part in the same file get the same bends
+    const b0=bbox(p0.pts),K=(p,b)=>p.pts.map(z=>Math.round((z.x-b.x0)*10)+','+Math.round((z.y-b.y0)*10)).sort().join(';'),k0=K(p0,b0);
+    for(const p of d.parts){if(p===p0)continue;const b=bbox(p.pts);if(!same(b,b0)||p.holes.length!==p0.holes.length||K(p,b)!==k0)continue;const dx=b.x0-b0.x0,dy=b.y0-b0.y0;
+      for(const m of L){const z=(m.g?m.s:q.cand.find(c=>c.ei===m.ei).s).map((v,i)=>v+(i%2?dy:dx));if(m.g){add.push({...m,ei:'g'+(++genSeq),s:z});continue;}const eq=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<.15),c=BE.all.find(c=>eq(c.s,z)||eq([c.s[2],c.s[3],c.s[0],c.s[1]],z));add.push(c?{ei:c.ei,dir:m.dir,ang:m.ang}:{ei:'g'+(++genSeq),g:true,s:z,dir:m.dir,ang:m.ang,info:m.info});}}}
+  F.marks=[...rest,...L.map(m=>({...m})),...add];$('bendDlg').close();reparse(F);});
 $('file').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value='';});
 $('file2').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value='';});
 const drop=$('drop');
@@ -1375,7 +1428,7 @@ function orbitBy(dx,dy){camGoal=null;const o=new THREE.Spherical().setFromVector
 function ralInfo(){const k=String(S.ral).replace(/\D/g,'');return RAL[k]?{k,hex:RAL[k][0],name:RAL[k][1]}:null;}
 // colour of every instance: bare metal until the paint stage; the selected part glows gold
 function applyLook(){
-  const r=ralInfo(),ps=PSTAGES()[S.pstage]||{},painted=S.paint&&r&&(stage!==RENDER||ps.paint);
+  const r=ralInfo(),pl=PSTAGES(),ps=pl[Math.min(S.pstage,pl.length-1)]||{},painted=S.paint&&r&&(stage!==RENDER||ps.paint);
   for(const I of INST){const m=I.mat;
     const q=RAW[S.mat],x=tiled(painted?'powder':q.tex||'brush',painted?1/120:1/400,painted?1/120:1/400);m.map=x.map;m.roughnessMap=x.rough;
     if(painted){m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness={matte:.8,satin:.48,gloss:.2}[S.finish];m.envMapIntensity=.55;}
@@ -1604,6 +1657,7 @@ function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P)
 function nestUI(){const n=nestOn()?nestPages():0,all=S.nestAll,pg=$('pgBar');if(S.nSel&&(!n||!S.parts.includes(S.nSel.P))){S.nSel=null;S.nIso=false;}
   pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
   const ed=S.ned&&n>0,b=$('nSel');b.hidden=!S.nSel&&!ed;b.classList.toggle('bad',ed&&!!ED.bad);$('nIso').hidden=ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(ed)b.querySelector('span').textContent=ED.msg||(S.nSel?`${S.nSel.P.id} · גררו להזזה, או סובבו למטה`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
+  {const w=$('nBend'),P=S.nSel&&S.nSel.P;w.innerHTML='';w.className='bendui';w.hidden=ed||!P||S.nIso||stage!==4||!canBend(P);if(!w.hidden)w.append(...bendUI(P,()=>nestUI()).childNodes);}
   const v=$('bNest'),can=stage===RENDER&&nestPages()>0;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
   $('bAll').hidden=$('bExp').hidden=stage!==RENDER||!!S.nv;
   const be=$('bEdit'),canE=stage===4&&S.job==='sheet'&&n>0&&!viewBack&&!S.nIso;be.hidden=!canE;be.disabled=NQ.busy;be.textContent=ed?'סיום':'הזזת חלקים';be.classList.toggle('on',ed);$('edt').hidden=!ed;$('zm').hidden=ed;$('zm').previousElementSibling.hidden=ed;
@@ -1828,7 +1882,7 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   const x=el('button',null,'✕');x.type='button';x.title='סגירה';x.setAttribute('aria-label','סגירה');x.onclick=closePop;head.append(tt,fold,x);
   ppEl.append(head,el('div','pp-name',P.name),el('div','pp-sub',`${S.id||'MW'}-${P.id} · ${P.kind==='solid'&&P.solid.bent?'חיתוך לייזר + כיפוף':'חיתוך לייזר פח'}`));
   const m=measure(P),kv=el('div','pp-kv');for(const [a,b] of kvRows(P,m))kv.append(el('b',null,a),el('span',null,String(b)));
-  const ps=PSTAGES().findIndex(s=>s.key==='bend');kv.append(el('b',null,'שלב'),el('span',null,P.kind==='solid'&&P.solid.bent&&ps>=0?`${ps+1} · כיפוף`:'1 · חיתוך לייזר'));ppEl.append(kv);
+  const ps=PSTAGES().findIndex(s=>s.key==='bend');kv.append(el('b',null,'שלב'),el('span',null,((P.kind==='solid'&&P.solid.bent)||(P.bends||[]).length)&&ps>=0?`${ps+1} · כיפוף`:'1 · חיתוך לייזר'));ppEl.append(kv);
   const fv=flatSVG(P),f=el('div','pp-flat'),wv=document.createElement('div');wv.innerHTML=fv.svg;f.append(wv.firstChild,el('small',null,fv.cap));ppEl.append(f);
   const outs=el('div','pp-outs'),msg=el('div','pp-msg');
   const mk=(t,fn,dis,cls)=>{const b=el('button',cls,t);b.type='button';b.onclick=fn;b.disabled=!!dis;outs.append(b);return b};
@@ -1839,7 +1893,7 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   mk('התקרבות',()=>fitView(I=>I.P.id===id));
   mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();});
   mk('סרטון הדמיה',()=>recordVideo(id,msg),stage!==RENDER||!window.MediaRecorder,'vid');
-  ppEl.append(outs,msg);ppEl.hidden=false;}
+  ppEl.append(outs,msg);if(canBend(P)&&stage===RENDER)ppEl.insertBefore(bendUI(P,i=>{if(PI(i))openPop(i);}),f);ppEl.hidden=false;}
 function closePop(){ppEl.hidden=true;ppId=null;}
 function enterIso(id){S.iso=id;applyLook();const bar=$('isoBar');bar.querySelector('span').textContent=`מוצג רק ${id} · ${PI(id).name}`;bar.hidden=false;fitView(I=>I.P.id===id,true);}
 function exitIso(quiet){S.iso=null;$('isoBar').hidden=true;applyLook();if(!quiet)fitView(null,true);}
