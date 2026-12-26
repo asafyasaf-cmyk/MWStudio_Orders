@@ -641,8 +641,9 @@ const arcTo=(pts,cx,cy,r,a0,a1,k=8)=>{for(let i=0;i<=k;i++){const a=(a0+(a1-a0)*
 const rrectPts=(x0,y0,w,h,r)=>{if(r<=0)return[{x:x0,y:y0},{x:x0+w,y:y0},{x:x0+w,y:y0+h},{x:x0,y:y0+h}];const p=[];arcTo(p,x0+w-r,y0+r,r,-90,0);arcTo(p,x0+w-r,y0+h-r,r,0,90);arcTo(p,x0+r,y0+h-r,r,90,180);arcTo(p,x0+r,y0+r,r,180,270);return p;};
 const circPts=(cx,cy,r,k=72)=>Array.from({length:k},(_,i)=>({x:cx+r*Math.cos(2*Math.PI*i/k),y:cy+r*Math.sin(2*Math.PI*i/k)}));
 // Corner radii of square/rectangular tubes, by material: cold-formed steel, galvanized and stainless follow the EN 10219-2 nominal
-// radii (outside 2t up to 6 mm, 2.5t up to 10 mm, 3t above; inside = outside − t); extruded aluminium has sharp corners (outside 0.6 mm at most).
-function tubeRadii(t,mat){if(mat==='al')return {ro:.5,ri:0};const ro=t<=6?2*t:t<=10?2.5*t:3*t;return {ro,ri:ro-t};}
+// radii (outside 2t up to 6 mm, 2.5t up to 10 mm, 3t above; inside = outside − t); extruded aluminium is sharp
+// (the Alucenter catalog weights match square corners exactly; EN 755-8 allows up to 0.8 mm of rounding on walls up to 5 mm).
+function tubeRadii(t,mat){if(mat==='al')return {ro:0,ri:0};const ro=t<=6?2*t:t<=10?2.5*t:3*t;return {ro,ri:ro-t};}
 const radGroup=()=>S.mat==='al'?'al':'st';
 function section(fam,d){
   let outer,holes=[];
@@ -650,7 +651,7 @@ function section(fam,d){
     arcTo(outer,xr+r,tf+r,r,270,180);arcTo(outer,xr+r,h-tf-r,r,180,90);outer.push({x:b,y:h-tf},{x:b,y:h},{x:0,y:h},{x:0,y:h-tf});
     arcTo(outer,xl-r,h-tf-r,r,90,0);arcTo(outer,xl-r,tf+r,r,0,-90);outer.push({x:0,y:tf});}
   else if(fam==='upn'){const{h,b,tw,tf,r}=d;outer=[{x:0,y:0},{x:b,y:0},{x:b,y:tf}];arcTo(outer,tw+r,tf+r,r,270,180);arcTo(outer,tw+r,h-tf-r,r,180,90);outer.push({x:b,y:h-tf},{x:b,y:h},{x:0,y:h});}
-  else if(fam==='angle'){const{a,t,r}=d;outer=[{x:0,y:0},{x:a,y:0},{x:a,y:t}];arcTo(outer,t+r,t+r,r,270,180);outer.push({x:t,y:a},{x:0,y:a});}
+  else if(fam==='angle'){const{a,t,r}=d;outer=[{x:0,y:0},{x:a,y:0},{x:a,y:t}];if(r>0)arcTo(outer,t+r,t+r,r,270,180);else outer.push({x:t,y:t});outer.push({x:t,y:a},{x:0,y:a});}
   else if(fam==='shs'||fam==='rhs'){const{B,H,t}=d,q=tubeRadii(t,S.mat),ro=Math.min(q.ro,Math.min(B,H)/2-.01),ri=Math.max(0,Math.min(q.ri,Math.min(B,H)/2-t-.01));outer=rrectPts(0,0,B,H,ro);holes=[rrectPts(t,t,B-2*t,H-2*t,ri)];}
   else if(fam==='chs'){const{D,t}=d;outer=circPts(D/2,D/2,D/2);holes=[circPts(D/2,D/2,D/2-t)];}
   else if(fam==='flat'){const{b,t}=d;outer=rrectPts(0,0,b,t,0);}
@@ -922,10 +923,13 @@ async function addFile(f){
    A part matches when both sides are within 1 mm and the area within 12% (that catches a different wall thickness). */
 const secCache=new Map();
 function secOf(f,s){const k=radGroup()+'|'+f.id+'|'+s.id;if(!secCache.has(k))secCache.set(k,section(f.id,s.d));return secCache.get(k);}
-function partSec(P){const d=P.solid.dims,L=d[0]||1;return {a:d[1],b:d[2],area:P.solid.V/L};}
+// (for a square/rectangular tube the section is read from the shape itself, so mitred ends do not look like a thinner wall)
+function partSec(P){const d=P.solid.dims,L=d[0]||1,T=isTube(profNow().f.id)&&!P.fit?fileTube(P):null;
+  if(T)return {a:d[1],b:d[2],t:T.t,area:T.B*T.H-(4-Math.PI)*T.ro**2-(T.B-2*T.t)*(T.H-2*T.t)+(4-Math.PI)*T.ri**2};
+  return {a:d[1],b:d[2],area:P.solid.V/L};}
 function secExact(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.025;}
 function secFits(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.12;}
-function estWall(ps,fam){const A=ps.area,a=ps.a,b=ps.b;
+function estWall(ps,fam){if(ps.t)return ps.t;const A=ps.area,a=ps.a,b=ps.b;
   if(fam==='chs'){const D=a;return (D-Math.sqrt(Math.max(0,D*D-4*A/Math.PI)))/2;}
   if(fam==='angle')return A/(2*a);if(fam==='flat')return b;const P=a+b;return (P-Math.sqrt(Math.max(0,P*P-4*A)))/4;}
 function findCatalog(ps){let best=null;const mats=S.mat;
@@ -944,7 +948,22 @@ function fileSize(ps){const f=profNow().f,t=Math.round(estWall(ps,f.id)*10)/10,R
   return customValid(f,v)?v:null;}
 S.ack=new Set();S.checkNotes=[];
 function profKey(){return radGroup()+'|'+S.prof.fam+'|'+S.prof.size+'|'+(S.prof.size==='custom'?JSON.stringify(S.prof.cv):'');}
-function partMatches(P){return P.kind==='solid'&&(P.fit===profKey()||secExact(partSec(P),profNow().sec));}
+const isTube=f=>f==='shs'||f==='rhs';
+// the tube section as drawn in the file, read off the mesh in the bar frame: sides, wall, outside and inside corner radius
+function tubeOf(m,F,sec){const v=m.vertices,p=new THREE.Vector3(),q=[];for(let i=0;i<v.length;i+=3){p.set(v[i],v[i+1],v[i+2]).applyMatrix4(F.M);q.push([p.y,p.z]);}
+  const H=Math.max(...q.map(a=>a[0])),z1=Math.max(...q.map(a=>a[1])),B=2*z1,e=.02,D=q.map(([y,z])=>[y,H-y,z1-z,z1+z]);
+  // a point of an arc of radius r tangent to both walls, at distances a and b from them: r = a+b+√(2ab)
+  const med=l=>l.length?l.sort((x,y)=>x-y)[l.length>>1]:0,rad=(a,b)=>a+b+Math.sqrt(2*a*b),W=D.map(d=>[Math.min(d[0],d[1]),Math.min(d[2],d[3])]);
+  // wall: the first flat behind the outside faces, looked for beyond the (roughly known) outside corner
+  const r0=Math.min(...W.filter(([a,b])=>a<e||b<e).map(([a,b])=>Math.max(a,b)),1e9);let t=1e9;
+  for(const [a,b] of W)for(const [x,o] of [[a,b],[b,a]])if(x>.3&&o>=Math.max(r0,x)-e)t=Math.min(t,x);
+  if(!(t<Math.min(B,H)/2))return null;
+  const ro=med(W.filter(([a,b])=>a>e&&b>e&&Math.min(a,b)<t-e).map(([a,b])=>rad(a,b))),ri=med(W.filter(([a,b])=>a>t+e&&b>t+e).map(([a,b])=>rad(a-t,b-t)));
+  return {B,H,t,ro,ri};}
+function fileTube(P){const p=profNow(),k=p.sec.w+'x'+p.sec.h;if(P._tk!==k){P._tk=k;P._tube=null;try{const m=(P.solid.orig?P.solid.orig.inst:P.solid.inst)[0];P._tube=tubeOf(m,barFrame(m,p.sec),p.sec);}catch(e){console.warn('tube',e);}}return P._tube;}
+// corners in the file against the material's: aluminium may be rounded by 0.8 mm (1.5 over 5 mm wall, EN 755-8), a cold-formed tube by one wall either way
+function radiiOk(P){const p=profNow();if(!isTube(p.f.id))return true;const T=fileTube(P);if(!T)return true;const q=tubeRadii(p.t,S.mat),lim=S.mat==='al'?(p.t<=5?.85:1.55):p.t;return Math.abs(T.ro-q.ro)<=lim&&Math.abs(T.ri-q.ri)<=lim;}
+function partMatches(P){return P.kind==='solid'&&(P.fit===profKey()||(secExact(partSec(P),profNow().sec)&&radiiOk(P)));}
 function profCheck(){if(S.job!=='prof')return [];const p=profNow(),out=[],seen=new Set();
   for(const P of S.parts){if(P.kind!=='solid'||partMatches(P))continue;const ps=partSec(P);
     if(secFits(ps,p.sec)){const key='r';const prev=out.find(o=>o.key===key);if(prev){prev.ids.push(P.id);continue;}out.push({key,kind:'radii',ids:[P.id],ps});continue;}
@@ -983,24 +1002,56 @@ function renderProfWarn(){const w=$('profWarn');if(!w)return;w.innerHTML='';cons
    The part is turned into the bar frame, the catalog section (its standard radii) is extruded along its length, and the
    two are intersected: the result keeps the file's cuts, holes and mitres on the exact catalog section. It is turned back
    to the file's position for the assembly view. Only offered when the outside sizes and the wall already agree. */
-async function fitParts(ids,btn){const R=await loadOCC(),p=profNow(),sec=p.sec,key=profKey();
+// solid bar of a rounded-rectangle tube with true arcs, x from x0 to x0+L, y 0..H, z centred
+function tubeBar(R,{B,H,t,ro,ri},x0,L){const rr=(h,b,r)=>R.drawRoundedRectangle(h,b,r>.01?r:0).translate(H/2,0).sketchOnPlane('YZ').extrude(L).translate([x0,0,0]);return rr(H,B,ro).cut(rr(H-2*t,B-2*t,ri));}
+/* A tube with other corner radii cannot be made by trimming alone: a rounded corner has to be filled. So the file's cuts are lifted off a bar with
+   the file's own section and applied to a bar with the catalog section. Near a corner every cut is continued in its own plane, so a mitre stays a
+   straight mitre up to the new corner. A curved cut that runs through a corner cannot be continued safely: the part is refused, not guessed. */
+function fitTube(R,part,T,C,L){const x0=-1,len=L+2,V=x=>{let v=0;for(const s of x.solids||[x])v+=R.measureVolume(s);return v;};
+  const nat=tubeBar(R,T,x0,len),target=tubeBar(R,C,x0,len),off=part.clone().cut(nat.clone());
+  if(V(off)>Math.max(2,V(part)*.0005))throw new Error('section');
+  let out=target;const cuts=nat.clone().cut(part.clone());for(const c of cuts.solids)out=out.cut(c);
+  const k=Math.max(T.ro,T.t+T.ri,C.ro,C.t+C.ri)+.05,{B,H}=T;
+  for(const [ya,yb] of [[0,k],[H-k,H]])for(const [za,zb] of [[-B/2,-B/2+k],[B/2-k,B/2]]){
+    const box=()=>R.makeBox([x0,ya,za],[x0+len,yb,zb]),col=nat.clone().intersect(box()),gone=col.clone().cut(part.clone());
+    for(const g of gone.solids){const vg=R.measureVolume(g);if(vg<.02)continue;let ext=box();
+      const wall=(ax,v)=>(ax==='y'?[0,H,T.t,H-T.t,ya,yb]:[B/2,-B/2,B/2-T.t,T.t-B/2,za,zb]).some(w=>Math.abs(w-v)<.01);
+      for(const f of g.faces){const c=f.center,n=f.normalAt();
+        if(f.geomType==='PLANE'){if(Math.abs(n.x)>.9999&&(Math.abs(c.x-x0)<1e-3||Math.abs(c.x-x0-len)<1e-3))continue;
+          if(Math.abs(n.y)>.9999&&wall('y',c.y))continue;if(Math.abs(n.z)>.9999&&wall('z',c.z))continue;
+          const S=4*(len+B+H);ext=ext.cut(R.drawRectangle(S,S).sketchOnPlane(new R.Plane([c.x,c.y,c.z],null,[n.x,n.y,n.z])).extrude(S));continue;}
+        if(Math.abs(n.x)<1e-3)continue; // the corner's own arc
+        throw new Error('corner');}
+      if(Math.abs(V(ext.clone().intersect(nat.clone()))-vg)>Math.max(.5,vg*.01))throw new Error('corner');
+      out=out.cut(ext);}}
+  const big=(out.solids||[out]).filter(q=>R.measureVolume(q)>.5);if(big.length!==1)throw new Error('pieces');
+  return big[0];}
+async function fitParts(ids,btn){const R=await loadOCC(),p=profNow(),sec=p.sec,key=profKey(),tube=isTube(p.f.id);
   if(btn){btn.disabled=true;btn.textContent='מתאים את הקובץ לפרופיל…';}
   const loopSolid=(loop,L)=>{let d=R.draw([loop[0].y,-(loop[0].x-sec.w/2)]);for(let i=1;i<loop.length;i++)d=d.lineTo([loop[i].y,-(loop[i].x-sec.w/2)]);return d.close().sketchOnPlane('YZ').extrude(L);};
-  let changed=0;
-  try{for(const P of S.parts.filter(P=>ids.includes(P.id)&&P.kind==='solid')){
-    if(!P.solid.orig)P.solid.orig={inst:P.solid.inst,V:P.solid.V};const inst=[];let fb=null,V=0;
-    for(let i=0;i<P.solid.shapes.length;i++){const m=P.solid.orig.inst[i],F=barFrame(m,sec);let sh=P.solid.shapes[i].clone();
+  let changed=0;const bad=[];
+  for(const P of S.parts.filter(P=>ids.includes(P.id)&&P.kind==='solid')){try{
+    const o=P.solid.orig||{inst:P.solid.inst,V:P.solid.V,A:P.solid.A,shape:P.solid.shape,shapes:P.solid.shapes},inst=[],shapes=[];let fb=null,V=0,A=0;
+    for(let i=0;i<o.shapes.length;i++){const m=o.inst[i],F=barFrame(m,sec);let sh=o.shapes[i].clone();
       for(const [a,d] of F.ops)sh=sh.rotate(d,[0,0,0],a==='x'?[1,0,0]:a==='y'?[0,1,0]:[0,0,1]);sh=sh.translate(F.tr);
-      const L=sh.boundingBox.bounds[1][0]+2;let cat=loopSolid(sec.outer,L).translate([-1,0,0]);for(const h of sec.holes)cat=cat.cut(loopSolid(h,L).translate([-1,0,0]));
-      let fit=cat.intersect(sh);if(!fb)fb=rawGeo(fit.mesh({tolerance:.05,angularTolerance:.25}));V=R.measureVolume(fit);
+      const Lp=sh.boundingBox.bounds[1][0],L=Lp+2;let fit;
+      if(tube){const T=tubeOf(m,F,sec),r=tubeRadii(p.t,S.mat),C={B:sec.w,H:sec.h,t:p.t,...r};if(!T||Math.abs(T.B-C.B)>.06||Math.abs(T.H-C.H)>.06||Math.abs(T.t-C.t)>.06)throw new Error('size');
+        fit=fitTube(R,sh,T,C,Lp);}
+      else{let cat=loopSolid(sec.outer,L).translate([-1,0,0]);for(const h of sec.holes)cat=cat.cut(loopSolid(h,L).translate([-1,0,0]));fit=cat.intersect(sh);}
+      const fm=fit.clone().mesh({tolerance:.05,angularTolerance:.25});if(!fb)fb=rawGeo(fm);V=R.measureVolume(fit);A=R.measureArea(fit);
+      if(tube){const id={M:new THREE.Matrix4()},G=tubeOf(fm,id,sec),r=tubeRadii(p.t,S.mat);if(!G||Math.abs(G.ro-r.ro)>.1||Math.abs(G.ri-r.ri)>.1)throw new Error('check');}
       let back=fit.translate(F.tr.map(x=>-x));for(const [a,d] of [...F.ops].reverse())back=back.rotate(-d,[0,0,0],a==='x'?[1,0,0]:a==='y'?[0,1,0]:[0,0,1]);
-      inst.push(back.mesh({tolerance:.05,angularTolerance:.25}));}
-    P.solid.inst=inst;P.solid.V=V;P.fitBar=fb;P.fit=key;delete P._bg;delete P._be;changed++;
-    S.checkNotes=S.checkNotes.filter(n=>!n.startsWith(P.id+':'));S.checkNotes.push(`${P.id}: הקובץ הותאם לפרופיל מהקטלוג ${p.f.name} ${p.s.label} (רדיוסים לפי התקן)`);}}
-  catch(e){console.warn('fit failed',e);if(btn){btn.disabled=false;btn.textContent='ההתאמה נכשלה – לנסות שוב';}return;}
-  if(changed){sceneDirty=true;computeNest();rebuildStock(false);update();renderPartsTable();renderProfWarn();if(stage===4)go(4);}}
+      shapes.push(back);inst.push(back.mesh({tolerance:.05,angularTolerance:.25}));}
+    // the downloads and the order take the fitted shape too, not only the view
+    Object.assign(P.solid,{orig:o,inst,V,A,shapes,shape:shapes[0]});P.fitBar=fb;P.fit=key;delete P._bg;delete P._be;changed++;
+    S.checkNotes=S.checkNotes.filter(n=>!n.startsWith(P.id+':'));S.checkNotes.push(`${P.id}: הקובץ הותאם לפרופיל מהקטלוג ${p.f.name} ${p.s.label} (${tube&&S.mat==='al'?'אלומיניום – פינות ישרות ללא רדיוס':'רדיוסים לפי התקן'}). יש לעבוד לפי הקובץ המותאם`);}
+    catch(e){console.warn('fit failed',P.id,e);bad.push(P.id);S.checkNotes=S.checkNotes.filter(n=>!n.startsWith(P.id+':'));S.checkNotes.push(`${P.id}: הרדיוסים בקובץ לא תואמים לפרופיל ולא הותאמו אוטומטית – לתקן לפני חיתוך`);}}
+  if(changed){sceneDirty=true;computeNest();rebuildStock(false);update();renderPartsTable();renderProfWarn();if(stage===4)go(4);}
+  if(bad.length){const w=$('profWarn');if(w&&!w.hidden)w.append(el('p','pw-miss',`${bad.join(', ')}: לא הצלחנו להתאים אוטומטית, והקובץ נשאר כפי שהועלה. אפשר להעלות קובץ מתוקן או לשלוח ונתקן אצלנו.`));}}
+// STEP files after fitting, for the order: these replace the customer's file for cutting
+function fittedFiles(){return S.parts.filter(P=>P.kind==='solid'&&P.fit&&P.fit===profKey()).map(P=>({name:`${S.id}_${P.id}_fitted.step`,label:`${P.id} – קובץ מותאם לחיתוך`,blob:P.solid.shape.blobSTEP()}));}
 // a fitted part goes back to the file's own shape when the profile changes
-function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!==k&&P.solid.orig){P.solid.inst=P.solid.orig.inst;P.solid.V=P.solid.orig.V;delete P.fit;delete P.fitBar;delete P._bg;delete P._be;sceneDirty=true;}}
+function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!==k&&P.solid.orig){Object.assign(P.solid,P.solid.orig);delete P.solid.orig;delete P.fit;delete P.fitBar;delete P._bg;delete P._be;sceneDirty=true;}}
 function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 function renderFiles(){
@@ -1141,10 +1192,27 @@ function applyLook(){
 /* ---------- raw material: sheet and profile catalogs, nesting, stock view ---------- */
 const SHEETS=[[1000,2000],[1250,2500],[1500,3000]];      // standard sheet sizes, mm
 const NEST={gap:6,margin:10,kerf:3,trim:10,bar:6000};    // part spacing and sheet edge (mm); saw/laser kerf and end trim for bars
+// Aluminium sizes: Alucenter standard-profile catalog (S-1.pdf, 2024), sharp-corner tables. Only rows whose catalog weight agrees with
+// the section's own calculation were taken. Steel tubes also carry the extended RHS table of edrey.co.il (sides up to 200).
+const AL_SIZES={shs:[[10,1],[10.1,1.45],[12.4,1.2],[12.7,1.6],[14,1],[19.05,3.2],[20,1.5],[20,2],[25,1.5],[25,2],[25,3],[25.4,1.6],[25.4,3.2],[27.5,1.05],[27.5,1.25],[27.9,1.4],[30,1.5],[30,2],[30,3],[31.75,3.2],[35,3],[38.1,3.25],[40,1.3],[40,1.5],[40,2],[40,2.5],[40,3],[40,5],[42.85,2.3],[44,2],[50,2],[50,3],[50,4],[50,5],[50.8,2.25],[50.8,3.2],[50.8,6.35],[60,2],[70,2],[70,4],[76.2,6.35],[80,2],[80,4],[85,2],[100,3],[100,4],[100,5],[101.6,3.25],[101.6,6.35],[101.6,9.5],[101.6,12.7],[123,2.6],[150,5],[152.4,6.35],[152.4,12.7]],
+ rhs:[[17,10,1.5],[20,10,1.3],[20,10,1.5],[20,15,1.3],[25,20,1.5],[30,10,1.2],[30,15,1.5],[30,20,1.5],[30,20,2],[33,26,1.5],[35,25,2],[38.1,25.4,3.2],[40,15,1.5],[40,18,1.1],[40,20,1.5],[40,20,2],[40,20,3],[40,30,1.8],[40,30,3],[40,34,1.5],[43.5,27.5,1.2],[43.9,27.9,1.4],[44.3,28.3,1.6],[50,20,1.3],[50,20,1.5],[50,20,2],[50,25,3],[50,30,3],[50,40,4],[50.8,25.4,3.2],[50.8,28.6,1.5],[50.8,38.1,2],[50.8,46,3.2],[52,10,1.5],[54,27,2],[54,34,1.5],[54,40,1.5],[55,30,2],[58.5,29,1.15],[60,30,1.5],[60,30,2],[60,40,1.5],[60,40,2],[60,40,4],[60,50,5],[63.5,38.1,2],[64,32,2.5],[70,20,1.5],[70,30,1.3],[76.2,25.4,1.8],[76.2,25.4,3.2],[76.2,44.45,3.2],[76.2,50.8,3.2],[77,38,1.15],[80,25,1.5],[80,35,1.6],[80,40,1.4],[80,40,1.6],[80,40,2],[80,40,2.5],[80,40,4],[84,24,2],[90,20,1.25],[90,32,2],[100,35,1.8],[100,40,1.8],[100,40,2.8],[100,40,4],[100,50,2],[100,50,5],[101.6,50.8,3.2],[101.6,50.8,6.35],[104.5,13.6,1.5],[105,60,2.5],[110,10,2],[120,18,1.3],[120,40,1.8],[120,40,4],[120,80,8],[122,50,3],[126,50,1.8],[127,50.8,3.2],[130,16,2],[135,50,1.8],[150,27,1.5],[150,30,1.8],[150,30,2.6],[150,50,2],[150,50,5],[150,60,2],[152.4,50.8,3.2],[152.4,101.6,6.35],[183.5,53.5,4.5],[185,135,8],[200,50,2.5]],
+ chs:[[25.4,6.35],[26.7,2.9],[26.7,5.85],[27.5,1.75],[28,1.5],[30,1.5],[30,2],[30,3],[30,10],[31.7,3],[31.8,3.2],[32,1.25],[32,2],[32,2.5],[32,3],[32,5.25],[33,3],[33.4,3.4],[33.4,4],[33.4,4.55],[35,1.5],[35,2],[35,2.5],[37.5,3.75],[38,1.2],[38,1.25],[38,1.5],[38,2.5],[38,3],[38,4],[38.1,1.6],[38.1,2.1],[38.1,3.2],[38.1,6.35],[40,1.2],[40,1.5],[40,2],[40.7,7],[42,2],[42.15,4.85],[42.2,3.55],[44.5,12.7],[45,2],[45,2.3],[48,3],[48.4,4.5],[50,1],[50,1.2],[50,1.5],[50,2],[50,2.5],[50,3],[50,4],[50.5,2],[50.8,3.2],[50.8,6.35],[50.8,12.7],[54,5],[55,2],[57,2],[57.15,6.35],[57.15,12],[58,1.3],[60,1.5],[60,2],[60,4],[60.3,3.9],[60.3,5.55],[63.5,6.35],[63.5,9.5],[63.5,15.9],[65,2],[66,3],[66,5],[67,4.95],[70,2],[73,5.15],[73,7],[73.5,3.1],[76,6.35],[76.2,1.25],[76.2,3.25],[76.2,4],[76.2,12.7],[80,2],[80,10],[82.55,3.2],[82.55,6.35],[82.55,9.5],[82.55,12.7],[83,3],[86,26.75],[88.9,6.35],[88.9,7.6],[88.9,12.7],[90,1.85],[90,5],[95.25,6.35],[101.6,1.3],[101.6,1.6],[101.6,2.5],[101.6,2.7],[101.6,5.75],[101.6,6.35],[104,2.75],[104,18],[108.7,1.8],[110,10],[114.3,8.55],[114.3,13.5],[118,3.5],[120,8.25],[125,3],[136.5,6.35],[158.75,25.4],[159,4],[162,12],[168.3,7.1],[193,5],[229.5,5.75]],
+ angle:[[10,1.25],[12,1.25],[12,1.5],[12.7,1.6],[15,1.5],[15,2],[18,1.3],[19.05,1.6],[19.05,3.2],[19.1,1.3],[20,1.5],[20,2],[20,3],[25,1.25],[25,1.5],[25,2],[25,3],[25.4,1.6],[25.4,3.2],[25.4,4.75],[25.4,6.35],[30,2],[30,3],[31.75,1.6],[31.75,2.4],[31.75,3.2],[35,3],[38.1,1.6],[38.1,3.2],[38.1,4.75],[40,2],[40,3],[40,4],[40,5],[45,2],[45,3],[50,2],[50,3],[50,4],[50,5],[50.8,1.6],[50.8,3.2],[50.8,4.75],[50.8,6.35],[60,3],[60,6],[60,8],[60,10],[60,12],[76.2,6.35],[76.2,9.5],[80,6],[80,8],[100,10]]};
+const ST_EXTRA={shs:[[20,2],[20,2.5],[25,2],[25,2.5],[25,3],[25,3.2],[30,2.5],[30,3],[30,3.2],[40,2.5],[40,3],[40,3.2],[40,4],[40,5],[50,2.5],[50,3],[50,3.2],[50,4],[50,5],[50,6.3],[60,3],[60,3.2],[60,4],[60,5],[60,6.3],[60,8],[70,3],[70,3.6],[70,5],[70,6.3],[70,8],[80,3],[80,3.6],[80,5],[80,6.3],[80,8],[90,3.6],[90,5],[90,6.3],[90,8],[100,4],[100,5],[100,6.3],[100,8],[100,10],[120,5],[120,6.3],[120,8],[120,10],[120,12.5],[140,5],[140,5.6],[140,6.3],[140,7.1],[140,8],[140,10],[140,12.5],[150,5],[150,6.3],[150,8],[150,10],[150,12.5],[150,16],[180,6.3],[180,8],[180,10],[180,12.5],[180,16],[200,6.3],[200,8],[200,10],[200,12.5],[200,16]],
+ rhs:[[40,20,1.5],[40,20,2],[40,20,2.65],[50,25,2.5],[50,25,3],[50,25,3.2],[50,30,2.5],[50,30,3],[50,30,3.2],[50,30,4],[50,30,5],[60,40,2.5],[60,40,3],[60,40,3.2],[60,40,4],[60,40,5],[60,40,6.3],[80,40,3],[80,40,3.2],[80,40,4],[80,40,5],[80,40,6.3],[80,40,8],[90,50,3],[90,50,3.6],[90,50,5],[90,50,6.3],[90,50,8],[100,50,3],[100,50,3.2],[100,50,4],[100,50,5],[100,50,6.3],[100,50,8],[100,60,3],[100,60,3.6],[100,60,5],[100,60,6.3],[100,60,8],[120,60,3.6],[120,60,5],[120,60,6.3],[120,60,8],[120,80,5],[120,80,6.3],[120,80,8],[120,80,10],[150,100,5],[150,100,6.3],[150,100,8],[150,100,10],[150,100,12.5],[160,80,5],[160,80,6.3],[160,80,8],[160,80,10],[160,80,12.5],[200,100,5],[200,100,6.3],[200,100,8],[200,100,10],[200,100,12.5],[200,100,16]]};
 let CATALOG=builtinCatalog();
+{const X=(...a)=>a.join('x'),XL=(...a)=>a.join('×'),mk={shs:([B,t])=>({id:X(B,B,t),label:XL(B,B,t),d:{B,H:B,t}}),rhs:([B,H,t])=>({id:X(B,H,t),label:XL(B,H,t),d:{B,H,t}}),
+   chs:([D,t])=>({id:X(D,t),label:XL(D,t),d:{D,t}}),angle:([a,t])=>({id:X(a,t),label:XL(a,a,t),d:{a,t,r:0}})},defAl={shs:'40x40x3',rhs:'60x40x2',chs:'50x3',angle:'40x4'};
+ for(const f of CATALOG){let st=f.sizes;const ex=ST_EXTRA[f.id];
+   if(ex){const have=new Set(st.map(s=>s.id));st=[...st,...ex.map(mk[f.id]).filter(s=>!have.has(s.id))].sort((a,b)=>a.d.B-b.d.B||a.d.H-b.d.H||a.d.t-b.d.t);}
+   const alu=AL_SIZES[f.id]&&AL_SIZES[f.id].map(mk[f.id]),ds=f.def;f.lists=alu?[st,alu]:[st];
+   Object.defineProperty(f,'sizes',{get:()=>alu&&S.mat==='al'?alu:st});if(alu)Object.defineProperty(f,'def',{get:()=>S.mat==='al'?defAl[f.id]:ds});const sd=f.std;if(alu)Object.defineProperty(f,'std',{get:()=>S.mat==='al'?'EN 755':sd});}}
+// the chosen size when a material does not come in it: the nearest one that exists
+function nearestSize(f,id){const q=String(id).split('x').map(Number);if(q.some(isNaN))return null;let b=null;
+  for(const s of f.sizes){const p=s.id.split('x').map(Number);if(p.length!==q.length)return null;const e=p.reduce((a,v,i)=>a+Math.abs(v-q[i])*(i===p.length-1?4:1),0);if(!b||e<b.e)b={s,e};}return b&&b.s;}
 // each size gets its outer dimension (o) and wall thickness (tt); I/H/U beams and round bars have no separate thickness
 function splitSizes(){for(const f of CATALOG){const beam=['ipe','hea','heb','upn'].includes(f.id);f.split=!beam&&f.id!=='round';
-  for(const s of f.sizes){if(!f.split){s.o=f.id==='round'?s.label:`${f.name} ${s.label}`;s.tt=null;continue;}
+  for(const s of (f.lists||[f.sizes]).flat()){if(!f.split){s.o=f.id==='round'?s.label:`${f.name} ${s.label}`;s.tt=null;continue;}
     const parts=s.label.split('×');s.tt=+parts.pop();s.o=(f.id==='chs'?'Ø':'')+parts.join('×');}}}
 splitSizes();
 // small icon of a profile family, drawn from its real cross-section
@@ -1157,13 +1225,13 @@ function customSize(f,v){const X=(...a)=>a.map(fmt).join('×');let d,label,o,tt=
   if(f.id==='shs'){d={B:v.B,H:v.B,t:v.t};label=X(v.B,v.B,v.t);o=X(v.B,v.B);}
   else if(f.id==='rhs'){d={B:v.B,H:v.H,t:v.t};label=X(v.B,v.H,v.t);o=X(v.B,v.H);}
   else if(f.id==='chs'){d={D:v.D,t:v.t};label=X(v.D,v.t);o='Ø'+fmt(v.D);}
-  else if(f.id==='angle'){d={a:v.a,t:v.t,r:v.t};label=X(v.a,v.a,v.t);o=X(v.a,v.a);}
+  else if(f.id==='angle'){d={a:v.a,t:v.t,r:S.mat==='al'?0:v.t};label=X(v.a,v.a,v.t);o=X(v.a,v.a);}
   else if(f.id==='flat'){d={b:v.b,t:v.t};label=X(v.b,v.t);o=fmt(v.b);}
   else{d={d:v.d};label='Ø'+fmt(v.d);o=label;tt=null;}
   return {id:'custom',label:label+' (מידה מיוחדת)',o,tt,d,custom:true};}
 function customValid(f,v){return (f.dims||[]).every(([k])=>v[k]>0)&&(v.t==null||((f.id==='shs'||f.id==='rhs')?v.t*2<Math.min(v.B,v.H||v.B):f.id==='chs'?v.t*2<v.D:true));}
 function profNow(){const f=CATALOG.find(x=>x.id===S.prof.fam)||CATALOG[0];
-  const s=(S.prof.size==='custom'&&S.prof.cv&&S.prof.cfam===f.id&&customValid(f,S.prof.cv))?customSize(f,S.prof.cv):f.sizes.find(x=>x.id===S.prof.size)||f.sizes.find(x=>x.id===f.def)||f.sizes[0];
+  const s=(S.prof.size==='custom'&&S.prof.cv&&S.prof.cfam===f.id&&customValid(f,S.prof.cv))?customSize(f,S.prof.cv):f.sizes.find(x=>x.id===S.prof.size)||nearestSize(f,S.prof.size)||f.sizes.find(x=>x.id===f.def)||f.sizes[0];
   S.prof.fam=f.id;S.prof.size=s.id;const sec=section(f.id,s.d),t=s.d.t||s.d.tw||s.d.d||s.d.D||3;
   const kgm=s.kgm?s.kgm*DENSITY[S.mat]/DENSITY.steel:sec.area*1000*DENSITY[S.mat];
   const sl=`⁦${s.label}⁩`;return {f,s,sec,t,kgm,sl,label:`${f.name} ${sl}`,grade:matGrade(S.mat,'prof')};}
@@ -1336,7 +1404,7 @@ function rebuildStock(fit){
 }
 function renderStockCard(){const c=$('stockCard');if(!c)return;c.innerHTML='';
   if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`⁦${p.f.std} · ${p.grade[0]} (${p.grade[1]})⁩`));
-    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'עד 0.6 / 0 מ״מ':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
+    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'ללא רדיוס (פינה ישרה)':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
   else{const {w,h,t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,`פח ⁦${w}×${h}⁩`),el('div','id',`${fmt(t)} מ״מ · ⁦${g[0]} (${g[1]})⁩`));
     for(const [a,b] of [['שטח',`${(w*h/1e6).toFixed(2)} מ״ר`],['משקל פח',`${stockUnitKg().toFixed(1)} ק״ג`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}}
 const opt=(v,t,sel)=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=!!sel;return o;};
@@ -1823,6 +1891,7 @@ function orderText(){
     `מוצר: ${$('cProduct').value.trim()}`,$('cProject').value.trim()?`פרויקט: ${$('cProject').value.trim()}`:'',
     `קבצים: ${S.files.map(F=>F.name).join(', ')}`,'',`חלקים (למוצר):`,...lines,'',
     `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${MAT_NAME[S.mat]} ${matGrade(S.mat,S.job)[0]} (${matGrade(S.mat,S.job)[1]}) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
+    ...profCheck().filter(o=>o.kind==='radii').map(o=>({o,ids:o.ids.filter(i=>!S.checkNotes.some(n=>n.startsWith(i+':')))})).filter(x=>x.ids.length).map(x=>`שימו לב: ${x.ids.join(', ')} – הרדיוסים בקובץ הלקוח לא תואמים לפרופיל (${MAT_NAME[S.mat]}) והקובץ לא הותאם. לתקן לפני חיתוך`),
     S.checkNotes.length?`לבדיקה מול הלקוח: ${S.checkNotes.join(' | ')}`:'',t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced&&t.remKg>0.05?`שארית חומר גלם: ${t.remKg.toFixed(1)} ק״ג · ${money(t.remCost)} · ${S.remCredit?`השארית נשארת במפעל – זיכוי ${money(t.credit)}`:'השארית נמסרת ללקוח'}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
     $('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
@@ -1842,6 +1911,7 @@ $('orderForm').addEventListener('submit',async e=>{
       const files=[];for(const F of S.files)files.push({name:F.name,type:F.file.type||'application/octet-stream',data:await b64(F.file)});
       for(const F of S.files)if(F.conv)files.push({name:`${S.id}_${asciiBase(F.name)}_converted.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(F.conv)))});
       for(const F of S.files)if(F.aiDxf)files.push({name:`${S.id}_${asciiBase(F.name.replace(/\./g,'_'))}_from-drawing.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(F.aiDxf)))});
+      for(const x of fittedFiles())files.push({name:x.name,type:'application/step',data:await b64(x.blob)});
       if(totals().priced){await makeDrawing();if(S.dwg)files.push({name:S.dwg.name,type:'application/pdf',data:await b64(S.dwg.blob)});}
       const res=await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({id:S.id,job:JOB_NAME[S.job]||'',stock:nestSummary()||stockLabel(),customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן',name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),text:orderText(),files,website:$('cWeb').value})});
       const j=await res.json();if(!j||!j.ok)throw new Error(j&&j.error);
@@ -1993,6 +2063,8 @@ async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw 
     total:t.priced?Math.round(t.total):null,text:orderText(),status:'received',payment:'unset',payUrl:'',adminNote:'',invoices:[],files:[],drawing:dw,createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()});
   const files=[];if(FILES_ON)for(const F of S.files){const path=`orders/${S.id}/files/${Date.now()}_${safeName(F.name)}`;
     try{await st.ref(path).put(F.file,{contentType:F.file.type||'application/octet-stream'});files.push({name:F.name,label:F.name,path,size:F.file.size,by:'customer',at:Date.now()});}catch(e){console.warn('upload',e);}}
+  if(FILES_ON)for(const x of fittedFiles()){const path=`orders/${S.id}/files/${Date.now()}_${safeName(x.name)}`;
+    try{await st.ref(path).put(x.blob,{contentType:'application/step'});files.push({name:x.name,label:x.label,path,size:x.blob.size,by:'customer',at:Date.now()});}catch(e){console.warn('upload',e);}}
   if(files.length)await ref.update({files,updatedAt:FV().serverTimestamp()});
   if(dw){try{await st.ref(dw.path).put(S.dwg.blob,{contentType:'application/pdf'});}catch(e){console.warn('drawing upload',e);}}
   try{await saveProfile();}catch(e){console.warn('profile',e);}
