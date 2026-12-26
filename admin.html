@@ -49,6 +49,7 @@ pre{white-space:pre-wrap;font:12.5px/1.6 Assistant,sans-serif;color:var(--ink2);
 a{color:var(--acc)}
 .uid{font:600 14px/1.4 monospace;direction:ltr;background:#0F3A70;padding:8px;border:1px solid var(--line2);word-break:break-all;user-select:all}
 @media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input,#newBtn{grid-column:1/-1}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
+.mdl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.25)}.mdl.miss{border:2px solid #FF9F43;color:#FFC58A}.chip.nomdl{border-color:#FF9F43;color:#FFC58A}
 </style>
 </head>
 <body>
@@ -85,7 +86,7 @@ a{color:var(--acc)}
       <div style="margin-top:10px"><label class="l" for="nDesc">פירוט ההזמנה (חומר, עובי, כמויות…)</label><textarea id="nDesc" rows="3"></textarea></div>
       <div style="margin-top:10px"><label class="l" for="nNote">הודעה ללקוח (מופיעה באזור האישי)</label><input id="nNote"></div>
       <div class="g2" style="margin-top:10px">
-        <label class="up"><input type="file" id="nFiles" multiple><span id="nFilesL">+ קבצים (DXF, STEP, PDF…)</span></label>
+        <label class="up"><input type="file" id="nFiles" multiple><span id="nFilesL">+ קבצים (חובה STEP / DXF להדמיה)</span></label>
         <label class="up"><input type="file" id="nDwg" accept="application/pdf,.pdf"><span id="nDwgL">+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)</span></label>
       </div>
       <p class="msgline err" id="nErr"></p>
@@ -129,7 +130,7 @@ function render(){const q=$('q').value.trim().toLowerCase(),fs=$('fSt').value,fp
   const L=$('list');L.innerHTML='';for(const o of rows)L.append(card(o));}
 function card(o){const w=el('div','o');const s=el('button','sum');s.type='button';
   const l=el('div');l.append(el('b',null,`${o.project||o.product||'ללא שם'} · ${o.name||''}`),el('div','s',[o.id,fdate(o.createdAt),o.phone,o.project?o.product:''].filter(Boolean).join(' · ')));
-  const r=el('div','c');r.append(el('span','chip st-'+o.status,STN[o.status]||o.status),el('span','chip pay-'+o.payment,PAYN[o.payment]||''),el('b',null,sums(o)?money(sums(o).net):'—'));
+  const r=el('div','c');if(!(o.view>0))r.append(el('span','chip nomdl','חסרה הדמיה'));r.append(el('span','chip st-'+o.status,STN[o.status]||o.status),el('span','chip pay-'+o.payment,PAYN[o.payment]||''),el('b',null,sums(o)?money(sums(o).net):'—'));
   s.append(l,r);s.onclick=()=>{openId=openId===o.id?null:o.id;render();};w.append(s);
   if(openId===o.id)w.append(editor(o));return w;}
 /* what the customer pays: price before VAT, minus the discount given in the back office, plus VAT.
@@ -138,11 +139,20 @@ const VAT=.18,r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 function sums(o){if(o.total==null||o.total==='')return null;const t=Number(o.total),d=o.discount,disc=!d||!(d.value>0)?0:r2(Math.min(t,d.type==='pct'?t*d.value/100:d.value)),net=r2(t-disc),vat=r2(net*VAT);return {total:t,disc,net,vat,due:r2(net+vat)};}
 const money2=n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const linkOk=o=>{const s=sums(o);return !!(o.payUrl&&/^https:\/\//.test(o.payUrl)&&s&&s.due>0&&(o.payAmt==null||Math.abs(o.payAmt-s.due)<.005));};
+// an uploaded drawing is also saved as watermarked pages, so the customer can look at it before the PDF is opened for download
+let pdfReady=null;async function drawingPages(file,oref){if(!pdfReady){const b='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';pdfReady=load(b+'pdf.min.js').then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';});pdfReady.catch(()=>{pdfReady=null;});}
+  await pdfReady;const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(pdf.numPages,20);
+  for(let i=0;i<n;i++){const p=await pdf.getPage(i+1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:2200/Math.max(v0.width,v0.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:v}).promise;
+    x.translate(c.width/2,c.height/2);x.rotate(-Math.atan2(c.height,c.width));x.fillStyle='rgba(128,140,160,.28)';x.font=`700 ${Math.round(c.width/16)}px Arial,sans-serif`;x.textAlign='center';for(let k=-2;k<=2;k++)x.fillText('לאישור בלבד · MW STUDIO',0,k*c.height/3.2);
+    let q=.8,d;do{d=c.toDataURL('image/jpeg',q);q-=.12;}while(d.length>950000&&q>.2);await oref.collection('view').doc('p'+i).set({d});}
+  return n;}
 const ref=o=>firebase.firestore().collection('orders').doc(o.id);
 async function patch(o,data,msg){try{await ref(o).update(Object.assign({},data,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));Object.assign(o,data);if(msg)msg.textContent='נשמר ✓';render();}
   catch(e){console.warn(e);if(msg){msg.textContent='השמירה נכשלה: '+(e.code||e.message);msg.className='msgline err';}}}
 async function link(path,label){const a=el('a',null,label);a.target='_blank';a.rel='noopener';try{a.href=await firebase.storage().ref(path).getDownloadURL();}catch(e){const s=el('span',null,label+' (לא זמין)');return s;}return a;}
 function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
+  // every order needs a 3D model
+  {const m=el('div',o.view>0?'mdl':'mdl miss'),a=el('a',null,o.view>0?'בנייה מחדש של ההדמיה':'הכנת הדמיה');a.href=`index.html?${DEMO?'demo&':''}model=${encodeURIComponent(o.id)}`;m.append(el('b',null,o.view>0?'הדמיה ✓':'חסרה הדמיה – חובה בכל הזמנה'),a);E.append(m);}
   // status + payment
   const g=el('div','g2');
   const st=el('div');st.append(el('label','l','סטטוס'));const ss=el('select');STEPS.forEach(([k,n])=>ss.append(new Option(n,k,false,o.status===k)));ss.value=o.status;ss.onchange=()=>patch(o,{status:ss.value},msg);st.append(ss);
@@ -173,10 +183,10 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   const dc=el('div','files');dc.append(el('label','l','שרטוט'));
   if(o.drawing)link(o.drawing.path,o.drawing.name).then(a=>dc.insertBefore(a,dc.children[1]||null));else dc.append(el('span',null,'אין שרטוט'));
   const du=el('label','up');const dI=el('input');dI.type='file';dI.accept='application/pdf,.pdf';du.append(dI,document.createTextNode(o.drawing?'החלפת השרטוט (PDF)':'העלאת שרטוט (PDF)'));
-  dI.onchange=async()=>{const f=dI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/drawing/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});await patch(o,{drawing:{name:f.name,path}},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
+  dI.onchange=async()=>{const f=dI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/drawing/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});let prev=0;try{msg.textContent='מכין את השרטוט לצפייה…';prev=await drawingPages(f,ref(o));}catch(e){console.warn('preview',e);}await patch(o,{drawing:{name:f.name,path,prev}},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
   dc.append(du);
-  if(o.drawing){const open=o.payment==='paid'||o.drawingOpen===true,ob=el('button',null,o.drawingOpen===true?'נעילת השרטוט':'פתיחת השרטוט ללקוח בלי תשלום');ob.type='button';ob.onclick=()=>patch(o,{drawingOpen:o.drawingOpen!==true},msg);
-    dc.append(el('p','hint',o.payment==='paid'?'פתוח ללקוח: ההזמנה שולמה.':open?'פתוח ללקוח באישור שלך.':'נעול. נפתח אוטומטית כשמסמנים "שולם".'));if(o.payment!=='paid')dc.append(ob);}
+  if(o.drawing){const open=o.payment==='paid'||o.drawingOpen===true,ob=el('button',null,o.drawingOpen===true?'נעילת ההורדה':'פתיחת ההורדה ללקוח בלי תשלום');ob.type='button';ob.onclick=()=>patch(o,{drawingOpen:o.drawingOpen!==true},msg);
+    dc.append(el('p','hint',o.payment==='paid'?'פתוח ללקוח: ההזמנה שולמה.':open?'פתוח ללקוח באישור שלך.':'הלקוח רואה את השרטוט ולא יכול להוריד. ההורדה נפתחת כשמסמנים "שולם".'));if(o.payment!=='paid')dc.append(ob);}
   g3.append(fc,dc);if(FILES_ON)E.append(g3);else E.append(el('p','hint','הקבצים והשרטוט של ההזמנה נמצאים במייל ההזמנה (חיפוש לפי מספר ההזמנה).'));
   const ic=el('div','files');ic.append(el('label','l','חשבוניות'));(o.invoices||[]).forEach(async v=>ic.append(await link(v.path,`${v.name} · ${fdate(v.at)}`)));if(!(o.invoices||[]).length)ic.append(el('span',null,'אין עדיין'));
   const iu=el('label','up');const iI=el('input');iI.type='file';iI.accept='application/pdf,.pdf';iu.append(iI,document.createTextNode('+ העלאת חשבונית (PDF)'));
@@ -198,12 +208,12 @@ const dig=v=>String(v||'').replace(/\D/g,'').replace(/^972/,'0');
 let users=null,nUser=null;
 function newId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;}
 function newReset(){['nPhone','nName','nEmail','nProduct','nProject','nTotal','nDesc','nNote'].forEach(i=>$(i).value='');$('nStatus').value='received';$('nPay').value='unset';$('nFiles').value='';$('nDwg').value='';
-  $('nFilesL').textContent='+ קבצים (DXF, STEP, PDF…)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
+  $('nFilesL').textContent='+ קבצים (חובה STEP / DXF להדמיה)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
 $('newBtn').onclick=async()=>{newReset();$('newCard').hidden=false;$('nPhone').focus();
   if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data()));}catch(e){console.warn(e);users=[];}}};
 if(!FILES_ON)$('nFiles').closest('.g2').hidden=true;
 $('nCancel').onclick=()=>{$('newCard').hidden=true;};
-$('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (DXF, STEP, PDF…)';};
+$('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (חובה STEP / DXF להדמיה)';};
 $('nDwg').onchange=()=>{const f=$('nDwg').files[0];$('nDwgL').textContent=f?f.name:'+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';};
 $('nPhone').addEventListener('input',()=>{const k=dig($('nPhone').value);nUser=k.length>=9&&users?users.find(u=>dig(u.phone)===k)||null:null;
   if(nUser){if(!$('nName').value)$('nName').value=nUser.name||'';if(!$('nEmail').value)$('nEmail').value=nUser.email||'';$('nWho').className='who ok';$('nWho').textContent=`לקוח רשום: ${nUser.name||''} – ההזמנה תופיע גם באזור האישי שלו.`;}
@@ -211,6 +221,7 @@ $('nPhone').addEventListener('input',()=>{const k=dig($('nPhone').value);nUser=k
 $('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
   const name=$('nName').value.trim(),phone=$('nPhone').value.trim(),product=$('nProduct').value.trim();
   if(name.length<2||dig(phone).length<9||product.length<2){err.textContent='צריך שם, טלפון ושם מוצר.';return;}
+  if(![...$('nFiles').files].some(f=>/\.(step|stp|dxf|dwg)$/i.test(f.name))){err.textContent='כל הזמנה חייבת הדמיה: צרפו קובץ STEP, DXF או DWG.';return;}
   const b=$('nSave');b.disabled=true;b.textContent='שומר…';
   try{const id=newId(),db=firebase.firestore(),st=firebase.storage(),FV=firebase.firestore.FieldValue,ref=db.collection('orders').doc(id);
     const total=$('nTotal').value===''?null:Number($('nTotal').value),desc=$('nDesc').value.trim(),project=$('nProject').value.trim(),email=$('nEmail').value.trim();
@@ -219,7 +230,7 @@ $('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
       status:$('nStatus').value,payment:$('nPay').value,payUrl:'',adminNote:$('nNote').value.trim(),invoices:[],files:[],drawing:null,createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});
     const files=[];for(const f of $('nFiles').files){const path=`orders/${id}/files/${Date.now()}_${safe(f.name)}`;await st.ref(path).put(f,{contentType:f.type||'application/octet-stream'});files.push({name:f.name,label:f.name,path,size:f.size,by:'admin',at:Date.now()});}
     const upd={};if(files.length)upd.files=files;
-    const d=$('nDwg').files[0];if(d){const path=`orders/${id}/drawing/${Date.now()}_${safe(d.name)}`;await st.ref(path).put(d,{contentType:'application/pdf'});upd.drawing={name:d.name,path};}
+    const d=$('nDwg').files[0];if(d){const path=`orders/${id}/drawing/${Date.now()}_${safe(d.name)}`;await st.ref(path).put(d,{contentType:'application/pdf'});let prev=0;try{prev=await drawingPages(d,ref);}catch(e){console.warn('preview',e);}upd.drawing={name:d.name,path,prev};}
     if(Object.keys(upd).length)await ref.update(upd);
     $('newCard').hidden=true;openId=id;await loadOrders();}
   catch(e){console.warn(e);err.textContent='השמירה נכשלה: '+(e.code||e.message);}
