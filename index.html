@@ -264,6 +264,7 @@ details.card summary{cursor:pointer;font-weight:600}
 .biz{margin-top:10px;border:1px solid var(--line2);padding:0 10px}.biz summary{cursor:pointer;padding:10px 0;font-size:13.5px;color:var(--ink2)}.biz[open]{padding-bottom:10px}.biz>.fld,.biz>.row2{margin-bottom:8px}
 #dMap{height:260px;margin-top:8px;border:1px solid var(--line2);background:#dfe6ee;z-index:0;direction:ltr}.dpin{background:none;border:0}#dMsg a,.pship a{color:var(--gold)}
 button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
+.pick{margin:10px 0;padding:12px;border:2px solid #FF9F43;background:rgba(255,159,67,.12)}.pick strong{display:block;font-size:16.5px;color:#FFC58A}.pick p{margin:4px 0}.pick .btns a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:600}.pick .btns a.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 .vclose{display:none}body.viewing .vclose{display:flex}body.viewing .vhide{display:none}body.viewing #stages{visibility:hidden}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-top:10px;cursor:pointer}.chk input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
 </style></head>
@@ -458,6 +459,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
       <div class="kv"><span>מוצר</span><b id="sumWhat"></b></div>
       <div class="grp">קבלת ההזמנה</div>
       <div class="pills" id="shipSeg" role="group" aria-label="איסוף או משלוח"><button type="button" data-ship="pickup" aria-pressed="true">איסוף עצמי</button><button type="button" data-ship="ship" aria-pressed="false">משלוח</button></div>
+      <div id="pickBox"></div>
       <div id="shipBox" hidden>
         <div class="fld" style="margin-top:8px"><label for="dAddr">כתובת למשלוח</label><input id="dAddr" placeholder="רחוב, מספר ויישוב"></div>
         <div class="btns"><button type="button" id="dFind">הצגה במפה</button><button type="button" id="dHere">המיקום שלי</button><button type="button" id="dSame" hidden>הכתובת מהפרטים שלי</button></div>
@@ -481,6 +483,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
       <div class="done-no" id="orderNo"></div>
       <div class="status-line" id="mailStatus"><i></i><span></span></div>
       <div class="btns"><a class="wa grow" id="waBtn" href="#" target="_blank" rel="noopener">שליחה גם בוואטסאפ</a></div>
+      <div id="donePick"></div>
       <div id="cloudBox" hidden><p class="hint" id="cloudMsg"></p><div class="btns"><button type="button" class="pri grow" id="toPortal">לאזור האישי</button></div></div>
       <div class="btns"><button type="button" id="dwgDl2" hidden>הורדת השרטוט (PDF)</button><button type="button" id="newOrder">הזמנה חדשה</button></div>
     </div>
@@ -1921,29 +1924,43 @@ $('dwgImg').addEventListener('click',()=>{$('lightImg').src=$('dwgImg').src;$('l
 $('lightbox').addEventListener('click',()=>{$('lightbox').hidden=true;});
 
 /* ---------- delivery: address and an exact pin ----------
-   The map is OpenStreetMap through Leaflet (no key needed); the order carries a Google Maps link to the pin. */
-const SHIP={type:'pickup',pin:null};let dMap=null,dPin=null,leafletReady=null;
-function loadLeaflet(){if(!leafletReady){leafletReady=(async()=>{const b='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/',l=document.createElement('link');l.rel='stylesheet';l.href=b+'leaflet.css';document.head.append(l);await loadScript(b+'leaflet.js');return window.L;})();leafletReady.catch(()=>{leafletReady=null;});}return leafletReady;}
+   Google Maps with the key from firebase-config.js (public by design; limited in Google Cloud to orders.mwstudio.ai and to the
+   Maps JavaScript + Geocoding services). If Google does not load, the same screen works on OpenStreetMap. */
+const SHIP={type:'pickup',pin:null};let MAP=null,mapReady=null;
 const gmap=p=>`https://www.google.com/maps?q=${p.lat},${p.lng}`;
-async function openMap(){const L=await loadLeaflet();if(!dMap){dMap=L.map('dMap',{zoomControl:true}).setView([31.95,34.95],9);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(dMap);dMap.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));}
-  setTimeout(()=>dMap.invalidateSize(),60);return L;}
-async function setPin(lat,lng,zoom){$('formErr').hidden=true;lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const L=await openMap();SHIP.pin={lat,lng};
-  if(!dPin){dPin=L.marker([lat,lng],{draggable:true,autoPan:true,icon:L.divIcon({className:'dpin',html:'<svg viewBox="0 0 24 34" width="34" height="48"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.5 12 34 12 34s12-13.5 12-22.1C24 5.3 18.6 0 12 0z" fill="#E5342B" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12" r="4.4" fill="#fff"/></svg>',iconSize:[34,48],iconAnchor:[17,48]})}).addTo(dMap);
-    dPin.on('dragend',()=>{const p=dPin.getLatLng();setPin(p.lat,p.lng);});}
-  else dPin.setLatLng([lat,lng]);if(zoom)dMap.setView([lat,lng],zoom);
+const PINSVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 34" width="34" height="48"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.5 12 34 12 34s12-13.5 12-22.1C24 5.3 18.6 0 12 0z" fill="#E5342B" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12" r="4.4" fill="#fff"/></svg>';
+async function googleMap(){const key=window.MW_MAPS_KEY;if(!key||DEMO)throw new Error('no key');
+  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),12000);window.mwMapReady=()=>{clearTimeout(t);res();};window.gm_authFailure=()=>{console.warn('google maps key refused');MAP=null;mapReady=Promise.resolve().then(osmMap);mapReady.then(()=>{if(SHIP.pin)MAP.set(SHIP.pin.lat,SHIP.pin.lng,17);});};
+    loadScript(`https://maps.googleapis.com/maps/api/js?key=${key}&v=weekly&language=he&region=IL&loading=async&callback=mwMapReady`).catch(e=>{clearTimeout(t);rej(e);});});
+  const G=google.maps,m=new G.Map($('dMap'),{center:{lat:31.95,lng:34.95},zoom:9,mapTypeControl:true,streetViewControl:false,fullscreenControl:true,gestureHandling:'greedy',clickableIcons:false});let pin=null;
+  m.addListener('click',e=>setPin(e.latLng.lat(),e.latLng.lng()));
+  return MAP={kind:'google',refresh(){},clear(){if(pin){pin.setMap(null);pin=null;}},
+    set(lat,lng,zoom){if(!pin){pin=new G.Marker({map:m,draggable:true,position:{lat,lng},icon:{url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(PINSVG),anchor:new G.Point(17,48)}});pin.addListener('dragend',e=>setPin(e.latLng.lat(),e.latLng.lng()));}else pin.setPosition({lat,lng});if(zoom){m.setCenter({lat,lng});m.setZoom(zoom);}},
+    async find(q){try{const r=await new G.Geocoder().geocode({address:q,componentRestrictions:{country:'IL'}}),x=r.results[0];return x&&!(x.types||[]).includes('country')?{lat:x.geometry.location.lat(),lng:x.geometry.location.lng()}:null;}catch(e){if(e&&e.code==='ZERO_RESULTS')return null;throw e;}}};}
+async function osmMap(){const b='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/',l=document.createElement('link');l.rel='stylesheet';l.href=b+'leaflet.css';document.head.append(l);await loadScript(b+'leaflet.js');
+  const box=$('dMap');box.innerHTML='';box.removeAttribute('style');const m=L.map(box).setView([31.95,34.95],9);let pin=null;L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);m.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));
+  return MAP={kind:'osm',refresh(){setTimeout(()=>m.invalidateSize(),60);},clear(){if(pin){pin.remove();pin=null;}},
+    set(lat,lng,zoom){if(!pin){pin=L.marker([lat,lng],{draggable:true,autoPan:true,icon:L.divIcon({className:'dpin',html:PINSVG,iconSize:[34,48],iconAnchor:[17,48]})}).addTo(m);pin.on('dragend',()=>{const p=pin.getLatLng();setPin(p.lat,p.lng);});}else pin.setLatLng([lat,lng]);if(zoom)m.setView([lat,lng],zoom);},
+    async find(q){const r=await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&accept-language=he&q=${encodeURIComponent(q)}`)).json();return r.length?{lat:+r[0].lat,lng:+r[0].lon}:null;}};}
+async function openMap(){if(!mapReady){mapReady=googleMap().catch(e=>{console.warn('google map',e);return osmMap();});mapReady.catch(()=>{mapReady=null;});}await mapReady;MAP.refresh();return MAP;}
+async function setPin(lat,lng,zoom){$('formErr').hidden=true;lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const M=await openMap();SHIP.pin={lat,lng};M.set(lat,lng,zoom);
   const m=$('dMsg');m.textContent='המיקום סומן ✓ אפשר לגרור את הסיכה לדיוק. ';const a=el('a',null,'פתיחה ב-Google Maps');a.href=gmap(SHIP.pin);a.target='_blank';a.rel='noopener';m.append(a);}
-function shipUI(){const on=SHIP.type==='ship';[...$('shipSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.ship===SHIP.type));$('shipBox').hidden=!on;$('dSame').hidden=!fullAddr(bizNow());$('dHere').hidden=!(window.isSecureContext&&navigator.geolocation);
+// self pickup: where the shop is, one tap to Waze, by appointment only
+const SHOP={address:'הגולן 61, מושב גבעת כ״ח',phone:'053-6568342',lat:null,lng:null};
+const shopNav=()=>{const q=SHOP.lat?`${SHOP.lat},${SHOP.lng}`:encodeURIComponent(SHOP.address);return {waze:SHOP.lat?`https://waze.com/ul?ll=${q}&navigate=yes`:`https://waze.com/ul?q=${q}&navigate=yes`,google:`https://www.google.com/maps/search/?api=1&query=${q}`};};
+function pickupCard(){const c=el('div','pick'),n=shopNav(),b=el('div','btns');c.append(el('strong',null,'איסוף בתיאום מראש בלבד'),el('p',null,`MW Studio · ${SHOP.address}`));
+  const lk=(t,h,k)=>{const a=el('a',k,t);a.href=h;if(!h.startsWith('tel')){a.target='_blank';a.rel='noopener';}b.append(a);};lk('ניווט ב-Waze',n.waze,'pri');lk('Google Maps',n.google);lk(`תיאום: ${SHOP.phone}`,'tel:'+SHOP.phone.replace(/\D/g,''));
+  c.append(b,el('p','hint','לא מגיעים לפני שקבענו מועד. נודיע כשההזמנה מוכנה.'));return c;}
+function shipUI(){const on=SHIP.type==='ship';[...$('shipSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.ship===SHIP.type));$('shipBox').hidden=!on;if(!$('pickBox').firstChild)$('pickBox').append(pickupCard());$('pickBox').hidden=on;$('dSame').hidden=!fullAddr(bizNow());$('dHere').hidden=!(window.isSecureContext&&navigator.geolocation);
   if(on)openMap().catch(()=>{$('dMsg').textContent='המפה לא נטענה. אפשר לכתוב כתובת מלאה ולשלוח.';});}
 $('shipSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ship]');if(!b)return;SHIP.type=b.dataset.ship;$('formErr').hidden=true;shipUI();});
 $('dFind').addEventListener('click',async()=>{const q=$('dAddr').value.trim(),m=$('dMsg');if(q.length<3){m.textContent='כתבו קודם כתובת.';$('dAddr').focus();return;}m.textContent='מחפש…';
-  try{const r=await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&accept-language=he&q=${encodeURIComponent(q)}`)).json();
-    if(!r.length){m.textContent='הכתובת לא נמצאה. הקישו על המפה במיקום המדויק.';return;}await setPin(r[0].lat,r[0].lon,17);}
+  try{const p=await (await openMap()).find(q);if(!p){m.textContent='הכתובת לא נמצאה. הקישו על המפה במיקום המדויק.';return;}await setPin(p.lat,p.lng,17);}
   catch(e){console.warn('geocode',e);m.textContent='החיפוש לא עבד. הקישו על המפה במיקום המדויק.';}});
 $('dHere').addEventListener('click',()=>{const m=$('dMsg');m.textContent='מאתר…';navigator.geolocation.getCurrentPosition(p=>setPin(p.coords.latitude,p.coords.longitude,18),()=>{m.textContent='לא התקבלה גישה למיקום. הקישו על המפה.';},{enableHighAccuracy:true,timeout:15000});});
 $('dSame').addEventListener('click',()=>{$('dAddr').value=fullAddr(bizNow());$('dFind').click();});
 const deliveryNow=()=>SHIP.type==='ship'?{type:'ship',address:$('dAddr').value.trim(),note:$('dNote').value.trim(),lat:SHIP.pin?SHIP.pin.lat:null,lng:SHIP.pin?SHIP.pin.lng:null}:{type:'pickup'};
-function resetShip(){SHIP.type='pickup';SHIP.pin=null;$('dAddr').value='';$('dNote').value='';if(dPin){dPin.remove();dPin=null;}shipUI();}
+function resetShip(){SHIP.type='pickup';SHIP.pin=null;$('dAddr').value='';$('dNote').value='';if(MAP)MAP.clear();shipUI();}
 
 /* ---------- order ---------- */
 function shipLines(){const d=deliveryNow();return d.type==='ship'?[`קבלה: משלוח אל ${d.address}`,d.lat!=null?`מיקום במפה: ${gmap(d)}`:'',d.note?`הנחיות למשלוח: ${d.note}`:'','(מחיר המשלוח לא כלול)'].filter(Boolean):['קבלה: איסוף עצמי'];}
@@ -2004,6 +2021,7 @@ $('orderForm').addEventListener('submit',async e=>{
   const wa=orderCard(st.ok);
   $('waBtn').href=`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(wa)}`;
   $('waBtn').textContent=st.ok?'שליחה גם בוואטסאפ':'שליחה בוואטסאפ';
+  $('donePick').replaceChildren(...(SHIP.type==='pickup'?[pickupCard()]:[]));
   $('dwgDl2').hidden=!S.dwg||DWG_LOCK;
   $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?!FILES_ON?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס ואת התשלום.':'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
   go(7);
@@ -2113,7 +2131,7 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
   else if(o.payment==='paid'||o.drawingOpen===true)c4.append(await linkFor(o.drawing.path,'הורדת השרטוט (PDF)','pri payb'));
   else{const lk=el('div','plock');lk.append(el('i',null,'🔒'),el('span',null,'השרטוט נעול. הוא ייפתח להורדה אחרי שהתשלום יאושר.'));c4.append(lk);}
   D.append(c4);
-  if(o.delivery){const d=o.delivery,cd=el('div','card pship');cd.append(el('div','grp','קבלת ההזמנה'),el('p',null,d.type==='ship'?`משלוח: ${d.address||'לפי המיקום במפה'}`:'איסוף עצמי'));if(d.note)cd.append(el('p','hint',d.note));
+  if(o.delivery){const d=o.delivery,cd=el('div','card pship');cd.append(el('div','grp','קבלת ההזמנה'),el('p',null,d.type==='ship'?`משלוח: ${d.address||'לפי המיקום במפה'}`:'איסוף עצמי'));if(d.type!=='ship')cd.append(pickupCard());if(d.note)cd.append(el('p','hint',d.note));
     if(d.type==='ship'&&typeof d.lat==='number'){const a=el('a',null,'המיקום ב-Google Maps');a.href=gmap(d);a.target='_blank';a.rel='noopener';cd.append(a);}D.append(cd);}
   // files: download, rename, add
   const c5=el('div','card');c5.append(el('div','grp','קבצים'));const fl=el('div','pfiles');c5.append(fl);

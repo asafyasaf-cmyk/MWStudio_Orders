@@ -16,3 +16,6 @@ window.MW_FIREBASE = {
 // sms   – phone sign-in and the phone check before a guest order (Authentication → Phone)
 // files – customer files, drawings and invoices in the personal area (Storage + storage.rules)
 window.MW_FEATURES = { sms: true, files: true };
+// Google Maps for the delivery pin (browser key: visible to everyone by design). In Google Cloud → APIs & Services → Credentials
+// it is limited to orders.mwstudio.ai and to two services: Maps JavaScript API and Geocoding API.
+window.MW_MAPS_KEY = "AIzaSyDDy6AeDZ656tKm6Q7v9ovWvqjq9NqyYZQ";
