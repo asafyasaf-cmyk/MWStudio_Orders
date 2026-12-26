@@ -433,12 +433,9 @@ window.MW_EN=[
 ["אין מקום בפח הזה לעוד {0} יחידות (אחת לכל מוצר).","No space on this sheet for {0} more (one for each product)."],
 ["אין מקום בפח הזה לעוד {0}.","No space on this sheet for another {0}."],
 ["נוסף {0}. עכשיו {1} יח׳ בהזמנה, והמחיר עודכן.","{0} added. Now {1} pcs in the order, and the price is updated."],
-["אין מקום לסיבוב הזה בפח. הזיזו חלקים או בחרו זווית אחרת.","No space for this rotation on the sheet. Move parts or choose another angle."],
-["אין שם מקום: צריך {0} מ״מ מחלקים אחרים ו-{1} מ״מ משולי הפח. החלק חזר למקומו.","No space there: {0} mm from other parts and {1} mm from the sheet edges are needed. The part went back."],
 ["הוצמד למקום הקרוב ששומר על {0} מ״מ.","Moved to the nearest place that keeps {0} mm."],
 ["· אין מקום בזווית הזו","· no space at this angle"],
 ["החלק זז {0} מ״מ כדי לשמור על המרווח.","The part moved {0} mm to keep the gap."],
-["אין מקום ל-{0}° כאן. החלק נעצר ב-{1}°, הזווית הפנויה הקרובה.","No space for {0}° here. The part stopped at {1}°, the nearest free angle."],
 ["+{0} מוטות","+{0} bars"],
 ["אורך מוט","Bar length"],
 ["6000 מ״מ","6000 mm"],
@@ -995,7 +992,12 @@ window.MW_EN=[
 ["{0} · מוט 6 מטר · {1}: חיתוך מוט מלא עד קוטר {2} מ״מ","{0} · 6 m bar · {1}: solid bar cut up to {2} mm diameter"],
 ["אנחנו חותכים מוט מלא עד קוטר {0} מ״מ.","We cut solid bar up to {0} mm diameter."],
 ["צמצום ההדמיה","Fold the 3D view"],
-["הצגת ההדמיה","Show the 3D view"]
+["הצגת ההדמיה","Show the 3D view"],
+["החלק לא במקום מאושר, ולכן הוא באדום. אפשר להשאיר אותו כאן בינתיים, ולהחזיר לפח לפני שממשיכים.","The part is not in an allowed place, so it is red. You can leave it here for now and move it back onto the sheet before you continue."],
+["החלק {0} לא במקום מאושר, ולכן הוא באדום. כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","Part {0} is not in an allowed place, so it is red. To continue, press \"Move parts\" and put it back on the sheet, by hand or with \"Automatic\"."],
+["{0} חלקים לא במקום מאושר, ולכן הם באדום. כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","{0} parts are not in an allowed place, so they are red. To continue, press \"Move parts\" and put them back on the sheet, by hand or with \"Automatic\"."],
+["החלק {0} לא במקום מאושר, ולכן הוא באדום (פח {1}). כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","Part {0} is not in an allowed place, so it is red (sheet {1}). To continue, press \"Move parts\" and put it back on the sheet, by hand or with \"Automatic\"."],
+["{0} חלקים לא במקום מאושר, ולכן הם באדום (פח {1}). כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","{0} parts are not in an allowed place, so they are red (sheet {1}). To continue, press \"Move parts\" and put them back on the sheet, by hand or with \"Automatic\"."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
