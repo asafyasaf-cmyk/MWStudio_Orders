@@ -1948,6 +1948,21 @@ function resetShip(){SHIP.type='pickup';SHIP.pin=null;$('dAddr').value='';$('dNo
 /* ---------- order ---------- */
 function shipLines(){const d=deliveryNow();return d.type==='ship'?[`קבלה: משלוח אל ${d.address}`,d.lat!=null?`מיקום במפה: ${gmap(d)}`:'',d.note?`הנחיות למשלוח: ${d.note}`:'','(מחיר המשלוח לא כלול)'].filter(Boolean):['קבלה: איסוף עצמי'];}
 function newOrderId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;}
+// the short order message (WhatsApp, and the top of the e-mail): a work card for the shop, in the wording Asaf chose
+function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),r=ralInfo(),N=S.nest,out=[`*מספר הזמנה · ${L(S.id)}*`,''],prof=S.job==='prof',p=prof?profNow():null,co=$('cCompany').value.trim(),v=i=>$(i).value.trim();
+  const kind=prof&&!['shs','rhs'].includes(p.f.id)?p.f.name+' ':'',size=prof?p.sl:L(`${S.sheet.w}×${S.sheet.h}×${fmt(S.sheet.t)}`),n=N&&N.count,
+    raw=prof?(n===1?'מוט אחד':n?`${n} מוטות`:'מוט'):(n===1?'פח אחד':n?`${n} פחים`:'פח');
+  out.push(`☐ חומר: ${raw} ${kind}${MAT_NAME[S.mat]} ${size}${prof?', 6 מ׳':' מ״מ'}`);
+  for(const P of S.parts){const m=measure(P);out.push(`☐ כמות: ${P.qty*S.qty} יח׳ · ${!m?'לבדיקה לפי השרטוט':prof?`אורך ${fmt(m.len)} מ״מ`:`${L(`${fmt(m.W)}×${fmt(m.D)}`)} מ״מ`} (${P.id})`);}
+  out.push(`☐ צביעה: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`);
+  if(t.priced&&t.remKg>.05)out.push(`☐ שארית: ${t.remKg.toFixed(1)} ק״ג ${S.remCredit?'נשארת במפעל':'נמסרת ללקוח'}`);
+  const d=deliveryNow();out.push(`☐ קבלה: ${d.type==='ship'?`משלוח${d.address?` · ${d.address}`:''}${d.note?` · ${d.note}`:''}`:'איסוף עצמי'}`);if(d.type==='ship'&&d.lat!=null)out.push(gmap(d));
+  const bad=profCheck().filter(o=>o.kind==='radii').flatMap(o=>o.ids).filter(i=>!S.checkNotes.some(q=>q.startsWith(i+':')));
+  if(bad.length)out.push(`⚠️ ${bad.join(', ')}: הרדיוסים בקובץ לא תואמים לפרופיל. לתקן לפני חיתוך`);for(const q of S.checkNotes)out.push(`⚠️ ${q}`);
+  const z=t.priced?sums({total:Math.round(t.total)}):null;
+  out.push('',`*לקוח:* ${[co,v('cName'),v('cPhone')].filter(Boolean).join(' · ')}`,`*מוצר:* ${v('cProduct')}`);if(v('cProject'))out.push(`*פרויקט:* ${v('cProject')}`);if(v('cNote'))out.push(`*הערות:* ${v('cNote')}`);
+  out.push(`*סה״כ:* ${z?`${money2(z.net)} לפני מע״מ · ${money2(z.due)} כולל${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}${d.type==='ship'?' · לא כולל משלוח':''}`:'לאחר בדיקת השרטוט'}`,'',sent?(S.dwg?'קובץ לחיתוך ושרטוט במייל.':'הקבצים במייל.'):'הקבצים יצורפו כאן.');
+  return out.join('\n');}
 function orderText(){
   const r=ralInfo(),t=totals();
   const lines=S.parts.map(P=>{const pp=piecePrice(P);if(!pp)return `${P.id} · ${P.name} · ×${P.qty} · לבדיקה`;const m=pp.m;return `${P.id} · ${P.name} · ${S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · ${fmt(P.t)} מ״מ`} · ×${P.qty} · ${money(pp.unit)} ליח׳`;});
@@ -1978,7 +1993,7 @@ $('orderForm').addEventListener('submit',async e=>{
       for(const F of S.files)if(F.aiDxf)files.push({name:`${S.id}_${asciiBase(F.name.replace(/\./g,'_'))}_from-drawing.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(F.aiDxf)))});
       for(const x of fittedFiles())files.push({name:x.name,type:'application/step',data:await b64(x.blob)});
       if(totals().priced){await makeDrawing();if(S.dwg)files.push({name:S.dwg.name,type:'application/pdf',data:await b64(S.dwg.blob)});}
-      const res=await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({id:S.id,job:JOB_NAME[S.job]||'',stock:nestSummary()||stockLabel(),customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן',name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),text:orderText(),files,website:$('cWeb').value})});
+      const res=await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({id:S.id,job:JOB_NAME[S.job]||'',stock:nestSummary()||stockLabel(),customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן',name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),text:orderCard(true).replace(/\*/g,'')+'\n\n— פירוט מלא —\n'+orderText(),files,website:$('cWeb').value})});
       const j=await res.json();if(!j||!j.ok)throw new Error(j&&j.error);
       st={ok:true,msg:`ההזמנה, ${S.files.length>1?'הקבצים':'הקובץ'}${S.dwg?' והשרטוט':''} נשלחו במייל ל-MW Studio. נחזור אליכם בהקדם.`};
     }catch(_){st={ok:false,msg:'השליחה במייל נכשלה. שלחו את ההזמנה בוואטסאפ וצרפו את הקבצים.'};}
@@ -1986,7 +2001,7 @@ $('orderForm').addEventListener('submit',async e=>{
   btn.disabled=false;btn.textContent='שליחת ההזמנה';
   $('orderNo').textContent=S.id;
   const ms=$('mailStatus');ms.className='status-line '+(st.ok?'ok':'warn');ms.querySelector('i').textContent=st.ok?'✓':'!';ms.querySelector('span').textContent=st.msg;
-  const wa=orderText()+(st.ok?'\n(הקבצים נשלחו במייל)':'\n(אצרף את הקבצים כאן)');
+  const wa=orderCard(st.ok);
   $('waBtn').href=`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(wa)}`;
   $('waBtn').textContent=st.ok?'שליחה גם בוואטסאפ':'שליחה בוואטסאפ';
   $('dwgDl2').hidden=!S.dwg||DWG_LOCK;
