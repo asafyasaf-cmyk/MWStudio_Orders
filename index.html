@@ -640,6 +640,10 @@ function builtinCatalog(){
 const arcTo=(pts,cx,cy,r,a0,a1,k=8)=>{for(let i=0;i<=k;i++){const a=(a0+(a1-a0)*i/k)*Math.PI/180;pts.push({x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)});}return pts;};
 const rrectPts=(x0,y0,w,h,r)=>{if(r<=0)return[{x:x0,y:y0},{x:x0+w,y:y0},{x:x0+w,y:y0+h},{x:x0,y:y0+h}];const p=[];arcTo(p,x0+w-r,y0+r,r,-90,0);arcTo(p,x0+w-r,y0+h-r,r,0,90);arcTo(p,x0+r,y0+h-r,r,90,180);arcTo(p,x0+r,y0+r,r,180,270);return p;};
 const circPts=(cx,cy,r,k=72)=>Array.from({length:k},(_,i)=>({x:cx+r*Math.cos(2*Math.PI*i/k),y:cy+r*Math.sin(2*Math.PI*i/k)}));
+// Corner radii of square/rectangular tubes, by material: cold-formed steel, galvanized and stainless follow the EN 10219-2 nominal
+// radii (outside 2t up to 6 mm, 2.5t up to 10 mm, 3t above; inside = outside − t); extruded aluminium has sharp corners (outside 0.6 mm at most).
+function tubeRadii(t,mat){if(mat==='al')return {ro:.5,ri:0};const ro=t<=6?2*t:t<=10?2.5*t:3*t;return {ro,ri:ro-t};}
+const radGroup=()=>S.mat==='al'?'al':'st';
 function section(fam,d){
   let outer,holes=[];
   if(fam==='ipe'||fam==='hea'||fam==='heb'){const{h,b,tw,tf,r}=d,xr=b/2+tw/2,xl=b/2-tw/2;outer=[{x:0,y:0},{x:b,y:0},{x:b,y:tf}];
@@ -647,7 +651,7 @@ function section(fam,d){
     arcTo(outer,xl-r,h-tf-r,r,90,0);arcTo(outer,xl-r,tf+r,r,0,-90);outer.push({x:0,y:tf});}
   else if(fam==='upn'){const{h,b,tw,tf,r}=d;outer=[{x:0,y:0},{x:b,y:0},{x:b,y:tf}];arcTo(outer,tw+r,tf+r,r,270,180);arcTo(outer,tw+r,h-tf-r,r,180,90);outer.push({x:b,y:h-tf},{x:b,y:h},{x:0,y:h});}
   else if(fam==='angle'){const{a,t,r}=d;outer=[{x:0,y:0},{x:a,y:0},{x:a,y:t}];arcTo(outer,t+r,t+r,r,270,180);outer.push({x:t,y:a},{x:0,y:a});}
-  else if(fam==='shs'||fam==='rhs'){const{B,H,t}=d,ro=t<=6?2*t:2.5*t,ri=t<=6?t:1.5*t;outer=rrectPts(0,0,B,H,ro);holes=[rrectPts(t,t,B-2*t,H-2*t,ri)];}
+  else if(fam==='shs'||fam==='rhs'){const{B,H,t}=d,q=tubeRadii(t,S.mat),ro=Math.min(q.ro,Math.min(B,H)/2-.01),ri=Math.max(0,Math.min(q.ri,Math.min(B,H)/2-t-.01));outer=rrectPts(0,0,B,H,ro);holes=[rrectPts(t,t,B-2*t,H-2*t,ri)];}
   else if(fam==='chs'){const{D,t}=d;outer=circPts(D/2,D/2,D/2);holes=[circPts(D/2,D/2,D/2-t)];}
   else if(fam==='flat'){const{b,t}=d;outer=rrectPts(0,0,b,t,0);}
   else{const{d:D}=d;outer=circPts(D/2,D/2,D/2);}
@@ -917,7 +921,7 @@ async function addFile(f){
    Each part's cross-section = the two smaller sides of its box; its section area = volume / length.
    A part matches when both sides are within 1 mm and the area within 12% (that catches a different wall thickness). */
 const secCache=new Map();
-function secOf(f,s){const k=f.id+'|'+s.id;if(!secCache.has(k))secCache.set(k,section(f.id,s.d));return secCache.get(k);}
+function secOf(f,s){const k=radGroup()+'|'+f.id+'|'+s.id;if(!secCache.has(k))secCache.set(k,section(f.id,s.d));return secCache.get(k);}
 function partSec(P){const d=P.solid.dims,L=d[0]||1;return {a:d[1],b:d[2],area:P.solid.V/L};}
 function secExact(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.025;}
 function secFits(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.12;}
@@ -939,7 +943,7 @@ function fileSize(ps){const f=profNow().f,t=Math.round(estWall(ps,f.id)*10)/10,R
   const v=f.id==='shs'?{B:R(ps.a),t}:f.id==='rhs'?{B:R(ps.a),H:R(ps.b),t}:f.id==='chs'?{D:R(ps.a),t}:f.id==='angle'?{a:R(ps.a),t}:f.id==='flat'?{b:R(ps.a),t:R(ps.b)}:{d:R(ps.a)};
   return customValid(f,v)?v:null;}
 S.ack=new Set();S.checkNotes=[];
-function profKey(){return S.prof.fam+'|'+S.prof.size+'|'+(S.prof.size==='custom'?JSON.stringify(S.prof.cv):'');}
+function profKey(){return radGroup()+'|'+S.prof.fam+'|'+S.prof.size+'|'+(S.prof.size==='custom'?JSON.stringify(S.prof.cv):'');}
 function partMatches(P){return P.kind==='solid'&&(P.fit===profKey()||secExact(partSec(P),profNow().sec));}
 function profCheck(){if(S.job!=='prof')return [];const p=profNow(),out=[],seen=new Set();
   for(const P of S.parts){if(P.kind!=='solid'||partMatches(P))continue;const ps=partSec(P);
@@ -1332,7 +1336,7 @@ function rebuildStock(fit){
 }
 function renderStockCard(){const c=$('stockCard');if(!c)return;c.innerHTML='';
   if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`⁦${p.f.std} · ${p.grade[0]} (${p.grade[1]})⁩`));
-    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
+    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'עד 0.6 / 0 מ״מ':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
   else{const {w,h,t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,`פח ⁦${w}×${h}⁩`),el('div','id',`${fmt(t)} מ״מ · ⁦${g[0]} (${g[1]})⁩`));
     for(const [a,b] of [['שטח',`${(w*h/1e6).toFixed(2)} מ״ר`],['משקל פח',`${stockUnitKg().toFixed(1)} ק״ג`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}}
 const opt=(v,t,sel)=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=!!sel;return o;};
