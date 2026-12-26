@@ -9,7 +9,7 @@
 <title>MW Studio – ניהול הזמנות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
 <dialog id="alertDlg" aria-labelledby="alT"><h2 id="alT"></h2><div id="alList"></div></dialog>
-<script src="firebase-config.js"></script><script src="materials.js?v=2"></script><script src="nest.js?v=3"></script><script src="cutfiles.js?v=1"></script>
+<script src="firebase-config.js"></script><script src="materials.js?v=2"></script><script src="nest.js?v=3"></script><script src="cutfiles.js?v=1"></script><script src="bend.js?v=1"></script>
 <style>
 :root{--ink:#F4F6FB;--ink2:#DCE9FA;--mute:#B3CBEC;--acc:#A8E6FF;--acc-ink:#06294F;--line:rgba(255,255,255,.22);--line2:rgba(255,255,255,.38);--wash:rgba(255,255,255,.06)}
 *{box-sizing:border-box;border-radius:0}
@@ -82,6 +82,15 @@ a{color:var(--acc)}
       <label class="tgl"><input type="checkbox" id="iOnly"> להציג ללקוחות רק מה שבמלאי</label><p class="hint">כשזה כבוי, הלקוח רואה את כל המידות, ומה שקיים מסומן "במלאי".</p>
       <div id="iList"></div><p class="msgline ok" id="iMsg"></p></div>
     <div class="card"><h2>מחירים</h2><p class="hint">מחיר לק״ג לפני מע״מ. מתכת בלי מחיר תופיע ללקוח כ"מחיר לאחר בדיקה".</p><div class="iprice" id="iPrice"></div><p class="msgline ok" id="pMsg"></p></div>
+    <div class="card" id="bendCard"><h2>כיפוף</h2>
+      <p class="hint">האתר מחשב רדיוס, מקדם K, פריזמה וסכין לפי החומר והעובי. המספרים המדויקים הם של המכונה שלכם: כופפו פס ניסיון ל-90°, מדדו, והזינו כאן. מרגע השמירה כל פריסה, שחרור ושרטוט חדשים יחושבו לפי המדידה.</p>
+      <div class="g3"><div><label class="l" for="bMat">חומר</label><select id="bMat"></select></div><div><label class="l" for="bGr">סגסוגת</label><select id="bGr"></select></div><div><label class="l" for="bT">עובי (מ״מ)</label><input id="bT" type="number" step="any" min="0" inputmode="decimal"></div></div>
+      <div class="g3" style="margin-top:10px"><div><label class="l" for="bV">פתח הפריזמה V (מ״מ)</label><input id="bV" type="number" step="any" min="0" inputmode="decimal"></div><div><label class="l" for="bL">אורך הפס לפני הכיפוף</label><input id="bL" type="number" step="any" min="0" inputmode="decimal"></div><div><label class="l" for="bR">רדיוס פנימי שנמדד (לא חובה)</label><input id="bR" type="number" step="any" min="0" inputmode="decimal"></div></div>
+      <div class="g2" style="margin-top:10px"><div><label class="l" for="bA">צלע ראשונה, מבחוץ, אחרי הכיפוף</label><input id="bA" type="number" step="any" min="0" inputmode="decimal"></div><div><label class="l" for="bB">צלע שנייה, מבחוץ, אחרי הכיפוף</label><input id="bB" type="number" step="any" min="0" inputmode="decimal"></div></div>
+      <p class="msgline" id="bOut"></p><button type="button" class="pri" id="bAdd">שמירת המדידה</button>
+      <div id="bList" style="margin-top:12px"></div>
+      <h3 style="margin:16px 0 4px">הפריזמות שיש במפעל</h3><p class="hint">סמנו פתחי V. האתר יבחר רק מתוכם. בלי סימון, הבחירה היא מכל הגדלים המקובלים.</p><div id="bDies" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <p class="msgline ok" id="bMsg"></p></div>
   </section>
   <section id="app" hidden>
     <div class="bar"><button type="button" class="pri" id="newBtn">+ הזמנה חדשה</button><input id="q" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
@@ -146,13 +155,13 @@ function showTab(t){for(const b of $('tabs').children){b.setAttribute('aria-pres
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);};
 /* ---------- stock and prices: one document, settings/shop, read by the order site ---------- */
 const FAMS={sheet:['פח',[['w','רוחב'],['h','אורך'],['t','עובי']]],shs:['צינור מרובע',[['B','צלע'],['t','דופן']]],rhs:['צינור מלבני',[['B','רוחב'],['H','גובה'],['t','דופן']]],chs:['צינור עגול',[['D','קוטר חוץ'],['t','דופן']]],angle:['זוויתן',[['a','שוק'],['t','עובי']]],flat:['פס שטוח',[['b','רוחב'],['t','עובי']]],upn:['UPN',[['id','מידה']]],ipe:['IPE',[['id','מידה']]],hea:['HEA',[['id','מידה']]],heb:['HEB',[['id','מידה']]]};
-const BEAMS=['upn','ipe','hea','heb'],SOFT=['brass','copper','ss430'],DEF_KG={steel:9,galv:12,ss:30,ss316:38,al:32};let shop={stock:[],prices:{perKg:{},perBend:null},only:false},iF='';
+const BEAMS=['upn','ipe','hea','heb'],SOFT=['brass','copper','ss430'],DEF_KG={steel:9,galv:12,ss:30,ss316:38,al:32};let shop={stock:[],prices:{perKg:{},perBend:null},only:false,bend:{list:[],dies:[]}},iF='';
 const num=v=>String(+(+v).toFixed(2)),shopRef=(d='shop')=>firebase.firestore().collection('settings').doc(d);
 // profiles of brass, copper and 430 only where the corner radius is not in question
 const matsFor=k=>Object.keys(MW_MAT).filter(m=>BEAMS.includes(k)?['steel','galv'].includes(m):!SOFT.includes(m)||['sheet','chs','flat'].includes(k));
 const label=i=>i.kind==='sheet'?`פח \u2066${num(Math.min(i.w,i.h))}×${num(Math.max(i.w,i.h))}×${num(i.t)}\u2069`:`${FAMS[i.fam][0]} \u2066${i.fam==='shs'?`${num(i.dims.B)}×${i.sid.split('x').slice(1).join('×')}`:i.sid.replace(/x/g,'×')}\u2069`;
-async function loadShop(){try{const [d,p]=await Promise.all([shopRef().get(),shopRef('private').get()]),nt=p.exists&&p.data().notes||{};if(d.exists){const v=d.data();shop={stock:(v.stock||[]).map(i=>({...i,note:nt[i.id]||''})),prices:Object.assign({perKg:{},perBend:null},v.prices),only:!!v.only};}}catch(e){console.warn(e);$('iMsg').className='msgline err';$('iMsg').textContent='טעינת המלאי נכשלה: '+(e.code||e.message);}drawInv();drawPrices();}
-async function saveShop(msg,txt){try{await shopRef('private').set({notes:Object.fromEntries(shop.stock.filter(i=>i.note).map(i=>[i.id,i.note]))});await shopRef().set({stock:shop.stock.map(({note,...i})=>i),prices:shop.prices,only:shop.only,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg.className='msgline ok';msg.textContent=txt||'נשמר ✓ מתעדכן באתר מיד.';return true;}
+async function loadShop(){try{const [d,p]=await Promise.all([shopRef().get(),shopRef('private').get()]),nt=p.exists&&p.data().notes||{};if(d.exists){const v=d.data();shop={stock:(v.stock||[]).map(i=>({...i,note:nt[i.id]||''})),prices:Object.assign({perKg:{},perBend:null},v.prices),only:!!v.only,bend:{list:(v.bend&&v.bend.list)||[],dies:(v.bend&&v.bend.dies)||[]}};}}catch(e){console.warn(e);$('iMsg').className='msgline err';$('iMsg').textContent='טעינת המלאי נכשלה: '+(e.code||e.message);}drawInv();drawPrices();drawBend();}
+async function saveShop(msg,txt){try{await shopRef('private').set({notes:Object.fromEntries(shop.stock.filter(i=>i.note).map(i=>[i.id,i.note]))});await shopRef().set({stock:shop.stock.map(({note,...i})=>i),prices:shop.prices,only:shop.only,bend:shop.bend,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg.className='msgline ok';msg.textContent=txt||'נשמר ✓ מתעדכן באתר מיד.';return true;}
   catch(e){console.warn(e);msg.className='msgline err';msg.textContent='השמירה נכשלה: '+(e.code||e.message);return false;}}
 Object.entries(FAMS).forEach(([k,v])=>$('iKind').append(new Option(v[0],k)));
 function iKind(){const k=$('iKind').value,m=$('iMat').value;$('iMat').innerHTML='';for(const x of matsFor(k))$('iMat').append(new Option(MW_MAT[x].he,x));if(matsFor(k).includes(m))$('iMat').value=m;iMat();
@@ -179,6 +188,17 @@ $('iOnly').onchange=async()=>{shop.only=$('iOnly').checked;if(!await saveShop($(
 function drawPrices(){const w=$('iPrice');w.innerHTML='';const row=(n,v,ph,set)=>{const x=el('div'),l=el('label','l',n),i=el('input');i.type='number';i.min=0;i.step='any';i.inputMode='decimal';i.value=v??'';i.placeholder=ph;i.setAttribute('aria-label',n);i.onchange=()=>{const z=i.value===''?null:+i.value;if(z!=null&&!(z>=0))return;set(z);saveShop($('pMsg'));};x.append(l,i);w.append(x);};
   for(const [k,m] of Object.entries(MW_MAT))row(`${m.he} (₪ לק״ג)`,shop.prices.perKg[k],DEF_KG[k]?`${DEF_KG[k]} (ברירת המחדל)`:'לא הוגדר',v=>{if(v)shop.prices.perKg[k]=v;else delete shop.prices.perKg[k];});
   row('כיפוף אחד (₪)',shop.prices.perBend,'לא הוגדר',v=>{shop.prices.perBend=v;});}
+// bending: what the shop measured comes before the calculated numbers (bend.js)
+for(const [k,m] of Object.entries(MW_MAT))$('bMat').append(new Option(m.he,k));
+function bGr(){$('bGr').innerHTML='';$('bGr').append(new Option('כל הסגסוגות',''));for(const g of MW_MAT[$('bMat').value].sheet)$('bGr').append(new Option(g[0],g[2]));bCalc();}
+function bCalc(){const v=i=>+$(i).value,o=$('bOut'),t=v('bT'),m=$('bMat').value,g=$('bGr').value||MW_BEND.FAM[m];$('bAdd').disabled=true;o.className='msgline';o.textContent='';if(!(t>0))return null;const c=MW_BEND.tool(m,g,t,{shop:{dies:shop.bend.dies}});$('bV').placeholder=`מומלץ ${c.V}`;const V=v('bV')||c.V,exp=MW_BEND.bd(c,t,90);
+  if(!(v('bL')>0&&v('bA')>0&&v('bB')>0)){o.textContent=`מחושב כרגע: V${c.V} · רדיוס ${c.r} · K ${c.K} · ניכוי ${exp.toFixed(2)} מ״מ ל-90°.`;return null;}
+  const r=MW_BEND.fromTest(m,g,t,V,v('bL'),v('bA'),v('bB'),v('bR')),bad=!r.ok||r.bd<=0;o.className='msgline '+(bad?'err':'ok');o.textContent=bad?`התוצאה לא סבירה (ניכוי ${r.bd}, K ${r.k}). בדקו את המידות: הצלעות נמדדות מבחוץ, והזווית 90° בדיוק.`:`נמדד: ניכוי ${r.bd} מ״מ · רדיוס ${r.r} · K ${r.k}. הערך המחושב היה ${exp.toFixed(2)} מ״מ.`;$('bAdd').disabled=bad;return bad?null:{m,g:$('bGr').value,t,V:r.V,r:r.r,k:r.k,bd:r.bd,at:new Date().toISOString().slice(0,10)};}
+$('bMat').onchange=bGr;for(const i of ['bGr','bT','bV','bL','bA','bB','bR'])$(i).oninput=bCalc;bGr();
+$('bAdd').onclick=async()=>{const q=bCalc();if(!q)return;const keep=shop.bend.list;shop.bend.list=[...keep.filter(z=>!(z.m===q.m&&z.g===q.g&&Math.abs(z.t-q.t)<.051)),q];if(await saveShop($('bMsg'),'המדידה נשמרה ✓')){for(const i of ['bL','bA','bB','bR'])$(i).value='';drawBend();}else shop.bend.list=keep;};
+function drawBend(){const w=$('bList');w.innerHTML='';const l=[...shop.bend.list].sort((a,b)=>a.m.localeCompare(b.m)||a.t-b.t);if(!l.length)w.append(el('p','hint','עוד אין מדידות. כל הכיפופים מחושבים.'));
+  for(const q of l){const r=el('div','irow'),n=el('div'),x=el('button',null,'הסרה');n.append(el('b',null,`${MW_MAT[q.m].he}${q.g?' '+q.g:''} · ${q.t} מ״מ`),el('span','hint',` V${q.V} · רדיוס ${q.r} · K ${q.k} · ניכוי ${q.bd} · ${q.at||''}`));x.type='button';x.onclick=async()=>{const keep=shop.bend.list;shop.bend.list=keep.filter(z=>z!==q);if(await saveShop($('bMsg'),'הוסר ✓'))drawBend();else shop.bend.list=keep;};r.append(n,x);w.append(r);}
+  const d=$('bDies');d.innerHTML='';for(const v of MW_BEND.V){const b=el('button',null,'V'+v),on=shop.bend.dies.includes(v);b.type='button';b.setAttribute('aria-pressed',on);if(on)b.className='pri';b.onclick=async()=>{const keep=shop.bend.dies;shop.bend.dies=on?keep.filter(z=>z!==v):[...keep,v].sort((a,c)=>a-c);if(!await saveShop($('bMsg'),'נשמר ✓'))shop.bend.dies=keep;drawBend();};d.append(b);}bCalc();}
 async function loadOrders(){$('list').innerHTML='';$('list').append(el('p','hint','טוען…'));
   try{const q=await firebase.firestore().collection('orders').orderBy('createdAt','desc').limit(300).get();orders=q.docs.map(d=>Object.assign({id:d.id},d.data()));render();showAlerts();}
   catch(e){console.warn(e);$('list').innerHTML='';$('list').append(el('p','err','הטעינה נכשלה: '+(e.code||e.message)));}}
@@ -235,7 +255,7 @@ function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצי�
   (async()=>{const mk=o.id+'|'+o.view+'|'+(o.files||[]).filter(f=>f.part).map(f=>f.path).join(),m=MODELS.get(mk)||await loadModel(o),dxf=[],row=(name,sub,...btn)=>{const r=el('div','prow'),n=el('div');n.append(el('b',null,name),el('span','hint',sub));r.append(n,...btn);c.append(r);},btn=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=fn;return b;};w.remove();MODELS.clear();MODELS.set(mk,m);
     const qty=m.s.qty||1,DX='image/vnd.dxf';c.append(el('div','igrp','חלקים בנפרד'));
     for(const P of m.parts){const sub=` ${P.name} · ${P.qty*qty} יח׳`;
-      if(P.kind==='flat'){const n=`${o.id}_${P.id}_x${P.qty*qty}.dxf`,d=MW_CUT.partDXF(P);if(!P.drop)dxf.push([n,d]);row(P.id,sub+(P.drop?` · נופל מתוך ${P.drop}, לא לחתוך בנפרד`:'')+((P.bends||[]).length?' · עם קווי כיפוף':''),btn('DXF',()=>saveAs(d,n,DX)));continue;}
+      if(P.kind==='flat'){const n=`${o.id}_${P.id}_x${P.qty*qty}.dxf`,d=MW_CUT.partDXF(P);if(!P.drop)dxf.push([n,d]);row(P.id,sub+(P.drop?` · נופל מתוך ${P.drop}, לא לחתוך בנפרד`:'')+((P.bends||[]).length?' · עם קווי כיפוף'+(P.bi?` · ⁦V${P.bi.I.V} · R${P.bi.I.r} · K ${P.bi.I.K}⁩ · סכין ⁦R${P.bi.I.pr}⁩${P.bi.I.src==='shop'?'':' (מחושב)'}`:''):''),btn('DXF',()=>saveAs(d,n,DX)));continue;}
       const re=new RegExp(`_${P.id}(_fitted)?\\.step$`,'i'),f=(o.files||[]).filter(f=>re.test(f.name)).pop();if(f){const a=await link(f.path,'STEP');a.classList.add('btn');row(P.id,sub+(/_fitted/.test(f.name)?' · מותאם לפרופיל':''),a);}
       else row(P.id,sub,el('span','hint','STEP נפרד יופק ב"בנייה מחדש של ההדמיה"'));}
     let N=m.nest;const box=el('div');c.append(box);

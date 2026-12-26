@@ -79,9 +79,9 @@
     // where positions are measured from
     if (rows.length || circ.length) { const p = M([b0.x0, b0.y0]); for (const l of [[p[0] - 3, p[1], p[0] + 9, p[1]], [p[0], p[1] - 3, p[0], p[1] + 9]]) sh.line(...l, ACC, .7); sh.text(p[0] - 1, p[1] - 1.2, '0,0', { fs: 6.5, bold: true, c: ACC, ha: 'right', va: 'top' }); }
     // ---- the table
-    const oar = radii(O.S || []), bn = (bends || []).map((z, i) => { const dx = z.s[2] - z.s[0], dy = z.s[3] - z.s[1], L = Math.hypot(dx, dy), d = G.pts.map(p => ((p.x - z.s[0]) * dy - (p.y - z.s[1]) * dx) / L); return [`K${i + 1}`, `${z.dir === 'up' ? 'UP' : 'DOWN'} ${f1(z.ang)}°`, f1(Math.min(Math.max(...d), -Math.min(...d))), f1(L)]; });
+    const oar = radii(O.S || []), sd = bends && P.bi ? P.bi.sides : [], bn = sd.map(l => { const q = bends[l.a]; return l.b == null ? [`K${l.a + 1}`, `${he ? 'דופן' : 'side'} · ${q.dir === 'up' ? 'UP' : 'DOWN'} ${f1(q.ang)}°`, f1(l.flat), f1(l.out)] : ['', he ? `בין K${l.a + 1} ל-K${l.b + 1}` : `K${l.a + 1} to K${l.b + 1}`, f1(l.flat), f1(l.out)]; });
     const A = [...rows, ...rowsC], blocks = []; if (A.length) blocks.push({ h: he ? ['', 'חור / פתח', 'משמאל', 'מלמטה'] : ['', 'HOLE / OPENING', 'LEFT', 'BOTTOM'], r: A });
-    if (bn.length) blocks.push({ h: he ? ['', 'כיפוף', 'מהקצה', 'אורך'] : ['', 'BEND', 'EDGE', 'LENGTH'], r: bn });
+    if (bn.length) blocks.push({ h: he ? ['', 'צלע בכיפוף', 'בפריסה', 'אחרי, חוץ'] : ['', 'BENT SIDE', 'FLAT', 'BENT, OUT'], r: bn });
     const extra = []; for (let i = 0; i < sm.length; i += 3) extra.push(sm.slice(i, i + 3)); const total = A.length + bn.length + extra.length * 1 + blocks.length * 1.2 + (extra.length ? 1.2 : 0) + (oar.length ? 1.3 : 0) + 1.2;
     const Ht = T.y1 - T.y0, two = total * 4.7 > Ht, rh = Math.min(5, Ht / (two ? total / 2 + 1.5 : total)), fs = Math.min(7.5, rh / .3528 * .56), cw = two ? (T.x1 - T.x0 - 4) / 2 : T.x1 - T.x0; let col = 0, y = T.y1;
     const x0 = () => T.x0 + (two ? (he ? 1 - col : col) * (cw + 4) : 0), next = k => { if (y - k * rh < T.y0 && !col && two) { col = 1; y = T.y1; } };

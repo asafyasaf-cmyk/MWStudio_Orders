@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=4"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=1"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=4"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=1"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=1"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -297,6 +297,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
 .dwgw{overflow:hidden}.dwgn{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.dwgn[hidden]{display:none}.dwgn button{min-width:52px;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.dwgn button:disabled{opacity:.35}#lbN{background:#0E3B6C;padding:6px;margin:0}
 #nDrop{flex-wrap:wrap}#nDrop #ndHint:not([hidden]){display:block!important;flex-basis:100%;margin:0;font-size:12.5px}.dhint{color:var(--gold)!important}
 #lightbox{overflow:hidden;padding:0}#lightbox .pbox{position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#071C38;display:flex;align-items:center;justify-content:center;overflow:hidden}#lightImg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}#lightImg{transform-origin:center;cursor:grab;user-select:none;-webkit-user-drag:none}.lbz{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:8px;z-index:2}.lbz button{width:46px;height:46px;border:1px solid #8FC1FF;background:#0A2C52;color:#EAF1FF;font-size:22px;cursor:pointer}#lbN{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap}.okd{margin:10px 0;padding:12px;border:1px solid var(--gold);background:var(--gold-wash);font-weight:600}.okd[aria-invalid=true]{border-color:#FF7A6B;box-shadow:0 0 0 2px #FF7A6B}
+#relDlg{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink);overflow:auto}#relDlg::backdrop{background:rgba(4,20,45,.75)}.rlnav{display:flex;align-items:center;gap:8px;margin:8px 0}.rlnav b{flex:1;text-align:center;font-size:15px}.rlnav button,.rlf button{min-width:46px;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 14px inherit;cursor:pointer}.rlnav button:disabled{opacity:.35}.rlpic{position:relative;background:#0A2C52;border:1px solid var(--line2)}#rlSvg svg{display:block;width:100%;height:min(38dvh,300px)}#rlMap{position:absolute;top:6px;left:6px;width:96px;background:rgba(7,28,56,.85);border:1px solid var(--line2);padding:3px}#rlMap svg{display:block;width:100%;height:60px}#rlSt{margin:8px 0;font-size:14px;font-weight:600}#rlSt.need{color:#FFC46B}#rlSt.free{color:#7CF29C}.rlk{display:grid;grid-template-columns:repeat(4,1fr)}.rlk button{min-height:44px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 14px inherit;cursor:pointer}.rlk button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}.rlf{display:flex;gap:8px;align-items:end;margin-top:8px}.rlf[hidden]{display:none}.rlf button{padding:0 12px}.rlinfo{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;line-height:1.7}.rlinfo b{color:var(--gold)}.bwarn{margin:6px 0 0;font-size:13px;line-height:1.45;color:#FFC46B}#ppanel .bwarn,.isobar .bwarn{margin:4px 0 0}.isobar.nsel .bwarn{display:none}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mw" viewBox="0 0 251.5 265.0"><path fill-rule="evenodd" d="M248.9 262.5L247.6 261.9L245.9 260.8L244.1 259.8L242.1 258.7L240.1 257.6L239.2 257.1L238.3 256.6L235.1 254.8L231.9 253L231.5 252.7L231.1 252.5L228.9 251.2L226.6 249.9L225.6 249.4L224.6 248.8L222.2 247.5L219.9 246.1L218.5 245.3L217.1 244.6L214.5 243.1L211.9 241.6L206.9 238.8L201.9 236L201.5 235.7L201.1 235.5L198.1 233.8L195 232L194.9 232L194.8 232L193.4 231.1L192 230.3L190.9 230L189.7 229.7L189.2 229.5L188.6 229.2L187.2 228L185.9 226.8L182.9 225.1L179.9 223.5L178.4 222.6L176.9 221.7L175 220.7L173.1 219.7L172.8 219.4L172.4 219.1L171.2 218.4L170.1 217.8L168.4 216.9L166.6 215.9L161.6 213L156.6 210.2L153.8 208.6L150.9 207L150.5 206.7L150.1 206.5L147 204.7L143.9 203L143.5 202.7L143.1 202.5L140 200.7L136.9 199L136.5 198.7L136.1 198.5L133.1 196.8L130 195L129.9 195L129.8 195L128.2 194L126.7 193L125.8 193L124.9 193L123.3 193.9L121.6 194.8L119.8 195.9L118 197L117.9 197L117.7 197L115.3 198.4L112.9 199.9L111.5 200.6L110.1 201.3L107.9 202.7L105.7 204L105.6 204L105.5 204L102.4 205.8L99.4 207.5L99 207.8L98.6 208L94.8 210.2L90.9 212.3L88.5 213.6L86.1 214.9L84.9 215.7L83.6 216.5L82 217.4L80.3 218.2L78.3 219.4L76.4 220.6L75.2 221.2L74.1 221.8L72.5 222.7L70.9 223.6L69.8 224.3L68.8 225L68.6 225L68.5 225L65.3 226.8L62.2 228.6L61.3 229.1L60.4 229.6L59 230.4L57.6 231.1L56.5 231.8L55.4 232.5L55 232.5L54.6 232.5L54.4 232.1L54.2 231.7L54.3 162.7L54.3 93.6L54.5 93.2L54.7 92.9L57.1 94.1L59.4 95.3L59.7 95.6L60 95.8L63.4 97.7L66.9 99.7L70.8 101.8L74.6 104L75 104.3L75.4 104.5L78.5 106.3L81.6 108L82 108.3L82.4 108.5L85.4 110.2L88.5 112L88.7 112L89 112L89.6 112.8L90.2 113.5L90.3 140.9L90.3 168.2L90.4 168.6L90.6 169L91.3 169L92 169L94.2 167.8L96.4 166.7L98.6 165.3L100.8 164L100.9 164L101 164L104.8 161.8L108.6 159.7L110.2 158.8L111.9 157.9L114.2 156.5L116.6 155.2L117.6 154.6L118.6 154.1L121 152.7L123.3 151.4L124.3 150.8L125.3 150.2L125.8 150.2L126.2 150.2L127.3 150.8L128.4 151.4L130 152.4L131.6 153.4L133.5 154.4L135.4 155.4L138.4 157.2L141.5 159L141.6 159L141.7 159L143.1 159.8L144.4 160.7L146.9 162.1L149.4 163.4L151 164.4L152.6 165.3L154.2 166.2L155.9 167.1L157 167.7L158.1 168.4L161.4 170.2L164.6 172L165 172.3L165.4 172.5L168.4 174.2L171.5 176L171.6 176L171.7 176L173.9 177.3L176.1 178.7L177.8 179.6L179.4 180.5L182.4 182.2L185.4 183.9L186.1 184.3L186.9 184.7L190.4 186.7L193.9 188.7L197.8 190.8L201.6 193L202 193.3L202.4 193.5L205.4 195.2L208.5 197L208.6 197L208.7 197L210.1 197.9L211.5 198.8L212.1 199L212.7 199.2L213.1 199L213.5 198.7L214.1 197.7L214.6 196.6L214.8 109L214.9 21.4L215.3 20.7L215.7 20.1L217.9 18.8L220.1 17.4L221.5 16.7L222.9 15.9L225.5 14.4L228.1 12.8L230.1 11.6L232.1 10.4L233.5 9.7L234.9 9L236 8.3L237.1 7.6L239.6 6.1L242.1 4.7L243.4 3.8L244.7 3L244.9 3L245 3L247.6 1.5L250.2 -0L250.6 -0L251 -0L251.2 0.5L251.5 1L251.5 131.5L251.5 262L251.2 262.6L251 263.2L250.6 263.2L250.1 263.2L248.9 262.5ZM1.4 262.6L1.2 262.4L1.2 259.8L1.2 257.1L0.8 255.9L0.4 254.6L0.2 213.2L-0 171.9L0.1 86.3L0.2 0.7L0.5 0.4L0.8 0.1L1.6 0.6L2.4 1.1L4.9 2.5L7.5 4L7.6 4L7.7 4L9.1 4.8L10.4 5.7L12.9 7.1L15.4 8.4L18.1 10L20.9 11.5L22.6 12.5L24.4 13.4L26 14.4L27.6 15.4L29.5 16.4L31.4 17.4L34.4 19.2L37.5 21L37.6 21L37.7 21L39.1 21.8L40.4 22.7L42.6 23.9L44.9 25.1L45.8 25.6L46.6 26.2L50.1 28.1L53.5 30L53.6 30L53.8 30L54.5 30.5L55.2 31L57.8 32.5L60.5 34L60.6 34L60.7 34L62.9 35.4L65.2 36.7L66.9 37.6L68.6 38.5L69.8 39.2L70.9 39.9L72.9 41L74.9 42.1L76 42.7L77.1 43.4L80.3 45.2L83.5 47L83.6 47L83.7 47L85.9 48.3L88.1 49.7L89.8 50.5L91.4 51.4L93.3 52.6L95.3 53.8L97 54.6L98.6 55.5L100.2 56.5L101.9 57.4L107.7 60.7L113.5 64L113.6 64L113.7 64L115.9 65.3L118.1 66.7L119.8 67.6L121.4 68.4L122.9 69.3L124.4 70.2L124.9 70.4L125.5 70.5L127 69.7L128.6 68.9L130.2 68L131.8 67L131.9 67L132 67L135.2 65.2L138.3 63.4L139.2 62.9L140.1 62.4L143.4 60.5L146.6 58.7L147.4 58.3L148.1 57.9L151.1 56.2L154.1 54.5L155.9 53.5L157.6 52.5L160.2 51.1L162.9 49.6L164.1 48.9L165.4 48.2L167 47.3L168.6 46.4L169.7 45.7L170.7 45L170.8 45L171 45L174.8 42.9L178.6 40.7L179.4 40.3L180.1 39.9L183.1 38.2L186.1 36.5L187.5 35.7L188.9 34.9L191.6 33.4L194.4 31.9L195 31.5L195.6 31.1L196.2 30.9L196.7 30.7L197.1 31.1L197.5 31.5L197.5 100.3L197.5 169L197.2 169.5L197 170L196.3 170L195.7 170L195 169.5L194.4 169.1L191.1 167.3L187.9 165.6L186 164.6L184.1 163.6L181 161.8L177.9 160.1L175.5 158.8L173.1 157.6L170 155.8L166.9 154.1L164.3 152.8L161.8 151.4L161.5 150.8L161.2 150.2L161.2 122.5L161.3 94.8L161.1 94.4L160.9 94L160.5 94L160.1 94L159.2 94.5L158.4 95.1L157.1 95.7L155.9 96.4L153.1 97.9L150.4 99.3L149.4 100L148.4 100.6L146 101.8L143.6 103.1L140.5 104.8L137.4 106.6L136.1 107.2L134.9 107.9L132.6 109.1L130.4 110.3L129.4 110.9L128.5 111.5L127.1 112.3L125.7 113L125.3 113L124.8 113L122.9 111.9L120.9 110.7L116 108L111.1 105.2L109.6 104.4L108.1 103.6L105.5 102.1L102.9 100.6L101.1 99.6L99.3 98.6L96.7 97.1L94.1 95.6L93 95L91.8 94.4L89.4 93L86.9 91.6L85.1 90.6L83.3 89.6L80.2 87.8L77 86L76.9 86L76.8 86L74.6 84.7L72.4 83.3L69.9 82L67.4 80.7L65.6 79.6L63.8 78.6L62.2 77.7L60.6 76.8L58.2 75.5L55.9 74.1L54.2 73.2L52.6 72.3L50.1 70.9L47.7 69.5L45.9 68.5L44.1 67.5L41.1 65.8L38 64L37.3 63.8L36.7 63.7L36.5 64L36.3 64.4L36.3 153.9L36.2 243.4L35.8 243.8L35.4 244.2L33.4 245.4L31.4 246.6L28.8 248L26.1 249.3L23.9 250.7L21.7 252L21.6 252L21.5 252L17.6 254.2L13.6 256.4L12.8 256.9L11.9 257.4L8.3 259.4L4.7 261.4L3.6 262.1L2.4 262.7L2 262.7L1.6 262.8L1.4 262.6Z"/></symbol></svg>
@@ -540,6 +541,14 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <div id="beSvg" dir="ltr"></div><div class="btns" id="beAll" hidden><button type="button" data-all="up">הכול Up</button><button type="button" data-all="down">הכול Down</button></div><button type="button" class="bendb" id="beNew">+ צור קו כיפוף חדש</button>
   <div id="beList"></div>
   <div class="msg err" id="beErr" hidden></div><div class="btns"><button type="button" class="pri grow" id="beOk">אישור</button><button type="button" id="beNo">ביטול</button></div></dialog>
+<dialog id="relDlg" aria-labelledby="rlT"><div class="behead"><h2 id="rlT">שחרור כיפוף</h2><button type="button" id="rlX" aria-label="סגירה">✕</button></div>
+  <div class="rlnav"><button type="button" id="rlPrev" aria-label="הקצה הקודם">‹</button><b id="rlN" aria-live="polite"></b><button type="button" id="rlNext" aria-label="הקצה הבא">›</button></div>
+  <div class="rlpic"><div id="rlSvg" dir="ltr"></div><div id="rlMap" dir="ltr"></div></div><p id="rlSt"></p>
+  <div class="seg rlk" id="rlK" role="group" aria-label="סוג השחרור"><button type="button" data-k="none">ללא</button><button type="button" data-k="rect">מלבני</button><button type="button" data-k="round">מעוגל</button><button type="button" data-k="circle">עגול</button></div>
+  <div class="rlf" id="rlF"><label class="lnf"><span id="rlWl">רוחב (מ״מ)</span><input class="num" id="rlW" type="number" step="0.1" min="0.3" inputmode="decimal"></label><label class="lnf" id="rlDf">עומק מקו הכיפוף (מ״מ)<input class="num" id="rlD" type="number" step="0.1" min="0.3" inputmode="decimal"></label><button type="button" id="rlRec">המומלץ</button></div>
+  <label class="chk" id="rlAllR"><input type="checkbox" id="rlAll" checked> <span>אותו שחרור לכל הקצוות שצריכים אותו</span></label>
+  <div class="rlinfo" id="rlInfo"></div><div id="rlWarn"></div>
+  <div class="btns"><button type="button" class="pri grow" id="rlOk">שמירה</button><button type="button" id="rlNone">ביטול השחרורים</button></div></dialog>
 <dialog id="ralDlg" aria-labelledby="rfT"><div class="behead"><h2 id="rfT">מניפת RAL</h2><button type="button" id="rfX" aria-label="סגירה">✕</button></div><div class="rftabs" id="rfTabs"></div><div id="rfBody"></div><p class="hint" style="margin:8px 0 0">הגוון על המסך מקורב. הגוון המדויק נקבע לפי מניפת RAL מודפסת.</p></dialog>
 <dialog id="lineDlg" aria-labelledby="lnT"><div class="behead"><h2 id="lnT">קו כיפוף חדש</h2><button type="button" id="lnOut" aria-label="הקטנה">−</button><button type="button" id="lnIn" aria-label="הגדלה">+</button><button type="button" id="lnFit" aria-label="כל החלק">⛶</button><button type="button" id="lnX" aria-label="סגירה">✕</button></div>
   <p class="hint" id="lnHint"></p><div id="lnSvg" dir="ltr"></div>
@@ -568,7 +577,7 @@ const dens=()=>matGrade(S.mat,S.job)[3]||MM[S.mat].d;
 // full trade name, e.g. "אלומיניום 5754"; an old order without a saved grade keeps the plain name
 const tradeName=(m,g,he)=>{const b=(he===false?MAT_EN:MAT_NAME)[m];if(!g)return b;const n=g[4]||g[2],r=b.includes(n)?b:`${b} ${n}`;return he===false?r:r+'\u200f';}; // the mark keeps "St37 · 3 מ״מ" in right-to-left order
 const matLabel=he=>tradeName(S.mat,gradesOf(S.mat,S.job).find(g=>g[2]===S.grade),he);
-const INV={stock:[],only:false}; // filled by applyShop()
+const INV={stock:[],only:false,bend:null}; // filled by applyShop()
 const stockHas=q=>INV.stock.some(i=>i.qty>0&&(q.kind?i.kind===q.kind:i.kind===(S.job==='prof'?'prof':'sheet'))&&(!q.mat||i.mat===q.mat)&&(!q.grade||!i.grade||i.grade===q.grade)&&(!q.fam||i.fam===q.fam)&&(!q.sid||i.sid===q.sid)&&(!q.w||(Math.max(i.w,i.h)===Math.max(q.w,q.h)&&Math.min(i.w,i.h)===Math.min(q.w,q.h)))&&(!q.t||i.t===q.t));
 const priceKg=()=>{const p=PRICE.perKg[S.mat];return p>0?p:null;};
 const THICK=[0.8,1,1.5,2,3,4,5,6,8,10,12,15,18,20];
@@ -783,7 +792,7 @@ function renumber(){S.parts.forEach((p,i)=>p.id='P'+String(i+1).padStart(2,'0'))
 function flatPartsFromDXF(text,fid,src,thick,nameHint,marks){
   const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys())),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2});
   for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0);
-    const own=lines.filter(q=>inside(mid(q),p.pts)),bends=mk?own.map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang})):[],eis=mk?own.map(q=>q.ei):[],want=!mk&&own.length>0;
+    const own=lines.filter(q=>inside(mid(q),p.pts)),bends=mk?own.map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang,rel:mk.get(q.ei).rel||null})):[],eis=mk?own.map(q=>q.ei):[],want=!mk&&own.length>0;
     const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort()].join('|');
     if(groups.has(key)){const g=groups.get(key);g.qty++;g.eis.push(...eis);g.wantBend=g.wantBend||want;continue;}
     const W=Math.max(b.w,b.h),D=Math.min(b.w,b.h);
@@ -885,7 +894,7 @@ function go(n){
   $('tb').hidden=$('mice').hidden=$('resetView').hidden=$('vcube').hidden=!(stockOn||prodOn);
   $('bAll').hidden=$('bExp').hidden=n!==RENDER;$('mice').hidden=$('mice').hidden||n<5;
   labelsEl.hidden=n>=RENDER;if(dimLines)dimLines.visible=false; // the box around all the parts together is not a size of any part
-  if(n===6){$('okDimRow').hidden=!totals().geom;if(S.okKey!==dimKey())$('okDim').checked=false;}
+if(n===6){$('okDimRow').hidden=!totals().geom;$('okDimRow').lastElementChild.textContent=S.parts.some(P=>(P.bends||[]).length)?'בדקתי את המידות בשרטוט, גם את המידות אחרי הכיפוף, ואני מאשר/ת לייצר לפיהן':'בדקתי את המידות בשרטוט ואני מאשר/ת לייצר לפיהן';if(S.okKey!==dimKey())$('okDim').checked=false;}
   if(n<5){$('preview').hidden=true;closePop();}
   if(n!==RENDER){hideCtx();if(S.iso)exitIso(true);setPStage(PSTAGES().length-1,true);}
   if(n===1){setDetMode('order');showS1(detReturn||S.cust?'details':'gate');$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
@@ -1188,7 +1197,7 @@ const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='
 const isBent=P=>!!P.wantBend||(P.bends||[]).length>0;
 function setBent(P,on){const F=fileOf(P);if(on){P.wantBend=true;renderFiles();}else{P.wantBend=false;if((P.eis||[]).length){F.marks=(F.marks||[]).filter(m=>!P.eis.includes(m.ei));if(!F.marks.length)F.marks=null;reparse(F);}else renderFiles();}gate();}
 function bendUI(P,again){const w=el('div','bendui'),l=el('label','chk'),k=el('input'),n=(P.bends||[]).length;k.type='checkbox';k.checked=isBent(P);l.append(k,document.createTextNode('חלק מכופף'));w.append(l);k.onchange=()=>{const id=P.id;setBent(P,k.checked);if(again)again(id);};
-  if(isBent(P)){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי כיפוף · ${n}`:'הוסף קווי כיפוף');b.type='button';b.onclick=()=>openBends(fileOf(P),P);w.append(b);if(n)w.append(el('p','hint',bendText(P)));}return w;}
+  if(isBent(P)){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי כיפוף · ${n}`:'הוסף קווי כיפוף');b.type='button';b.onclick=()=>openBends(fileOf(P),P);w.append(b);if(n){const r=el('button','bendb','שחרורי כיפוף');r.type='button';r.onclick=()=>openRel(P);w.append(r,el('p','hint',`${bendText(P)}${relSum(P)?` · ${relSum(P)}`:''}`));for(const t of bendWarn(P))w.append(el('p','bwarn',t));}}return w;}
 function gate(){const h=fileHold(),N=S.nest;$('toRender').disabled=!S.parts.length||!!(N&&N.big.length)||!!h||NQ.busy;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;$('to5').disabled=!!h;$('holdMsg5').hidden=!h;$('holdMsg5').textContent=h;}
 function stepper(v,label,set){const w=el('div','stepper sm'),i=el('input','num'),b=(t,d,l)=>{const x=el('button',null,t);x.type='button';x.setAttribute('aria-label',l);x.onclick=()=>go2(+i.value+d);return x;},go2=n=>{n=Math.max(1,Math.min(100000,Math.round(n)||1));i.value=n;set(n);};
   i.type='number';i.min=1;i.value=v;i.inputMode='numeric';i.setAttribute('aria-label',label);i.onchange=()=>go2(+i.value);w.append(b('−',-1,'פחות'),i,b('+',1,'יותר'));return w;}
@@ -1316,7 +1325,34 @@ $('beOk').addEventListener('click',()=>{const {F,P,q,M,rest,scoped}=BE,L=[...M.v
     const b0=bbox(p0.pts),K=(p,b)=>p.pts.map(z=>Math.round((z.x-b.x0)*10)+','+Math.round((z.y-b.y0)*10)).sort().join(';'),k0=K(p0,b0);
     for(const p of d.parts){if(p===p0)continue;const b=bbox(p.pts);if(!same(b,b0)||p.holes.length!==p0.holes.length||K(p,b)!==k0)continue;const dx=b.x0-b0.x0,dy=b.y0-b0.y0;
       for(const m of L){const z=(m.g?m.s:q.cand.find(c=>c.ei===m.ei).s).map((v,i)=>v+(i%2?dy:dx));if(m.g){add.push({...m,ei:'g'+(++genSeq),s:z});continue;}const eq=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<.15),c=BE.all.find(c=>eq(c.s,z)||eq([c.s[2],c.s[3],c.s[0],c.s[1]],z));add.push(c?{ei:c.ei,dir:m.dir,ang:m.ang}:{ei:'g'+(++genSeq),g:true,s:z,dir:m.dir,ang:m.ang,info:m.info});}}}
-  F.marks=[...rest,...L.map(m=>({...m})),...add];$('bendDlg').close();reparse(F);});
+  F.marks=[...rest,...L.map(m=>({...m})),...add];const ei0=L[0].ei;$('bendDlg').close();reparse(F);const Q=S.parts.find(p=>p.fid===F.fid&&(p.eis0||[]).includes(ei0));if(Q)openRel(Q);});
+/* ---------- reliefs: a close view of the end of each bend line, with the smallest relief that keeps the metal from tearing there ---------- */
+let RL=null;
+function openRel(P){if(!P||!(P.bends||[]).length||!P.eis0)return;RL={P,F:fileOf(P),rel:P.bends.map(b=>[...(b.rel||[null,null])]),i:0};relPlan();if(!RL.list.length)return;const n=RL.list.findIndex(e=>e.state==='need');RL.i=Math.max(0,n);$('rlAll').checked=true;$('rlT').textContent=`שחרור כיפוף · ${P.id}`;relDraw();if(!$('relDlg').open)$('relDlg').showModal();$('relDlg').scrollTop=0;}
+function relPlan(){const {P}=RL,Q={...P,flat:P.flat0||P.flat,flat0:P.flat0||P.flat,bends:P.bends.map((b,i)=>({...b,rel:RL.rel[i]}))};RL.p=MW_BEND.plan(Q,S.mat,gradeOf(),INV.bend);RL.list=RL.p.ends.filter(e=>!e.second);}
+function relSet(q){const E=RL.list[RL.i],all=$('rlAll').checked,set=e=>{RL.rel[e.i][e.e]=q;if(e.mate)RL.rel[e.mate.i][e.mate.e]=q;};set(E);if(all&&E.state==='need')for(const e of RL.list)if(e.state==='need'&&!!e.mate===!!E.mate)set(e);relPlan();relDraw();}
+function relDraw(){const {P,p,list}=RL,E=list[RL.i],q=E.q,I=p.I,t=P.t,B=P.bends[E.i],o=E.mate?E.cross:E.at,H=Math.max(3.2*(q.corner?q.w:q.d),E.z*3.4,t*5),VW=innerWidth<520?400:640,VH=innerWidth<520?330:360,k=VH/2/H,X=x=>((x-o[0])*k+VW/2).toFixed(1),Y=y=>(VH/2-(y-o[1])*k).toFixed(1),path=F=>[F.pts,...F.holes.map(h=>h.pts)].map(r=>'M'+r.map(z=>X(z.x)+' '+Y(z.y)).join('L')+'Z').join(''),pt=(u,v,e=E)=>[e.at[0]+e.d[0]*u+e.n[0]*v,e.at[1]+e.d[1]*u+e.n[1]*v],XY=z=>X(z[0])+' '+Y(z[1]);
+  const c=B.dir==='up'?'#7CF29C':'#FF9F43',far=VW/k,band=e=>`<path d="M${XY(pt(-far,-e.z,e))}L${XY(pt(0,-e.z,e))}L${XY(pt(0,e.z,e))}L${XY(pt(-far,e.z,e))}Z" fill="${c}" opacity=".16"/><path d="M${XY(pt(-far,0,e))}L${XY(pt(0,0,e))}" stroke="${c}" stroke-width="3" stroke-dasharray="10 6"/>`;
+  let h=`<path d="${path(P.flat0||P.flat)}" fill="none" stroke="#8FA9CC" stroke-width="1.4" stroke-dasharray="5 5"/><path d="${path(p.flat)}" fill="#2A6BB0" fill-rule="evenodd" fill-opacity=".55" stroke="#EAF1FF" stroke-width="2.4"/>${band(E)}${E.mate?band(E.mate):''}`;
+  const T=(z,s)=>`<text x="${X(z[0])}" y="${Y(z[1])}" text-anchor="middle" dominant-baseline="middle" font-size="19" font-weight="700" fill="#FFD48A" stroke="#0A2C52" stroke-width="5" paint-order="stroke">${s}</text>`,D=(a,b)=>`<path d="M${XY(a)}L${XY(b)}" stroke="#FFD48A" stroke-width="1.6"/>`;
+  if(q.k!=='none'){if(q.corner)h+=D([o[0]-q.w/2,o[1]],[o[0]+q.w/2,o[1]])+T([o[0],o[1]+q.w/2+14/k],(q.k==='circle'?'Ø':'□')+fmt(q.w));else{const s=E.side[0]?1:-1,g=16/k;if(q.k==='circle')h+=T(pt(0,s*(q.d+g)),'Ø'+fmt(Math.max(q.w,2*q.d)));else h+=D(pt(0,s*(q.d+g*.5)),pt(q.w,s*(q.d+g*.5)))+T(pt(q.w/2,s*(q.d+g*1.4)),fmt(q.w))+D(pt(q.w+g*.7,0),pt(q.w+g*.7,s*q.d))+T(pt(q.w+g*2.1,s*q.d/2),fmt(q.d));}}
+  $('rlSvg').innerHTML=`<svg viewBox="0 0 ${VW} ${VH}" fill="none">${h}</svg>`;
+  const b=P.b,m=Math.max(b.w,b.h)*.06,rr=Math.max(b.w,b.h)*.07,mx=x=>x-b.x0+m,my=y=>b.y1-y+m;$('rlMap').innerHTML=`<svg viewBox="0 0 ${b.w+2*m} ${b.h+2*m}" fill="none"><path d="${[P.flat.pts,...P.flat.holes.map(z=>z.pts)].map(r=>'M'+r.map(z=>mx(z.x)+' '+my(z.y)).join('L')+'Z').join('')}" stroke="#CFE0F7" vector-effect="non-scaling-stroke"/>${P.bends.map((z,i)=>`<path d="M${mx(z.s[0])} ${my(z.s[1])}L${mx(z.s[2])} ${my(z.s[3])}" stroke="${i===E.i?'#FFC46B':'#7CA4D6'}" vector-effect="non-scaling-stroke"/>`).join('')}<circle cx="${mx(o[0])}" cy="${my(o[1])}" r="${rr}" stroke="#FFC46B" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  $('rlN').textContent=`${E.mate?`פינה K${E.i+1} עם K${E.mate.i+1}`:`קו K${E.i+1}`} · קצה ${RL.i+1} מתוך ${list.length}`;$('rlPrev').disabled=!RL.i;$('rlNext').disabled=RL.i>=list.length-1;
+  const st=$('rlSt');st.className=E.state==='need'?'need':E.state==='free'?'free':'need';st.textContent=E.state==='need'?(q.k==='none'?'בלי שחרור החומר עלול להיקרע בקצה הזה.':q.auto?'צריך כאן שחרור. מוצג הקטן ביותר המומלץ.':'השחרור לפי המידות שבחרתם.'):E.state==='free'?'הכיפוף מגיע לשפה פתוחה. לא צריך כאן שחרור.':'קו הכיפוף נגמר באמצע החלק. צריך להאריך אותו עד השפה.';
+  for(const x of $('rlK').children){x.setAttribute('aria-pressed',x.dataset.k===q.k);x.hidden=!!q.corner&&x.dataset.k==='round';}$('rlK').style.gridTemplateColumns=`repeat(${q.corner?3:4},1fr)`;$('rlF').hidden=q.k==='none';$('rlDf').hidden=!!q.corner;$('rlWl').textContent=q.corner?(q.k==='circle'?'קוטר (מ״מ)':'צלע (מ״מ)'):'רוחב (מ״מ)';if(document.activeElement!==$('rlW'))$('rlW').value=q.w;if(document.activeElement!==$('rlD'))$('rlD').value=q.d;$('rlRec').textContent=q.corner?`המומלץ ⁦${fmt(q.min.w)}⁩`:`המומלץ ⁦${fmt(q.min.w)}×${fmt(q.min.d)}⁩`;$('rlRec').disabled=q.w===q.min.w&&q.d===q.min.d;$('rlAllR').hidden=list.filter(e=>e.state==='need').length<2;$('rlNone').hidden=!list.some(e=>e.q.k!=='none');
+  const w=$('rlInfo');w.innerHTML='';const row=(a,z)=>{const r=el('div');r.append(document.createTextNode(a+': '),el('b',null,z));w.append(r);};row('רדיוס פנימי',`⁦${I.r}⁩ מ״מ`);row('פריזמה וסכין',`⁦V${I.V} · R${I.pr} · K ${I.K}⁩`);
+  for(const l of p.sides){if(l.b==null?l.a!==E.i:l.a!==E.i&&l.b!==E.i)continue;row(l.b==null?`דופן ליד K${l.a+1}`:`בין K${l.a+1} ל-K${l.b+1}`,`⁦${fmt(l.flat)}⁩ בפריסה, ⁦${fmt(l.out)}⁩ מבחוץ אחרי כיפוף`);}
+  const W=$('rlWarn');W.innerHTML='';for(const x of bendWarn({bi:bendInfo(p),bends:P.bends}))W.append(el('p','bwarn',x));}
+$('rlPrev').addEventListener('click',()=>{RL.i--;relDraw();});$('rlNext').addEventListener('click',()=>{RL.i++;relDraw();});
+$('rlK').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const q=RL.list[RL.i].q;relSet({k:b.dataset.k,w:q.w===q.min.w?0:q.w,d:q.d===q.min.d?0:q.d});});
+for(const i of ['rlW','rlD'])$(i).addEventListener('change',()=>{const q=RL.list[RL.i].q,w=+$('rlW').value,d=+$('rlD').value;relSet({k:q.k,w:w>=.3&&w<200&&w!==q.min.w?w:0,d:d>=.3&&d<200&&d!==q.min.d?d:0});$('rlW').value=RL.list[RL.i].q.w;$('rlD').value=RL.list[RL.i].q.d;});
+$('rlRec').addEventListener('click',()=>relSet({k:RL.list[RL.i].q.k,w:0,d:0}));
+$('rlX').addEventListener('click',()=>$('relDlg').close());
+function relSave(){const {P,F,rel}=RL,was=JSON.stringify(P.bends.map(b=>b.rel||[null,null]));P.eis0.forEach((ei,i)=>{const m=(F.marks||[]).find(x=>x.ei===ei);if(m)m.rel=rel[i].some(Boolean)?rel[i]:null;});$('relDlg').close();if(JSON.stringify(rel)!==was)reparse(F);}
+$('rlOk').addEventListener('click',relSave);
+$('rlNone').addEventListener('click',()=>{for(const r of RL.rel)r[0]=r[1]={k:'none',w:0,d:0};relSave();});
+
 $('file').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value='';});
 $('file2').addEventListener('change',e=>{takeFiles(e.target.files);e.target.value='';});
 const drop=$('drop');
@@ -1377,17 +1413,17 @@ let INST=[],box=null,labels=[],showDims=true,baseDist=1,ground=null,shadowPlane=
 function flatGeo(P){const p=P.flat;let o=p.pts.map(q=>new THREE.Vector2(q.x-P.b.x0,q.y-P.b.y0));if(p.a<0)o.reverse();const sh=new THREE.Shape(o);
   p.holes.forEach(h=>{let hp=h.pts.map(q=>new THREE.Vector2(q.x-P.b.x0,q.y-P.b.y0));if(h.a>0)hp.reverse();sh.holes.push(new THREE.Path(hp));});
   const g=new THREE.ExtrudeGeometry(sh,{depth:P.t,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.computeVertexNormals();g.computeBoundingBox();return g;}
-/* the bent shape of a flat part. Each bend is an arc of inside radius t (shown only; the shop bends to its own tool) with the neutral line in the
-   middle of the sheet, so lengths are kept. The outline is split by the bend lines into panels; the largest one stays flat, and every triangle is
+/* the bent shape of a flat part. Each bend is an arc with the inside radius and the K factor of the tool that suits this metal and thickness
+   (bend.js), so the bent sizes shown here are the sizes that come out of the press brake. The outline is split by the bend lines into panels; the largest one stays flat, and every triangle is
    carried through the bends on the way from it. Returns null when a line does not cross the part. */
 function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
-  const X=P.b.x0,Y=P.b.y0,t=P.t,eps=.01;let rings=[P.flat.pts.map(q=>({x:q.x-X,y:q.y-Y}))];const B=[];
+  const X=P.b.x0,Y=P.b.y0,t=P.t,bi=biOf(P),br=bi?bi.I.r:t,bK=bi?bi.I.K:.44,eps=.01;let rings=[P.flat.pts.map(q=>({x:q.x-X,y:q.y-Y}))];const B=[];
   for(const q of bs){const [x1,y1,x2,y2]=[q.s[0]-X,q.s[1]-Y,q.s[2]-X,q.s[3]-Y],L=Math.hypot(x2-x1,y2-y1),d=[(x2-x1)/L,(y2-y1)/L],n=[-d[1],d[0]],m={x:(x1+x2)/2,y:(y1+y2)/2},k=rings.findIndex(r=>inside(m,r));if(k<0)return null;
     const R=rings[k],hit=[],sd=p=>{const v=(p.x-m.x)*n[0]+(p.y-m.y)*n[1];return Math.abs(v)<1e-6?1e-6:v;};
     for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],sa=sd(a),sb=sd(b);if(sa*sb<0){const f=sa/(sa-sb),p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};hit.push({i,p,u:(p.x-m.x)*d[0]+(p.y-m.y)*d[1]});}}
     const lo=hit.filter(h=>h.u<=0).sort((a,b)=>b.u-a.u)[0],hi=hit.filter(h=>h.u>0).sort((a,b)=>a.u-b.u)[0];if(!lo||!hi)return null;
     const [a,b]=lo.i<hi.i||lo.i===hi.i?[lo,hi]:[hi,lo];rings.splice(k,1,[a.p,...R.slice(a.i+1,b.i+1),b.p],[b.p,...R.slice(b.i+1),...R.slice(0,a.i+1),a.p]);
-    const w=q.ang*Math.PI/180*(t+t/2);B.push({m,d,n,u0:lo.u,u1:hi.u,w,th:q.ang*Math.PI/180,up:q.dir==='up'});}
+    const w=q.ang*Math.PI/180*(br+bK*t);B.push({m,d,n,u0:lo.u,u1:hi.u,w,th:q.ang*Math.PI/180,up:q.dir==='up'});}
   const at=p=>rings.findIndex(r=>inside(p,r)),big=rings.reduce((z,r,i)=>Math.abs(area(r))>Math.abs(area(rings[z]))?i:z,0),path=new Map([[big,[]]]),todo=[big];
   B.forEach(b=>{b.a=at({x:b.m.x+b.n[0]*eps,y:b.m.y+b.n[1]*eps});b.c=at({x:b.m.x-b.n[0]*eps,y:b.m.y-b.n[1]*eps});});if(B.some(b=>b.a<0||b.c<0))return null;
   while(todo.length){const i=todo.shift();for(const b of B)for(const [f,g,z] of [[b.a,b.c,-1],[b.c,b.a,1]])if(f===i&&!path.has(g)){b.from=f;b.sg=z;path.set(g,[...path.get(i),b]);todo.push(g);}}
@@ -1404,7 +1440,7 @@ function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
     const ops=[...(path.get(pn)||[])];for(const b of B)if(!ops.includes(b)&&b.from===pn){const v=((c.x-b.m.x)*b.n[0]+(c.y-b.m.y)*b.n[1])*b.sg,u=(c.x-b.m.x)*b.d[0]+(c.y-b.m.y)*b.d[1];if(v>-b.w/2&&v<=b.w/2&&u>b.u0-1e-3&&u<b.u1+1e-3)ops.push(b);}
     for(let i=0;i<9;i+=3){const fx=r[i],fy=r[i+1];let x=fx,y=fy,z=r[i+2];
       for(let k=ops.length-1;k>=0;k--){const b=ops[k],N=[b.n[0]*b.sg,b.n[1]*b.sg],vf=(fx-b.m.x)*N[0]+(fy-b.m.y)*N[1],q=Math.max(0,Math.min(b.w,vf+b.w/2)),f=b.th*q/b.w;if(f===0)continue;
-        const v=(x-b.m.x)*N[0]+(y-b.m.y)*N[1],e=v+b.w/2-q;if(!b.up)z=t-z;const h=2*t-z,nv=-b.w/2+h*Math.sin(f)+e*Math.cos(f);z=2*t-h*Math.cos(f)+e*Math.sin(f);if(!b.up)z=t-z;x+=N[0]*(nv-v);y+=N[1]*(nv-v);}
+        const v=(x-b.m.x)*N[0]+(y-b.m.y)*N[1],e=v+b.w/2-q;if(!b.up)z=t-z;const h=br+t-z,nv=-b.w/2+h*Math.sin(f)+e*Math.cos(f);z=br+t-h*Math.cos(f)+e*Math.sin(f);if(!b.up)z=t-z;x+=N[0]*(nv-v);y+=N[1]*(nv-v);}
       res[w++]=x;res[w++]=y;res[w++]=z;}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(res,3));G.rotateX(-Math.PI/2);G.computeVertexNormals();G.computeBoundingBox();const bb=G.boundingBox;G.translate(-bb.min.x,-bb.min.y,0);G.computeBoundingBox();return G;}
   catch(e){console.warn('fold',P.id,e);return null;}}
@@ -1559,7 +1595,7 @@ const stockQty=q=>INV.stock.filter(i=>i.kind===q.kind&&i.mat===q.mat&&(!i.grade|
 const curStock=()=>S.job==='prof'?{kind:'prof',mat:S.mat,grade:matGrade(S.mat,S.job)[2],fam:S.prof.fam,sid:S.prof.size}:{kind:'sheet',mat:S.mat,grade:matGrade(S.mat,S.job)[2],w:S.sheet.w,h:S.sheet.h,t:S.sheet.t};
 function shopMats(kind,list){if(!INV.only||!INV.stock.length)return list;const l=list.filter(m=>stockHas({kind,mat:m,fam:kind==='prof'?S.prof.fam:null}));return l.length?l:list;}
 function applyShop(d){if(!d)return;for(const [k,v] of Object.entries((d.prices||{}).perKg||{}))if(v>0&&MM[k])PRICE.perKg[k]=v;const pb=(d.prices||{}).perBend;PRICE.perBend=pb>0||pb===0?pb:null;
-  INV.only=!!d.only;INV.stock=(d.stock||[]).filter(i=>MM[i.mat]);
+  INV.bend=d.bend||null;INV.only=!!d.only;INV.stock=(d.stock||[]).filter(i=>MM[i.mat]);
   for(const f of CATALOG){f.extra={};f.mats=[...f.baseMats];for(const i of INV.stock){if(i.kind!=='prof'||i.fam!==f.id)continue;if(!f.mats.includes(i.mat))f.mats.push(i.mat);
       const base=f.baseMats.includes(i.mat)?(i.mat==='al'&&f.lists[1]||f.lists[0]):[];if(base.some(x=>x.id===i.sid)||(f.extra[i.mat]||[]).some(x=>x.id===i.sid))continue;const v=i.dims;if(!v)continue;
       const keep=S.mat;S.mat=i.mat;try{const c=customSize(f,v);if(customValid(f,v)){const z={id:i.sid,label:c.label.replace(' (מידה מיוחדת)',''),d:c.d,o:c.o,tt:c.tt};(f.extra[i.mat]=f.extra[i.mat]||[]).push(z);}}catch(e){console.warn('stock size',i,e);}S.mat=keep;}}
@@ -1584,7 +1620,22 @@ const JOB_NAME={sheet:'חיתוך פחים',prof:'חיתוך פרופילים ו
 function stockLabel(){if(S.job==='prof'){const p=profNow();return `${p.label} · מוט 6 מ׳`;}const {w,h,t}=S.sheet;return `פח ⁦${w}×${h}⁩ · ${fmt(t)} מ״מ${S.sheet.cs||S.sheet.ct?' (מידה מיוחדת)':''}`;}
 function stockUnitKg(){if(S.job==='prof')return profNow().kgm*NEST.bar/1000;const {w,h,t}=S.sheet;return w*h*t*dens();}
 // every part follows the chosen stock: sheet thickness, or the profile's wall
-function syncStock(){const t=S.job==='prof'?profNow().t:S.sheet.t;for(const P of S.parts)if(P.kind==='flat'||(S.job==='prof'&&P.kind==='solid'))P.t=t;S.dwg=null;}
+/* ---------- bending: tools, radius, K factor and reliefs of every bent sheet part (bend.js) ----------
+   P.flat0 = the outline as drawn by the customer, P.flat = with the reliefs cut in it, P.bi = the numbers shown, drawn and saved with the order */
+const gradeOf=()=>matGrade(S.mat,S.job)[2];
+function bendInfo(p){return {I:p.I,sides:p.sides.map(l=>({a:l.a,b:l.b,flat:+l.flat.toFixed(3),out:+l.out.toFixed(3)})),rel:p.ends.filter(e=>!e.second).map(e=>({i:e.i,j:e.mate?e.mate.i:null,e:e.e,state:e.state,k:e.q.k,w:e.q.w,d:e.q.d,corner:!!e.q.corner,small:e.state==='need'&&e.q.k!=='none'&&(e.q.w<e.q.min.w-.051||(!e.q.corner&&e.q.d<e.q.min.d-.051))})),split:p.split,short:p.short.length,holes:p.holes.length,deep:p.deep.length};}
+function bendSync(P){if(P.kind!=='flat')return;const n=(P.bends||[]).length,own=viewBack||P.saved,k=n?[P.t,S.mat,gradeOf(),JSON.stringify(P.bends),JSON.stringify(INV.bend||0),P.b.x0,P.b.y0].join('|'):'';if(own?P.bi||!n:P.bk===k)return;
+  let r=null;if(n)try{r=MW_BEND.plan(P,S.mat,gradeOf(),INV.bend);}catch(e){console.warn('bend',P.id,e);}P.bi=r?bendInfo(r):null;if(own)return;P.bk=k;
+  if(!P.flat0)P.flat0=P.flat;P.flat=r?r.flat:P.flat0;P.net=Math.abs(P.flat.a)-P.flat.holes.reduce((a,h)=>a+Math.abs(h.a),0);if(P.cut){P.cut=plen(P.flat.pts,true)+P.flat.holes.reduce((a,h)=>a+plen(h.pts,true),0);P.pierces=1+P.flat.holes.length;}S.dwg=null;sceneDirty=true;}
+const biOf=P=>{if(!P.bi&&(P.bends||[]).length)bendSync(P);return P.bi;};
+const REL_NAME={none:'ללא שחרור',rect:'מלבני',round:'מעוגל',circle:'עגול'};
+const relText=(k,w,d,corner)=>k==='none'?'ללא':`${REL_NAME[k]} ⁦${corner||k==='circle'?`Ø${fmt(corner?w:Math.max(w,2*d))}`:`${fmt(w)}×${fmt(d)}`}⁩`.replace(corner&&k==='rect'?'Ø':'\u0000',corner&&k==='rect'?'□':'');
+function relSum(P){const b=biOf(P),m=new Map();if(!b)return '';for(const r of b.rel){if(r.k==='none')continue;const k=relText(r.k,r.w,r.d,r.corner);m.set(k,(m.get(k)||0)+1);}return [...m].map(([k,n])=>`${k}${n>1?` ×${n}`:''}`).join(' · ');}
+// what the customer should know before ordering a bent part
+function bendWarn(P){const b=biOf(P),o=[];if(!b)return o;const I=b.I,no=b.rel.filter(r=>r.state==='need'&&r.k==='none').length,sh=b.rel.filter(r=>r.state==='short').length;
+  if(b.short)o.push(`יש דופן קצרה מדי לכיפוף. המינימום ⁦${fmt(I.minLeg)}⁩ מ״מ מבחוץ, אחרי כיפוף.`);if(I.w.includes('radius'))o.push(`החומר הזה נסדק ברדיוס קטן. צריך רדיוס פנימי של ⁦${fmt(I.r)}⁩ מ״מ לפחות וסכין מתאימה.`);
+  if(I.w.includes('die'))o.push('העובי הזה דורש פריזמה גדולה יותר מזו שיש במפעל. נבדוק ונחזור אליכם.');if(b.holes)o.push('יש חור או פתח קרוב מדי לקו כיפוף, והוא עלול להתעוות.');if(sh)o.push('יש קו כיפוף שנגמר באמצע החלק. קו כיפוף חייב להגיע משפה לשפה.');if(no)o.push(`${no===1?'קצה אחד':no+' קצוות'} בלי שחרור, והחומר עלול להיקרע שם.`);if(b.rel.some(r=>r.small))o.push('יש שחרור קטן מהמינימום המומלץ לעובי ולחומר האלה.');if(b.split)o.push('השחרור שנבחר חותך את החלק לשניים, ולכן לא נוסף. הקטינו אותו.');if(b.deep)o.push('פרופיל U צר ועמוק. צריך לבדוק שהסכין נכנסת.');return o;}
+function syncStock(){const t=S.job==='prof'?profNow().t:S.sheet.t;for(const P of S.parts)if(P.kind==='flat'||(S.job==='prof'&&P.kind==='solid'))P.t=t;for(const P of S.parts)bendSync(P);S.dwg=null;}
 
 /* sheets: nest.js. A quick arrangement at once, then a worker looks for a tighter one (up to 2.5 s) and replaces it. */
 const nestGap=()=>S.sheet.t<=NEST.thin?NEST.gapThin:NEST.gapThick;
@@ -2002,7 +2053,7 @@ function renderBom(){const w=$('bomWrap');w.innerHTML='';const t=el('table','bom
   t.append(tb);w.append(t);}
 function kvRows(P,m){const r=ralInfo(),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`],['כמות',`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`],
   ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],...(dropTag(P)?[['מקור',dropTag(P)]]:[]),['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
-  if((P.bends||[]).length)rows.push(['כיפוף',bendText(P)]);if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
+  if((P.bends||[]).length){rows.push(['כיפוף',bendText(P)]);const b=biOf(P);if(b)rows.push(['רדיוס פנימי',`⁦R${fmt(b.I.r)} · K ${b.I.K}⁩`],['פריזמה וסכין',`⁦V${b.I.V} · R${b.I.pr}⁩`],['שחרורים',relSum(P)||'ללא']);}if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
 function renderCard(){const c=$('card');c.innerHTML='';const P=PI(S.sel||S.iso);
   if(!P){c.append(el('p','hint','לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו.'));return;}
   c.append(el('h2',null,P.name),el('div','id',`${S.id||'MW'}-${P.id} · ${KIND_LABEL[fileOf(P).kind]}`));
@@ -2308,7 +2359,7 @@ async function buildSheetCanvas(lang,P,page,pages){
   sh.newSheet(`${prod} · ${P.id}`);
   const bn=P.kind==='flat'&&(P.bends||[]).length?P.bends:null,GF=bn?partGeoFor(P,true):null,top=viewSegs((GF||G).edges,'top'),front=viewSegs(G.edges,'front'),side=viewSegs(G.edges,'side');
   const fl=P.kind==='flat',one=fl&&!bn; // an unbent sheet: the views from the front and the side are only its thickness, so they get a narrow strip
-  const R1=one?{x:14,y:80,w:264,h:184}:{x:22,y:116,w:252,h:148},R2=one?{x:22,y:55,w:150,h:23}:{x:22,y:60,w:150,h:54},R3=one?{x:190,y:55,w:88,h:23}:{x:190,y:60,w:88,h:54};
+  const R1=one?{x:14,y:80,w:264,h:184}:bn?{x:14,y:136,w:264,h:128}:{x:22,y:116,w:252,h:148},R2=one?{x:22,y:55,w:150,h:23}:bn?{x:14,y:68,w:156,h:66}:{x:22,y:60,w:150,h:54},R3=one?{x:190,y:55,w:88,h:23}:bn?{x:176,y:60,w:102,h:74}:{x:190,y:60,w:88,h:54};
   const n=fl?partScale(top.w,top.h,R1.w-40,R1.h-46):fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,one?0:front.h,R2.w-20,one?1:R2.h-26),nS=fitScale(side.w,one?0:side.h,R3.w-20,one?1:R3.h-26);
   const tb=drawView(sh,top,n,R1,t(bn?'flat':'top'),{h:!fl,v:!fl});
   if(bn){sh.g.save();for(const b of bn){const [x1,y1,x2,y2]=b.s.map((v,i)=>i%2?v-P.b.y0-P.b.h/2:v-P.b.x0-P.b.w/2),p=tb.P([x1,y1]),q=tb.P([x2,y2]),up=b.dir==='up',c=up?'#8EE0B0':'#FFB547';sh.g.setLineDash([3*KPX,1.2*KPX]);sh.line(...p,...q,c,.6);sh.g.setLineDash([]);
@@ -2316,27 +2367,36 @@ async function buildSheetCanvas(lang,P,page,pages){
   drawView(sh,front,nF,R2,t('front'),{h:!!bn,v:front.h/nF>=2});
   drawView(sh,side,nS,R3,t('side'),{h:!one,v:side.h/nS>=2});
   if(front.h/nF<2)sh.text(R2.x+R2.w/2,R2.y+(R2.h-10)/2+(bn?-11:-3),`\u2066t = ${fmt(P.t)}\u2069 ${t('mm')}`,{fs:8,ha:'center',c:SH.ACC});
-  if(fl)try{MW_DIMS.partDims(sh,tb.P,P,n,{x0:284,x1:406,y0:78,y1:180,vy0:one?79:115},bn);}catch(e){console.warn('dims',e);}
+  if(fl)try{MW_DIMS.partDims(sh,tb.P,P,n,{x0:284,x1:406,y0:bn?54.5+4.6*(Math.min(4,new Set(bn.map(q=>q.dir+q.ang)).size)+4.1)+3:57,y1:180,vy0:one?79:135},bn);if(bn)bendBox(sh,P);}catch(e){console.warn('dims',e);}
   sh.renderBox(renderShot(G));
   const he=lang==='he';
   sh.titleBlock({no:`${S.id||''}-${P.id}`,status:t('st'),weight:`${m.kg.toFixed(m.kg<1?2:1)} ${t('kg')}`,product:prod,
     description:`${P.name.slice(0,26)} · ${t('qty')} ${P.qty*S.qty}${S.paint&&r?` · RAL ${r.k}`:''}`,
     material:S.job==='prof'?`${matLabel(he)} · ${profNow().sl}`:`${matLabel(he)} · ${fmt(P.t)} ${t('mm')}`,project:$('cProject').value.trim().slice(0,40),client:dwgClient(he),scale:`${scaleTxt(n)} · ${t('as')}`,date,sheet:he?`${page} מתוך ${pages}`:`${page} OF ${pages}`});
-  sh.revisions([['0',t('first'),date]]);
   G.geo.dispose();G.edges.dispose();
   return sh.c;
 }
+// above the title block: what the press brake needs – radius, K factor, die, punch and reliefs
+function bendBox(sh,P){const b=biOf(P);if(!b)return;const he=sh.lang==='he',I=b.I,X0=288,X1=410,Y0=54.5,rh=4.6,g=new Map();(P.bends||[]).forEach((q,i)=>{const k=q.dir+q.ang;if(!g.has(k))g.set(k,{q,l:[]});g.get(k).l.push(i+1);});const rows=[...g.values()].slice(0,4),y1=Y0+rh*(rows.length+4.1),W=[17,17,18,12,15,15,15,13],T=he?['קו','זווית','רדיוס פנימי','K','פריזמה','סכין','ניכוי','kN/m']:['LINE','ANGLE','INSIDE R','K','DIE','PUNCH','DEDUCT','kN/m'];
+  sh.rect(X0,Y0,X1-X0,y1-Y0,{fc:'#0A2C52',ec:'#EAF1FF',lw:.5});const tx=he?X1-1.5:X0+1.5,ha=he?'right':'left',LR=s=>`\u2066${s}\u2069`;let y=y1-rh/2;
+  sh.text(tx,y,he?'נתוני כיפוף':'BENDING DATA',{fs:7.5,bold:true,ha,va:'center'});sh.text(he?X0+1.5:X1-1.5,y,I.src==='shop'?(he?'לפי כיפוף ניסיון במפעל':'FROM SHOP TEST BEND'):(he?'ערך מחושב – לאמת בפס ניסיון':'CALCULATED – VERIFY ON A TEST STRIP'),{fs:6,ha:he?'left':'right',va:'center',c:I.src==='shop'?'#8EE0B0':'#FFD48A'});y-=rh;
+  const row=(v,o)=>{let x=he?X1:X0;v.forEach((s,i)=>{const w=W[i];sh.text(he?x-w/2:x+w/2,y,s,{fs:6.8,ha:'center',va:'center',...o});x+=he?-w:w;});sh.line(X0,y-rh/2,X1,y-rh/2,'#2A5C93',.3);y-=rh;};row(T,{c:SH.ACC,bold:true,fs:6});
+  const lines=l=>{const o=[];for(const n of l){const z=o[o.length-1];if(z&&n===z[1]+1)z[1]=n;else o.push([n,n]);}return o.map(([a,c])=>a===c?`K${a}`:`K${a}–${c}`).join(',');};
+  for(const {q,l} of rows)row([lines(l),`${q.dir==='up'?'UP':'DOWN'} ${fmt(q.ang)}°`,`R${I.r}`,String(I.K),`V${I.V} / ${I.pa}°`,`R${I.pr} / ${I.pa}°`,MW_BEND.bd(I,P.t,q.ang).toFixed(2),String(Math.round(I.kn))].map(LR));
+  const n=b.rel.filter(r=>r.state==='need'&&r.k==='none').length,en=t=>he?t:t.replace(/מלבני/g,'rect').replace(/מעוגל/g,'round').replace(/עגול/g,'circle').replace(/ללא/g,'none');
+  sh.text(tx,y,`${he?'שחרורים':'Reliefs'}: ${en(relSum(P)||'ללא')}${n?(he?` · ${n} קצוות בלי שחרור`:` · ${n} ends without a relief`):''}`,{fs:6.5,ha,va:'center',c:n?'#FFB547':undefined});y-=rh;
+  sh.text(tx,y,he?`דופן מינימלית מבחוץ: ${LR(fmt(I.minLeg))} · חור רחוק מהקו לפחות ${LR(fmt(I.near))} מ"מ`:`Shortest side (outside): ${fmt(I.minLeg)} · hole to bend line at least ${fmt(I.near)} mm`,{fs:6.5,ha,va:'center',c:b.short||b.holes?'#FFB547':undefined});}
 async function partPDF(P){S.id=S.id||newOrderId();const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
   pdf.addImage((await buildSheetCanvas(S.lang,P,1,1)).toDataURL('image/jpeg',.9),'JPEG',0,0,420,297);return pdf.output('blob');}
 let dwgTimer=0,dwgSeq=0;
 function makeDrawingSoon(){clearTimeout(dwgTimer);if(!totals().geom)return;$('dwgLoading').hidden=false;$('dwgDl').disabled=true;dwgTimer=setTimeout(()=>makeDrawing().catch(e=>console.warn('drawing',e)),350);}
 // the customer confirms the sizes on the drawing before sending; another part, bend or thickness asks again
-const dimKey=()=>[S.mat,S.grade].join()+S.parts.filter(p=>p.kind!=='quote').map(p=>[p.id,p.name,p.t,p.cut,p.b?fmt(p.b.w)+'x'+fmt(p.b.h):'',JSON.stringify(p.bends||0)].join()).join('|');
+const dimKey=()=>[S.mat,S.grade].join()+S.parts.filter(p=>p.kind!=='quote').map(p=>[p.id,p.name,p.t,p.cut,p.b?fmt(p.b.w)+'x'+fmt(p.b.h):'',JSON.stringify(p.bends||0),p.bi?p.bi.I.r+'/'+p.bi.I.K:''].join()).join('|');
 $('okDim').addEventListener('change',e=>{S.okKey=e.target.checked?dimKey():null;e.target.closest('label').removeAttribute('aria-invalid');$('formErr').hidden=true;});
 async function makeDrawing(){
   const parts=S.parts.filter(p=>p.kind!=='quote');if(!parts.length)return null;
   S.id=S.id||newOrderId();
-  const key=[S.lang,S.mat,S.grade,S.qty,S.paint,S.ral,S.id,$('cProduct').value,$('cProject').value,JSON.stringify(dwgClient(true)),...parts.map(p=>p.id+p.t+'x'+p.qty+JSON.stringify(p.bends||0))].join('|');
+  const key=[S.lang,S.mat,S.grade,S.qty,S.paint,S.ral,S.id,$('cProduct').value,$('cProject').value,JSON.stringify(dwgClient(true)),...parts.map(p=>p.id+p.t+'x'+p.qty+JSON.stringify(p.bends||0)+(p.bi?p.bi.I.r+'/'+p.bi.I.K+'/'+p.bi.I.V:''))].join('|');
   if(S.dwg&&S.dwg.key===key)return S.dwg;
   const my=++dwgSeq;$('dwgLoading').hidden=false;
   const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true}),pages=[];let first=null;
@@ -2464,7 +2524,7 @@ function orderText(){
     `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${matLabel()} (⁦${matGrade(S.mat,S.job)[0]} · ${matGrade(S.mat,S.job)[1]}⁩) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
     ...profCheck().filter(o=>o.kind==='radii').map(o=>({o,ids:o.ids.filter(i=>!S.checkNotes.some(n=>n.startsWith(i+':')))})).filter(x=>x.ids.length).map(x=>`שימו לב: ${x.ids.join(', ')} – הרדיוסים בקובץ הלקוח לא תואמים לפרופיל (${MAT_NAME[S.mat]}) והקובץ לא הותאם. לתקן לפני חיתוך`),
     S.checkNotes.length?`לבדיקה מול הלקוח: ${S.checkNotes.join(' | ')}`:'',t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced&&t.remKg>0.05?`שארית חומר גלם: ${t.remKg.toFixed(1)} ק״ג · ${money(t.remCost)} · ${S.remCredit?`השארית נשארת במפעל – זיכוי ${money(t.credit)}`:'השארית נמסרת ללקוח'}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
-    t.geom&&$('okDim').checked?'הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.':'',...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
+    t.geom&&$('okDim').checked?'הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.':'',...S.parts.filter(P=>biOf(P)).map(P=>{const I=P.bi.I;return `כיפוף ${P.id}: ⁦${bendText(P).replace(/[⁦⁩]/g,'')} · R${I.r} · K ${I.K} · V${I.V} · סכין R${I.pr}⁩ · שחרורים: ${relSum(P)||'ללא'}`;}),...S.parts.flatMap(P=>bendWarn(P).map(t=>`לבדיקה ${P.id}: ${t}`)),...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -2704,7 +2764,7 @@ async function saveOrderCloud(){await nestReady();const u=firebase.auth().curren
 const VIEW_KEYS=['job','sheet','prof','mat','grade','paint','ral','finish','lang','qty'];
 const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r);},b64u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function packView(){await nestReady();const nest=packNest();const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces,...(dropTag(P)?{drop:dropHost(P).P.id}:{})};
-    if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[]});const q=P.solid;
+    if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[],...(P.bi?{bi:P.bi}:{}),saved:1});const q=P.solid;
     o.solid={V:q.V,A:q.A,t:q.t,cut:q.cut,pierces:q.pierces,dims:q.dims,bent:q.bent,inst:q.inst.map(m=>({v:u8b64(new Uint8Array(new Float32Array(m.vertices).buffer)),i:u8b64(new Uint8Array(new Uint32Array(m.triangles).buffer))}))};return o;});
   if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name,...(F.drop?{drop:F.drop}:{})})),parts,nest});
   const z=typeof CompressionStream==='undefined'?'R'+u8b64(new TextEncoder().encode(js)):u8b64(new Uint8Array(await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())),out=[];
