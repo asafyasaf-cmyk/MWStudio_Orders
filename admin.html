@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>MW Studio – ניהול הזמנות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-<script src="firebase-config.js"></script><script src="materials.js?v=2"></script>
+<script src="firebase-config.js"></script><script src="materials.js?v=2"></script><script src="nest.js?v=1"></script><script src="cutfiles.js?v=1"></script>
 <style>
 :root{--ink:#F4F6FB;--ink2:#DCE9FA;--mute:#B3CBEC;--acc:#A8E6FF;--acc-ink:#06294F;--line:rgba(255,255,255,.22);--line2:rgba(255,255,255,.38);--wash:rgba(255,255,255,.06)}
 *{box-sizing:border-box;border-radius:0}
@@ -50,6 +50,7 @@ a{color:var(--acc)}
 .uid{font:600 14px/1.4 monospace;direction:ltr;background:#0F3A70;padding:8px;border:1px solid var(--line2);word-break:break-all;user-select:all}
 @media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input,#newBtn{grid-column:1/-1}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
 .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{font-weight:700;min-height:44px;padding:0 18px}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}#inv h2{margin:0 0 10px;font-size:18px}.idims{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.ihead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.tgl{display:flex;gap:8px;align-items:center;margin-top:6px}.tgl input{width:20px;min-height:20px;height:20px}.igrp{font-weight:700;color:var(--acc);padding:12px 0 4px}.irow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.irow>div:first-child{flex:1;min-width:0}.irow.zero b{opacity:.55;text-decoration:line-through}.iq{display:flex}.iq input{width:64px;text-align:center}.iq button{width:42px;padding:0}.iprice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:700px){.iprice{grid-template-columns:1fr 1fr}.irow{flex-wrap:wrap}.irow>div:first-child{flex-basis:100%}.ihead .seg{width:100%}}
+.prod{border:1px solid var(--line2);padding:12px;margin:10px 0}.prod h3{margin:0;font-size:16px}.prow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.prow>div{flex:1;min-width:0;overflow-wrap:anywhere}.prow a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);color:var(--ink);text-decoration:none}.prod>div>button{margin-top:8px}
 .mdl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.25)}.mdl.miss{border:2px solid #FF9F43;color:#FFC58A}.chip.nomdl{border-color:#FF9F43;color:#FFC58A}
 </style>
 </head>
@@ -200,9 +201,38 @@ const ref=o=>firebase.firestore().collection('orders').doc(o.id);
 async function patch(o,data,msg){try{await ref(o).update(Object.assign({},data,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));Object.assign(o,data);if(msg)msg.textContent='נשמר ✓';render();}
   catch(e){console.warn(e);if(msg){msg.textContent='השמירה נכשלה: '+(e.code||e.message);msg.className='msgline err';}}}
 async function link(path,label){const a=el('a',null,label);a.target='_blank';a.rel='noopener';try{a.href=await firebase.storage().ref(path).getDownloadURL();}catch(e){const s=el('span',null,label+' (לא זמין)');return s;}return a;}
+/* production files of an order: every part on its own (DXF for sheets, STEP for tubes and profiles) and the sheets as the customer arranged them.
+   The DXF files are made here from the saved model; the STEP files were saved with the order. */
+const b64u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const MODELS=new Map(); // the open order only: the card is drawn again after every change
+async function loadModel(o){const c=firebase.firestore().collection('orders').doc(o.id).collection('view'),ds=await Promise.all(Array.from({length:o.view},(_,i)=>c.doc('m'+i).get()));if(ds.some(d=>!d.exists))throw new Error('missing');const z=ds.map(d=>d.data().d).join('');
+  return JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.slice(1))):await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());}
+function saveAs(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+// orders sent before the arrangement was saved: arrange the parts now
+function autoNest(m){const s=m.s.sheet,ps=m.parts.map((P,i)=>({P,i})).filter(x=>x.P.kind==='flat'),q={W:Math.max(s.w,s.h),H:Math.min(s.w,s.h),margin:10,gap:s.t<=3?5:10};
+  q.types=ps.map(({P})=>({w:P.b.w,h:P.b.h,qty:P.qty*(m.s.qty||1),pts:P.flat.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]),holes:P.flat.holes.map(h=>h.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]))}));const r=MW_NEST.solve(q,{ms:1500});if(!r)throw new Error('nest');
+  return {kind:'sheet',W:q.W,H:q.H,gap:q.gap,count:r.sheets.length,made:true,s:r.sheets.map(b=>[b.reduce((a,u)=>a+ps[u[0]].P.net,0)/(q.W*q.H),...b.map(([t,x,y,a])=>[ps[t].i,x,y,a])])};}
+function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצים לייצור'));if(!(o.view>0)){c.append(el('p','hint','אין הדמיה שמורה. לחצו "הכנת הדמיה" למעלה, ואז הקבצים יופיעו כאן.'));return c;}
+  const w=el('p','hint','מכין את הקבצים…');c.append(w);
+  (async()=>{const mk=o.id+'|'+o.view+'|'+(o.files||[]).filter(f=>f.part).map(f=>f.path).join(),m=MODELS.get(mk)||await loadModel(o),dxf=[],row=(name,sub,...btn)=>{const r=el('div','prow'),n=el('div');n.append(el('b',null,name),el('span','hint',sub));r.append(n,...btn);c.append(r);},btn=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=fn;return b;};w.remove();MODELS.clear();MODELS.set(mk,m);
+    const qty=m.s.qty||1,DX='image/vnd.dxf';c.append(el('div','igrp','חלקים בנפרד'));
+    for(const P of m.parts){const sub=` ${P.name} · ${P.qty*qty} יח׳`;
+      if(P.kind==='flat'){const n=`${o.id}_${P.id}_x${P.qty*qty}.dxf`,d=MW_CUT.partDXF(P);dxf.push([n,d]);row(P.id,sub+((P.bends||[]).length?' · עם קווי כיפוף':''),btn('DXF',()=>saveAs(d,n,DX)));continue;}
+      const re=new RegExp(`_${P.id}(_fitted)?\\.step$`,'i'),f=(o.files||[]).filter(f=>re.test(f.name)).pop();if(f){const a=await link(f.path,'STEP');a.classList.add('btn');row(P.id,sub+(/_fitted/.test(f.name)?' · מותאם לפרופיל':''),a);}
+      else row(P.id,sub,el('span','hint','STEP נפרד יופק ב"בנייה מחדש של ההדמיה"'));}
+    let N=m.nest;const box=el('div');c.append(box);
+    const show=()=>{box.innerHTML='';const add=(name,sub,...b)=>{const r=el('div','prow'),n=el('div');n.append(el('b',null,name),el('span','hint',sub));r.append(n,...b);box.append(r);};
+      if(!N){if(m.s.job!=='sheet')return;box.append(el('div','igrp','נסטינג'));const b=btn('סידור אוטומטי עכשיו',()=>{b.disabled=true;b.textContent='מסדר…';setTimeout(()=>{try{N=autoNest(m);show();}catch(e){console.warn(e);b.textContent='לא הצליח';}},40);});add('אין סידור שמור',' ההזמנה נשלחה לפני שהסידור נשמר',b);return;}
+      if(N.kind==='bar'){box.append(el('div','igrp','חיתוך מוטות לפי ההזמנה'));add(`${N.count} מוטות`,' סדר החיתוכים, אורכים ושאריות',btn('רשימת חיתוך (CSV)',()=>saveAs(MW_CUT.barsCSV(N,m.parts,`${o.id} · ${o.stock||''}`),`${o.id}_cutlist.csv`,'text/csv')));return;}
+      box.append(el('div','igrp',N.made?'נסטינג (סידור אוטומטי, לא של הלקוח)':N.manual?'נסטינג לפי סידור הלקוח (הזיז חלקים ידנית)':'נסטינג לפי סידור הלקוח'));const nest=[];
+      for(const g of MW_CUT.groups(N)){const k=g.list.length,n=`${o.id}_nest_${g.list[0]}${k>1?`_x${k}`:''}.dxf`,d=MW_CUT.nestDXF(N,g.i,m.parts);nest.push([n,d]);add(k>1?`פחים ${g.list.join(', ')}`:`פח ${g.list[0]}`,` ⁦${N.W}×${N.H}⁩ · ${N.s[g.i].length-1} חלקים · ניצול ${Math.round(N.s[g.i][0]*100)}%${k>1?` · לחתוך ${k} פעמים`:''}`,btn('DXF',()=>saveAs(d,n,DX)));}
+      box.append(btn('הורדת כל ה-DXF (ZIP)',()=>saveAs(MW_CUT.zip([...dxf.map(([n,d])=>['parts/'+n,d]),...nest.map(([n,d])=>['nesting/'+n,d])]),`${o.id}_production.zip`)),el('p','hint','לחיתוך: שכבת CUT בלבד. SHEET ו-INFO (מתאר הפח ומספרי החלקים) הן לעזר, לא לחיתוך.'));};
+    show();})().catch(e=>{console.warn('production',e);w.remove();c.append(el('p','err','טעינת הקבצים נכשלה. סגרו ופתחו שוב את ההזמנה.'));});
+  return c;}
 function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   // every order needs a 3D model
   {const m=el('div',o.view>0?'mdl':'mdl miss'),a=el('a',null,o.view>0?'בנייה מחדש של ההדמיה':'הכנת הדמיה');a.href=`index.html?${DEMO?'demo&':''}model=${encodeURIComponent(o.id)}`;m.append(el('b',null,o.view>0?'הדמיה ✓':'חסרה הדמיה – חובה בכל הזמנה'),a);E.append(m);}
+  E.append(production(o));
   // status + payment
   const g=el('div','g2');
   const st=el('div');st.append(el('label','l','סטטוס'));const ss=el('select');STEPS.forEach(([k,n])=>ss.append(new Option(n,k,false,o.status===k)));ss.value=o.status;ss.onchange=()=>patch(o,{status:ss.value},msg);st.append(ss);
@@ -229,7 +259,7 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   const nt=el('div');nt.append(el('label','l','הודעה ללקוח (מופיעה באזור האישי)'));const ni=el('textarea');ni.rows=2;ni.value=o.adminNote||'';ni.onchange=()=>patch(o,{adminNote:ni.value.trim()},msg);nt.append(ni);E.append(nt);
   // files, drawing, invoices
   const g3=el('div','g2');
-  const fc=el('div','files');fc.append(el('label','l','קבצי הלקוח'));(o.files||[]).forEach(async f=>fc.append(await link(f.path,f.label&&f.label!==f.name?`${f.label} (${f.name})`:f.name)));if(!(o.files||[]).length)fc.append(el('span',null,'אין'));
+  const fc=el('div','files');fc.append(el('label','l','קבצי הלקוח'));(o.files||[]).filter(f=>!f.part).forEach(async f=>fc.append(await link(f.path,f.label&&f.label!==f.name?`${f.label} (${f.name})`:f.name)));if(!(o.files||[]).length)fc.append(el('span',null,'אין'));
   const dc=el('div','files');dc.append(el('label','l','שרטוט'));
   if(o.drawing)link(o.drawing.path,o.drawing.name).then(a=>dc.insertBefore(a,dc.children[1]||null));else dc.append(el('span',null,'אין שרטוט'));
   const du=el('label','up');const dI=el('input');dI.type='file';dI.accept='application/pdf,.pdf';du.append(dI,document.createTextNode(o.drawing?'החלפת השרטוט (PDF)':'העלאת שרטוט (PDF)'));
