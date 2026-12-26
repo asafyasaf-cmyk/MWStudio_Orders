@@ -1330,6 +1330,13 @@ function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockB
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
   camGoal=null;controls.target.copy(c);camera.position.copy(pos);controls.update();$('zm').value=.3;}
+// a part was chosen: go close to it from the direction you are already looking, clear of the part window; without a box, back to the whole picture
+const camDir=()=>camera.position.clone().sub(controls.target).normalize();
+function zoomTo(b){if(REC)return;if(!b||b.isEmpty()){fitView(null,true,camDir());return;}
+  const d=camDir(),dist=Math.max(camera.near*6,fitDist(b)*1.55),c=b.getCenter(new THREE.Vector3()),v=viewer.getBoundingClientRect(),p=$('ppanel').hidden?null:$('ppanel').getBoundingClientRect(),px=2*dist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/v.height;
+  if(p){const right=new THREE.Vector3().crossVectors(camera.up,d).normalize(),up=new THREE.Vector3().crossVectors(d,right).normalize();if(p.width>v.width*.8){const cover=Math.min(v.height*.6,Math.max(0,v.bottom-p.top));c.addScaledVector(up,-cover/2*px);}else if(p.left<v.left+v.width/2)c.addScaledVector(right,-Math.max(0,p.right-v.left)/2*px);else c.addScaledVector(right,Math.max(0,v.right-p.left)/2*px);}
+  const pos=c.clone().addScaledVector(d,dist);if(REDUCED){controls.target.copy(c);camera.position.copy(pos);controls.update();}else camGoal={t:c,p:pos};}
+const instBox=l=>{const b=new THREE.Box3();for(const I of l)b.union((I.alt&&I.alt.visible?I.alt.children[0]:I.mesh).geometry.boundingBox.clone().translate(S.exp&&!S.iso?I.home.clone().add(I.ex):I.home));return b;};
 renderer.domElement.addEventListener('pointerdown',()=>{camGoal=null;});
 $('zm').addEventListener('input',e=>{if(!box&&!stockBox)return;const k=Math.pow(3,(.3-+e.target.value)*2.2),dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).add(dir.multiplyScalar(baseDist*k));controls.update();});
 controls.addEventListener('change',()=>{if(!box&&!stockBox)return;const d=camera.position.distanceTo(controls.target);$('zm').value=Math.max(0,Math.min(1,.3-Math.log(d/baseDist)/Math.log(3)/2.2));});
@@ -1586,6 +1593,7 @@ function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P
   line(ed,goldEdge);line(bn.up,new THREE.LineBasicMaterial({color:0x1E9E57}));line(bn.down,new THREE.LineBasicMaterial({color:0xE06A00}));paintPick();}
 function paintPick(){for(const q of PICK){if(q.us){q.us.forEach((u,i)=>q.o.setColorAt(i,S.nSel&&S.nSel.u===u?HOT:COLD));q.o.instanceColor.needsUpdate=true;}else for(const m of [].concat(q.o.material))if(m.emissive)m.emissive.set(S.nSel&&S.nSel.u===q.u?0x7a4a08:0);}}
 function pickStock(ray){const h=ray.intersectObjects(PICK.map(q=>q.o),false)[0];if(!h)return null;const q=PICK.find(q=>q.o===h.object);return q.us?q.us[h.instanceId]:q.u;}
+function stockBoxOf(u){for(const q of PICK){if(q.us&&q.us.includes(u)){const o=MW_CUT.pose(u.P,u.a);return new THREE.Box3(new THREE.Vector3(u.x+u.dx,0,-u.y-o.h+u.dz),new THREE.Vector3(u.x+o.w+u.dx,S.sheet.t,-u.y+u.dz));}if(q.u===u)return new THREE.Box3().setFromObject(q.o);}return null;}
 function selStock(u){S.nSel=u?{u,P:u.P}:null;S.nIso=false;paintPick();nestUI();}
 function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P):boxUV(flatGeo(P));if(prof)g.userData.keep=true;if(!g.boundingBox)g.computeBoundingBox();if(prof&&!g.attributes.uv)boxUV(g);
   const m=new THREE.Mesh(g,rawMat(1));m.castShadow=true;stockRoot.add(m,new THREE.LineSegments(new THREE.EdgesGeometry(g,25),edgeMat));if((P.bends||[]).length&&!prof)stockRoot.add(bendLines(P));
@@ -1595,7 +1603,7 @@ function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P)
 // bar over the picture: page through the sheets / bars, or see them all; and the bar of the part that was tapped
 function nestUI(){const n=nestOn()?nestPages():0,all=S.nestAll,pg=$('pgBar');if(S.nSel&&(!n||!S.parts.includes(S.nSel.P))){S.nSel=null;S.nIso=false;}
   pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
-  const ed=S.ned&&n>0,b=$('nSel');b.hidden=!S.nSel&&!ed;b.classList.toggle('bad',ed&&!!ED.bad);$('nIso').hidden=ed||!S.nSel;$('nX').hidden=true;if(ed)b.querySelector('span').textContent=ED.msg||(S.nSel?`${S.nSel.P.id} · גררו להזזה, או סובבו למטה`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
+  const ed=S.ned&&n>0,b=$('nSel');b.hidden=!S.nSel&&!ed;b.classList.toggle('bad',ed&&!!ED.bad);$('nIso').hidden=ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(ed)b.querySelector('span').textContent=ED.msg||(S.nSel?`${S.nSel.P.id} · גררו להזזה, או סובבו למטה`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
   const v=$('bNest'),can=stage===RENDER&&nestPages()>0;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
   $('bAll').hidden=$('bExp').hidden=stage!==RENDER||!!S.nv;
   const be=$('bEdit'),canE=stage===4&&S.job==='sheet'&&n>0&&!viewBack&&!S.nIso;be.hidden=!canE;be.disabled=NQ.busy;be.textContent=ed?'סיום':'הזזת חלקים';be.classList.toggle('on',ed);$('edt').hidden=!ed;$('zm').hidden=ed;$('zm').previousElementSibling.hidden=ed;
@@ -1634,7 +1642,7 @@ $('edAuto').addEventListener('click',()=>{ED.undo.push(snapNest());ED.msg='';ED.
 function nestGo(d){S.nestPage=Math.max(0,Math.min(nestPages()-1,S.nestPage+d));S.nSel=null;rebuildStock(true);nestUI();setStatus();}
 $('pgPrev').addEventListener('click',()=>nestGo(-1));$('pgNext').addEventListener('click',()=>nestGo(1));
 $('pgAll').addEventListener('click',()=>{S.nestAll=!S.nestAll;nestGo(0);});
-$('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>selStock(null));
+$('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>{selStock(null);zoomTo(null);});
 function setNestView(on){if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);nestUI();applyLook();fitView(null,true);setStatus();}
 $('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
@@ -1785,7 +1793,7 @@ function setStatus(){const st=$('status');st.textContent='';
 function select(id){S.sel=id;applyLook();setStatus();renderBom();renderCard();}
 function renderBom(){const w=$('bomWrap');w.innerHTML='';const t=el('table','bom'),tb=el('tbody');
   for(const P of S.parts){const tr=el('tr',S.sel===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));
-    tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}select(P.id);openPop(P.id);};tb.append(tr);}
+    tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}select(P.id);openPop(P.id);if(stage===RENDER&&!S.iso)zoomTo(instBox(INST.filter(I=>I.P.id===P.id&&I.node.visible)));};tb.append(tr);}
   t.append(tb);w.append(t);}
 function kvRows(P,m){const r=ralInfo(),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`],['כמות',`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`],
   ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
@@ -1845,16 +1853,16 @@ function openCtx(x,y,id){ctxEl.innerHTML='';const P=id&&PI(id);ctxEl.append(el('
   it('מסגור המודל',()=>fitView());if(S.hid.size)it(`הצגת הכול (${S.hid.size} מוסתרים)`,()=>{S.hid.clear();applyLook();setStatus();});
   ctxEl.hidden=false;const r=ctxEl.getBoundingClientRect();ctxEl.style.left=Math.min(x,innerWidth-r.width-8)+'px';ctxEl.style.top=Math.min(y,innerHeight-r.height-8)+'px';}
 document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.target))hideCtx();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel)selStock(null);else if(S.sel)select(null);});
-{const ray=new THREE.Raycaster();let down=null;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel){selStock(null);if(!S.ned)zoomTo(null);}else if(S.sel){select(null);if(stage===RENDER)zoomTo(null);}});
+{const ray=new THREE.Raycaster();let down=null,hitI=null;
   const pick=(e)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
-    const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];return hit?hit.object.userData.pid:null;};
+    const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];hitI=hit?INST.find(I=>I.mesh===hit.object||(I.alt&&I.alt.children[0]===hit.object)):null;return hit?hit.object.userData.pid:null;};
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
   renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.button];});
-  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const u=pickStock(ray);if(!S.ned||!u)selStock(u);}return;}
+  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const u=pickStock(ray),had=S.nSel;if(!S.ned||!u)selStock(u);if(!S.ned){if(u)zoomTo(stockBoxOf(u));else if(had)zoomTo(null);}}return;}
     if(stage<5||!INST.length)return;
     const id=pick(e);if(btn===2&&stage===RENDER){openCtx(e.clientX,e.clientY,id);return;}
-    if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);}else if(stage===RENDER){select(null);closePop();}});}
+    if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);if(stage===RENDER&&!S.iso&&hitI)zoomTo(instBox([hitI]));}else if(stage===RENDER){const had=S.sel;select(null);closePop();if(had&&!S.iso)zoomTo(null);}});}
 
 
 /* ---------- short render video (MediaRecorder): the product through its production stages, or one part turning ---------- */
