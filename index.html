@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=7"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=3"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=8"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=3"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -307,6 +307,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
 #relDlg{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink);overflow:auto}#relDlg::backdrop{background:rgba(4,20,45,.75)}.rlnav{display:flex;align-items:center;gap:8px;margin:8px 0}.rlnav b{flex:1;text-align:center;font-size:15px}.rlnav button,.rlf button{min-width:46px;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 14px inherit;cursor:pointer}.rlnav button:disabled{opacity:.35}.rlpic{position:relative;background:#0A2C52;border:1px solid var(--line2)}#rlSvg svg{display:block;width:100%;height:min(38dvh,300px)}#rlMap{position:absolute;top:6px;left:6px;width:96px;background:rgba(7,28,56,.85);border:1px solid var(--line2);padding:3px}#rlMap svg{display:block;width:100%;height:60px}#rlSt{margin:8px 0;font-size:14px;font-weight:600}#rlSt.need{color:#FFC46B}#rlSt.free{color:#7CF29C}.rlk{display:grid;grid-template-columns:repeat(4,1fr)}.rlk button{min-height:44px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 14px inherit;cursor:pointer}.rlk button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}.rlf{display:flex;gap:8px;align-items:end;margin-top:8px}.rlf[hidden]{display:none}.rlf button{padding:0 12px}.rlinfo{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;line-height:1.7}.rlinfo b{color:var(--gold)}.bwarn{margin:6px 0 0;font-size:13px;line-height:1.45;color:#FFC46B}#ppanel .bwarn,.isobar .bwarn{margin:4px 0 0}.isobar.nsel .bwarn{display:none}
 #upBar{position:fixed;z-index:60;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:10px;align-items:center;padding:10px 12px;background:#A8E6FF;color:#06294F;font-weight:600;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}#upBar span{flex:1}#upBar button{min-height:42px;padding:0 14px;border:0;background:#0E3B6C;color:#fff;font:600 14px inherit;cursor:pointer}
 #pgRel{font:600 14px inherit!important;min-width:0}
+.stages button.lock{opacity:.42;cursor:not-allowed}.udc{margin-bottom:10px}.udc .btns{margin-top:10px}.chip.st-draft{background:#FFC46B;color:#2A1500;border-color:#FFC46B}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mw" viewBox="0 0 251.5 265.0"><path fill-rule="evenodd" d="M248.9 262.5L247.6 261.9L245.9 260.8L244.1 259.8L242.1 258.7L240.1 257.6L239.2 257.1L238.3 256.6L235.1 254.8L231.9 253L231.5 252.7L231.1 252.5L228.9 251.2L226.6 249.9L225.6 249.4L224.6 248.8L222.2 247.5L219.9 246.1L218.5 245.3L217.1 244.6L214.5 243.1L211.9 241.6L206.9 238.8L201.9 236L201.5 235.7L201.1 235.5L198.1 233.8L195 232L194.9 232L194.8 232L193.4 231.1L192 230.3L190.9 230L189.7 229.7L189.2 229.5L188.6 229.2L187.2 228L185.9 226.8L182.9 225.1L179.9 223.5L178.4 222.6L176.9 221.7L175 220.7L173.1 219.7L172.8 219.4L172.4 219.1L171.2 218.4L170.1 217.8L168.4 216.9L166.6 215.9L161.6 213L156.6 210.2L153.8 208.6L150.9 207L150.5 206.7L150.1 206.5L147 204.7L143.9 203L143.5 202.7L143.1 202.5L140 200.7L136.9 199L136.5 198.7L136.1 198.5L133.1 196.8L130 195L129.9 195L129.8 195L128.2 194L126.7 193L125.8 193L124.9 193L123.3 193.9L121.6 194.8L119.8 195.9L118 197L117.9 197L117.7 197L115.3 198.4L112.9 199.9L111.5 200.6L110.1 201.3L107.9 202.7L105.7 204L105.6 204L105.5 204L102.4 205.8L99.4 207.5L99 207.8L98.6 208L94.8 210.2L90.9 212.3L88.5 213.6L86.1 214.9L84.9 215.7L83.6 216.5L82 217.4L80.3 218.2L78.3 219.4L76.4 220.6L75.2 221.2L74.1 221.8L72.5 222.7L70.9 223.6L69.8 224.3L68.8 225L68.6 225L68.5 225L65.3 226.8L62.2 228.6L61.3 229.1L60.4 229.6L59 230.4L57.6 231.1L56.5 231.8L55.4 232.5L55 232.5L54.6 232.5L54.4 232.1L54.2 231.7L54.3 162.7L54.3 93.6L54.5 93.2L54.7 92.9L57.1 94.1L59.4 95.3L59.7 95.6L60 95.8L63.4 97.7L66.9 99.7L70.8 101.8L74.6 104L75 104.3L75.4 104.5L78.5 106.3L81.6 108L82 108.3L82.4 108.5L85.4 110.2L88.5 112L88.7 112L89 112L89.6 112.8L90.2 113.5L90.3 140.9L90.3 168.2L90.4 168.6L90.6 169L91.3 169L92 169L94.2 167.8L96.4 166.7L98.6 165.3L100.8 164L100.9 164L101 164L104.8 161.8L108.6 159.7L110.2 158.8L111.9 157.9L114.2 156.5L116.6 155.2L117.6 154.6L118.6 154.1L121 152.7L123.3 151.4L124.3 150.8L125.3 150.2L125.8 150.2L126.2 150.2L127.3 150.8L128.4 151.4L130 152.4L131.6 153.4L133.5 154.4L135.4 155.4L138.4 157.2L141.5 159L141.6 159L141.7 159L143.1 159.8L144.4 160.7L146.9 162.1L149.4 163.4L151 164.4L152.6 165.3L154.2 166.2L155.9 167.1L157 167.7L158.1 168.4L161.4 170.2L164.6 172L165 172.3L165.4 172.5L168.4 174.2L171.5 176L171.6 176L171.7 176L173.9 177.3L176.1 178.7L177.8 179.6L179.4 180.5L182.4 182.2L185.4 183.9L186.1 184.3L186.9 184.7L190.4 186.7L193.9 188.7L197.8 190.8L201.6 193L202 193.3L202.4 193.5L205.4 195.2L208.5 197L208.6 197L208.7 197L210.1 197.9L211.5 198.8L212.1 199L212.7 199.2L213.1 199L213.5 198.7L214.1 197.7L214.6 196.6L214.8 109L214.9 21.4L215.3 20.7L215.7 20.1L217.9 18.8L220.1 17.4L221.5 16.7L222.9 15.9L225.5 14.4L228.1 12.8L230.1 11.6L232.1 10.4L233.5 9.7L234.9 9L236 8.3L237.1 7.6L239.6 6.1L242.1 4.7L243.4 3.8L244.7 3L244.9 3L245 3L247.6 1.5L250.2 -0L250.6 -0L251 -0L251.2 0.5L251.5 1L251.5 131.5L251.5 262L251.2 262.6L251 263.2L250.6 263.2L250.1 263.2L248.9 262.5ZM1.4 262.6L1.2 262.4L1.2 259.8L1.2 257.1L0.8 255.9L0.4 254.6L0.2 213.2L-0 171.9L0.1 86.3L0.2 0.7L0.5 0.4L0.8 0.1L1.6 0.6L2.4 1.1L4.9 2.5L7.5 4L7.6 4L7.7 4L9.1 4.8L10.4 5.7L12.9 7.1L15.4 8.4L18.1 10L20.9 11.5L22.6 12.5L24.4 13.4L26 14.4L27.6 15.4L29.5 16.4L31.4 17.4L34.4 19.2L37.5 21L37.6 21L37.7 21L39.1 21.8L40.4 22.7L42.6 23.9L44.9 25.1L45.8 25.6L46.6 26.2L50.1 28.1L53.5 30L53.6 30L53.8 30L54.5 30.5L55.2 31L57.8 32.5L60.5 34L60.6 34L60.7 34L62.9 35.4L65.2 36.7L66.9 37.6L68.6 38.5L69.8 39.2L70.9 39.9L72.9 41L74.9 42.1L76 42.7L77.1 43.4L80.3 45.2L83.5 47L83.6 47L83.7 47L85.9 48.3L88.1 49.7L89.8 50.5L91.4 51.4L93.3 52.6L95.3 53.8L97 54.6L98.6 55.5L100.2 56.5L101.9 57.4L107.7 60.7L113.5 64L113.6 64L113.7 64L115.9 65.3L118.1 66.7L119.8 67.6L121.4 68.4L122.9 69.3L124.4 70.2L124.9 70.4L125.5 70.5L127 69.7L128.6 68.9L130.2 68L131.8 67L131.9 67L132 67L135.2 65.2L138.3 63.4L139.2 62.9L140.1 62.4L143.4 60.5L146.6 58.7L147.4 58.3L148.1 57.9L151.1 56.2L154.1 54.5L155.9 53.5L157.6 52.5L160.2 51.1L162.9 49.6L164.1 48.9L165.4 48.2L167 47.3L168.6 46.4L169.7 45.7L170.7 45L170.8 45L171 45L174.8 42.9L178.6 40.7L179.4 40.3L180.1 39.9L183.1 38.2L186.1 36.5L187.5 35.7L188.9 34.9L191.6 33.4L194.4 31.9L195 31.5L195.6 31.1L196.2 30.9L196.7 30.7L197.1 31.1L197.5 31.5L197.5 100.3L197.5 169L197.2 169.5L197 170L196.3 170L195.7 170L195 169.5L194.4 169.1L191.1 167.3L187.9 165.6L186 164.6L184.1 163.6L181 161.8L177.9 160.1L175.5 158.8L173.1 157.6L170 155.8L166.9 154.1L164.3 152.8L161.8 151.4L161.5 150.8L161.2 150.2L161.2 122.5L161.3 94.8L161.1 94.4L160.9 94L160.5 94L160.1 94L159.2 94.5L158.4 95.1L157.1 95.7L155.9 96.4L153.1 97.9L150.4 99.3L149.4 100L148.4 100.6L146 101.8L143.6 103.1L140.5 104.8L137.4 106.6L136.1 107.2L134.9 107.9L132.6 109.1L130.4 110.3L129.4 110.9L128.5 111.5L127.1 112.3L125.7 113L125.3 113L124.8 113L122.9 111.9L120.9 110.7L116 108L111.1 105.2L109.6 104.4L108.1 103.6L105.5 102.1L102.9 100.6L101.1 99.6L99.3 98.6L96.7 97.1L94.1 95.6L93 95L91.8 94.4L89.4 93L86.9 91.6L85.1 90.6L83.3 89.6L80.2 87.8L77 86L76.9 86L76.8 86L74.6 84.7L72.4 83.3L69.9 82L67.4 80.7L65.6 79.6L63.8 78.6L62.2 77.7L60.6 76.8L58.2 75.5L55.9 74.1L54.2 73.2L52.6 72.3L50.1 70.9L47.7 69.5L45.9 68.5L44.1 67.5L41.1 65.8L38 64L37.3 63.8L36.7 63.7L36.5 64L36.3 64.4L36.3 153.9L36.2 243.4L35.8 243.8L35.4 244.2L33.4 245.4L31.4 246.6L28.8 248L26.1 249.3L23.9 250.7L21.7 252L21.6 252L21.5 252L17.6 254.2L13.6 256.4L12.8 256.9L11.9 257.4L8.3 259.4L4.7 261.4L3.6 262.1L2.4 262.7L2 262.7L1.6 262.8L1.4 262.6Z"/></symbol></svg>
@@ -592,7 +593,7 @@ const stockHas=q=>INV.stock.some(i=>i.qty>0&&(q.kind?i.kind===q.kind:i.kind===(S
 const priceKg=()=>{const p=PRICE.perKg[S.mat];return p>0?p:null;};
 const THICK=[0.8,1,1.5,2,3,4,5,6,8,10,12,15,18,20];
 // machine limits (materials.js): thickest wall of the metal, largest side of a profile, largest diameter of a round tube
-const maxT=()=>MW_LIMIT.t[S.mat]||20,wallOf=d=>Math.max(d.t||0,d.tw||0,d.tf||0),sideMax=fam=>fam==='chs'?MW_LIMIT.pipe:MW_LIMIT.prof;
+const maxT=()=>MW_LIMIT.t[S.mat]||20,wallOf=d=>Math.max(d.t||0,d.tw||0,d.tf||0,d.d||0),sideMax=fam=>fam==='chs'?MW_LIMIT.pipe:MW_LIMIT.prof;
 const cutOk=(fam,d)=>wallOf(d)<=maxT()&&Math.max(...['B','H','D','a','b','h','d'].map(k=>d[k]||0))<=sideMax(fam);
 const RAW={steel:{c:'#6E747B',m:.82,r:.56,tex:'mill',e:1.05},galv:{c:'#B4BABE',m:.95,r:.40,tex:'spangle'},ss:{c:'#B4B8BC',m:1,r:.30,tex:'brush'},ss316:{c:'#B2B6BB',m:1,r:.29,tex:'brush'},al:{c:'#C2C5C8',m:1,r:.40,tex:'satin'},ss430:{c:'#B3B7BC',m:1,r:.25,tex:'brush'},brass:{c:'#CFA551',m:1,r:.30,tex:'satin'},copper:{c:'#C67A57',m:1,r:.30,tex:'satin'}};
 
@@ -754,6 +755,8 @@ function builtinCatalog(){
        .map(([a,t,r,kgm])=>({id:X(a,t),label:XL(a,a,t),d:{a,t,r},kgm}))},
     {id:'flat',name:'פס שטוח',std:'EN 10058',mats:ALL,stock:[6000],def:'40x5',dims:[['b','רוחב'],['t','עובי']],
      sizes:[15,20,25,30,35,40,50,60,70,80,100,120,150,200].flatMap(b=>[2,3,4,5,6,8,10,12,15,20,25].filter(t=>t<=b/2&&(t<=12||b>=40)).map(t=>({id:X(b,t),label:XL(b,t),d:{b,t}})))},
+    {id:'round',name:'מוט עגול מלא',std:'EN 10060',mats:ALL,stock:[6000],def:'10',dims:[['d','קוטר']],
+     sizes:[5,6,8,10,12,14,15,16,18,20].map(d=>({id:String(d),label:'Ø'+d,d:{d}}))},
     {id:'upn',name:'UPN',std:'DIN 1026-1 (U)',mats:STR,stock:[6000],def:'100',dims:[['h','גובה'],['b','רוחב כנף'],['tw','דופן'],['tf','כנף']],
      sizes:beam([[50,50,38,5,7,7,5.59],[65,65,42,5.5,7.5,7.5,7.09],[80,80,45,6,8,8,8.64],[100,100,50,6,8.5,8.5,10.6],[120,120,55,7,9,9,13.4],[140,140,60,7,10,10,16.0],[160,160,65,7.5,10.5,10.5,18.8],[180,180,70,8,11,11,22.0],[200,200,75,8.5,11.5,11.5,25.3],[220,220,80,9,12.5,12.5,29.4],[240,240,85,9.5,13,13,33.2],[260,260,90,10,14,14,37.9],[300,300,100,10,16,16,46.2]])},
     {id:'ipe',name:'IPE',std:'EN 10365',mats:STR,stock:[6000],def:'200',dims:[['h','גובה'],['b','רוחב כנף'],['tw','דופן'],['tf','כנף']],
@@ -893,11 +896,15 @@ const STAGE_INFO=[['כניסה ופרטים','לקוח רשום או לקוח מ
   ['חומר','בוחרים חומר גלם מהקטלוג. ההדמיה מציגה אותו.'],['קובץ ונסטינג','מעלים את הקובץ ובוחרים כמות. המערכת מסדרת את החלקים על חומר הגלם.'],
   ['הדמיה','המוצר לפי שלבי הייצור: פירוק, בידוד, הסתרה, וחלון לכל חלק.'],['מחיר ושליחה','בודקים את המחיר ואת השרטוט לאישור ושולחים.'],['נשלח','ההזמנה אצלנו. אפשר לשלוח אותה גם בוואטסאפ.']];
 let stage=1;
+// the furthest step the customer reached by going on; the tabs of later steps are locked
+const okParts=()=>S.parts.length>0&&!fileHold()&&!(S.nest&&S.nest.big&&S.nest.big.length);
+function tabsUI(){if(viewBack)return;for(let i=1;i<=7;i++){const b=$('st'+i),on=i===stage||(stage<7&&i<7&&i<=(S.reach||1));b.disabled=!on;b.classList.toggle('lock',!on);if(on&&i>stage&&stage<7)b.classList.add('done');b.title=on?'':'השלב ייפתח אחרי "המשך" בשלב הקודם';}}
 function go(n){
+  if(n<7&&!viewBack)S.reach=Math.max(S.reach||1,n);
   stage=n;document.body.dataset.stage=n;document.body.classList.toggle('minimal',n<=2);
   for(let i=1;i<=7;i++)$('s'+i).hidden=n!==i;$('portal').hidden=true;
   for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
-  const stockOn=(n===3||n===4)&&!!S.job,prodOn=n>=5&&S.parts.some(p=>p.kind!=='quote');
+  tabsUI();const stockOn=(n===3||n===4)&&!!S.job,prodOn=n>=5&&S.parts.some(p=>p.kind!=='quote');
   if(n>=5&&sceneDirty)rebuildScene();
   S.nv=false;if(n!==4){S.ned=false;S.nSel=null;S.nIso=false;}root.visible=n>=5;stockRoot.visible=stockOn;
   $('drop').hidden=!(n===4&&!S.parts.length);
@@ -920,7 +927,7 @@ function stinfo(){const si=$('stinfo');si.innerHTML='';const bb=document.createE
   if(stage===RENDER){const ps=PSTAGES()[S.pstage];bb.textContent=`שלב ייצור ${S.pstage+1} – ${ps.name}: `;si.append(bb,document.createTextNode(ps.desc));return;}
   let txt=STAGE_INFO[stage-1][1];if((stage===3||stage===4)&&S.job)txt=`${JOB_NAME[S.job]} · ${matLabel()} · ${stockLabel()}`;
   bb.textContent=`שלב ${stage} – ${STAGE_INFO[stage-1][0]}: `;si.append(bb,document.createTextNode(txt));}
-[1,2,3,4,5,6].forEach(i=>$('st'+i).addEventListener('click',()=>{if(viewBack){if(!modelOn)viewGo(i);return;}if(i<stage&&stage<7){if(i===1)openDetails(stage);else go(i);}}));
+[1,2,3,4,5,6].forEach(i=>$('st'+i).addEventListener('click',()=>{if(viewBack){if(!modelOn)viewGo(i);return;}if(i===stage||stage>=7||i>(S.reach||1))return;if(i===1)return openDetails(stage);if(i>=3&&!S.job)return go(2);if(i>=5&&!okParts())return go(4);detReturn=0;go(i);}));
 const DETAILS=[['cName',v=>v.trim().length>1,'כתבו שם איש קשר.'],['cPhone',v=>v.replace(/\D/g,'').length>=9,'כתבו מספר טלפון.'],
   ['cEmail',v=>!v.trim()||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),'כתובת המייל לא תקינה.'],['cTax',v=>!v.trim()||/^\d{8,9}$/.test(digits(v)),'ח.פ / ע.מ צריך להיות בן 9 ספרות.'],
   ['cBill',v=>!v.trim()||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),'המייל לחשבוניות לא תקין.'],['cProduct',v=>v.trim().length>1,'כתבו את שם המוצר.']];
@@ -1066,7 +1073,7 @@ function secExact(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.ab
 function secFits(ps,sec){const sd=[sec.w,sec.h].sort((x,y)=>y-x);return Math.abs(ps.a-sd[0])<=1&&Math.abs(ps.b-sd[1])<=1&&Math.abs(ps.area-sec.area)/sec.area<=.12;}
 function estWall(ps,fam){if(ps.t)return ps.t;const A=ps.area,a=ps.a,b=ps.b;
   if(fam==='chs'){const D=a;return (D-Math.sqrt(Math.max(0,D*D-4*A/Math.PI)))/2;}
-  if(fam==='angle')return A/(2*a);if(fam==='flat')return b;const P=a+b;return (P-Math.sqrt(Math.max(0,P*P-4*A)))/4;}
+  if(fam==='angle')return A/(2*a);if(fam==='flat')return b;if(fam==='round')return a;const P=a+b;return (P-Math.sqrt(Math.max(0,P*P-4*A)))/4;}
 function findCatalog(ps){let best=null;const mats=S.mat;
   for(const f of CATALOG){if(!f.mats.includes(mats))continue;for(const s of f.sizes){const sec=secOf(f,s);if(!secFits(ps,sec))continue;
     const err=Math.abs(ps.area-sec.area)/sec.area+(f.id===S.prof.fam?0:.05);if(!best||err<best.err)best={f,s,err};}}
@@ -1617,7 +1624,7 @@ function applyShop(d){if(!d)return;for(const [k,v] of Object.entries((d.prices||
       const keep=S.mat;S.mat=i.mat;try{const c=customSize(f,v);if(customValid(f,v)){const z={id:i.sid,label:c.label.replace(' (מידה מיוחדת)',''),d:c.d,o:c.o,tt:c.tt};(f.extra[i.mat]=f.extra[i.mat]||[]).push(z);}}catch(e){console.warn('stock size',i,e);}S.mat=keep;}}
   if(S.job)stockChanged();}
 // a size typed by the customer: built from the family's dimension list
-const CUSTOM_OK=['shs','rhs','chs','angle','flat'];
+const CUSTOM_OK=['shs','rhs','chs','round','angle','flat'];
 function customSize(f,v){const X=(...a)=>a.map(fmt).join('×');let d,label,o,tt=v.t;
   if(f.id==='shs'){d={B:v.B,H:v.B,t:v.t};label=X(v.B,v.B,v.t);o=X(v.B,v.B);}
   else if(f.id==='rhs'){d={B:v.B,H:v.H,t:v.t};label=X(v.B,v.H,v.t);o=X(v.B,v.H);}
@@ -1650,7 +1657,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261226232141';
+const BUILD='261226234144';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
@@ -1965,14 +1972,14 @@ function rebuildStock(fit){
 }
 function renderStockCard(){const c=$('stockCard');if(!c)return;c.innerHTML='';
   if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`⁦${p.f.std} · ${p.grade[0]} (${p.grade[1]})⁩`));
-    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],['עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'ללא רדיוס (פינה ישרה)':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
+    for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],[p.f.id==='round'?'קוטר':'עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'ללא רדיוס (פינה ישרה)':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
   else{const {w,h,t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,tradeName(S.mat,g)),el('div','id',`⁦${g[0]} (${g[1]})⁩`));
     for(const [a,b] of [['מידת פח',`⁦${w}×${h}⁩ מ״מ`],['עובי',`${fmt(t)} מ״מ`],['שטח',`${(w*h/1e6).toFixed(2)} מ״ר`],['משקל פח',`${stockUnitKg().toFixed(1)} ק״ג`]]){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
   if(INV.stock.length){const q=stockQty(curStock()),kv=el('div','kv');kv.append(el('span',null,'מלאי'),el('b',null,q>0?`במלאי ✓ ${q} ${S.job==='prof'?'מוטות':'פחים'}`:'לא במלאי – נבדוק זמינות'));c.append(kv);}}
 const opt=(v,t,sel)=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=!!sel;return o;};
 function fillSel(id,items){const e=$(id);e.innerHTML='';for(const [v,t,sel] of items)e.append(opt(v,t,sel));}
 function renderMats(mats){const j=S.job==='prof'?'prof':'sheet',e=$('matSel'),grp=new Map();e.innerHTML='';
-  for(const m of mats)for(const q of gradesOf(m,j)){if(INV.only&&stockHas({})&&!stockHas({mat:m,grade:q[2]}))continue;
+  for(const m of mats)for(const q of gradesOf(m,j)){if(q[6]&&!(m===S.mat&&q[2]===S.grade))continue;if(INV.only&&stockHas({})&&!stockHas({mat:m,grade:q[2]}))continue;
     const n=MM[m].grp;if(!grp.has(n)){const g=el('optgroup');g.label=n;grp.set(n,g);e.append(g);}
     grp.get(n).append(opt(m+'|'+q[2],`‏${tradeName(m,q)}${q[5]?' · '+q[5]:''}`,m===S.mat&&q===matGrade(m,j)));}}
 const DIM_HE={B:'רוחב',H:'גובה',D:'קוטר חיצוני',a:'שוק',b:'רוחב',d:'קוטר',t:'עובי'};
@@ -1982,7 +1989,7 @@ function renderCustom(p,on){const w=$('customBox');w.hidden=!on;if(!on){w.innerH
     const i=document.createElement('input');i.id=id;i.type='number';i.min='0.5';i.step='0.1';i.inputMode='decimal';i.className='num';i.dataset.k=k;if(v[k])i.value=v[k];f.append(lb,i);w.append(f);}
   const n=el('p','hint','מידה שאינה בקטלוג. המחיר יאושר לאחר בדיקת זמינות.');n.style.gridColumn='1/-1';const e=el('p','msg err');e.id='cdErr';e.style.gridColumn='1/-1';w.append(n,e);}
 function readCustom(){const f=profNow().f,v={};for(const i of $('customBox').querySelectorAll('input'))v[i.dataset.k]=parseFloat(i.value)||0;S.prof.cv=v;S.prof.cfam=f.id;
-  const e=$('cdErr');if(customValid(f,v)&&!cutOk(f.id,{...v,H:v.H||0})){e.textContent=`אנחנו חותכים ${f.id==='chs'?'צינור עגול עד קוטר':'פרופיל עד גודל'} ${sideMax(f.id)} מ״מ ועובי עד ${fmt(maxT())} מ״מ.`;return;}e.textContent='';
+  const e=$('cdErr');if(customValid(f,v)&&!cutOk(f.id,{...v,H:v.H||0})){e.textContent=f.id==='round'?`אנחנו חותכים מוט מלא עד קוטר ${fmt(maxT())} מ״מ.`:`אנחנו חותכים ${f.id==='chs'?'צינור עגול עד קוטר':'פרופיל עד גודל'} ${sideMax(f.id)} מ״מ ועובי עד ${fmt(maxT())} מ״מ.`;return;}e.textContent='';
   if(customValid(f,v)){S.prof.size='custom';stockChanged();}}
 function renderCatalog(){
   $('sheetCat').hidden=S.job!=='sheet';$('profCat').hidden=S.job!=='prof';
@@ -1994,7 +2001,7 @@ function renderCatalog(){
     renderCustom(p,cus);
     $('wallBox').hidden=!p.f.split||!!cus;$('wallLbl').textContent=(p.f.id==='flat'||p.f.id==='angle'?'עובי':'עובי דופן')+' (מ״מ)';
     fillSel('wallSel',p.f.split?[...p.f.sizes.filter(x=>x.o===p.s.o).map(x=>[x.id,fmt(x.tt)+(stockHas({kind:'prof',mat:S.mat,fam:p.f.id,sid:x.id})?' ✓ במלאי':''),x.id===p.s.id]),...(CUSTOM_OK.includes(p.f.id)?[['__custom','מידה אחרת',false]]:[])]:[]);
-    $('famStd').textContent=`${p.f.std} · מוט 6 מטר · חיתוך עד ${p.f.id==='chs'?'קוטר':'גודל'} ${sideMax(p.f.id)} מ״מ, עובי עד ${fmt(maxT())} מ״מ`;}
+    $('famStd').textContent=p.f.id==='round'?`${p.f.std} · מוט 6 מטר · ${MAT_NAME[S.mat]}: חיתוך מוט מלא עד קוטר ${fmt(maxT())} מ״מ`:`${p.f.std} · מוט 6 מטר · חיתוך עד ${p.f.id==='chs'?'קוטר':'גודל'} ${sideMax(p.f.id)} מ״מ, עובי עד ${fmt(maxT())} מ״מ`;}
   else{const mine=INV.stock.filter(i=>i.kind==='sheet'&&i.qty>0&&i.mat===S.mat&&(!i.grade||i.grade===matGrade(S.mat,'sheet')[2])),only=INV.only&&mine.length,uniq=a=>[...new Map(a.map(x=>[x.join('x'),x])).values()];
     const szs=uniq([...(only?[]:SHEETS),...mine.map(i=>[Math.min(i.w,i.h),Math.max(i.w,i.h)])]),ths=[...new Set([...(only?[]:THICK),...mine.map(i=>i.t)])].filter(t=>t<=maxT()).sort((a,b)=>a-b);
     if(stage===3&&S.sheet.t>maxT()){S.sheet.t=ths[ths.length-1]||maxT();S.sheet.ct=false;syncStock();}$('csT').max=maxT();$('thickMax').textContent=`${MAT_NAME[S.mat]}: חיתוך עד עובי ${fmt(maxT())} מ״מ.`;
@@ -2021,8 +2028,8 @@ $('outSel').addEventListener('change',e=>{const p=profNow();
 $('wallSel').addEventListener('change',e=>{if(e.target.value==='__custom'){$('outSel').value='__custom';$('outSel').dispatchEvent(new Event('change'));setTimeout(()=>{const i=$('cd_t');if(i){i.focus();i.select();}},50);return;}
   S.prof.size=e.target.value;stockChanged();});
 $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;
-  if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;}
-  S.job=b.dataset.job;[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
+  if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;S.reach=2;}
+  S.job=b.dataset.job;if(S.job==='sheet'&&MM[S.mat].sheet.every(g=>g[6])){S.mat='steel';S.grade='';}[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
 // Computers: the file picker shows only the job's files (DXF/DWG for sheets, STEP for profiles).
 // Phones: a filter breaks the picker (Android files DXF/DWG as images and opens the photo picker without Downloads;
 // iPhone greys out file types it does not know), so phones see all files and any other file is refused with a message.
@@ -2590,11 +2597,12 @@ $('orderForm').addEventListener('submit',async e=>{
   $('donePick').replaceChildren(...(SHIP.type==='pickup'?[pickupCard()]:[]));
   $('dwgDl2').hidden=true;
   $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?!FILES_ON?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס ואת התשלום.':'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
+  if(UD.id){udDrop(UD.id);UD.id=null;}
   go(7);
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){closePop();S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+function reset(){closePop();S.reach=1;UD.id=null;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
 
 /* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
    orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
@@ -2688,13 +2696,13 @@ async function loadOrders(){const L=$('pList');L.innerHTML='';L.append(el('p','l
   catch(e){console.warn('orders',e);L.innerHTML='';L.append(el('div','msg err','לא הצלחנו לטעון את הפרויקטים. נסו לרענן.'));}}
 function chip(cls,txt){return el('span','chip '+cls,txt);}
 function renderList(){const L=$('pList');L.innerHTML='';const tc=teamCard();if(tc)L.append(tc);
-  if(!pOrders.length){const c=el('div','card');c.append(el('h2',null,'עדיין אין פרויקטים'),el('p','hint','הזמנה שתשלחו תופיע כאן, עם הסטטוס, התשלום והשרטוט.'));L.append(c);return;}
+  if(!pOrders.length){const c=el('div','card');c.append(el('h2',null,'עדיין אין פרויקטים'),el('p','hint','הזמנה שתשלחו תופיע כאן, עם הסטטוס, התשלום והשרטוט.'));L.append(c);renderDrafts();return;}
   L.append(el('div','grp',`הפרויקטים שלי · ${pOrders.length}`));
   for(const o of pOrders){const b=el('button','pcard');b.type='button';
     const t=el('div','pc-top');t.append(el('b',null,o.project||o.product||o.id),chip('st-'+o.status,STATUS_NAME[o.status]||o.status));
     const m=el('div','pc-sub',[o.project?o.product:'',o.id,fmtDate(o.createdAt),ACC&&(ACC.phones||[]).length>1?`הזמין: ${o.uid===ME.uid?'אתם':orderBy(o)}`:''].filter(Boolean).join(' · '));
     const f=el('div','pc-foot');f.append(el('span','num',sums(o)?money2(sums(o).due)+' כולל מע״מ':'מחיר לאחר בדיקה'),chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
-    b.append(t,m,f);b.onclick=()=>openOrder(o.id);L.append(b);}}
+    b.append(t,m,f);b.onclick=()=>openOrder(o.id);L.append(b);}renderDrafts();}
 async function linkFor(path,label,cls){const a=el('a',cls||'pfile',label);a.target='_blank';a.rel='noopener';
   try{a.href=await fbSt().ref(path).getDownloadURL();}catch(e){a.removeAttribute('href');a.classList.add('off');a.title='הקובץ לא זמין';}return a;}
 async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCur=o;$('pList').hidden=true;$('pTools').hidden=true;const D=$('pDetail');D.hidden=false;D.innerHTML='';
@@ -2814,7 +2822,7 @@ async function redrawOrder(o){const m=await loadView(o),back=swapIn(o,m);let d;t
 let viewBack=null;
 /* the order window after sending: the same steps, for looking. The file, the material and the arrangement are locked; names and details can be updated */
 const VNAV={1:'1 · פרטים ושמות',3:'2 · חומר',4:'3 · קובץ ונסטינג',5:'4 · הדמיה',6:'5 · מחיר וסטטוס'};let vTexts=null;
-function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=viewBack.o,V=$('sv');for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':'done';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
+function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=viewBack.o,V=$('sv');for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':'done';b.disabled=false;b.title='';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
   const sheets=n===4&&nestPages()>0;if(sheets!==!!S.nv)setNestView(sheets);$('s5').hidden=n!==5;V.hidden=n===5;V.innerHTML='';V.parentElement.scrollTop=0;
   const si=$('stinfo');si.innerHTML='';si.append(el('b',null,`${o.project||o.product||o.id}: `),document.createTextNode(`הזמנה ⁦${o.id}⁩ · ${STATUS_NAME[o.status]||o.status}`));if(n===5)return;
   const card=t=>{const c=el('div','card');if(t)c.append(el('h2',null,t));V.append(c);return c;},kv=(c,k,v,x)=>{if(v==null||v==='')return;const r=el('div','kv'+(x||''));r.append(el('span',null,k),el('b',null,String(v)));c.append(r);},lock=t=>V.append(el('div','vlock',`🔒 ${t}`));
@@ -2916,17 +2924,46 @@ const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','d
 function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
-    s:Object.fromEntries([...VIEW_KEYS,'id','remCredit'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
+    s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
     man:S.nest&&S.nest.manual?snapNest():null,otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
+/* ---------- drafts in the personal area: a signed-in customer who uploaded files and left finds the order there and goes on from the same step.
+   Kept on this device (IndexedDB, files included) and, when it is not too big, in users/{uid}.drafts, so it opens on another phone or computer too ---------- */
+const UD={id:null,t:0,last:0,sig:'',busy:false},UD_MAX=5,UD_Z=250000,UD_ALL=800000;
+const udNoLoop=(k,v)=>k==='parent'?undefined:v;
+const zipJ=async o=>{const u=new TextEncoder().encode(JSON.stringify(o,udNoLoop));return typeof CompressionStream==='undefined'?'R'+u8b64(u):u8b64(new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));};
+const unzipJ=async z=>JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.slice(1))):await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+const udOn=()=>!!(ME&&FIREBASE_CONFIG&&S.files.length&&stage>1&&stage<7&&!viewBack&&!MODEL_ID&&!modelOn);
+function udSoon(){if(!udOn()||UD.t)return;UD.t=setTimeout(udSave,Math.max(1500,12000-(Date.now()-UD.last)));}
+async function udCloud(f){const r=fbDb().collection('users').doc(ME.uid),d=await r.get(),l=f(((d.exists&&d.data().drafts)||[]).slice());if(l)await r.set({drafts:l},{merge:true});}
+async function udSave(){clearTimeout(UD.t);UD.t=0;if(!udOn()||UD.busy)return;UD.busy=true;UD.last=Date.now();
+  try{const d=drPack();delete d.otp;const sig=JSON.stringify({...d,at:0},udNoLoop);if(sig!==UD.sig){UD.id=UD.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const id=UD.id,uid=ME.uid;
+      const rec={id,at:Date.now(),step:S.reach||stage,job:S.job,name:($('cProject').value.trim()||$('cProduct').value.trim()||S.files[0].name).slice(0,60),n:S.parts.reduce((a,P)=>a+(P.qty||1),0),files:S.files.length},l=S.files.map(F=>F.file);
+      try{await drDo('readwrite',o=>o.put({...rec,uid,d,l},`u:${uid}:${id}`));}catch(e){console.warn('draft on device',e);}
+      const b=[];let size=0;for(let i=0;i<l.length;i++){const F=S.files[i];size+=F.kind==='dxf'?0:l[i].size;if(size>UD_Z*2)break;b.push(F.kind==='dxf'?null:u8b64(new Uint8Array(await l[i].arrayBuffer())));}
+      const z=b.length===l.length?await zipJ({d,b}):'';
+      await udCloud(a=>{a=a.filter(x=>x.id!==id);if(z&&z.length<=UD_Z)a.unshift({...rec,z});a=a.slice(0,UD_MAX);while(a.length>1&&a.reduce((q,x)=>q+x.z.length,0)>UD_ALL)a.pop();return a;});UD.sig=sig;}}
+  catch(e){console.warn('draft',e);}UD.busy=false;}
+async function udList(){const m=new Map(),pre=`u:${ME.uid}:`;try{const all=await drDo('readonly',o=>o.getAll(IDBKeyRange.bound(pre,pre+'\uffff')));for(const r of all||[])m.set(r.id,{...r,here:true});}catch(e){console.warn('drafts',e);}
+  try{const d=await fbDb().collection('users').doc(ME.uid).get();for(const r of (d.exists&&d.data().drafts)||[]){const h=m.get(r.id);if(!h||h.at<r.at)m.set(r.id,r);else h.cloud=true;}}catch(e){console.warn('drafts',e);}
+  return [...m.values()].sort((a,b)=>b.at-a.at);}
+async function udDrop(id){if(!id||!ME)return;try{await drDo('readwrite',o=>o.delete(`u:${ME.uid}:${id}`));}catch(e){}try{await udCloud(a=>a.some(x=>x.id===id)?a.filter(x=>x.id!==id):null);}catch(e){console.warn('draft',e);}}
+async function udOpen(r){let d=r.d,l=r.l;if(!l){const x=await unzipJ(r.z);d=x.d;l=d.files.map((F,i)=>new File([x.b[i]==null?F.dxf:b64u8(x.b[i])],F.name));}
+  reset();d.files.forEach((F,i)=>F.file=l[i]);d.cust='member';await drBack(d);UD.id=r.id;UD.sig='';S.reach=Math.max(S.reach||1,r.step||1);tabsUI();}
+async function renderDrafts(){const L=$('pList'),old=L.querySelector('.udbox');if(old)old.remove();const list=await udList();if(!list.length||$('portal').hidden)return;const box=el('div','udbox');box.append(el('div','grp',`טיוטות · ${list.length}`));
+  for(const r of list){const c=el('div','card udc'),t=el('div','pc-top'),bs=el('div','btns');t.append(el('b',null,r.name),chip('st-draft','טיוטה'));const step=$('st'+Math.min(6,r.step||4)).textContent.replace(/^\d+\s*·\s*/,'');
+    c.append(t,el('div','pc-sub',[r.n===1?'חלק אחד':`${r.n} חלקים`,fmtDate(new Date(r.at)),`הגעתם לשלב: ${step}`].join(' · ')));if(r.here&&!r.cloud&&r.l)c.append(el('p','hint','הקבצים גדולים, ולכן הטיוטה שמורה רק במכשיר הזה.'));
+    const go1=el('button','pri grow','המשך ההזמנה'),x=el('button',null,'מחיקה');go1.type=x.type='button';go1.onclick=async()=>{go1.disabled=true;go1.textContent='פותח…';try{await udOpen(r);}catch(e){console.warn('draft open',e);go1.textContent='הטיוטה לא נפתחה';}};
+    x.onclick=async()=>{if(x.dataset.sure){x.disabled=true;await udDrop(r.id);if(UD.id===r.id)UD.id=null;renderDrafts();}else{x.dataset.sure=1;x.textContent='בטוח? למחוק';}};bs.append(go1,x);c.append(bs);box.append(c);}
+  const tc=L.querySelector('.team');if(tc)tc.after(box);else L.prepend(box);}
 async function drSave(){clearTimeout(DR.t);DR.t=0;if(!DR.on||MODEL_ID||viewBack)return;if(DR.busy){DR.again=true;return;}DR.busy=true;
   try{const live=stage>1&&stage<7||(stage===1&&$('portal').hidden&&$('gate').hidden&&detMode!=='profile');if(live){const d=drPack(),fk=S.files.map(F=>F.fid).join();if(fk!==DR.fk){const l=S.files.map(F=>F.file);await drDo('readwrite',o=>o.put({at:Date.now(),l},DR.key+':f'));DR.fk=fk;}await drDo('readwrite',o=>o.put(d,DR.key));}else{DR.fk=null;await drDo('readwrite',o=>{o.delete(DR.key+':f');return o.delete(DR.key);});}}catch(e){console.warn('draft',e);}
   DR.busy=false;if(DR.again){DR.again=false;drSave();}}
-function drSoon(){if(DR&&DR.on&&!DR.t)DR.t=setTimeout(drSave,900);}
+function drSoon(){udSoon();if(DR&&DR.on&&!DR.t)DR.t=setTimeout(drSave,900);}
 async function drLoad(){let had=false;try{DR.key=sessionStorage.getItem('mw_draft')||'';had=!!DR.key;if(!had){DR.key=Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('mw_draft',DR.key);}}catch(_){return;}
   if(MODEL_ID)return;let d=null;
-  try{if(had){d=await drDo('readonly',o=>o.get(DR.key));if(d&&d.files.length){const f=await drDo('readonly',o=>o.get(DR.key+':f'));if(!f||f.l.length!==d.files.length)d=null;else d.files.forEach((F,i)=>F.file=f.l[i]);}}const old=Date.now()-2*864e5;drDo('readwrite',o=>{const c=o.openCursor();c.onsuccess=()=>{const k=c.result;if(k){if(!k.value||k.value.at<old)k.delete();k.continue();}};return null;}).catch(()=>{});}catch(e){console.warn('draft',e);}
+  try{if(had){d=await drDo('readonly',o=>o.get(DR.key));if(d&&d.files.length){const f=await drDo('readonly',o=>o.get(DR.key+':f'));if(!f||f.l.length!==d.files.length)d=null;else d.files.forEach((F,i)=>F.file=f.l[i]);}}const old=Date.now()-2*864e5;drDo('readwrite',o=>{const c=o.openCursor();c.onsuccess=()=>{const k=c.result;if(k){if(!k.value||k.value.at<(String(k.key).startsWith('u:')?Date.now()-60*864e5:old))k.delete();k.continue();}};return null;}).catch(()=>{});}catch(e){console.warn('draft',e);}
   if(d&&d.v===1&&stage===1)try{await drBack(d);}catch(e){console.warn('draft not restored',e);}
-  DR.on=true;for(const t of ['input','change','click','pointerup'])document.addEventListener(t,drSoon,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)drSave();});addEventListener('pagehide',drSave);}
+  DR.on=true;for(const t of ['input','change','click','pointerup'])document.addEventListener(t,drSoon,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){drSave();udSave();}});addEventListener('pagehide',()=>{drSave();udSave();});}
 async function drBack(d){Object.assign(S,JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
   SHIP.type=d.ship.type;SHIP.pin=d.ship.pin;$('qty').value=S.qty;$('ral').value=S.ral;$('finish').value=S.finish;$('paint').checked=S.paint;$('paintOpts').hidden=!S.paint;
   if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);syncStock();}
@@ -2935,7 +2972,7 @@ async function drBack(d){Object.assign(S,JSON.parse(JSON.stringify(d.s)));S.cust
   if(d.stage===1){setDetMode('order');detReturn=d.detReturn;let v=d.view;
     if(v==='otp'){if(d.otp){try{await loadFirebase();const o=d.otp;fbConfirm={verificationId:o.id,confirm:c=>firebase.auth().signInWithCredential(firebase.auth.PhoneAuthProvider.credential(o.id,c))};otpPhone=o.phone;otpReturn=o.ret;$('otpHint').textContent=o.hint;$('otpChange').textContent=o.ret?'תיקון המספר':'שינוי מספר';resendCountdown(5);}catch(e){v='login';}}else v='login';}
     if(v==='details')setDetHead(...d.head);if(detReturn){$('toFile').textContent='שמירה וחזרה להזמנה';$('skipDet').textContent='חזרה בלי לשמור';}showS1(v);}
-  else{go(Math.min(d.stage,6));if(d.man&&S.job==='sheet'&&S.nest&&S.nest.count)try{commitNest(d.man,null,true);}catch(e){console.warn(e);}}}
+  else{const rc=d.s.reach||d.stage;go(Math.min(d.stage,6));S.reach=Math.max(rc,stage);tabsUI();if(d.man&&S.job==='sheet'&&S.nest&&S.nest.count)try{commitNest(d.man,null,true);}catch(e){console.warn(e);}}}
 /* ---------- start ---------- */
 if(REDUCED){const a=document.getElementById('sweepAnim');if(a)a.remove();}
 updateRal();go(1);if(window.indexedDB)drLoad();

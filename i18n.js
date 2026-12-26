@@ -980,7 +980,20 @@ window.MW_EN=[
 ["{0} צלעות, מפורטות בשרטוט","{0} sides, listed on the drawing"],
 ["{0} פתחים, מפורטים בשרטוט","{0} openings, listed on the drawing"],
 ["חריץ {0}","Slot {0}"],
-["פתח {0}","Opening {0}"]
+["פתח {0}","Opening {0}"],
+["השלב ייפתח אחרי \"המשך\" בשלב הקודם","This step opens after \"Continue\" in the previous one"],
+["טיוטות · {0}","Drafts · {0}"],
+["טיוטה","Draft"],
+["הגעתם לשלב: {0}","Reached: {0}"],
+["{0} · {1} · הגעתם לשלב: {2}","{0} · {1} · reached: {2}"],
+["הקבצים גדולים, ולכן הטיוטה שמורה רק במכשיר הזה.","The files are large, so this draft is kept on this device only."],
+["המשך ההזמנה","Continue the order"],
+["הטיוטה לא נפתחה","The draft did not open"],
+["בטוח? למחוק","Sure? Delete"],
+["מחיקה","Delete"],
+["מוט עגול מלא","Solid round bar"],
+["{0} · מוט 6 מטר · {1}: חיתוך מוט מלא עד קוטר {2} מ״מ","{0} · 6 m bar · {1}: solid bar cut up to {2} mm diameter"],
+["אנחנו חותכים מוט מלא עד קוטר {0} מ״מ.","We cut solid bar up to {0} mm diameter."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */

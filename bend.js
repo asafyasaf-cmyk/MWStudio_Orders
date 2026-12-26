@@ -10,7 +10,7 @@
   // share of V · K · tensile strength (MPa) · smallest radius without cracks (× thickness)
   const M = { St37: [.16, .44, 420, .8], St52: [.18, .44, 540, 1.2], DC01: [.15, .44, 330, .5], DX51D: [.16, .44, 400, .8], 304: [.21, .44, 650, 1], '316L': [.21, .44, 620, 1], 430: [.17, .44, 500, 1],
     5754: [.14, .42, 220, 1], 5052: [.14, .42, 230, 1], 1050: [.12, .42, 115, .5], 5083: [.15, .42, 300, 1.5], 6061: [.16, .42, 310, 3], CuZn37: [.15, .44, 370, 1], 'Cu-ETP': [.13, .44, 250, .5] };
-  const FAM = { steel: 'St37', galv: 'DX51D', ss: '304', ss316: '316L', ss430: '430', al: '5754', brass: 'CuZn37', copper: 'Cu-ETP' };
+  const FAM = { steel: 'St37', galv: 'DX51D', ss: '304', ss316: '316L', ss430: '430', al: '5052', brass: 'CuZn37', copper: 'Cu-ETP' };
   const rad = a => a * Math.PI / 180, r2 = v => Math.round(v * 100) / 100;
   const ba = (I, t, ang) => rad(ang) * (I.r + I.K * t);
   // from the bend line to the outside corner, less what the bend uses up: what a side gains when it is measured outside, after bending
