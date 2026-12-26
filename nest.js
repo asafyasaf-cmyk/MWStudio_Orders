@@ -1,6 +1,7 @@
 // MW Studio – sheet nesting. Runs in a Web Worker (new Worker('nest.js')) and, for the first quick answer, on the page itself.
 // q = {W,H,margin,gap,types:[{w,h,pts:[[x,y]…],holes:[[[x,y]…]…],qty}]} in mm; every part starts at its own 0,0.
-// Answer: {sheets:[[ [type, x, y, angle], … ], …], score}. x,y = lower-left corner of the turned part on the sheet; angle 0/90/180/270.
+// Answer: {sheets:[[ [type, x, y, angle], … ], …], score}. x,y = lower-left corner of the turned part on the sheet; angle in degrees: quarter turns,
+// and turns that lay a slanted side of the part along the sheet.
 // Two methods, the better result wins: rectangles (exact spacing) and true shape (parts go into each other's hollows and openings).
 (function (root) {
   const now = () => (root.performance || Date).now();
@@ -86,9 +87,21 @@
     for (let x = 0; x < nX; x++) { const s = [], o = x * (nY + 1); let c = 0, st = -1; for (let y = 0; y <= nY; y++) { c += D[o + y]; if (c > 0 && st < 0) st = y; else if (c <= 0 && st >= 0) { s.push(st + lo, y - 1 + lo); st = -1; } } out.push(s); }
     return { X0, cols: out };
   }
-  function shapes(q, r) { // distinct turns of every type
+  // a part turned by any angle, its corner back at 0,0 (the same rule as MW_CUT.pose)
+  const spins = new WeakMap();
+  function spin(T, a) { let m = spins.get(T); if (!m) spins.set(T, m = new Map()); if (m.has(a)) return m.get(a); let o;
+    if (a % 90 === 0) { const f = R => R.map(p => turn(p, a, T.w, T.h)); o = { rings: [f(T.pts), ...T.holes.map(f)], w: a % 180 ? T.h : T.w, h: a % 180 ? T.w : T.h }; }
+    else { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), f = p => [p[0] * c - p[1] * n, p[0] * n + p[1] * c], P = T.pts.map(f); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const g = p => [p[0] - x0, p[1] - y0]; o = { rings: [P.map(g), ...T.holes.map(H => H.map(p => g(f(p))))], w: x1 - x0, h: y1 - y0 }; }
+    m.set(a, o); return o; }
+  // turns worth trying: quarter turns, and those that lay the longest slanted sides of the outline along the sheet (up to three directions)
+  function angles(T, free) { const A = [0, 90, 180, 270]; if (!free) return A; const M = Math.max(T.w, T.h), H = hull(T.pts), sum = [];
+    const add = (R, k) => { for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < M * .12) continue; let d = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; d = ((d % 90) + 90) % 90; if (d < .15 || d > 89.85) continue; const z = sum.find(z => Math.abs(z.d - d) < .3); if (z) z.L += L * k; else sum.push({ d, L: L * k }); } };
+    add(H, 1.5); add(T.pts, 1); sum.sort((a, b) => b.L - a.L); for (const z of sum.slice(0, 3)) for (const q of [0, 90, 180, 270]) A.push(+(((q - z.d) % 360 + 360) % 360).toFixed(4)); return A; }
+  function hull(P) { const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), h = R => { const o = []; for (const q of R) { while (o.length > 1 && x(o[o.length - 2], o[o.length - 1], q) <= 1e-9) o.pop(); o.push(q); } o.pop(); return o; }; return [...h(p), ...h(p.reverse())]; }
+  function shapes(q, r, free) { // distinct turns of every type
     return q.types.map(T => { const seen = new Set(), res = [];
-      for (const a of [0, 90, 180, 270]) { const f = R => R.map(p => turn(p, a, T.w, T.h)), rings = [f(T.pts), ...T.holes.map(f)], w = a % 180 ? T.h : T.w, h = a % 180 ? T.w : T.h, raw = mask(rings, w, h, r, 0), key = raw.nx + '|' + raw.cols.map(c => c.join()).join(';'); if (seen.has(key)) continue; seen.add(key); res.push({ a, w, h, raw, big: mask(rings, w, h, r, q.gap) }); }
+      for (const a of angles(T, free)) { const { rings, w, h } = spin(T, a), raw = mask(rings, w, h, r, 0), key = raw.nx + '|' + raw.cols.map(c => c.join()).join(';'); if (seen.has(key)) continue; seen.add(key); res.push({ a, w, h, raw, big: mask(rings, w, h, r, q.gap) }); }
       return res; });
   }
   function trueShape(q, C, order, rule, stop) {
@@ -99,7 +112,7 @@
       for (const t of order) {
         if (!left[t]) continue;
         const F = [];
-        for (const s of sh[t]) { if (rule.turn != null && sh[t].some(z => z.a % 180 === rule.turn) && s.a % 180 !== rule.turn) continue;
+        for (const s of sh[t]) { if (rule.turn != null && sh[t].some(z => z.a % 180 === rule.turn) && s.a % 180 !== rule.turn) continue; if (rule.sub && rule.sub[t] && !rule.sub[t].has(s.a)) continue;
           const nx = Math.floor((UX - s.w) / r + 1e-6) + 1, ny = Math.floor((UY - s.h) / r + 1e-6) + 1; if (nx < 1 || ny < 1) continue; F.push({ s, nx, ny, M: new Uint8Array(nx * ny), p: 0 }); }
         if (!F.length) for (const s of sh[t]) { const nx = Math.floor((UX - s.w) / r + 1e-6) + 1, ny = Math.floor((UY - s.h) / r + 1e-6) + 1; if (nx >= 1 && ny >= 1) F.push({ s, nx, ny, M: new Uint8Array(nx * ny), p: 0 }); }
         const forbid = (f, z) => { const k = z.id + '>' + t + '_' + f.s.a; let N = nfp.get(k); if (!N) { N = noFit(z.s.big, f.s.raw); nfp.set(k, N); }
@@ -124,7 +137,7 @@
   }
   // fewer sheets first, then the longest whole leftover on the last one
   function score(q, S) { let best = Infinity;
-    for (const s of S) { let x = 0, y = 0; for (const [t, px, py, a] of s) { const T = q.types[t]; x = Math.max(x, px + (a % 180 ? T.h : T.w)); y = Math.max(y, py + (a % 180 ? T.w : T.h)); } best = Math.min(best, Math.min(x / q.W, y / q.H)); }
+    for (const s of S) { let x = 0, y = 0; for (const [t, px, py, a] of s) { const o = spin(q.types[t], a); x = Math.max(x, px + o.w); y = Math.max(y, py + o.h); } best = Math.min(best, Math.min(x / q.W, y / q.H)); }
     return S.length + best * .999; }
   function orders(q) { const id = q.types.map((_, i) => i), by = f => [...id].sort((a, b) => f(q.types[b]) - f(q.types[a])); return [by(t => Math.max(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w * t.h), by(t => Math.min(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w + t.h)]; }
   const flip = q => ({ ...q, W: q.H, H: q.W, types: q.types.map(T => ({ ...T, w: T.h, h: T.w, pts: T.pts.map(p => [p[1], p[0]]), holes: T.holes.map(R => R.map(p => [p[1], p[0]])) })) }); // mirrored about the diagonal
@@ -137,11 +150,17 @@
     for (const rule of [0, 3, 4, 1, 2]) for (const o of O) { if (now() > t0 + opt.ms * .3) break; take(rects(q, o, rule), 'rect' + rule); }
     const qs = [q, flip(q)], rules = [{ edge: 1 }, { edge: 0 }, { turn: 0 }, { turn: 90 }]; let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const nT = q.types.length, per = q.types.reduce((a, t) => a + t.w + t.h, 0);
-    for (const r of nT <= 30 && per < 9000 ? [2, 1] : [3]) {
-      const C = qs.map(x => ({ r, sh: null, nfp: new Map() }));
-      const run = (k, o, rule) => { if (now() > end) return; if (!C[k].sh) C[k].sh = shapes(qs[k], r); const S = trueShape(qs[k], C[k], o, rule, end); take(S && (k ? unflip(S) : S), 'shape' + r); };
-      for (const o of nT > 1 ? O : [O[0]]) for (const rule of rules) for (const k of [0, 1]) run(k, o, rule);
-      if (r === 1 || nT > 30 || per >= 9000) while (nT > 1 && now() < end) { const o = [...O[Math.floor(rnd() * O.length)]]; for (let i = 0; i < 1 + rnd() * 3; i++) { const a = Math.floor(rnd() * nT), b = Math.floor(rnd() * nT);[o[a], o[b]] = [o[b], o[a]]; } run(rnd() < .5 ? 0 : 1, o, rules[Math.floor(rnd() * 4)]); }
+    const small = nT <= 30 && per < 9000, sets = new Map(), set = (k, r, free) => { const n = k + '|' + r + '|' + free; if (!sets.has(n)) sets.set(n, { r, sh: shapes(qs[k], r, free), nfp: new Map() }); return sets.get(n); };
+    const run = (k, r, o, rule, free) => { if (now() > end) return null; const S = trueShape(qs[k], set(k, r, free), o, rule, end); if (!S) return null; const U = k ? unflip(S) : S; take(U, (free ? 'free' : 'shape') + r); return score(q, U); };
+    if (!opt.seed) for (const r of small ? [2, 1] : [3]) for (const o of nT > 1 ? O : [O[0]]) for (const rule of rules) for (const k of [0, 1]) run(k, r, o, rule, false);
+    // a search: orders of the parts and the turns allowed for each part are changed at random around the best found so far.
+    // It runs on a coarse grid; what comes close to the best is laid out again on the fine one
+    seed = 7 + (opt.seed || 0) * 7919; let cur = null; const rough = small ? 2 : 3, pickSub = (T, Q) => { const A = angles(Q, true), z = rnd(); if (z < .25) return null; if (z < .45) return new Set(A.slice(0, 4)); const b = Math.floor(rnd() * A.length / 4) * 4; if (z < .75) { const a = A[b + Math.floor(rnd() * 2)]; return new Set([a, A[b + (A.indexOf(a) - b + 2) % 4]]); } return new Set(A.slice(b, b + 4)); };
+    const fresh = () => { const k = rnd() < .5 ? 0 : 1; return { k, o: [...O[Math.floor(rnd() * O.length)]], rule: { edge: rnd() < .7 ? 1 : 0, sub: q.types.map((T, t) => pickSub(T, qs[k].types[t])) } }; };
+    for (let n = 0; now() < end && n < 4000; n++) {
+      let c = fresh(); if (cur && rnd() < .7) { c = { k: cur.k, o: [...cur.o], rule: { edge: cur.rule.edge, sub: [...cur.rule.sub] } }; for (let i = 0; i < 1 + rnd() * 2; i++) { const a = Math.floor(rnd() * nT), b = Math.floor(rnd() * nT); if (nT > 1 && rnd() < .55) [c.o[a], c.o[b]] = [c.o[b], c.o[a]]; else c.rule.sub[a] = pickSub(q.types[a], qs[c.k].types[a]); } if (rnd() < .1) c.rule.edge = 1 - c.rule.edge; }
+      const v = run(c.k, rough, c.o, c.rule, true); if (v == null) continue; if (!cur || v <= cur.v) cur = { ...c, v };
+      if (small && v < best.score + .035) run(c.k, 1, c.o, c.rule, true);
     }
     best.runs = runs; best.took = now() - t0; return best;
   }
@@ -158,5 +177,5 @@
         if (!best) break; const z = { k: t + '_' + best.f.s.a, s: best.f.s, x: best.x, y: best.y }; placed.push(z); out.push([t, m + z.x * r, m + z.y * r, best.f.s.a]); left[t]--; for (const f of F) if (f.p >= 0) forbid(f, pair(z, t, f.s), z.x, z.y); } }
     return out; }
   root.MW_NEST = { solve, fill };
-  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = e.data.fill ? fill(e.data.q, e.data.fill, e.data.avail, e.data.ms) : solve(e.data.q, { ms: e.data.ms }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
+  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = e.data.fill ? fill(e.data.q, e.data.fill, e.data.avail, e.data.ms) : solve(e.data.q, { ms: e.data.ms, seed: e.data.seed }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
 })(typeof self !== 'undefined' ? self : globalThis);

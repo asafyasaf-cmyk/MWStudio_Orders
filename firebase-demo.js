@@ -38,13 +38,15 @@
   const setUser=u=>{user=live(u);save(KU,u);subs.forEach(f=>f(user));};user=live(user);
   const authObj={get currentUser(){return user;},languageCode:'he',
     onAuthStateChanged(f){subs.push(f);setTimeout(()=>f(user),0);return ()=>{};},
+    async signInWithCredential(c){return (await this.signInWithPhoneNumber(c.phone)).confirm(c.code);},
     async signInWithPhoneNumber(phone){await wait(400);if(!/^\+9725\d{8}$|^\+972[2-9]\d{7,8}$/.test(phone))throw err('auth/invalid-phone-number');
-      return {confirm:async code=>{await wait(300);if(code!=='123456')throw err('auth/invalid-verification-code');const u={uid:'demo-'+phone.replace(/\D/g,''),phoneNumber:phone,displayName:null,email:null};setUser(u);return {user:u};}};},
+      return {verificationId:'demo:'+phone,confirm:async code=>{await wait(300);if(code!=='123456')throw err('auth/invalid-verification-code');const u={uid:'demo-'+phone.replace(/\D/g,''),phoneNumber:phone,displayName:null,email:null};setUser(u);return {user:u};}};},
     async signInWithPopup(){await wait(300);const u=load('mwdemo_google',null)||{uid:'demo-google',phoneNumber:null,displayName:'לקוח לדוגמה',email:'demo.customer@example.com'};setUser(u);return {user:u};},
     async signInWithRedirect(p){return this.signInWithPopup(p);},async getRedirectResult(){return null;},
     async signOut(){setUser(null);}};
   const auth=()=>authObj;
   auth.RecaptchaVerifier=function(){this.clear=()=>{};this.render=async()=>0;};
+  auth.PhoneAuthProvider=function(){};auth.PhoneAuthProvider.credential=(id,code)=>({phone:id.slice(5),code});
   auth.GoogleAuthProvider=function(){this.setCustomParameters=()=>{};};
   window.firebase={apps:[],initializeApp(){this.apps.push({});return this.apps[0];},auth,firestore:fs,storage:st,demo:true};
   // everyone is an admin in the demo

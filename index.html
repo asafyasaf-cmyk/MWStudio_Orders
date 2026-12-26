@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=2"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=3"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -290,7 +290,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
 #addrAsk{width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink)}#addrAsk::backdrop{background:rgba(4,20,45,.65)}#addrAsk h2{margin:0 0 8px;font-size:19px}#aaNew{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--gold)}#aaOld{margin:0}
 .vclose{display:none}body.viewing .vclose{display:flex}body.viewing .vhide{display:none}body.viewing:not(.vnav) #stages{visibility:hidden}body.vnav #st2,body.vnav #st7,body.vnav #bNest{display:none}.vlock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);border:1px solid var(--line2);padding:8px 10px;margin-bottom:10px}#sv .fld{margin-top:8px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-top:10px;cursor:pointer}.chk input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
-.lang{display:inline-flex;border:1px solid var(--line2)}.lang button{min-height:40px;min-width:84px;padding:4px 14px;border:0;background:var(--wash);color:var(--ink);font:600 14px Heebo,Arial,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}.hero .lang{margin:6px auto 2px}.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.lang{display:inline-flex;border:1px solid var(--line2)}.lang button{position:relative;min-height:26px;padding:1px 10px;border:0;background:var(--wash);color:var(--ink);font:500 12px Heebo,Arial,sans-serif;cursor:pointer}.lang button::after{content:'';position:absolute;inset:-9px 0}.lang button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}.hero .lang{margin:6px auto 2px}.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:left}html[lang=en] .otp{text-align:center}html[lang=en] select.dd,html[lang=en] #matSel{direction:ltr;text-align:left;padding:10px 34px 10px 12px;background-position:right 12px center}html[lang=en] .kv b,html[lang=en] .bom td.q{text-align:right}
 .ralfan{min-height:42px;padding:4px 14px;border:1px solid var(--gold);background:var(--gold-wash);color:var(--gold);font:700 14px inherit;cursor:pointer}.ral-line{flex-wrap:wrap}#ralDlg{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);height:760px;padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink)}#ralDlg[open]{display:flex;flex-direction:column}#ralDlg::backdrop{background:rgba(4,20,45,.75)}.rftabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;flex:none}.rftabs button{flex:none;min-height:36px;padding:2px 12px;border:1px solid var(--line2);border-bottom:5px solid var(--c);background:var(--wash);color:var(--ink);font:600 13px inherit;cursor:pointer}#rfBody{flex:1;overflow:auto}.rfs h3{margin:6px 0;font-size:14px}.rfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-bottom:12px}.rfl button{height:74px;padding:0;border:1px solid rgba(255,255,255,.35);display:flex;align-items:flex-end;cursor:pointer}.rfl b{flex:1;background:#F4F6FB;color:#0B2D57;font:700 12.5px/20px var(--mono)}.rfl [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
 .hidn{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;font-size:14px;font-weight:600;color:#FFC58A;border-color:#FF9F43;max-width:calc(100% - 24px)}.hidn[hidden]{display:none}.hidn.mid{top:45%}.hidn button{min-height:36px;padding:2px 14px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 13px inherit;cursor:pointer}.bom tr.hid td{opacity:.6}.dtag{display:inline-block;margin-inline-start:6px;padding:0 7px;border:1px solid var(--line2);color:var(--gold);font-size:11.5px}.flock{padding:0 12px}
@@ -891,7 +891,7 @@ function go(n){
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
   if(n===RENDER){partStart();setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
   if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
-  nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());
+  nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());drSoon();
   $('s'+n).parentElement.scrollTop=0;
 }
 function stinfo(){const si=$('stinfo');si.innerHTML='';const bb=document.createElement('b');
@@ -1226,27 +1226,32 @@ function several(F,P,cand){try{const d=analyse(F.dxf,new Set([...(F.marks||[]).m
 function genOutline(){const {F,P,M}=BE;try{const d=analyse(F.dxf,new Set([...M.keys(),...BE.rest.map(m=>m.ei)])),c={x:P.b.x0+P.b.w/2,y:P.b.y0+P.b.h/2},near=p=>{const b=bbox(p.pts);return Math.hypot(b.x0+b.w/2-c.x,b.y0+b.h/2-c.y);};return (BE.scoped?[...d.parts].sort((a,b)=>near(a)-near(b)):[...d.parts].sort((a,b)=>b.abs-a.abs))[0].pts;}catch(_){return P.flat.pts;}}
 function lnOpen(){const pts=genOutline(),v=MW_CUT.arcs(pts).v||[],E=[];
   v.forEach((p,i)=>{if(p.b)return;const q=v[(i+1)%v.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<.3)return;const t=[(q.x-p.x)/L,(q.y-p.y)/L];let n=[t[1],-t[0]];if(inside({x:(p.x+q.x)/2+n[0]*.02,y:(p.y+q.y)/2+n[1]*.02},pts))n=[-n[0],-n[1]];E.push({a:[p.x,p.y],c:[q.x,q.y],t,n,L});});
-  BE.ln={pts,b:bbox(pts),E,P:[null,null],v:null};const d=$('lineDlg');if(!d.open)d.showModal();lnFit();lnForm();lnDraw();}
+  BE.ln={pts,b:bbox(pts),E,P:[null,null],v:null,drag:-1,mag:''};const d=$('lineDlg');if(!d.open)d.showModal();lnFit();lnForm();lnDraw();}
 function lnFit(){const g=BE.ln,r=$('lnSvg').getBoundingClientRect(),k=Math.min((r.width-138)/g.b.w,(r.height-110)/g.b.h);g.k0=k;g.v={k,x:r.width/2+7-(g.b.x0+g.b.w/2)*k,y:r.height/2-12+(g.b.y0+g.b.h/2)*k};}
 const lnX=(g,x)=>x*g.v.k+g.v.x,lnY=(g,y)=>g.v.y-y*g.v.k;
 // where a point is now, in mm
 function lnXY(g,p){if(p.k==='f')return [g.b.x0+p.x,g.b.y0+p.y];const [i,end]=p.opt[p.o],e=g.E[i],q=end?e.c:e.a,s=end?-1:1;return [q[0]+e.t[0]*s*p.d,q[1]+e.t[1]*s*p.d];}
-const lnR=v=>Math.round(v*10)/10,ln2=v=>String(Math.round(v*100)/100);
-function lnSnap(g,px,py){const X=(px-g.v.x)/g.v.k,Y=(g.v.y-py)/g.v.k,R=1/g.v.k;let c=null,e=null;
-  g.E.forEach((z,i)=>{for(const end of [0,1]){const q=end?z.c:z.a,d=Math.hypot(q[0]-X,q[1]-Y);if(d<20*R&&(!c||d<c.d-1e-6))c={d,q};}
-    const u=Math.max(0,Math.min(z.L,(X-z.a[0])*z.t[0]+(Y-z.a[1])*z.t[1])),d=Math.hypot(z.a[0]+z.t[0]*u-X,z.a[1]+z.t[1]*u-Y);if(d<34*R&&(!e||d<e.d))e={d,i,u};});
-  if(c){const opt=[];g.E.forEach((z,i)=>{for(const end of [0,1]){const q=end?z.c:z.a;if(Math.hypot(q[0]-c.q[0],q[1]-c.q[1])<.05)opt.push([i,end]);}});return {k:'e',opt,o:0,d:0,ok:true};}
-  if(e){const L=g.E[e.i].L,far=e.u>L/2;return {k:'e',opt:far?[[e.i,1],[e.i,0]]:[[e.i,0],[e.i,1]],o:0,d:lnR(far?L-e.u:e.u),ok:false};}
-  const n=g.pts.reduce((a,q)=>{const d=Math.hypot(q.x-X,q.y-Y);return d<a.d?{d,q}:a;},{d:22*R,q:null}).q;return {k:'f',x:lnR((n?n.x:X)-g.b.x0),y:lnR((n?n.y:Y)-g.b.y0),okx:false,oky:false};}
+const lnR=v=>{const q=BE&&BE.ln&&BE.ln.v&&BE.ln.v.k>12?100:10;return Math.round(v*q)/q;},ln2=v=>String(Math.round(v*100)/100);
+// the magnet: corners first, then the middle of a side, then a spot that makes the line level, upright, or square / parallel to a side, then the side itself
+function lnSnap(g,px,py,me){const X=(px-g.v.x)/g.v.k,Y=(g.v.y-py)/g.v.k,R=1/g.v.k;let c=null,e=null;g.mag='';
+  g.E.forEach((z,i)=>{for(const end of [0,1]){const q=end?z.c:z.a,d=Math.hypot(q[0]-X,q[1]-Y);if(d<17*R&&(!c||d<c.d-1e-6))c={d,q};}
+    const u=Math.max(0,Math.min(z.L,(X-z.a[0])*z.t[0]+(Y-z.a[1])*z.t[1])),d=Math.hypot(z.a[0]+z.t[0]*u-X,z.a[1]+z.t[1]*u-Y);if(d<38*R&&(!e||d<e.d))e={d,i,u};});
+  if(c){const opt=[];g.E.forEach((z,i)=>{for(const end of [0,1]){const q=end?z.c:z.a;if(Math.hypot(q[0]-c.q[0],q[1]-c.q[1])<.05)opt.push([i,end]);}});g.mag='פינה';return {k:'e',opt,o:0,d:0,ok:true};}
+  if(e){const z=g.E[e.i],L=z.L,M=[[L/2,'אמצע הצלע']],o=g.P[me===0?1:0];
+    if(o){const q=lnXY(g,o),W=Math.max(g.b.w,g.b.h),D=[[1,0,'קו ישר'],[0,1,'קו ישר']];for(const s of g.E)if(s.L>W*.15&&s!==z){D.push([s.t[0],s.t[1],'מקביל לצלע']);}D.push([z.n[0],z.n[1],'ישר לצלע']);
+      for(const [dx,dy,t] of D){const det=dx*-z.t[1]+dy*z.t[0];if(Math.abs(det)<.05)continue;const u=(dx*(q[1]-z.a[1])-dy*(q[0]-z.a[0]))/(dx*z.t[1]-dy*z.t[0]);if(u>.05&&u<L-.05)M.push([u,t]);}}
+    let b=null;for(const [u,t] of M){const d=Math.abs(u-e.u);if(d<11*R&&(!b||d<b.d))b={d,u,t};}if(b){e.u=b.u;g.mag=b.t;}
+    const far=e.u>L/2+1e-6,v=far?L-e.u:e.u;return {k:'e',opt:far?[[e.i,1],[e.i,0]]:[[e.i,0],[e.i,1]],o:0,d:b?Math.round(v*1000)/1000:lnR(v),ok:true};}
+  const n=g.pts.reduce((a,q)=>{const d=Math.hypot(q.x-X,q.y-Y);return d<a.d?{d,q}:a;},{d:24*R,q:null}).q;return {k:'f',x:lnR((n?n.x:X)-g.b.x0),y:lnR((n?n.y:Y)-g.b.y0),okx:true,oky:true};}
 function lnCheck(){const g=BE.ln,[A,B]=g.P;if(!A||!B)return {err:''};const a=lnXY(g,A),b=lnXY(g,B),L=Math.hypot(b[0]-a[0],b[1]-a[1]);
   for(const [i,p] of g.P.entries()){if(p.k==='e'?!(p.d>=0&&p.d<=g.E[p.opt[p.o][0]].L+.05):!(p.x>=-.05&&p.x<=g.b.w+.05&&p.y>=-.05&&p.y<=g.b.h+.05))return {err:p.k==='e'?`נקודה ${i+1}: המידה גדולה מאורך הצלע (${fmt(g.E[p.opt[p.o][0]].L)} מ״מ).`:`נקודה ${i+1} נמצאת מחוץ לחלק.`};}
   if(L<1)return {err:'שתי הנקודות באותו מקום. גררו אחת מהן.'};
   for(let k=1;k<24;k++){const f=k/24,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;if(!inside({x,y},g.pts))return {err:'הקו יוצא מהחלק. בחרו נקודות משני צדי החלק.'};}
   {const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=[-(b[1]-a[1])/L*.3,(b[0]-a[0])/L*.3];if(!inside({x:m[0]+n[0],y:m[1]+n[1]},g.pts)||!inside({x:m[0]-n[0],y:m[1]-n[1]},g.pts))return {err:'הקו מונח על שולי החלק. בחרו נקודה בצד אחר.'};}
   const w=g.P.findIndex(p=>p.k==='e'?!p.ok:!(p.okx&&p.oky));return {s:[...a,...b],L,need:w,err:'',free:A.k==='f'||B.k==='f'};}
-function lnForm(){const g=BE.ln,w=$('lnForm');w.innerHTML='';const n=g.P.filter(Boolean).length;$('lnHint').textContent=!n?'לחצו על הנקודה שבה הקו מתחיל.':n<2?'לחצו על הנקודה שבה הקו נגמר.':'הקלידו מאיפה מתחיל כל קצה של הקו. אפשר גם לגרור נקודה.';
+function lnForm(){const g=BE.ln,w=$('lnForm');w.innerHTML='';const n=g.P.filter(Boolean).length;$('lnHint').textContent=!n?'לחצו על הנקודה שבה הקו מתחיל.':n<2?'לחצו על הנקודה שבה הקו נגמר.':'גררו נקודה למקום הרצוי, היא נצמדת לבד. המידות מתעדכנות, ואפשר לתקן אותן בתיבות.';
   g.P.forEach((p,i)=>{if(!p)return;const r=el('div','lnrow');r.append(el('b','i',String(i+1)));
-    const inp=(val,ok,set,lab)=>{const f=el('label','lnf'),x=el('input','num');x.type='number';x.step='any';x.min=0;x.inputMode='decimal';x.placeholder='≈'+fmt(val);if(ok)x.value=val;x.setAttribute('aria-label',`נקודה ${i+1}: ${lab}`);x.oninput=()=>{const v=parseFloat(x.value);set(v>=0?v:null);lnDraw();};f.append(el('span',null,lab),x);return f;};
+    const inp=(val,ok,set,lab)=>{const f=el('label','lnf'),x=el('input','num');x.type='number';x.step='any';x.min=0;x.inputMode='decimal';x.placeholder='≈'+fmt(val);if(ok)x.value=ln2(val);x.setAttribute('aria-label',`נקודה ${i+1}: ${lab}`);x.oninput=()=>{const v=parseFloat(x.value);set(v>=0?v:null);lnDraw();};f.append(el('span',null,lab),x);return f;};
     if(p.k==='e'){r.append(inp(p.d,p.ok,v=>{p.ok=v!=null;if(p.ok)p.d=v;},'מידה מהפינה (מ״מ)'));if(p.opt.length>1){const b=el('button',null,'⇄ מהפינה השנייה');b.type='button';b.onclick=()=>{if(p.opt[0][0]===p.opt[1][0])p.d=lnR(g.E[p.opt[0][0]].L-p.d);p.o=(p.o+1)%p.opt.length;lnForm();lnDraw();};if(p.opt[0][0]!==p.opt[1][0])b.textContent='⇄ על הצלע השנייה';r.append(b);}}
     else r.append(inp(p.x,p.okx,v=>{p.okx=v!=null;if(p.okx)p.x=v;},'משמאל (מ״מ)'),inp(p.y,p.oky,v=>{p.oky=v!=null;if(p.oky)p.y=v;},'מלמטה (מ״מ)'));
     w.append(r);});
@@ -1262,25 +1267,26 @@ function lnDraw(){const g=BE.ln;if(!g)return;const {b}=g,X=x=>lnX(g,x).toFixed(1
     if(p.k==='e'){const [k,end]=p.opt[p.o],e=g.E[k],q=end?e.c:e.a,qx=+X(q[0]),qy=+Y(q[1]),ox=e.n[0]*24,oy=-e.n[1]*24;h+=`<circle class="org" cx="${qx}" cy="${qy}" r="5"/>`;
       if(Math.hypot(px-qx,py-qy)>3)h+=`<path class="gd" d="M${qx} ${qy}l${ox*1.2} ${oy*1.2}M${px} ${py}l${ox*1.2} ${oy*1.2}M${qx+ox} ${qy+oy}L${px+ox} ${py+oy}"/>`+T(((qx+px)/2+ox*1.6).toFixed(1),((qy+py)/2+oy*1.6+5).toFixed(1),p.ok?ln2(p.d):'?','gt');}
     else h+=`<path class="gd" d="M${x0} ${py}H${px}M${px} ${y0}V${py}"/>`+T(((x0+px)/2).toFixed(1),(py-6).toFixed(1),p.okx?ln2(p.x):'?','gt')+T((px+16).toFixed(1),((y0+py)/2).toFixed(1),p.oky?ln2(p.y):'?','gt');
-    h+=`<circle class="pt" cx="${px}" cy="${py}" r="11"/><text class="pn" x="${px}" y="${py+4.5}">${i+1}</text>`;});
-  $('lnSvg').innerHTML=`<svg width="100%" height="100%">${h}</svg>`;const er=$('lnErr');er.hidden=!ck.err;er.textContent=ck.err;$('lnOk').disabled=!ck.s||ck.need>=0;$('lnRel').hidden=!(ck.s&&ck.free);}
+    h+=g.drag===i?`<circle class="pt" cx="${px}" cy="${py}" r="2.2" style="stroke-width:.6"/>`:`<circle class="pt" cx="${px}" cy="${py}" r="11"/><text class="pn" x="${px}" y="${py+4.5}">${i+1}</text>`;});
+  let lp='';if(g.drag>=0&&g.P[g.drag]){const [a,b]=lnXY(g,g.P[g.drag]),px=+X(a),py=+Y(b),W=$('lnSvg').clientWidth,s=Math.min(150,W*.38),left=px>W/2,x=left?8:W-s-8,o=24;lp=`<svg x="${x}" y="8" width="${s}" height="${s}" viewBox="${px-o} ${py-o} ${2*o} ${2*o}"><rect x="${px-o}" y="${py-o}" width="${2*o}" height="${2*o}" fill="#0A2C52"/>${h}<path d="M${px-6} ${py}H${px+6}M${px} ${py-6}V${py+6}" style="stroke:#FF6A4D;stroke-width:.8"/></svg><rect x="${x}" y="8" width="${s}" height="${s}" fill="none" stroke="#FFC46B" stroke-width="2"/>${g.mag?`<text x="${x+s/2}" y="${s+26}" class="gt">${MW_LANG.t(g.mag)}</text>`:''}`;}
+  $('lnSvg').innerHTML=`<svg width="100%" height="100%">${h}${lp}</svg>`;const er=$('lnErr');er.hidden=!ck.err;er.textContent=ck.err;$('lnOk').disabled=!ck.s||ck.need>=0;$('lnRel').hidden=!(ck.s&&ck.free);}
 $('beNew').addEventListener('click',()=>{$('beErr').hidden=true;lnOpen();});
 $('lnNo').addEventListener('click',()=>$('lineDlg').close());$('lnX').addEventListener('click',()=>$('lineDlg').close());
 $('lineDlg').addEventListener('close',()=>{if(BE){BE.ln=null;drawBends();}});
 $('lnClr').addEventListener('click',()=>{BE.ln.P=[null,null];lnForm();lnDraw();});
 $('lnOk').addEventListener('click',()=>{const g=BE.ln,c=lnCheck();if(!c.s||c.need>=0)return;const ei='g'+(++genSeq),t=p=>p.k==='e'?ln2(p.d):`${ln2(p.x)}/${ln2(p.y)}`;BE.M.set(ei,{ei,g:true,s:c.s,dir:'',ang:90,info:`מידות ${t(g.P[0])} ו-${t(g.P[1])} מ״מ`});$('lineDlg').close();$('beList').scrollIntoView({block:'nearest'});});
 $('lnForm').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const I=[...$('lnForm').querySelectorAll('input')],n=I[I.indexOf(e.target)+1];if(n)n.focus();else{e.target.blur();if(!$('lnOk').disabled)$('lnOk').click();}});
-{const S=$('lnSvg'),D=new Map();let mv=0,hold=-1,pin=null;const at=e=>{const r=S.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];},zoom=(f,x,y)=>{const v=BE.ln.v,k=Math.max(BE.ln.k0*.6,Math.min(BE.ln.k0*40,v.k*f)),q=k/v.k;v.x=x-(x-v.x)*q;v.y=y-(y-v.y)*q;v.k=k;lnDraw();};
-  S.addEventListener('pointerdown',e=>{const g=BE.ln;if(!g)return;S.setPointerCapture(e.pointerId);const p=at(e);D.set(e.pointerId,p);if(D.size===1){mv=0;hold=g.P.findIndex(q=>{if(!q)return false;const [x,y]=lnXY(g,q);return Math.hypot(lnX(g,x)-p[0],lnY(g,y)-p[1])<24;});}else{hold=-1;mv=99;pin=null;}});
+{const S=$('lnSvg'),D=new Map();let mv=0,hold=-1,pin=null,off=[0,0];const at=e=>{const r=S.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];},zoom=(f,x,y)=>{const v=BE.ln.v,k=Math.max(BE.ln.k0*.6,Math.min(Math.max(BE.ln.k0*40,160),v.k*f)),q=k/v.k;v.x=x-(x-v.x)*q;v.y=y-(y-v.y)*q;v.k=k;lnDraw();};
+  S.addEventListener('pointerdown',e=>{const g=BE.ln;if(!g)return;S.setPointerCapture(e.pointerId);const p=at(e);D.set(e.pointerId,p);if(D.size===1){mv=0;let bd=e.pointerType==='touch'?40:26;hold=-1;g.P.forEach((q,i)=>{if(!q)return;const [x,y]=lnXY(g,q),a=lnX(g,x)-p[0],b=lnY(g,y)-p[1],d=Math.hypot(a,b);if(d<bd){bd=d;hold=i;off=[a,b];}});}else{hold=-1;g.drag=-1;mv=99;pin=null;}});
   S.addEventListener('pointermove',e=>{const g=BE.ln,o=D.get(e.pointerId);if(!g||!o)return;const p=at(e);
     if(D.size===2){D.set(e.pointerId,p);const [a,b]=[...D.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pin){g.v.x+=m[0]-pin.m[0];g.v.y+=m[1]-pin.m[1];zoom(d/pin.d,m[0],m[1]);}pin={d,m};return;}
-    mv+=Math.hypot(p[0]-o[0],p[1]-o[1]);D.set(e.pointerId,p);if(mv<7)return;if(hold>=0){g.P[hold]=lnSnap(g,...p);lnForm();lnDraw();}else{g.v.x+=p[0]-o[0];g.v.y+=p[1]-o[1];lnDraw();}});
-  const up=e=>{const g=BE.ln;if(!D.delete(e.pointerId)||!g)return;pin=null;if(e.type==='pointerup'&&!D.size&&mv<7&&hold<0){const i=g.P.indexOf(null);if(i>=0){g.P[i]=lnSnap(g,...at(e));lnForm();lnFitKeep();lnDraw();}}};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+    mv+=Math.hypot(p[0]-o[0],p[1]-o[1]);D.set(e.pointerId,p);if(mv<7)return;if(hold>=0){g.drag=hold;g.P[hold]=lnSnap(g,p[0]+off[0],p[1]+off[1],hold);lnForm();lnDraw();}else{g.v.x+=p[0]-o[0];g.v.y+=p[1]-o[1];lnDraw();}});
+  const up=e=>{const g=BE.ln;if(!D.delete(e.pointerId)||!g)return;pin=null;if(g.drag>=0){g.drag=-1;lnDraw();}if(e.type==='pointerup'&&!D.size&&mv<7&&hold<0){const i=g.P.indexOf(null);if(i>=0){g.P[i]=lnSnap(g,...at(e),i);lnForm();lnFitKeep();lnDraw();}}};S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
   S.addEventListener('wheel',e=>{e.preventDefault();if(BE.ln)zoom(e.deltaY<0?1.15:1/1.15,...at(e));},{passive:false});
   for(const [i,f] of [['lnIn',1.5],['lnOut',1/1.5]])$(i).addEventListener('click',()=>{const r=S.getBoundingClientRect();zoom(f,r.width/2,r.height/2);});$('lnFit').addEventListener('click',()=>{lnFit();lnDraw();});
   new ResizeObserver(()=>{if(BE&&BE.ln&&S.clientWidth){lnFitKeep();lnDraw();}}).observe(S);}
 // the form under the drawing grows as points are added: keep the whole part in view unless the customer has zoomed in
-function lnFitKeep(){const g=BE.ln;if(Math.abs(g.v.k/g.k0-1)<.02)lnFit();}
+function lnFitKeep(){const g=BE.ln;if(g.drag<0&&Math.abs(g.v.k/g.k0-1)<.02)lnFit();}
 function drawBends(){const {q,M}=BE,b=q.b,p=Math.max(b.w,b.h)*.05+1,W=b.w+2*p,H=b.h+2*p,X=x=>(x-b.x0+p).toFixed(2),Y=y=>(b.y1-y+p).toFixed(2),L=s=>`M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}`,fs=Math.max(W,H)/34;let h='',n=0;
   for(const c of q.ctx)h+=`<path class="cx" d="M${c.pts.map(z=>X(z.x)+' '+Y(z.y)).join('L')}${c.closed?'Z':''}"/>`;
   const ord=[...M.keys()];for(const c of q.cand){const m=M.get(c.ei);h+=`<path class="${m?'bn '+(m.dir||'un'):'cx'}" d="${L(c.s)}"/>`;}
@@ -1612,8 +1618,11 @@ function nestSheets(){const J=nestJob(),{W,H,gap}=J.q;clearTimeout(NQ.timer);
   const r=MW_NEST.solve(J.q,{quick:true});if(NQ.key!==key||!NQ.busy){NQ.key=key;NQ.busy=true;}NQ.timer=setTimeout(()=>nestImprove(J.q,key,r),120);return nestFrom(J,r);}
 function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!==NQ.key)return;const best=r&&!r.error&&r.sheets&&r.score<first.score-1e-9?r:first;NQ.cache.set(key,best);if(NQ.cache.size>12)NQ.cache.delete(NQ.cache.keys().next().value);nestDone();
     if(viewBack||S.job!=='sheet')return;computeNest();if(nestOn())rebuildStock();update();setStatus();};
-  const ms=2500,here=()=>setTimeout(()=>{let r=null;try{r=MW_NEST.solve(q,{ms:700});}catch(e){console.warn('nest',e);}end(r);},30);
-  try{if(NQ.w)NQ.w.terminate();const w=NQ.w=new Worker('nest.js?v=2'),stop=setTimeout(()=>{w.terminate();if(NQ.w===w)NQ.w=null;end(null);},9000);w.onmessage=e=>{clearTimeout(stop);end(e.data.r);};w.onerror=e=>{clearTimeout(stop);console.warn('nest worker',e.message);w.terminate();if(NQ.w===w)NQ.w=null;here();};w.postMessage({id,q,ms});}
+  const here=()=>setTimeout(()=>{let r=null;try{r=MW_NEST.solve(q,{ms:900});}catch(e){console.warn('nest',e);}end(r);},30);
+  // a few workers look for a tight arrangement at the same time, each on its own way; the best one is taken
+  try{for(const w of NQ.ws||[])w.terminate();const K=q.types.reduce((a,t)=>a+t.qty,0)<2?1:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)),ws=NQ.ws=[],got=[];let left=K,fin=false;
+    const done=()=>{if(fin)return;fin=true;clearTimeout(stop);for(const w of ws)w.terminate();if(NQ.ws===ws)NQ.ws=[];got.sort((a,b)=>a.score-b.score);if(got.length)end(got[0]);else here();},stop=setTimeout(done,11000);
+    for(let k=0;k<K;k++){const w=new Worker('nest.js?v=3');ws.push(w);w.onmessage=e=>{const r=e.data.r;if(r&&!r.error&&r.sheets)got.push(r);if(!--left)done();};w.onerror=e=>{console.warn('nest worker',e.message);if(!--left)done();};w.postMessage({id,q,ms:K>1?3500:4500,seed:k});}}
   catch(e){console.warn('nest worker',e);here();}}
 // the arrangement is saved with the order, so the back office sees exactly the sheets the customer saw
 function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
@@ -1647,7 +1656,7 @@ function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=
     const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${(N.count*stockUnitKg()).toFixed(1)} ק״ג`));
     c.append(h,sub,bar,kv,kv2,kv3);
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
-    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:`סידור לפי צורת החלק, עם סיבובים של 90°. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
   if(N.kind==='sheet'&&N.count&&!viewBack&&S.parts.some(P=>P.kind==='flat'&&P.flat.holes.some((h,i)=>holeOk(h)&&!dropOf(P,i))))c.append(el('p','hint dhint','💡 לחצו על פתח בתוך חלק בפח כדי להוסיף להזמנה את החלק שנופל ממנו.'));
   gate();
   if(N.big.length)c.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
@@ -1784,7 +1793,7 @@ function commitNest(sheets,sel,manual){const key=JSON.stringify(nestJob().q),c=N
 const pushUndo=()=>{ED.undo.push({z:snapNest(),q:S.parts.map(p=>p.qty)});if(ED.undo.length>40)ED.undo.shift();};
 // ask the worker for room on sheet i: list = rows already there, avail = how many of each type may come
 function askFill(list,avail){const J=nestJob(),fixed=list.flatMap(([t,x,y,a])=>MW_CUT.placed(J.ps[t],x,y,a).R),here=()=>{try{return MW_NEST.fill(J.q,fixed,avail,900);}catch(e){console.warn('fill',e);return [];}};
-  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=2');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
+  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=3');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
 async function fillSheet(i,sel){const Z=snapNest(),tok=++ED.tok,nT=nestJob().q.types.length;if(i>=Z.length-1)return;const avail=Array(nT).fill(0);for(let j=i+1;j<Z.length;j++)for(const r of Z[j])avail[r[0]]++;
   const was=ED.msg,bad=ED.bad;if(!was)sayEd('בודק אם נכנסים עוד חלקים לפח…');ED.fill=tok;const add=await askFill(Z[i],avail);if(ED.fill===tok)ED.fill=0;if(tok!==ED.tok||!S.ned||ED.drag)return;if(!add.length){if(!was)sayEd('');return;}
   Z[i].push(...add);for(const [t] of add)for(let j=Z.length-1;j>i;j--){const k=Z[j].findLastIndex(r=>r[0]===t);if(k>=0){Z[j].splice(k,1);break;}}
@@ -2784,9 +2793,38 @@ if(GOOGLE_ONLY)$('gMemberSub').textContent='נכנסים עם חשבון Google,
 if(DWG_LOCK){$('dwgDl').hidden=true;$('dwgLock').hidden=false;if(!FILES_ON)$('dwgLock').querySelector('span').textContent='זה שרטוט לאישור בלבד. קובץ השרטוט המלא יישלח אליכם אחרי התשלום.';}
 if(FIREBASE_CONFIG){if(DEMO)$('demoNote').hidden=false;loadFirebase().then(a=>{a.onAuthStateChanged(u=>{ME=u;meUI();if(MODEL_ID)modelMode();});fbDb().collection('settings').doc('shop').get().then(d=>{if(d.exists)applyShop(d.data());}).catch(e=>console.warn('stock',e));}).catch(e=>console.warn('firebase',e));}
 
+/* ---------- draft: phones throw a page out of memory when the customer goes to another app, and load it again on return. The open order is kept
+   for this browser tab only (sessionStorage holds its key, IndexedDB the files), and is gone when the tab is closed ---------- */
+var DR={key:'',fk:null,on:false,t:0,busy:false,again:false};
+const drDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mw_orders',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((res,rej)=>{const t=d.transaction('draft',mode),q=f(t.objectStore('draft'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{d.close();}};
+const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
+function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
+  const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
+  return {v:1,at:Date.now(),stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
+    s:Object.fromEntries([...VIEW_KEYS,'id','remCredit'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
+    man:S.nest&&S.nest.manual?snapNest():null,otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
+async function drSave(){clearTimeout(DR.t);DR.t=0;if(!DR.on||MODEL_ID||viewBack)return;if(DR.busy){DR.again=true;return;}DR.busy=true;
+  try{const live=stage>1&&stage<7||(stage===1&&$('portal').hidden&&$('gate').hidden&&detMode!=='profile');if(live){const d=drPack(),fk=S.files.map(F=>F.fid).join();if(fk!==DR.fk){const l=S.files.map(F=>F.file);await drDo('readwrite',o=>o.put({at:Date.now(),l},DR.key+':f'));DR.fk=fk;}await drDo('readwrite',o=>o.put(d,DR.key));}else{DR.fk=null;await drDo('readwrite',o=>{o.delete(DR.key+':f');return o.delete(DR.key);});}}catch(e){console.warn('draft',e);}
+  DR.busy=false;if(DR.again){DR.again=false;drSave();}}
+function drSoon(){if(DR&&DR.on&&!DR.t)DR.t=setTimeout(drSave,900);}
+async function drLoad(){let had=false;try{DR.key=sessionStorage.getItem('mw_draft')||'';had=!!DR.key;if(!had){DR.key=Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('mw_draft',DR.key);}}catch(_){return;}
+  if(MODEL_ID)return;let d=null;
+  try{if(had){d=await drDo('readonly',o=>o.get(DR.key));if(d&&d.files.length){const f=await drDo('readonly',o=>o.get(DR.key+':f'));if(!f||f.l.length!==d.files.length)d=null;else d.files.forEach((F,i)=>F.file=f.l[i]);}}const old=Date.now()-2*864e5;drDo('readwrite',o=>{const c=o.openCursor();c.onsuccess=()=>{const k=c.result;if(k){if(!k.value||k.value.at<old)k.delete();k.continue();}};return null;}).catch(()=>{});}catch(e){console.warn('draft',e);}
+  if(d&&d.v===1&&stage===1)try{await drBack(d);}catch(e){console.warn('draft not restored',e);}
+  DR.on=true;for(const t of ['input','change','click','pointerup'])document.addEventListener(t,drSoon,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)drSave();});addEventListener('pagehide',drSave);}
+async function drBack(d){Object.assign(S,JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
+  SHIP.type=d.ship.type;SHIP.pin=d.ship.pin;$('qty').value=S.qty;$('ral').value=S.ral;$('finish').value=S.finish;$('paint').checked=S.paint;$('paintOpts').hidden=!S.paint;
+  if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);syncStock();}
+  else if(d.files.length){go(4);for(const F of d.files)await addFile(F.file);const m=new Map();for(const p of d.parts)m.set(p.fid,[...(m.get(p.fid)||[]),p.qty]);d.files.forEach((F,i)=>{const n=S.files[i],q=m.get(F.fid)||[];if(n)S.parts.filter(p=>p.fid===n.fid).forEach((p,k)=>{if(q[k])p.qty=q[k];});});}
+  sceneDirty=true;updateRal();
+  if(d.stage===1){setDetMode('order');detReturn=d.detReturn;let v=d.view;
+    if(v==='otp'){if(d.otp){try{await loadFirebase();const o=d.otp;fbConfirm={verificationId:o.id,confirm:c=>firebase.auth().signInWithCredential(firebase.auth.PhoneAuthProvider.credential(o.id,c))};otpPhone=o.phone;otpReturn=o.ret;$('otpHint').textContent=o.hint;$('otpChange').textContent=o.ret?'תיקון המספר':'שינוי מספר';resendCountdown(5);}catch(e){v='login';}}else v='login';}
+    if(v==='details')setDetHead(...d.head);if(detReturn){$('toFile').textContent='שמירה וחזרה להזמנה';$('skipDet').textContent='חזרה בלי לשמור';}showS1(v);}
+  else{go(Math.min(d.stage,6));if(d.man&&S.job==='sheet'&&S.nest&&S.nest.count)try{commitNest(d.man,null,true);}catch(e){console.warn(e);}}}
 /* ---------- start ---------- */
 if(REDUCED){const a=document.getElementById('sweepAnim');if(a)a.remove();}
-updateRal();go(1);
+updateRal();go(1);if(window.indexedDB)drLoad();
 
 /* ---------- entry background: a blueprint drawing sheet, different parts on every visit ---------- */
 function makeSheetBG(){

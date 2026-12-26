@@ -410,7 +410,6 @@ window.MW_EN=[
 ["הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).","Many parts: the quantity is estimated by area (75% used)."],
 ["מחפש סידור צפוף יותר…","Looking for a tighter arrangement…"],
 ["סידור ידני. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.","Arranged by hand. {0} mm between parts and {1} mm from the sheet edges. Changing the quantity, file, thickness or sheet size arranges it again."],
-["סידור לפי צורת החלק, עם סיבובים של 90°. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח.","Arranged by the shape of the part, with 90° turns. {0} mm between parts and {1} mm from the sheet edges."],
 ["חיתוך {0} מ״מ בין חלקים ו-{1} מ״מ ניקוי בקצה המוט.","{0} mm cut between parts and {1} mm trimmed at the end of the bar."],
 ["גדול מהפח שנבחר. בחרו פח גדול יותר.","larger than the chosen sheet. Choose a larger sheet."],
 ["ארוך ממוט של 6 מטר.","longer than a 6 m bar."],
@@ -899,7 +898,14 @@ window.MW_EN=[
 ["· {0}, לא לחתוך בנפרד","· {0}, do not cut separately"],
 ["לא לחתוך בנפרד","do not cut separately"],
 ["לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו.","Tap a part in the view or in the list to see its details."],
-["⚠️ {0}: {1}. לא לחתוך בנפרד, לשמור אחרי החיתוך","⚠️ {0}: {1}. Do not cut separately, keep it after cutting"]
+["⚠️ {0}: {1}. לא לחתוך בנפרד, לשמור אחרי החיתוך","⚠️ {0}: {1}. Do not cut separately, keep it after cutting"],
+["גררו נקודה למקום הרצוי, היא נצמדת לבד. המידות מתעדכנות, ואפשר לתקן אותן בתיבות.","Drag a point where you want it, and it snaps into place. The sizes update, and you can correct them in the boxes."],
+["פינה","Corner"],
+["אמצע הצלע","Middle of the side"],
+["קו ישר","Straight line"],
+["מקביל לצלע","Parallel to a side"],
+["ישר לצלע","Square to the side"],
+["סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח.","Arranged by the shape of the part, turned to any angle that suits its sides. {0} mm between parts and {1} mm from the sheet edges."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
