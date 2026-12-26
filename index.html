@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=3"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=4"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=1"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -296,6 +296,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
 .hidn{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;font-size:14px;font-weight:600;color:#FFC58A;border-color:#FF9F43;max-width:calc(100% - 24px)}.hidn[hidden]{display:none}.hidn.mid{top:45%}.hidn button{min-height:36px;padding:2px 14px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 13px inherit;cursor:pointer}.bom tr.hid td{opacity:.6}.dtag{display:inline-block;margin-inline-start:6px;padding:0 7px;border:1px solid var(--line2);color:var(--gold);font-size:11.5px}.flock{padding:0 12px}
 .dwgw{overflow:hidden}.dwgn{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.dwgn[hidden]{display:none}.dwgn button{min-width:52px;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.dwgn button:disabled{opacity:.35}#lbN{background:#0E3B6C;padding:6px;margin:0}
 #nDrop{flex-wrap:wrap}#nDrop #ndHint:not([hidden]){display:block!important;flex-basis:100%;margin:0;font-size:12.5px}.dhint{color:var(--gold)!important}
+#lightbox{overflow:hidden;padding:0}#lightbox .pbox{position:absolute;inset:0;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#071C38;display:flex;align-items:center;justify-content:center;overflow:hidden}#lightImg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}#lightImg{transform-origin:center;cursor:grab;user-select:none;-webkit-user-drag:none}.lbz{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:8px;z-index:2}.lbz button{width:46px;height:46px;border:1px solid #8FC1FF;background:#0A2C52;color:#EAF1FF;font-size:22px;cursor:pointer}#lbN{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap}.okd{margin:10px 0;padding:12px;border:1px solid var(--gold);background:var(--gold-wash);font-weight:600}.okd[aria-invalid=true]{border-color:#FF7A6B;box-shadow:0 0 0 2px #FF7A6B}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mw" viewBox="0 0 251.5 265.0"><path fill-rule="evenodd" d="M248.9 262.5L247.6 261.9L245.9 260.8L244.1 259.8L242.1 258.7L240.1 257.6L239.2 257.1L238.3 256.6L235.1 254.8L231.9 253L231.5 252.7L231.1 252.5L228.9 251.2L226.6 249.9L225.6 249.4L224.6 248.8L222.2 247.5L219.9 246.1L218.5 245.3L217.1 244.6L214.5 243.1L211.9 241.6L206.9 238.8L201.9 236L201.5 235.7L201.1 235.5L198.1 233.8L195 232L194.9 232L194.8 232L193.4 231.1L192 230.3L190.9 230L189.7 229.7L189.2 229.5L188.6 229.2L187.2 228L185.9 226.8L182.9 225.1L179.9 223.5L178.4 222.6L176.9 221.7L175 220.7L173.1 219.7L172.8 219.4L172.4 219.1L171.2 218.4L170.1 217.8L168.4 216.9L166.6 215.9L161.6 213L156.6 210.2L153.8 208.6L150.9 207L150.5 206.7L150.1 206.5L147 204.7L143.9 203L143.5 202.7L143.1 202.5L140 200.7L136.9 199L136.5 198.7L136.1 198.5L133.1 196.8L130 195L129.9 195L129.8 195L128.2 194L126.7 193L125.8 193L124.9 193L123.3 193.9L121.6 194.8L119.8 195.9L118 197L117.9 197L117.7 197L115.3 198.4L112.9 199.9L111.5 200.6L110.1 201.3L107.9 202.7L105.7 204L105.6 204L105.5 204L102.4 205.8L99.4 207.5L99 207.8L98.6 208L94.8 210.2L90.9 212.3L88.5 213.6L86.1 214.9L84.9 215.7L83.6 216.5L82 217.4L80.3 218.2L78.3 219.4L76.4 220.6L75.2 221.2L74.1 221.8L72.5 222.7L70.9 223.6L69.8 224.3L68.8 225L68.6 225L68.5 225L65.3 226.8L62.2 228.6L61.3 229.1L60.4 229.6L59 230.4L57.6 231.1L56.5 231.8L55.4 232.5L55 232.5L54.6 232.5L54.4 232.1L54.2 231.7L54.3 162.7L54.3 93.6L54.5 93.2L54.7 92.9L57.1 94.1L59.4 95.3L59.7 95.6L60 95.8L63.4 97.7L66.9 99.7L70.8 101.8L74.6 104L75 104.3L75.4 104.5L78.5 106.3L81.6 108L82 108.3L82.4 108.5L85.4 110.2L88.5 112L88.7 112L89 112L89.6 112.8L90.2 113.5L90.3 140.9L90.3 168.2L90.4 168.6L90.6 169L91.3 169L92 169L94.2 167.8L96.4 166.7L98.6 165.3L100.8 164L100.9 164L101 164L104.8 161.8L108.6 159.7L110.2 158.8L111.9 157.9L114.2 156.5L116.6 155.2L117.6 154.6L118.6 154.1L121 152.7L123.3 151.4L124.3 150.8L125.3 150.2L125.8 150.2L126.2 150.2L127.3 150.8L128.4 151.4L130 152.4L131.6 153.4L133.5 154.4L135.4 155.4L138.4 157.2L141.5 159L141.6 159L141.7 159L143.1 159.8L144.4 160.7L146.9 162.1L149.4 163.4L151 164.4L152.6 165.3L154.2 166.2L155.9 167.1L157 167.7L158.1 168.4L161.4 170.2L164.6 172L165 172.3L165.4 172.5L168.4 174.2L171.5 176L171.6 176L171.7 176L173.9 177.3L176.1 178.7L177.8 179.6L179.4 180.5L182.4 182.2L185.4 183.9L186.1 184.3L186.9 184.7L190.4 186.7L193.9 188.7L197.8 190.8L201.6 193L202 193.3L202.4 193.5L205.4 195.2L208.5 197L208.6 197L208.7 197L210.1 197.9L211.5 198.8L212.1 199L212.7 199.2L213.1 199L213.5 198.7L214.1 197.7L214.6 196.6L214.8 109L214.9 21.4L215.3 20.7L215.7 20.1L217.9 18.8L220.1 17.4L221.5 16.7L222.9 15.9L225.5 14.4L228.1 12.8L230.1 11.6L232.1 10.4L233.5 9.7L234.9 9L236 8.3L237.1 7.6L239.6 6.1L242.1 4.7L243.4 3.8L244.7 3L244.9 3L245 3L247.6 1.5L250.2 -0L250.6 -0L251 -0L251.2 0.5L251.5 1L251.5 131.5L251.5 262L251.2 262.6L251 263.2L250.6 263.2L250.1 263.2L248.9 262.5ZM1.4 262.6L1.2 262.4L1.2 259.8L1.2 257.1L0.8 255.9L0.4 254.6L0.2 213.2L-0 171.9L0.1 86.3L0.2 0.7L0.5 0.4L0.8 0.1L1.6 0.6L2.4 1.1L4.9 2.5L7.5 4L7.6 4L7.7 4L9.1 4.8L10.4 5.7L12.9 7.1L15.4 8.4L18.1 10L20.9 11.5L22.6 12.5L24.4 13.4L26 14.4L27.6 15.4L29.5 16.4L31.4 17.4L34.4 19.2L37.5 21L37.6 21L37.7 21L39.1 21.8L40.4 22.7L42.6 23.9L44.9 25.1L45.8 25.6L46.6 26.2L50.1 28.1L53.5 30L53.6 30L53.8 30L54.5 30.5L55.2 31L57.8 32.5L60.5 34L60.6 34L60.7 34L62.9 35.4L65.2 36.7L66.9 37.6L68.6 38.5L69.8 39.2L70.9 39.9L72.9 41L74.9 42.1L76 42.7L77.1 43.4L80.3 45.2L83.5 47L83.6 47L83.7 47L85.9 48.3L88.1 49.7L89.8 50.5L91.4 51.4L93.3 52.6L95.3 53.8L97 54.6L98.6 55.5L100.2 56.5L101.9 57.4L107.7 60.7L113.5 64L113.6 64L113.7 64L115.9 65.3L118.1 66.7L119.8 67.6L121.4 68.4L122.9 69.3L124.4 70.2L124.9 70.4L125.5 70.5L127 69.7L128.6 68.9L130.2 68L131.8 67L131.9 67L132 67L135.2 65.2L138.3 63.4L139.2 62.9L140.1 62.4L143.4 60.5L146.6 58.7L147.4 58.3L148.1 57.9L151.1 56.2L154.1 54.5L155.9 53.5L157.6 52.5L160.2 51.1L162.9 49.6L164.1 48.9L165.4 48.2L167 47.3L168.6 46.4L169.7 45.7L170.7 45L170.8 45L171 45L174.8 42.9L178.6 40.7L179.4 40.3L180.1 39.9L183.1 38.2L186.1 36.5L187.5 35.7L188.9 34.9L191.6 33.4L194.4 31.9L195 31.5L195.6 31.1L196.2 30.9L196.7 30.7L197.1 31.1L197.5 31.5L197.5 100.3L197.5 169L197.2 169.5L197 170L196.3 170L195.7 170L195 169.5L194.4 169.1L191.1 167.3L187.9 165.6L186 164.6L184.1 163.6L181 161.8L177.9 160.1L175.5 158.8L173.1 157.6L170 155.8L166.9 154.1L164.3 152.8L161.8 151.4L161.5 150.8L161.2 150.2L161.2 122.5L161.3 94.8L161.1 94.4L160.9 94L160.5 94L160.1 94L159.2 94.5L158.4 95.1L157.1 95.7L155.9 96.4L153.1 97.9L150.4 99.3L149.4 100L148.4 100.6L146 101.8L143.6 103.1L140.5 104.8L137.4 106.6L136.1 107.2L134.9 107.9L132.6 109.1L130.4 110.3L129.4 110.9L128.5 111.5L127.1 112.3L125.7 113L125.3 113L124.8 113L122.9 111.9L120.9 110.7L116 108L111.1 105.2L109.6 104.4L108.1 103.6L105.5 102.1L102.9 100.6L101.1 99.6L99.3 98.6L96.7 97.1L94.1 95.6L93 95L91.8 94.4L89.4 93L86.9 91.6L85.1 90.6L83.3 89.6L80.2 87.8L77 86L76.9 86L76.8 86L74.6 84.7L72.4 83.3L69.9 82L67.4 80.7L65.6 79.6L63.8 78.6L62.2 77.7L60.6 76.8L58.2 75.5L55.9 74.1L54.2 73.2L52.6 72.3L50.1 70.9L47.7 69.5L45.9 68.5L44.1 67.5L41.1 65.8L38 64L37.3 63.8L36.7 63.7L36.5 64L36.3 64.4L36.3 153.9L36.2 243.4L35.8 243.8L35.4 244.2L33.4 245.4L31.4 246.6L28.8 248L26.1 249.3L23.9 250.7L21.7 252L21.6 252L21.5 252L17.6 254.2L13.6 256.4L12.8 256.9L11.9 257.4L8.3 259.4L4.7 261.4L3.6 262.1L2.4 262.7L2 262.7L1.6 262.8L1.4 262.6Z"/></symbol></svg>
@@ -484,7 +485,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
       <div class="grp">שרטוט לאישור</div>
       <div class="pills" id="langSeg" role="group" aria-label="שפת השרטוט"><button type="button" data-lang="he" aria-pressed="true">עברית</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
       <p class="loading" id="dwgLoading" style="margin-top:8px"><span class="spin"></span><span id="dwgLoadingT">מכין שרטוט…</span></p>
-      <div class="dwgw"><img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden></div><div class="dwgn" id="dwgN" hidden><button type="button" id="dwgPrev" aria-label="הקודם">‹</button><span id="dwgT" aria-live="polite"></span><button type="button" id="dwgNext" aria-label="הבא">›</button></div>
+      <div class="dwgw"><img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden></div><p class="hint" id="dwgTip">לחצו על השרטוט להגדלה. כל צלע, חור ופתח מופיעים עם המידה שלהם.</p><div class="dwgn" id="dwgN" hidden><button type="button" id="dwgPrev" aria-label="הקודם">‹</button><span id="dwgT" aria-live="polite"></span><button type="button" id="dwgNext" aria-label="הבא">›</button></div>
       <div class="msg" id="dwgPages"></div>
       <div class="btns"><button type="button" id="dwgDl" disabled>הורדת השרטוט (PDF)</button></div>
       <div class="plock" id="dwgLock" hidden><i>🔒</i><span>זה שרטוט לאישור בלבד. רואים אותו גם באזור האישי, ושם הוא נפתח להורדה אחרי התשלום.</span></div>
@@ -508,6 +509,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
       <div class="fld" style="margin-top:8px"><label for="cNote">הערות להזמנה</label><textarea id="cNote" rows="2"></textarea></div>
       <input id="cWeb" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="msg err" id="formErr" hidden></div>
+      <label class="chk okd vhide" id="okDimRow"><input type="checkbox" id="okDim"> <span>בדקתי את המידות בשרטוט ואני מאשר/ת לייצר לפיהן</span></label>
       <div class="btns next"><button type="button" id="back5">חזרה</button><button type="submit" class="pri grow" id="sendBtn">שליחת ההזמנה</button></div>
     </form>
   </section>
@@ -547,7 +549,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <div class="row2" style="margin-top:8px"><div class="fld"><label for="mdMat">חומר</label><select id="mdMat"></select></div><div class="fld"><label for="mdT">עובי פח (רק ל-DXF)</label><input id="mdT" type="number" min="0.5" step="0.1" class="num"></div></div>
   <div class="btns"><button type="button" class="pri grow" id="mdGo" disabled>בנייה ושמירה</button></div></dialog>
 <div id="recaptchaBox"></div>
-<div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"><div class="dwgn" id="lbN" hidden><button type="button" id="lbPrev" aria-label="הקודם">‹</button><span id="lbT"></span><button type="button" id="lbNext" aria-label="הבא">›</button></div></div></div>
+<div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"><div class="lbz"><button type="button" id="lbOut" aria-label="הקטנה">−</button><button type="button" id="lbIn" aria-label="הגדלה">+</button><button type="button" id="lbX" aria-label="סגירה">✕</button></div><div class="dwgn" id="lbN" hidden><button type="button" id="lbPrev" aria-label="הקודם">‹</button><span id="lbT"></span><button type="button" id="lbNext" aria-label="הבא">›</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -882,7 +884,8 @@ function go(n){
   $('drop').hidden=!(n===4&&!S.parts.length);
   $('tb').hidden=$('mice').hidden=$('resetView').hidden=$('vcube').hidden=!(stockOn||prodOn);
   $('bAll').hidden=$('bExp').hidden=n!==RENDER;$('mice').hidden=$('mice').hidden||n<5;
-  labelsEl.hidden=n===RENDER;
+  labelsEl.hidden=n>=RENDER;if(dimLines)dimLines.visible=false; // the box around all the parts together is not a size of any part
+  if(n===6){$('okDimRow').hidden=!totals().geom;if(S.okKey!==dimKey())$('okDim').checked=false;}
   if(n<5){$('preview').hidden=true;closePop();}
   if(n!==RENDER){hideCtx();if(S.iso)exitIso(true);setPStage(PSTAGES().length-1,true);}
   if(n===1){setDetMode('order');showS1(detReturn||S.cust?'details':'gate');$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
@@ -1444,7 +1447,7 @@ function rebuildScene(){
   Lp([box.min.x,y,box.max.z],[box.min.x,y,zf+tk]);Lp([box.max.x,y,box.max.z],[box.max.x,y,zf+tk]);Lp([box.min.x,y,zf],[box.max.x,y,zf]);
   Lp([box.max.x,y,box.min.z],[xr+tk,y,box.min.z]);Lp([box.max.x,y,box.max.z],[xr+tk,y,box.max.z]);Lp([xr,y,box.min.z],[xr,y,box.max.z]);
   Lp([box.min.x,0,box.max.z],[tx-tk,0,box.max.z]);Lp([box.min.x,H,box.max.z],[tx-tk,H,box.max.z]);Lp([tx,0,box.max.z],[tx,H,box.max.z]);
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));dimLines=new THREE.LineSegments(lg,dimMat);dimLines.visible=showDims;root.add(dimLines);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));dimLines=new THREE.LineSegments(lg,dimMat);dimLines.visible=showDims&&stage<RENDER;root.add(dimLines);
   const addLabel=(txt,pos)=>{const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:root});};
   addLabel(fmt(W),new THREE.Vector3(c.x,y,zf));addLabel(fmt(D),new THREE.Vector3(xr,y,c.z));addLabel(fmt(H),new THREE.Vector3(tx,H/2,box.max.z));
   applyLook();
@@ -1480,7 +1483,7 @@ const v3=new THREE.Vector3();
   if(camGoal){const a=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)),b=new THREE.Spherical().setFromVector3(v3.copy(camGoal.p).sub(camGoal.t)),q=.15;let d=b.theta-a.theta;d-=Math.round(d/(2*Math.PI))*2*Math.PI;
     controls.target.lerp(camGoal.t,q);a.theta+=d*q;a.phi+=(b.phi-a.phi)*q;a.radius+=(b.radius-a.radius)*q;a.makeSafe();camera.position.setFromSpherical(a).add(controls.target);if(camera.position.distanceTo(camGoal.p)<baseDist*.002){camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);camGoal=null;}}
   const k=S.exp&&!S.iso?1:0;for(const I of INST){const t=I.ex.clone().multiplyScalar(k);I.cur.lerp(t,REDUCED?1:.22);I.node.position.copy(I.home).add(I.cur);}
-  if(dimLines)dimLines.visible=showDims&&stage!==RENDER&&!S.exp;
+  if(dimLines)dimLines.visible=showDims&&stage<RENDER&&!S.exp;
   controls.update();ringNow();renderer.render(scene,camera);drawCube();
   const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(l.g===root&&(S.exp||stage===RENDER))?'hidden':'visible';}})();
 /* ---------- view cube: turns with the model; drag it to orbit, tap a side, an edge or a corner to look from there ---------- */
@@ -2036,7 +2039,7 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   const mk=(t,fn,dis,cls)=>{const b=el('button',cls,t);b.type='button';b.onclick=fn;b.disabled=!!dis;outs.append(b);return b};
   mk('STEP',()=>saveBlob(P.solid.shape.blobSTEP(),`${S.id||'MW'}-${P.id}.step`),P.kind!=='solid'||!P.solid.shape||!dlOpen());
   mk('DXF',()=>saveBlob(new Blob([partDXF(P)],{type:'image/vnd.dxf'}),`${S.id||'MW'}-${P.id}.dxf`),P.kind!=='flat'||!dlOpen());
-  if(dlOpen())mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
+  mk('שרטוט עם מידות',e=>peekDwg(P,e.currentTarget));if(dlOpen())mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
   if(shownParts().length>1)mk(S.iso===id?'כל החלקים':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);openPop(id);},false,S.iso===id?'on':'');
   mk('התקרבות',()=>fitView(I=>I.P.id===id));
   mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();renderBom();});
@@ -2243,6 +2246,8 @@ class Sheet{
 }
 
 
+// a sheet part is shown as large as the page allows, so its sizes can be read
+const PART_SCALES=[.2,.5,1,1.5,2,2.5,3,4,5,6,7.5,10,12,15,20,25,30,40,50],partScale=(w,h,bw,bh)=>PART_SCALES.find(n=>w/n<=bw&&h/n<=bh)||100,scaleTxt=n=>n<1?`${Math.round(1/n)}:1`:`1:${n}`;
 const STD_SCALES=[1,2,5,10,20,25,50,100,200];
 const fitScale=(w,h,bw,bh)=>STD_SCALES.find(n=>w/n<=bw&&h/n<=bh)||200;
 // a part's geometry centred on the origin, resting on y=0 (solids: the first instance)
@@ -2267,7 +2272,7 @@ function drawView(sh,V,n,R,title,dims){
   const L=cx-V.w/n/2,Rt=cx+V.w/n/2,B=cy-V.h/n/2,T=cy+V.h/n/2;
   if(dims.h)sh.dimH(L,Rt,B-7,B,fmt(V.w));
   if(dims.v)sh.dimV(B,T,L-7,L,fmt(V.h));
-  sh.viewTitle(R.x,R.y+R.h-2,title,`1:${n}`);
+  sh.viewTitle(R.x,R.y+R.h-2,title,scaleTxt(n));
   return {cx,B,P};
 }
 let rRen=null;
@@ -2302,20 +2307,21 @@ async function buildSheetCanvas(lang,P,page,pages){
   const prod=($('cProduct').value.trim()||P.name).slice(0,34),d=new Date(),p=x=>String(x).padStart(2,'0'),date=`${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`;
   sh.newSheet(`${prod} · ${P.id}`);
   const bn=P.kind==='flat'&&(P.bends||[]).length?P.bends:null,GF=bn?partGeoFor(P,true):null,top=viewSegs((GF||G).edges,'top'),front=viewSegs(G.edges,'front'),side=viewSegs(G.edges,'side');
-  const R1={x:22,y:116,w:252,h:148},R2={x:22,y:60,w:150,h:54},R3={x:190,y:60,w:88,h:54};
-  const n=fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,front.h,R2.w-20,R2.h-26),nS=fitScale(side.w,side.h,R3.w-20,R3.h-26);
-  const tb=drawView(sh,top,n,R1,t(bn?'flat':'top'),{h:true,v:true});
+  const fl=P.kind==='flat',one=fl&&!bn; // an unbent sheet: the views from the front and the side are only its thickness, so they get a narrow strip
+  const R1=one?{x:14,y:80,w:264,h:184}:{x:22,y:116,w:252,h:148},R2=one?{x:22,y:55,w:150,h:23}:{x:22,y:60,w:150,h:54},R3=one?{x:190,y:55,w:88,h:23}:{x:190,y:60,w:88,h:54};
+  const n=fl?partScale(top.w,top.h,R1.w-40,R1.h-46):fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,one?0:front.h,R2.w-20,one?1:R2.h-26),nS=fitScale(side.w,one?0:side.h,R3.w-20,one?1:R3.h-26);
+  const tb=drawView(sh,top,n,R1,t(bn?'flat':'top'),{h:!fl,v:!fl});
   if(bn){sh.g.save();for(const b of bn){const [x1,y1,x2,y2]=b.s.map((v,i)=>i%2?v-P.b.y0-P.b.h/2:v-P.b.x0-P.b.w/2),p=tb.P([x1,y1]),q=tb.P([x2,y2]),up=b.dir==='up',c=up?'#8EE0B0':'#FFB547';sh.g.setLineDash([3*KPX,1.2*KPX]);sh.line(...p,...q,c,.6);sh.g.setLineDash([]);
-      let a=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;if(a>90.01)a-=180;if(a<=-89.99)a+=180;const r=a*Math.PI/180;sh.text((p[0]+q[0])/2-Math.sin(r)*1.2,(p[1]+q[1])/2+Math.cos(r)*1.2,`${up?'UP':'DOWN'} ${fmt(b.ang)}°`,{fs:6.5,bold:true,ha:'center',va:'bottom',rot:a,c});}sh.g.restore();GF.geo.dispose();GF.edges.dispose();}
-  drawView(sh,front,nF,R2,t('front'),{h:false,v:front.h/nF>=2});
-  drawView(sh,side,nS,R3,t('side'),{h:true,v:side.h/nS>=2});
-  if(front.h/nF<2)sh.text(R2.x+R2.w/2,R2.y+(R2.h-10)/2-6,`t = ${fmt(P.t)} ${t('mm')}`,{fs:8,ha:'center',c:SH.ACC});
-  const hn=holeNote(P);if(hn)sh.text(tb.cx,tb.B-14,hn,{fs:8,ha:'center',c:SH.ACC});
+      let a=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;if(a>90.01)a-=180;if(a<=-89.99)a+=180;const r=a*Math.PI/180;sh.text((p[0]+q[0])/2-Math.sin(r)*1.2,(p[1]+q[1])/2+Math.cos(r)*1.2,`K${bn.indexOf(b)+1} · ${up?'UP':'DOWN'} ${fmt(b.ang)}°`,{fs:6.5,bold:true,ha:'center',va:'bottom',rot:a,c});}sh.g.restore();GF.geo.dispose();GF.edges.dispose();}
+  drawView(sh,front,nF,R2,t('front'),{h:!!bn,v:front.h/nF>=2});
+  drawView(sh,side,nS,R3,t('side'),{h:!one,v:side.h/nS>=2});
+  if(front.h/nF<2)sh.text(R2.x+R2.w/2,R2.y+(R2.h-10)/2+(bn?-11:-3),`\u2066t = ${fmt(P.t)}\u2069 ${t('mm')}`,{fs:8,ha:'center',c:SH.ACC});
+  if(fl)try{MW_DIMS.partDims(sh,tb.P,P,n,{x0:284,x1:406,y0:78,y1:180,vy0:one?79:115},bn);}catch(e){console.warn('dims',e);}
   sh.renderBox(renderShot(G));
   const he=lang==='he';
-  sh.titleBlock({no:`${S.id||''}-${P.id}`,status:t('st'),weight:`${m.kg.toFixed(1)} ${t('kg')}`,product:prod,
+  sh.titleBlock({no:`${S.id||''}-${P.id}`,status:t('st'),weight:`${m.kg.toFixed(m.kg<1?2:1)} ${t('kg')}`,product:prod,
     description:`${P.name.slice(0,26)} · ${t('qty')} ${P.qty*S.qty}${S.paint&&r?` · RAL ${r.k}`:''}`,
-    material:S.job==='prof'?`${matLabel(he)} · ${profNow().sl}`:`${matLabel(he)} · ${fmt(P.t)} ${t('mm')}`,project:$('cProject').value.trim().slice(0,40),client:dwgClient(he),scale:`1:${n} · ${t('as')}`,date,sheet:he?`${page} מתוך ${pages}`:`${page} OF ${pages}`});
+    material:S.job==='prof'?`${matLabel(he)} · ${profNow().sl}`:`${matLabel(he)} · ${fmt(P.t)} ${t('mm')}`,project:$('cProject').value.trim().slice(0,40),client:dwgClient(he),scale:`${scaleTxt(n)} · ${t('as')}`,date,sheet:he?`${page} מתוך ${pages}`:`${page} OF ${pages}`});
   sh.revisions([['0',t('first'),date]]);
   G.geo.dispose();G.edges.dispose();
   return sh.c;
@@ -2324,6 +2330,9 @@ async function partPDF(P){S.id=S.id||newOrderId();const jsPDF=await loadJsPDF(),
   pdf.addImage((await buildSheetCanvas(S.lang,P,1,1)).toDataURL('image/jpeg',.9),'JPEG',0,0,420,297);return pdf.output('blob');}
 let dwgTimer=0,dwgSeq=0;
 function makeDrawingSoon(){clearTimeout(dwgTimer);if(!totals().geom)return;$('dwgLoading').hidden=false;$('dwgDl').disabled=true;dwgTimer=setTimeout(()=>makeDrawing().catch(e=>console.warn('drawing',e)),350);}
+// the customer confirms the sizes on the drawing before sending; another part, bend or thickness asks again
+const dimKey=()=>[S.mat,S.grade].join()+S.parts.filter(p=>p.kind!=='quote').map(p=>[p.id,p.name,p.t,p.cut,p.b?fmt(p.b.w)+'x'+fmt(p.b.h):'',JSON.stringify(p.bends||0)].join()).join('|');
+$('okDim').addEventListener('change',e=>{S.okKey=e.target.checked?dimKey():null;e.target.closest('label').removeAttribute('aria-invalid');$('formErr').hidden=true;});
 async function makeDrawing(){
   const parts=S.parts.filter(p=>p.kind!=='quote');if(!parts.length)return null;
   S.id=S.id||newOrderId();
@@ -2335,20 +2344,34 @@ async function makeDrawing(){
     const url=(await buildSheetCanvas(S.lang,parts[i],i+1,parts.length)).toDataURL('image/jpeg',.9);if(i)pdf.addPage('a3','landscape');pdf.addImage(url,'JPEG',0,0,420,297);if(!i)first=url;if(stage===6&&!viewBack)pages.push([parts[i].id,await stampPreview(url)]);}
   const dwg={key,blob:pdf.output('blob'),url:first,pages:parts.length,name:`${S.id}_drawing_${S.lang.toUpperCase()}.pdf`};
   if(my!==dwgSeq)return S.dwg;
-  S.dwg=dwg;DP.list=pages.length?pages:[[parts[0].id,await stampPreview(first)]];dwgShow(Math.min(DP.i,DP.list.length-1));$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
+  if(S.okKey!==dimKey())$('okDim').checked=false;S.dwg=dwg;DP.list=pages.length?pages:[[parts[0].id,await stampPreview(first)]];dwgShow(Math.min(DP.i,DP.list.length-1));$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
   return dwg;
 }
 // the pages of the drawing on the price step: arrows, a swipe or the arrow keys
 const DP={list:[],i:0};
-function dwgShow(i){const n=DP.list.length;if(!n)return;DP.i=Math.max(0,Math.min(n-1,i));const [id,u]=DP.list[DP.i];$('dwgImg').src=u;$('dwgImg').hidden=false;$('dwgN').hidden=$('lbN').hidden=n<2;$('dwgT').textContent=$('lbT').textContent=`${id} · שרטוט ${DP.i+1} מתוך ${n}`;for(const [a,d] of [['dwgPrev',DP.i<=0],['dwgNext',DP.i>=n-1],['lbPrev',DP.i<=0],['lbNext',DP.i>=n-1]])$(a).disabled=d;if(!$('lightbox').hidden)$('lightImg').src=u;}
+function dwgShow(i){const n=DP.list.length;if(!n)return;DP.i=Math.max(0,Math.min(n-1,i));const [id,u]=DP.list[DP.i];$('dwgImg').src=u;$('dwgImg').hidden=false;$('dwgN').hidden=n<2;if($('lightbox').hidden)$('lbN').hidden=n<2;$('dwgT').textContent=$('lbT').textContent=`${id} · שרטוט ${DP.i+1} מתוך ${n}`;for(const [a,d] of [['dwgPrev',DP.i<=0],['dwgNext',DP.i>=n-1],['lbPrev',DP.i<=0],['lbNext',DP.i>=n-1]])$(a).disabled=d;if(!$('lightbox').hidden){$('lightImg').src=u;LB.z=1;lbSet(1);}}
 for(const [a,d] of [['dwgPrev',-1],['dwgNext',1],['lbPrev',-1],['lbNext',1]])$(a).addEventListener('click',e=>{e.stopPropagation();dwgShow(DP.i+d);});
-for(const i of ['dwgImg','lightImg']){let x0=null,y0=0;const im=$(i);im.style.touchAction='pan-y';im.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;im._sw=false;});im.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<40||Math.abs(e.clientY-y0)>Math.abs(dx))return;im._sw=true;const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(dx>0?s:-s));});}
+for(const i of ['dwgImg']){let x0=null,y0=0;const im=$(i);im.style.touchAction='pan-y';im.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;im._sw=false;});im.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<40||Math.abs(e.clientY-y0)>Math.abs(dx))return;im._sw=true;const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(dx>0?s:-s));});}
 document.addEventListener('keydown',e=>{if($('lightbox').hidden||!/^Arrow(Left|Right)$/.test(e.key))return;const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(e.key==='ArrowLeft'?s:-s));});
 function downloadDwg(){if(S.dwg)saveBlob(S.dwg.blob,S.dwg.name);}
 $('dwgDl').addEventListener('click',downloadDwg);$('dwgDl2').addEventListener('click',downloadDwg);
 $('langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;[...$('langSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));makeDrawingSoon();});
-$('dwgImg').addEventListener('click',()=>{if($('dwgImg')._sw)return;$('lightImg').src=$('dwgImg').src;$('lightbox').hidden=false;});
-$('lightbox').addEventListener('click',()=>{if($('lightImg')._sw){$('lightImg')._sw=false;return;}$('lightbox').hidden=true;});
+$('dwgImg').addEventListener('click',()=>{if($('dwgImg')._sw)return;$('lbN').hidden=DP.list.length<2;lbOpen($('dwgImg').src);});
+/* full-size window: pinch, wheel, double tap or the buttons zoom; one finger moves the page, or turns it when it is not zoomed */
+const LB={z:1,x:0,y:0};
+function lbSet(z,cx,cy){const im=$('lightImg'),r=$('lightbox').getBoundingClientRect(),k=Math.max(1,Math.min(9,z));if(cx==null){cx=r.width/2;cy=r.height/2;}const dx=cx-r.width/2,dy=cy-r.height/2;LB.x=dx-(dx-LB.x)*k/LB.z;LB.y=dy-(dy-LB.y)*k/LB.z;LB.z=k;const w=im.offsetWidth*k,h=im.offsetHeight*k,mx=Math.max(0,(w-r.width)/2+30),my=Math.max(0,(h-r.height)/2+30);if(k===1){LB.x=LB.y=0;}else{LB.x=Math.max(-mx,Math.min(mx,LB.x));LB.y=Math.max(-my,Math.min(my,LB.y));}im.style.transform=`translate(${LB.x}px,${LB.y}px) scale(${k})`;}
+function lbOpen(u){$('lightImg').src=u;$('lightbox').hidden=false;LB.z=1;lbSet(1);}
+const lbClose=()=>{$('lightbox').hidden=true;$('lbN').hidden=DP.list.length<2;};$('lbX').addEventListener('click',lbClose);$('lbIn').addEventListener('click',()=>lbSet(LB.z*1.6));$('lbOut').addEventListener('click',()=>lbSet(LB.z/1.6));
+{const B=$('lightbox'),D=new Map();let mv=0,pin=null,t0=0,st=null;B.style.touchAction='none';const loc=e=>{const r=B.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  B.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;B.setPointerCapture(e.pointerId);D.set(e.pointerId,loc(e));if(D.size===1){mv=0;st=loc(e);}else{mv=99;st=null;pin=null;}});
+  B.addEventListener('pointermove',e=>{const o=D.get(e.pointerId);if(!o)return;const p=loc(e);D.set(e.pointerId,p);if(D.size===2){const [a,b]=[...D.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pin){LB.x+=m[0]-pin.m[0];LB.y+=m[1]-pin.m[1];lbSet(LB.z*d/pin.d,...m);}pin={d,m};return;}
+    mv+=Math.hypot(p[0]-o[0],p[1]-o[1]);if(LB.z>1){LB.x+=p[0]-o[0];LB.y+=p[1]-o[1];lbSet(LB.z);}});
+  const up=e=>{if(!D.delete(e.pointerId))return;pin=null;if(D.size||e.type!=='pointerup')return;const p=loc(e);
+    if(LB.z===1&&st&&!$('lbN').hidden&&Math.abs(p[0]-st[0])>40&&Math.abs(p[0]-st[0])>Math.abs(p[1]-st[1])){const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(p[0]>st[0]?s:-s));return;}
+    if(mv<8){const n=Date.now();if(n-t0<320){lbSet(LB.z>1.2?1:3.2,...p);t0=0;}else t0=n;}};B.addEventListener('pointerup',up);B.addEventListener('pointercancel',up);
+  B.addEventListener('wheel',e=>{e.preventDefault();lbSet(LB.z*(e.deltaY<0?1.2:1/1.2),...loc(e));},{passive:false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!B.hidden)lbClose();});}
+// one part's drawing from its window in the 3D view: for looking, with the approval stamp
+async function peekDwg(P,b){b.disabled=true;try{S.id=S.id||newOrderId();const L=S.parts.filter(p=>p.kind!=='quote'),u=await stampPreview((await buildSheetCanvas(S.lang,P,L.indexOf(P)+1,L.length)).toDataURL('image/jpeg',.92));$('lbN').hidden=true;lbOpen(u);}catch(e){console.warn('drawing',e);}b.disabled=false;}
 
 /* ---------- delivery: address and an exact pin ----------
    Google Maps with the key from firebase-config.js (public by design; limited in Google Cloud to orders.mwstudio.ai and to the
@@ -2441,12 +2464,13 @@ function orderText(){
     `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${matLabel()} (⁦${matGrade(S.mat,S.job)[0]} · ${matGrade(S.mat,S.job)[1]}⁩) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',`כמות מוצרים: ${S.qty}`,`צבע: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`,
     ...profCheck().filter(o=>o.kind==='radii').map(o=>({o,ids:o.ids.filter(i=>!S.checkNotes.some(n=>n.startsWith(i+':')))})).filter(x=>x.ids.length).map(x=>`שימו לב: ${x.ids.join(', ')} – הרדיוסים בקובץ הלקוח לא תואמים לפרופיל (${MAT_NAME[S.mat]}) והקובץ לא הותאם. לתקן לפני חיתוך`),
     S.checkNotes.length?`לבדיקה מול הלקוח: ${S.checkNotes.join(' | ')}`:'',t.priced?`מחיר למוצר: ${money(t.unit)}`:'',t.priced&&t.remKg>0.05?`שארית חומר גלם: ${t.remKg.toFixed(1)} ק״ג · ${money(t.remCost)} · ${S.remCredit?`השארית נשארת במפעל – זיכוי ${money(t.credit)}`:'השארית נמסרת ללקוח'}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
-    ...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
+    t.geom&&$('okDim').checked?'הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.':'',...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=$('formErr');err.hidden=true;
   if(!detailsOk()){openDetails(6);checkDetails();const bad=DETAILS.find(([id,ok])=>!ok($(id).value));if(bad)$(bad[0]).focus();return;}
+  $('okDimRow').hidden=!totals().geom;if(totals().geom&&!($('okDim').checked&&S.okKey===dimKey())){$('okDim').checked=false;err.hidden=false;err.textContent='לפני השליחה יש לבדוק את המידות בשרטוט ולסמן אישור.';$('okDimRow').setAttribute('aria-invalid','true');$('okDimRow').scrollIntoView({block:'center'});return;}
   if(SHIP.type==='ship'&&$('dAddr').value.trim().length<4&&!SHIP.pin){err.hidden=false;err.textContent='למשלוח צריך כתובת או סימון במפה.';$('dAddr').focus();return;}
   if(FIREBASE_CONFIG){let auth=null;try{auth=await loadFirebase();}catch(e){console.warn('firebase',e);}
     if(SMS_ON&&auth&&!auth.currentUser){startVerify();return;}}
@@ -2744,9 +2768,9 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden||!pCur
   const id=pCur.id;try{const d=await fbDb().collection('orders').doc(id).get();if(!d.exists||!pCur||pCur.id!==id)return;const n=d.data();if(['payment','status','payUrl','drawingOpen','adminNote'].some(k=>(n[k]||'')!==(pCur[k]||''))||(n.total??null)!==(pCur.total??null)){Object.assign(pCur,n);openOrder(id);}}catch(e){console.warn('refresh',e);}});
 // a preview of the drawing for approval: watermarked and smaller while the real file waits for payment
 function stampCanvas(im,w){const h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
-  x.save();x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.fillStyle='rgba(255,255,255,.13)';x.font=`700 ${Math.round(w/16)}px Assistant,Arial,sans-serif`;x.textAlign='center';
+  x.save();x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.fillStyle='rgba(255,255,255,.075)';x.font=`700 ${Math.round(w/16)}px Assistant,Arial,sans-serif`;x.textAlign='center';
   for(let k=-2;k<=2;k++)x.fillText('לאישור בלבד · MW STUDIO · PREVIEW',0,k*h/3.2);x.restore();return c;}
-function stampPreview(url){return new Promise(res=>{const im=new Image();im.onload=()=>res(stampCanvas(im,1400).toDataURL('image/jpeg',.78));im.onerror=()=>res(url);im.src=url;});}
+function stampPreview(url){return new Promise(res=>{const im=new Image();im.onload=()=>res(stampCanvas(im,2700).toDataURL('image/jpeg',.8));im.onerror=()=>res(url);im.src=url;});}
 /* the customer sees the drawing of an order, watermarked, without a file: pages are drawn on the spot from the saved model with the current names.
    A drawing MW Studio uploaded is shown from the watermarked pages the back office saved with it. The PDF itself stays closed in storage.rules. */
 let dwgZoom=1,dvSeq=0;

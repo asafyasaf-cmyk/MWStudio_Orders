@@ -905,7 +905,12 @@ window.MW_EN=[
 ["קו ישר","Straight line"],
 ["מקביל לצלע","Parallel to a side"],
 ["ישר לצלע","Square to the side"],
-["סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח.","Arranged by the shape of the part, turned to any angle that suits its sides. {0} mm between parts and {1} mm from the sheet edges."]
+["סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח.","Arranged by the shape of the part, turned to any angle that suits its sides. {0} mm between parts and {1} mm from the sheet edges."],
+["לחצו על השרטוט להגדלה. כל צלע, חור ופתח מופיעים עם המידה שלהם.","Press the drawing to enlarge it. Every side, hole and opening is shown with its size."],
+["בדקתי את המידות בשרטוט ואני מאשר/ת לייצר לפיהן","I have checked the sizes on the drawing and approve production to them"],
+["לפני השליחה יש לבדוק את המידות בשרטוט ולסמן אישור.","Before sending, check the sizes on the drawing and tick the approval."],
+["שרטוט עם מידות","Drawing with sizes"],
+["הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.","The customer checked the sizes on the drawing and approved production to them."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
