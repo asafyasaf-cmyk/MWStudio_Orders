@@ -34,6 +34,7 @@
     const lim = { x0: 13, x1: 279, y0: T.vy0, y1: 262 }, out = B => corners(B).some(([x, y]) => x < lim.x0 || x > lim.x1 || y < lim.y0 || y > lim.y1);
     const cost = (B, ls) => { let c = 0; if (out(B)) c += 500; for (const t of texts) if (meet(B, t)) c += 200; for (const s of geo) if (cuts(B, s)) c += 26; for (const s of lines) if (cuts(B, s)) c += 30; for (const l of ls || []) { for (const t of texts) if (cuts(t, l)) c += 60; for (const s of geo) if (segHit(l, s)) c += 7; for (const s of lines) if (segHit(l, s)) c += 3; } return c; };
     const word = (B, s, col, fs) => { texts.push(B); let r = B.a * 180 / Math.PI; sh.text(B.x, B.y, s, { fs: fs || FS, bold: true, ha: 'center', va: 'center', rot: r, c: col }); };
+    (bends || []).forEach((z, i) => { const p = M(z.s.slice(0, 2)), q = M(z.s.slice(2)); let a = Math.atan2(q[1] - p[1], q[0] - p[0]); if (a > Math.PI / 2 + .001) a -= Math.PI; if (a <= -Math.PI / 2 + .001) a += Math.PI; texts.push({ x: (p[0] + q[0]) / 2 - Math.sin(a) * 2.3, y: (p[1] + q[1]) / 2 + Math.cos(a) * 2.3, a, w: tw(`K${i + 1} · DOWN ${f1(z.ang)}°`, 6.5) / 2, h: 1.6 }); });
     const small = [], rows = [];
     // a number (or a short word) near a spot, joined to it by a thin line
     function tag(x, y, s, o = {}) { const w = tw(s, o.fs) / 2 + .7, h = H + .15; let best = null; if (o.inside) { const B = { x, y, a: 0, w, h }; if (cost(B) < 20) best = { B, c: 0 }; }

@@ -41,7 +41,9 @@
   function end(F, b, e, zone, t) {
     const s = b.s, L = Math.hypot(s[2] - s[0], s[3] - s[1]), o = e ? [s[0], s[1]] : [s[2], s[3]], q = e ? [s[2], s[3]] : [s[0], s[1]], d = [(q[0] - o[0]) / L, (q[1] - o[1]) / L], n = [-d[1], d[0]], R = rings(F), u0 = L - Math.min(L / 4, Math.max(2, zone * 2)), N = 40, dh = zone / N, J = Math.max(.35, 3 * dh);
     const prof = [1, -1].map(k => { const v = []; for (let i = 0; i <= N; i++) v.push(exit(R, o, d, n, u0, k * (i ? i * dh : .013))); return v; }), x = [prof[0][0], prof[1][0]], jump = prof.map(v => v.some((q, i) => i && Math.abs(q - v[i - 1]) > J && q > v[i - 1])), drop = prof.map(v => v.some((q, i) => i && q < v[i - 1] - J));
-    let E = Math.min(x[0], x[1]), step = Math.abs(x[0] - x[1]) > J || jump[0] || jump[1] || drop[0] || drop[1]; if (step) { const m = Math.min(...prof[0], ...prof[1]); if (m < E - J) E = m; if (!isFinite(E)) E = L; }
+    // an inside corner at the end of the bend: on one side the edge turns outwards, so metal beside the bend is pulled with it
+    const e0 = Math.min(x[0], x[1]), turn = (prof[0][N] - e0) + (prof[1][N] - e0) > Math.max(.5, .3 * zone);
+    let E = Math.min(x[0], x[1]), step = turn || Math.abs(x[0] - x[1]) > J || jump[0] || jump[1] || drop[0] || drop[1]; if (step) { const m = Math.min(...prof[0], ...prof[1]); if (m < E - J) E = m; if (!isFinite(E)) E = L; }
     const over = Math.max(1, t), more = prof.map(v => v.some(q => q > E + .3)), state = step ? (E < L + Math.max(5, 4 * t) ? 'need' : 'short') : E - L > Math.max(5, 3 * t) ? 'short' : 'free';
     return { state, at: [o[0] + d[0] * E, o[1] + d[1] * E], d, n, side: step ? more : [true, true], gap: E - L, over };
   }

@@ -971,7 +971,9 @@ window.MW_EN=[
 ["רדיוס פנימי:","Inside radius:"],
 ["פריזמה וסכין:","Die and punch:"],
 ["שמירה","Save"],
-["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"]
+["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"],
+["האתר עודכן. ההזמנה שלכם נשמרת.","The site was updated. Your order is kept."],
+["טעינת הגרסה החדשה","Load the new version"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
