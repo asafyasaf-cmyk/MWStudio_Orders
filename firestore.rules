@@ -11,6 +11,16 @@ service cloud.firestore {
       allow write: if false;            // added by hand in the console
     }
 
+    // stock and prices of the shop: shown on the order site to everyone, changed only in the back office
+    match /settings/shop {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // internal stock notes
+    match /settings/private {
+      allow read, write: if isAdmin();
+    }
+
     // saved customer details
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;

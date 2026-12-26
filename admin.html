@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>MW Studio – ניהול הזמנות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js"></script><script src="materials.js"></script>
 <style>
 :root{--ink:#F4F6FB;--ink2:#DCE9FA;--mute:#B3CBEC;--acc:#A8E6FF;--acc-ink:#06294F;--line:rgba(255,255,255,.22);--line2:rgba(255,255,255,.38);--wash:rgba(255,255,255,.06)}
 *{box-sizing:border-box;border-radius:0}
@@ -49,6 +49,7 @@ pre{white-space:pre-wrap;font:12.5px/1.6 Assistant,sans-serif;color:var(--ink2);
 a{color:var(--acc)}
 .uid{font:600 14px/1.4 monospace;direction:ltr;background:#0F3A70;padding:8px;border:1px solid var(--line2);word-break:break-all;user-select:all}
 @media(max-width:700px){header .tag{display:none}.bar{grid-template-columns:1fr 1fr}.bar input,#newBtn{grid-column:1/-1}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}header h1{font-size:24px}}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{font-weight:700;min-height:44px;padding:0 18px}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}#inv h2{margin:0 0 10px;font-size:18px}.idims{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.ihead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.tgl{display:flex;gap:8px;align-items:center;margin-top:6px}.tgl input{width:20px;min-height:20px;height:20px}.igrp{font-weight:700;color:var(--acc);padding:12px 0 4px}.irow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.irow>div:first-child{flex:1;min-width:0}.irow.zero b{opacity:.55;text-decoration:line-through}.iq{display:flex}.iq input{width:64px;text-align:center}.iq button{width:42px;padding:0}.iprice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:700px){.iprice{grid-template-columns:1fr 1fr}.irow{flex-wrap:wrap}.irow>div:first-child{flex-basis:100%}.ihead .seg{width:100%}}
 .mdl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.25)}.mdl.miss{border:2px solid #FF9F43;color:#FFC58A}.chip.nomdl{border-color:#FF9F43;color:#FFC58A}
 </style>
 </head>
@@ -61,6 +62,18 @@ a{color:var(--acc)}
   <div class="card" id="noAdmin" hidden><h2>אין לחשבון הזה הרשאת ניהול</h2>
     <p class="hint">כדי לתת הרשאה: Firebase console ← Firestore Database ← אוסף <b>admins</b> ← מסמך חדש, ובשדה Document ID מדביקים את המזהה הזה (שדה אחד כלשהו, למשל name):</p>
     <div class="uid" id="uid"></div><p class="hint">אחר כך מרעננים את העמוד.</p></div>
+  <nav class="tabs" id="tabs" hidden><button type="button" data-tab="app" aria-pressed="true">הזמנות</button><button type="button" data-tab="inv" aria-pressed="false">מלאי ומחירים</button></nav>
+  <section id="inv" hidden>
+    <div class="card"><h2>הוספה למלאי</h2>
+      <div class="g3"><div><label class="l" for="iKind">סוג</label><select id="iKind"></select></div><div><label class="l" for="iMat">חומר</label><select id="iMat"></select></div><div><label class="l" for="iGrade">סגסוגת</label><select id="iGrade"></select></div></div>
+      <div class="idims" id="iDims"></div>
+      <div class="g2" style="margin-top:10px"><div><label class="l" for="iQty" id="iQtyL">כמות</label><input id="iQty" type="number" min="0" value="1" inputmode="numeric"></div><div><label class="l" for="iNote">הערה (לא מוצגת ללקוח)</label><input id="iNote" placeholder="מדף, ספק, שארית"></div></div>
+      <p class="msgline err" id="iErr"></p><button type="button" class="pri" id="iAdd">הוספה למלאי</button></div>
+    <div class="card"><div class="ihead"><h2>מה יש במלאי</h2><div class="seg" id="iFlt"><button type="button" data-f="" aria-pressed="true">הכול</button><button type="button" data-f="sheet" aria-pressed="false">פחים</button><button type="button" data-f="prof" aria-pressed="false">פרופילים וצינורות</button></div></div>
+      <label class="tgl"><input type="checkbox" id="iOnly"> להציג ללקוחות רק מה שבמלאי</label><p class="hint">כשזה כבוי, הלקוח רואה את כל המידות, ומה שקיים מסומן "במלאי".</p>
+      <div id="iList"></div><p class="msgline ok" id="iMsg"></p></div>
+    <div class="card"><h2>מחירים</h2><p class="hint">מחיר לק״ג לפני מע״מ. מתכת בלי מחיר תופיע ללקוח כ"מחיר לאחר בדיקה".</p><div class="iprice" id="iPrice"></div><p class="msgline ok" id="pMsg"></p></div>
+  </section>
   <section id="app" hidden>
     <div class="bar"><button type="button" class="pri" id="newBtn">+ הזמנה חדשה</button><input id="q" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
       <select id="fSt" aria-label="סטטוס"><option value="">כל הסטטוסים</option></select>
@@ -112,14 +125,51 @@ function load(src){return new Promise((r,j)=>{const s=document.createElement('sc
 async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;return;}
   if(DEMO)await load('firebase-demo.js');else{const b=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;await load(b+'firebase-app-compat.js');await Promise.all(['auth','firestore','storage'].map(m=>load(b+`firebase-${m}-compat.js`)));}
   if(!firebase.apps.length)firebase.initializeApp(CFG);firebase.auth().languageCode='he';
-  firebase.auth().onAuthStateChanged(async u=>{$('out').hidden=!u;['login','noAdmin','app'].forEach(i=>$(i).hidden=true);
+  firebase.auth().onAuthStateChanged(async u=>{$('out').hidden=!u;['login','noAdmin','app','inv','tabs'].forEach(i=>$(i).hidden=true);
     if(!u){$('login').hidden=false;return;}
     let ok=DEMO;if(!ok){try{ok=(await firebase.firestore().collection('admins').doc(u.uid).get()).exists;}catch(e){ok=false;}}
     if(!ok){$('uid').textContent=u.uid;$('noAdmin').hidden=false;return;}
-    $('app').hidden=false;loadOrders();});}
+    $('tabs').hidden=false;showTab('app');loadOrders();loadShop();});}
 $('gIn').onclick=async()=>{$('lErr').hidden=true;try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p);}
   catch(e){if(e&&e.code==='auth/popup-blocked'){await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());return;}if(e&&e.code!=='auth/popup-closed-by-user'){$('lErr').hidden=false;$('lErr').textContent='הכניסה נכשלה: '+(e.code||e.message);}}};
 $('out').onclick=()=>firebase.auth().signOut();
+function showTab(t){for(const b of $('tabs').children){b.setAttribute('aria-pressed',b.dataset.tab===t);$(b.dataset.tab).hidden=b.dataset.tab!==t;}}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);};
+/* ---------- stock and prices: one document, settings/shop, read by the order site ---------- */
+const FAMS={sheet:['פח',[['w','רוחב'],['h','אורך'],['t','עובי']]],shs:['צינור מרובע',[['B','צלע'],['t','דופן']]],rhs:['צינור מלבני',[['B','רוחב'],['H','גובה'],['t','דופן']]],chs:['צינור עגול',[['D','קוטר חוץ'],['t','דופן']]],angle:['זוויתן',[['a','שוק'],['t','עובי']]],flat:['פס שטוח',[['b','רוחב'],['t','עובי']]],upn:['UPN',[['id','מידה']]],ipe:['IPE',[['id','מידה']]],hea:['HEA',[['id','מידה']]],heb:['HEB',[['id','מידה']]]};
+const BEAMS=['upn','ipe','hea','heb'],SOFT=['brass','copper','ss430'],DEF_KG={steel:9,galv:12,ss:30,ss316:38,al:32};let shop={stock:[],prices:{perKg:{},perBend:null},only:false},iF='';
+const num=v=>String(+(+v).toFixed(2)),shopRef=(d='shop')=>firebase.firestore().collection('settings').doc(d);
+// profiles of brass, copper and 430 only where the corner radius is not in question
+const matsFor=k=>Object.keys(MW_MAT).filter(m=>BEAMS.includes(k)?['steel','galv'].includes(m):!SOFT.includes(m)||['sheet','chs','flat'].includes(k));
+const label=i=>i.kind==='sheet'?`פח \u2066${num(Math.min(i.w,i.h))}×${num(Math.max(i.w,i.h))}×${num(i.t)}\u2069`:`${FAMS[i.fam][0]} \u2066${i.fam==='shs'?`${num(i.dims.B)}×${i.sid.split('x').slice(1).join('×')}`:i.sid.replace(/x/g,'×')}\u2069`;
+async function loadShop(){try{const [d,p]=await Promise.all([shopRef().get(),shopRef('private').get()]),nt=p.exists&&p.data().notes||{};if(d.exists){const v=d.data();shop={stock:(v.stock||[]).map(i=>({...i,note:nt[i.id]||''})),prices:Object.assign({perKg:{},perBend:null},v.prices),only:!!v.only};}}catch(e){console.warn(e);$('iMsg').className='msgline err';$('iMsg').textContent='טעינת המלאי נכשלה: '+(e.code||e.message);}drawInv();drawPrices();}
+async function saveShop(msg,txt){try{await shopRef('private').set({notes:Object.fromEntries(shop.stock.filter(i=>i.note).map(i=>[i.id,i.note]))});await shopRef().set({stock:shop.stock.map(({note,...i})=>i),prices:shop.prices,only:shop.only,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg.className='msgline ok';msg.textContent=txt||'נשמר ✓ מתעדכן באתר מיד.';return true;}
+  catch(e){console.warn(e);msg.className='msgline err';msg.textContent='השמירה נכשלה: '+(e.code||e.message);return false;}}
+Object.entries(FAMS).forEach(([k,v])=>$('iKind').append(new Option(v[0],k)));
+function iKind(){const k=$('iKind').value,m=$('iMat').value;$('iMat').innerHTML='';for(const x of matsFor(k))$('iMat').append(new Option(MW_MAT[x].he,x));if(matsFor(k).includes(m))$('iMat').value=m;iMat();
+  const w=$('iDims');w.innerHTML='';for(const [d,n] of FAMS[k][1]){const x=el('div'),l=el('label','l',n+(d==='id'?'':' (מ״מ)')),i=el('input');i.type='number';i.min=0;i.step='any';i.inputMode='decimal';i.id='id_'+d;i.dataset.d=d;l.htmlFor=i.id;if(k==='sheet'&&d!=='t')i.value=d==='w'?1250:2500;x.append(l,i);w.append(x);}
+  $('iQtyL').textContent=k==='sheet'?'כמות פחים':'כמות מוטות (6 מ׳)';}
+function iMat(){const j=$('iKind').value==='sheet'?'sheet':'prof';$('iGrade').innerHTML='';for(const g of MW_MAT[$('iMat').value][j])$('iGrade').append(new Option(g[0],g[2]));}
+$('iKind').onchange=iKind;$('iMat').onchange=iMat;iKind();
+$('iAdd').onclick=async()=>{const k=$('iKind').value,v={},err=t=>{$('iErr').textContent=t;};err('');for(const i of $('iDims').querySelectorAll('input')){v[i.dataset.d]=+i.value;if(!(v[i.dataset.d]>0)){err('מלאו את כל המידות.');i.focus();return;}}
+  const q=Math.round(+$('iQty').value);if(!(q>=0)){err('הכמות לא תקינה.');return;}if(k==='rhs'&&v.H>v.B)[v.B,v.H]=[v.H,v.B];if(k==='rhs'&&v.B===v.H){err('שתי הצלעות שוות: בחרו צינור מרובע.');return;}
+  if(k!=='sheet'&&v.t&&v.t*2>=Math.min(...['B','H','D','a'].filter(x=>v[x]).map(x=>v[x]),k==='flat'?1e9:1e9)&&k!=='flat'){err('הדופן עבה מדי למידה הזו.');return;}
+  const it={id:Date.now().toString(36),kind:k==='sheet'?'sheet':'prof',mat:$('iMat').value,grade:$('iGrade').value,qty:q,note:$('iNote').value.trim()};
+  if(k==='sheet')Object.assign(it,{w:v.w,h:v.h,t:v.t});else{it.fam=k;it.sid=BEAMS.includes(k)?num(v.id):k==='shs'?[v.B,v.B,v.t].map(num).join('x'):k==='rhs'?[v.B,v.H,v.t].map(num).join('x'):k==='chs'?[v.D,v.t].map(num).join('x'):k==='angle'?[v.a,v.t].map(num).join('x'):[v.b,v.t].map(num).join('x');if(!BEAMS.includes(k))it.dims=v;}
+  const same=shop.stock.find(x=>x.kind===it.kind&&x.mat===it.mat&&x.grade===it.grade&&(it.fam||'')===(x.fam||'')&&label(x)===label(it)&&(x.note||'')===it.note),was=JSON.stringify(shop.stock);if(same)same.qty+=q;else shop.stock.push(it);
+  if(await saveShop($('iMsg'),same?'הכמות עודכנה ✓':'נוסף למלאי ✓')){$('iNote').value='';drawInv();}else{shop.stock=JSON.parse(was);err($('iMsg').textContent);}};
+function drawInv(){$('iOnly').checked=shop.only;const w=$('iList');w.innerHTML='';const l=shop.stock.filter(i=>!iF||i.kind===iF).sort((a,b)=>a.kind.localeCompare(b.kind)||a.mat.localeCompare(b.mat)||(a.fam||'').localeCompare(b.fam||'')||(a.t||0)-(b.t||0)||label(a).localeCompare(label(b),'he',{numeric:true}));
+  if(!l.length){w.append(el('p','hint','המלאי ריק. הוסיפו פחים, צינורות ופרופילים למעלה.'));return;}let head='';
+  for(const i of l){const h=`${i.kind==='sheet'?'פחים':'פרופילים וצינורות'} · ${MW_MAT[i.mat].he}`;if(h!==head){head=h;w.append(el('div','igrp',h));}
+    const r=el('div','irow'+(i.qty?'':' zero')),n=el('div');n.append(el('b',null,label(i)),el('span','hint',` ${i.grade}${i.note?' · '+i.note:''}`));const q=el('div','iq'),inp=el('input');inp.type='number';inp.min=0;inp.value=i.qty;inp.inputMode='numeric';inp.setAttribute('aria-label','כמות '+label(i));
+    const set=async v=>{const o=i.qty;i.qty=Math.max(0,Math.round(v)||0);inp.value=i.qty;r.classList.toggle('zero',!i.qty);if(!await saveShop($('iMsg'))){i.qty=o;inp.value=o;}};inp.onchange=()=>set(+inp.value);
+    for(const [t,d] of [['−',-1],['+',1]]){const b=el('button',null,t);b.type='button';b.setAttribute('aria-label',d<0?'פחות':'יותר');b.onclick=()=>set(i.qty+d);if(d<0)q.append(b,inp);else q.append(b);}
+    const x=el('button',null,'הסרה');x.type='button';x.onclick=async()=>{const keep=shop.stock;shop.stock=shop.stock.filter(z=>z!==i);if(await saveShop($('iMsg'),'הוסר ✓'))drawInv();else shop.stock=keep;};r.append(n,q,x);w.append(r);}}
+$('iFlt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;iF=b.dataset.f;for(const x of $('iFlt').children)x.setAttribute('aria-pressed',x===b);drawInv();};
+$('iOnly').onchange=async()=>{shop.only=$('iOnly').checked;if(!await saveShop($('iMsg'),shop.only?'הלקוחות רואים רק מה שבמלאי ✓':'הלקוחות רואים את כל המידות ✓')){shop.only=!shop.only;$('iOnly').checked=shop.only;}};
+function drawPrices(){const w=$('iPrice');w.innerHTML='';const row=(n,v,ph,set)=>{const x=el('div'),l=el('label','l',n),i=el('input');i.type='number';i.min=0;i.step='any';i.inputMode='decimal';i.value=v??'';i.placeholder=ph;i.setAttribute('aria-label',n);i.onchange=()=>{const z=i.value===''?null:+i.value;if(z!=null&&!(z>=0))return;set(z);saveShop($('pMsg'));};x.append(l,i);w.append(x);};
+  for(const [k,m] of Object.entries(MW_MAT))row(`${m.he} (₪ לק״ג)`,shop.prices.perKg[k],DEF_KG[k]?`${DEF_KG[k]} (ברירת המחדל)`:'לא הוגדר',v=>{if(v)shop.prices.perKg[k]=v;else delete shop.prices.perKg[k];});
+  row('כיפוף אחד (₪)',shop.prices.perBend,'לא הוגדר',v=>{shop.prices.perBend=v;});}
 async function loadOrders(){$('list').innerHTML='';$('list').append(el('p','hint','טוען…'));
   try{const q=await firebase.firestore().collection('orders').orderBy('createdAt','desc').limit(300).get();orders=q.docs.map(d=>Object.assign({id:d.id},d.data()));render();}
   catch(e){console.warn(e);$('list').innerHTML='';$('list').append(el('p','err','הטעינה נכשלה: '+(e.code||e.message)));}}
