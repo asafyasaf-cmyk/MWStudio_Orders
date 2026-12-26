@@ -1946,7 +1946,7 @@ async function openMap(){if(!mapReady){mapReady=googleMap().catch(e=>{console.wa
 async function setPin(lat,lng,zoom){$('formErr').hidden=true;lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const M=await openMap();SHIP.pin={lat,lng};M.set(lat,lng,zoom);
   const m=$('dMsg');m.textContent='המיקום סומן ✓ אפשר לגרור את הסיכה לדיוק. ';const a=el('a',null,'פתיחה ב-Google Maps');a.href=gmap(SHIP.pin);a.target='_blank';a.rel='noopener';m.append(a);}
 // self pickup: where the shop is, one tap to Waze, by appointment only
-const SHOP={address:'הגולן 61, מושב גבעת כ״ח',phone:'053-6568342',lat:null,lng:null};
+const SHOP={address:'הגולן 61, מושב גבעת כ״ח',phone:'053-6568342',lat:32.033438,lng:34.93668}; // Google geocode of the address
 const shopNav=()=>{const q=SHOP.lat?`${SHOP.lat},${SHOP.lng}`:encodeURIComponent(SHOP.address);return {waze:SHOP.lat?`https://waze.com/ul?ll=${q}&navigate=yes`:`https://waze.com/ul?q=${q}&navigate=yes`,google:`https://www.google.com/maps/search/?api=1&query=${q}`};};
 function pickupCard(){const c=el('div','pick'),n=shopNav(),b=el('div','btns');c.append(el('strong',null,'איסוף בתיאום מראש בלבד'),el('p',null,`MW Studio · ${SHOP.address}`));
   const lk=(t,h,k)=>{const a=el('a',k,t);a.href=h;if(!h.startsWith('tel')){a.target='_blank';a.rel='noopener';}b.append(a);};lk('ניווט ב-Waze',n.waze,'pri');lk('Google Maps',n.google);lk(`תיאום: ${SHOP.phone}`,'tel:'+SHOP.phone.replace(/\D/g,''));
