@@ -23,3 +23,7 @@ window.MW_MAT = {
   copper: { he: 'נחושת', en: 'Copper', grp: 'פליז ונחושת', d: 8.94e-6,
     sheet: [['Cu-ETP / CW004A', 'EN 1652', 'Cu-ETP', 0, '', 'מוליכות גבוהה']], prof: [['Cu-DHP / CW024A', 'EN 12449', 'Cu-DHP', 0, '', 'צינורות']] }
 };
+
+// What the laser cuts (mm). t = thickest wall or sheet per metal; prof = largest side of a profile; pipe = largest outside diameter of a round tube.
+// Sizes above these are not offered, and a file that is larger is stopped with a message. Copper: same as brass until MW Studio confirms.
+window.MW_LIMIT = { t: { steel: 20, galv: 18, ss: 10, ss316: 10, ss430: 10, al: 10, brass: 6, copper: 6 }, prof: 160, pipe: 220 };

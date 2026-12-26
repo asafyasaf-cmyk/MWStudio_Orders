@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="materials.js?v=2"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="materials.js?v=3"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -396,7 +396,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
     <div class="fld"><label for="matSel">חומר</label><select id="matSel" class="dd"></select></div>
     <div id="sheetCat">
       <div class="ddrow"><div class="fld"><label for="sizeSel">מידת פח</label><select id="sizeSel" class="dd"></select></div>
-      <div class="fld"><label for="thickSel">עובי (מ״מ)</label><select id="thickSel" class="dd"></select></div></div>
+      <div class="fld"><label for="thickSel">עובי (מ״מ)</label><select id="thickSel" class="dd"></select></div></div><p class="hint" id="thickMax" style="margin:6px 0 0"></p>
       <div class="ddrow" id="thickCustom" hidden><div class="fld"><label for="csT">מידה אחרת – עובי (מ״מ)</label><input id="csT" class="num" type="number" min="0.3" max="50" step="0.1" inputmode="decimal"></div><p class="hint" style="align-self:end;margin:0 0 8px">זמינות העובי תאושר אחרי בדיקה.</p><p class="msg err" id="csTErr" style="grid-column:1/-1;margin:0"></p></div>
     </div>
     <div id="profCat" hidden>
@@ -558,8 +558,11 @@ const matLabel=he=>tradeName(S.mat,gradesOf(S.mat,S.job).find(g=>g[2]===S.grade)
 const INV={stock:[],only:false}; // filled by applyShop()
 const stockHas=q=>INV.stock.some(i=>i.qty>0&&(q.kind?i.kind===q.kind:i.kind===(S.job==='prof'?'prof':'sheet'))&&(!q.mat||i.mat===q.mat)&&(!q.grade||!i.grade||i.grade===q.grade)&&(!q.fam||i.fam===q.fam)&&(!q.sid||i.sid===q.sid)&&(!q.w||(Math.max(i.w,i.h)===Math.max(q.w,q.h)&&Math.min(i.w,i.h)===Math.min(q.w,q.h)))&&(!q.t||i.t===q.t));
 const priceKg=()=>{const p=PRICE.perKg[S.mat];return p>0?p:null;};
-const THICK=[0.8,1,1.5,2,3,4,5,6,8,10,12,15,20];
-const RAW={steel:{c:'#5B6168',m:.8,r:.55,tex:'mill'},galv:{c:'#B9C0C5',m:.85,r:.4,tex:'spangle'},ss:{c:'#D0D4D9',m:.95,r:.28,tex:'brush'},ss316:{c:'#CDD2D8',m:.95,r:.26,tex:'brush'},al:{c:'#D9DCE0',m:.88,r:.36,tex:'satin'},ss430:{c:'#C9CDD2',m:.95,r:.24,tex:'brush'},brass:{c:'#D6AE56',m:.95,r:.27,tex:'satin'},copper:{c:'#C87A52',m:.95,r:.28,tex:'satin'}};
+const THICK=[0.8,1,1.5,2,3,4,5,6,8,10,12,15,18,20];
+// machine limits (materials.js): thickest wall of the metal, largest side of a profile, largest diameter of a round tube
+const maxT=()=>MW_LIMIT.t[S.mat]||20,wallOf=d=>Math.max(d.t||0,d.tw||0,d.tf||0),sideMax=fam=>fam==='chs'?MW_LIMIT.pipe:MW_LIMIT.prof;
+const cutOk=(fam,d)=>wallOf(d)<=maxT()&&Math.max(...['B','H','D','a','b','h','d'].map(k=>d[k]||0))<=sideMax(fam);
+const RAW={steel:{c:'#6E747B',m:.82,r:.56,tex:'mill',e:1.05},galv:{c:'#B4BABE',m:.95,r:.40,tex:'spangle'},ss:{c:'#B4B8BC',m:1,r:.30,tex:'brush'},ss316:{c:'#B2B6BB',m:1,r:.29,tex:'brush'},al:{c:'#C2C5C8',m:1,r:.40,tex:'satin'},ss430:{c:'#B3B7BC',m:1,r:.25,tex:'brush'},brass:{c:'#CFA551',m:1,r:.30,tex:'satin'},copper:{c:'#C67A57',m:1,r:.30,tex:'satin'}};
 
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):n.toFixed(1);
@@ -1155,7 +1158,15 @@ function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!=
 function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 // what still has to be done before going on to the 3D view
-function fileHold(){const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
+// larger than the machine cuts: a typed size, or the section of an uploaded STEP
+function overLimit(){const m=MAT_NAME[S.mat];if(document.body.classList.contains('viewing'))return '';
+  if(S.job!=='prof')return S.sheet.t>maxT()?`${m} נחתך אצלנו עד עובי ${fmt(maxT())} מ״מ. חזרו לשלב החומר ובחרו עובי מתאים.`:'';
+  const p=profNow(),M=sideMax(p.f.id),what=p.f.id==='chs'?`צינור עגול נחתך אצלנו עד קוטר ${M} מ״מ`:`פרופיל נחתך אצלנו עד גודל ${M} מ״מ`;
+  if(wallOf(p.s.d)>maxT())return `${m} נחתך אצלנו עד עובי ${fmt(maxT())} מ״מ. חזרו לשלב החומר ובחרו עובי מתאים.`;
+  if(!cutOk(p.f.id,p.s.d))return what+'.';
+  for(const P of S.parts)if(P.kind==='solid'){const a=partSec(P).a;if(a>M+.5)return `${P.id}: ${what}, ובקובץ ⁦${fmt(a)}⁩ מ״מ.`;}
+  return '';}
+function fileHold(){const lim=S.parts.length?overLimit():'';if(lim)return lim;const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
   const P=S.parts.find(P=>P.wantBend&&!(P.bends||[]).length);return P?`${P.id} · ${fileOf(P).name}: הוסיפו קווי כיפוף, או בטלו את הסימון "חלק מכופף".`:'';}
 /* "bent part" on a part: in the file list, on the sheet and in the part window. The tick opens the button that leads to the bend lines */
 const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&!viewBack&&!modelOn;};
@@ -1282,15 +1293,21 @@ renderer.setClearColor(0x000000,0);renderer.outputEncoding=THREE.sRGBEncoding;re
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 viewer.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-// what the metal reflects: a dim workshop with long softboxes, so flat sheets show a real light gradient instead of one flat grey
-function studioEnv(){const s=new THREE.Scene(),c=document.createElement('canvas');c.width=16;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);[[0,'#a9b1bb'],[.3,'#7f8893'],[.5,'#6d7681'],[.56,'#474f59'],[1,'#30363e']].forEach(([k,v])=>g.addColorStop(k,v));x.fillStyle=g;x.fillRect(0,0,16,256);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,24),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));
+// what the metal reflects: a photographed metal workshop (Poly Haven, CC0; see assets/metal), with a few long softboxes over it
+const ENV_IMG=new Image(),envReady=new Promise(r=>{ENV_IMG.onload=()=>r(true);ENV_IMG.onerror=()=>r(false);ENV_IMG.src='assets/metal/workshop.jpg';});
+function studioEnv(){const s=new THREE.Scene(),ok=ENV_IMG.complete&&ENV_IMG.naturalWidth,t=ok?new THREE.Texture(ENV_IMG):null;
+  if(t){t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;}
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(50,48,32),t?new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{t:{value:t}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D t;varying vec2 q;void main(){vec3 v=pow(texture2D(t,q).rgb,vec3(2.2));v/=max(1.-v,vec3(.02));gl_FragColor=vec4(pow(v,vec3(1.18))*ENVK,1.);\n#include <encodings_fragment>\n}'.replace('ENVK','.62')}):new THREE.MeshBasicMaterial({color:0x7f8893,side:THREE.BackSide}));
+  dome.rotation.y=ENV_ROT;s.add(dome);
   const box=(px,py,pz,w,h,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k*1.03),side:THREE.DoubleSide}));m.position.set(px,py,pz);m.lookAt(0,0,0);s.add(m);};
-  box(-16,24,-26,13,34,1.75);box(20,27,-18,6,28,1.5);box(2,34,8,34,6,1.3);box(-30,8,14,12,24,1.5);box(26,8,26,16,18,1.5);return s;}
-try{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(studioEnv(),.015).texture;}catch(_){}
+  box(-17,24,-26,11,34,1.4);box(8,30,-24,2,30,1.5);box(22,27,-16,4,28,1.5);box(-30,10,14,9,20,1.5);box(27,10,24,12,14,1.2);return s;}
+const ENV_ROT=.6;
+function envFor(r){const pm=new THREE.PMREMGenerator(r),t=pm.fromScene(studioEnv(),.012).texture;pm.dispose();return t;}
+try{scene.environment=envFor(renderer);envReady.then(ok=>{if(ok){const o=scene.environment;scene.environment=envFor(renderer);if(o)o.dispose();}});}catch(_){}
 const camera=new THREE.PerspectiveCamera(40,1,1,500000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;
-scene.add(new THREE.HemisphereLight(0xdfe8ff,0x0b1a3c,.55));
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x0b1a3c,.4));
 const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;scene.add(sun,sun.target);
 const edgeMat=new THREE.LineBasicMaterial({color:0x0A1430,transparent:true,opacity:.75});
 const dimMat=new THREE.LineBasicMaterial({color:0xA8E6FF,transparent:true,opacity:.9});
@@ -1439,9 +1456,9 @@ function ralInfo(){const k=String(S.ral).replace(/\D/g,'');return RAL[k]?{k,hex:
 function applyLook(){
   const r=ralInfo(),pl=PSTAGES(),ps=pl[Math.min(S.pstage,pl.length-1)]||{},painted=S.paint&&r&&(stage!==RENDER||ps.paint);
   for(const I of INST){const m=I.mat;
-    const q=RAW[S.mat],x=tiled(painted?'powder':q.tex||'brush',painted?1/120:1/400,painted?1/120:1/400);m.map=x.map;m.roughnessMap=x.rough;
-    if(painted){m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness={matte:.8,satin:.48,gloss:.2}[S.finish];m.envMapIntensity=.55;}
-    else{m.color.set(q.c).convertSRGBToLinear();m.metalness=q.m;m.roughness=Math.min(1,q.r*1.3);m.envMapIntensity=1.25;}
+    const q=look(),kd=painted?'powder':q.tex,x=tiled(kd,1/TILE[kd],1/TILE[kd]);m.map=x.map;m.roughnessMap=m.normalMap=x.rough;if(m.userData.kind!==kd)metalShader(m,kd);
+    if(painted){m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness={matte:.8,satin:.48,gloss:.2}[S.finish];m.envMapIntensity=.6;}
+    else{m.color.set(q.c).convertSRGBToLinear();m.metalness=q.m;m.roughness=q.r;m.envMapIntensity=q.e||1.15;}
     m.emissive.set(S.sel===I.P.id&&stage===RENDER?0x6b4a12:0x000000);
     if(I.alt){const f=!I.fold||(stage===RENDER&&(ps.key==='cut'||(S.flat&&S.iso===I.P.id)));I.alt.visible=f;I.own.visible=!f;}
     I.node.visible=S.iso?I.P.id===S.iso:!S.hid.has(I.P.id)&&(stage!==RENDER||ps.show(I.P));m.needsUpdate=true;}
@@ -1465,7 +1482,7 @@ let CATALOG=builtinCatalog();
  for(const f of CATALOG){let st=f.sizes;const ex=ST_EXTRA[f.id];
    if(ex){const have=new Set(st.map(s=>s.id));st=[...st,...ex.map(mk[f.id]).filter(s=>!have.has(s.id))].sort((a,b)=>a.d.B-b.d.B||a.d.H-b.d.H||a.d.t-b.d.t);}
    const alu=AL_SIZES[f.id]&&AL_SIZES[f.id].map(mk[f.id]),ds=f.def;f.lists=alu?[st,alu]:[st];f.baseMats=[...f.mats];f.extra={};
-   Object.defineProperty(f,'sizes',{get:()=>{const x=f.extra[S.mat]||[],b=!f.baseMats.includes(S.mat)?[]:alu&&S.mat==='al'?alu:st;let l=x.length?[...b,...x]:b;if(INV.only&&INV.stock.length){const o=l.filter(z=>stockHas({kind:'prof',mat:S.mat,fam:f.id,sid:z.id}));if(o.length)l=o;}return l.length?l:st;}});if(alu)Object.defineProperty(f,'def',{get:()=>S.mat==='al'?defAl[f.id]:ds});const sd=f.std;if(alu)Object.defineProperty(f,'std',{get:()=>S.mat==='al'?'EN 755':sd});}}
+   Object.defineProperty(f,'sizes',{get:()=>{const x=f.extra[S.mat]||[],b=!f.baseMats.includes(S.mat)?[]:alu&&S.mat==='al'?alu:st;let l=x.length?[...b,...x]:b;if(INV.only&&INV.stock.length){const o=l.filter(z=>stockHas({kind:'prof',mat:S.mat,fam:f.id,sid:z.id}));if(o.length)l=o;}if(!document.body.classList.contains('viewing')){const c=l.filter(z=>cutOk(f.id,z.d));if(c.length)l=c;}return l.length?l:st;}});if(alu)Object.defineProperty(f,'def',{get:()=>S.mat==='al'?defAl[f.id]:ds});const sd=f.std;if(alu)Object.defineProperty(f,'std',{get:()=>S.mat==='al'?'EN 755':sd});}}
 // the chosen size when a material does not come in it: the nearest one that exists
 function nearestSize(f,id){const q=String(id).split('x').map(Number);if(q.some(isNaN))return null;let b=null;
   for(const s of f.sizes){const p=s.id.split('x').map(Number);if(p.length!==q.length)return null;const e=p.reduce((a,v,i)=>a+Math.abs(v-q[i])*(i===p.length-1?4:1),0);if(!b||e<b.e)b={s,e};}return b&&b.s;}
@@ -1575,35 +1592,48 @@ function addGround(parent,b){const s=b.getSize(new THREE.Vector3()),c=b.getCente
   const g=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),gm);g.rotation.x=-Math.PI/2;g.renderOrder=-3;g.position.set(c.x,b.min.y-.05,c.z);
   const sp=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),shadowMat);sp.rotation.x=-Math.PI/2;sp.renderOrder=-2;sp.position.set(c.x,b.min.y-.02,c.z);sp.receiveShadow=true;parent.add(g,sp);
   sun.position.set(c.x-.45*M*2,.9*M*2,c.z+.55*M*2);sun.target.position.copy(c);const sc=sun.shadow.camera;sc.left=sc.bottom=-M;sc.right=sc.top=M;sc.near=M*.1;sc.far=M*6;sc.updateProjectionMatrix();}
-/* procedural metal surfaces, each a pair of maps (tone, roughness): mill scale (hot-rolled steel), spangle (galvanized), brush (stainless),
-   satin (aluminium, brass, copper), powder (paint). One tile is 400 mm; low contrast and mipmaps keep it from shimmering at a distance. */
-const METAL_TEX={};
-function metalTex(kind){if(METAL_TEX[kind])return METAL_TEX[kind];const N=512,rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(kind.length*977+kind.charCodeAt(0)*31+1);
-  const layer=(px,py)=>{const g=Float32Array.from({length:px*py},rnd),f=v=>v*v*(3-2*v);return (x,y)=>{const u=x/N*px,v=y/N*py,i=u|0,j=v|0,a=f(u-i),b=f(v-j),q=(m,n)=>g[(n%py)*px+m%px];return (q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b;};};
-  const T=new Uint8ClampedArray(N*N*4),R=new Uint8ClampedArray(N*N*4),put=(i,t,r)=>{T[i]=T[i+1]=T[i+2]=t*255;R[i]=R[i+1]=R[i+2]=r*255;T[i+3]=R[i+3]=255;};
-  let fn;
-  if(kind==='mill'){const a=layer(4,4),b=layer(11,9),c=layer(34,30),s=layer(170,5),g=layer(256,256);fn=(x,y)=>{const m=a(x,y)*.12+b(x,y)*.36+c(x,y)*.52,v=.8+(m-.5)*.26+(s(x,y)-.5)*.1+(g(x,y)-.5)*.08;return [v,.84-(m-.5)*.4+(g(x,y)-.5)*.14];};}
-  else if(kind==='spangle'){const k=34,P=[];for(let j=0;j<k;j++)for(let i=0;i<k;i++)P.push([(i+.15+rnd()*.7)/k*N,(j+.15+rnd()*.7)/k*N,rnd(),rnd()*Math.PI]);const g=layer(200,200);
-    fn=(x,y)=>{let d1=1e9,d2=1e9,b=0;const ci=x/N*k|0,cj=y/N*k|0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=P[((cj+j+k)%k)*k+(ci+i+k)%k],dx=q[0]+((ci+i<0)?-N:(ci+i>=k)?N:0)-x,dy=q[1]+((cj+j<0)?-N:(cj+j>=k)?N:0)-y,d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;b=q;}else if(d<d2)d2=d;}
-      const e=Math.sqrt(d2)-Math.sqrt(d1),f=Math.sin((x*Math.cos(b[3])+y*Math.sin(b[3]))*.55)*.02;return [.82+b[2]*.13+f*.6+(e<.8?-.04:0)+(g(x,y)-.5)*.03,.6+b[2]*.3];};}
-  else if(kind==='powder'){const a=layer(120,120),b=layer(256,256);fn=(x,y)=>{const v=(a(x,y)-.5)*.6+(b(x,y)-.5)*.4;return [.97+v*.05,.92+v*.16];};}
-  else{const st=kind==='satin',a=layer(256,2),b=layer(128,3),c=layer(5,4),d=layer(512,4),k=st?.55:1;fn=(x,y)=>{const l=(a(x,y)-.5)*.45+(b(x,y)-.5)*.3+(d(x,y)-.5)*.35;return [.9+l*.2*k+(c(x,y)-.5)*.05,.74+l*.62*k+(c(x,y)-.5)*.12];};}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const [t,r]=fn(x,y);put((y*N+x)*4,Math.min(1,t),Math.min(1,r));}
-  const mk=(d,srgb)=>{const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').putImageData(new ImageData(d,N,N),0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(srgb)t.encoding=THREE.sRGBEncoding;return t;};
-  return METAL_TEX[kind]={map:mk(T,true),rough:mk(R,false)};}
+/* metal surfaces, each a pair of pictures in assets/metal: _c = tone, _n = surface direction (r,g) and roughness (b).
+   mill: hot-rolled steel with mill scale · spangle: zinc crystals of hot-dip galvanizing · brush: No. 4 stainless · satin: rolled aluminium, brass, copper,
+   cold-rolled steel · powder: paint. One tile = TILE mm, the grain runs along v. */
+const TILE={brush:320,satin:420,mill:620,spangle:260,powder:45},METAL_TEX={},TEXWAIT=[];
+function metalTex(kind){if(METAL_TEX[kind])return METAL_TEX[kind];
+  const mk=(sfx,fill,srgb)=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle=fill;g.fillRect(0,0,4,4);
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(srgb)t.encoding=THREE.sRGBEncoding;t.users=[];
+    TEXWAIT.push(new Promise(r=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;for(const u of t.users){u.dispose();u.image=im;u.needsUpdate=true;}r();};im.onerror=()=>r();im.src=`assets/metal/${kind}${sfx}.jpg`;}));return t;};
+  return METAL_TEX[kind]={map:mk('_c','#efefef',true),rough:mk('_n','#8080c0',false)};}
+const matReady=()=>Promise.all([envReady,...TEXWAIT]);
+// how each metal looks; cold-rolled DC01 is clean light steel, not black mill scale
+function look(){return S.mat==='steel'&&S.grade==='DC01'?{c:'#A9ADB1',m:.95,r:.42,tex:'satin'}:RAW[S.mat];}
+const GRAIN={brush:.17,satin:.09,mill:.02,spangle:0,powder:0};
+/* the shared surface shader: direction and roughness come from one picture, wide soft unevenness hides the repeat of the tile,
+   and brushed metal smears its reflection across the grain, the way a real sheet does */
+function metalShader(m,kind){const g=GRAIN[kind]||0;m.userData.kind=kind;m.normalScale=new THREE.Vector2(1,1);
+  m.onBeforeCompile=sh=>{
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+float mwH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float mwN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mwH(i),mwH(i+vec2(1,0)),f.x),mix(mwH(i+vec2(0,1)),mwH(i+vec2(1,1)),f.x),f.y);}`)
+     .replace('#include <map_fragment>',`#include <map_fragment>
+float mwU=mwN(vUv*vec2(.83,.37))*.6+mwN(vUv*vec2(2.1,.9)+7.3)*.4-.5;diffuseColor.rgb*=1.+mwU*${kind==='mill'?'.10':kind==='powder'?'0.':'.022'};`)
+     .replace('#include <roughnessmap_fragment>',`float roughnessFactor=clamp(roughness*(texture2D(roughnessMap,vUv).b/.75+mwU*${{powder:'0.',satin:'.09',mill:'.16'}[kind]||'.14'}),.05,1.);`)
+     .replace('#include <normal_fragment_maps>',`vec3 mapN;mapN.xy=(texture2D(normalMap,vUv).xy*2.-1.-.0039)*normalScale;mapN.z=sqrt(max(0.,1.-dot(mapN.xy,mapN.xy)));vec3 mwB=vec3(0.);
+{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUv),s1=dFdy(vUv);float dt=s0.x*s1.y-s1.x*s0.y;if(abs(dt)>1e-14){vec3 a=(q0*s1.y-q1*s0.y)*sign(dt),b=(q1*s0.x-q0*s1.x)*sign(dt);a-=normal*dot(a,normal);b-=normal*dot(b,normal);
+float la=length(a),lb=length(b);if(la>0.&&lb>0.){mwB=a/la;normal=normalize(mwB*mapN.x+b/lb*mapN.y+normal*mapN.z);}}}`)
+     .replace('#include <lights_fragment_maps>',THREE.ShaderChunk.lights_fragment_maps.replace(/radiance \+= getLightProbeIndirectRadiance\([^;]*geometry\.normal, material[^;]*;/,g?`for(int k=-2;k<=2;k++){float f=float(k),w=k==0?.3:abs(f)<1.5?.22:.13;radiance+=w*getLightProbeIndirectRadiance(geometry.viewDir,normalize(geometry.normal+mwB*f*${g.toFixed(3)}),material.specularRoughness,maxMipLevel);}`:'$&'));};
+  m.customProgramCacheKey=()=>'mw-'+kind;m.needsUpdate=true;return m;}
 const TILED={};
-function tiled(kind,ru,rv){const k=kind+ru+'x'+rv;if(!TILED[k]){const q=metalTex(kind),c=t=>{const n=t.clone();n.needsUpdate=true;n.repeat.set(ru,rv);return n;};TILED[k]={map:c(q.map),rough:c(q.rough)};}return TILED[k];}
+function tiled(kind,ru,rv){const k=kind+ru+'x'+rv;if(!TILED[k]){const q=metalTex(kind),c=t=>{const n=t.clone();n.needsUpdate=true;n.repeat.set(ru,rv);t.users.push(n);return n;};TILED[k]={map:c(q.map),rough:c(q.rough)};}return TILED[k];}
 // texture coordinates in mm by the side each triangle faces, for shapes that come without them
 function boxUV(g){const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const X=Math.abs(n.getX(i)),Y=Math.abs(n.getY(i)),Z=Math.abs(n.getZ(i)),x=p.getX(i),y=p.getY(i),z=p.getZ(i);const [a,b]=Y>=X&&Y>=Z?[z,x]:X>=Z?[y,z]:[y,x];u[2*i]=a;u[2*i+1]=b;}g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g;}
 // rep: texture repeat; sides of extruded bars carry UVs in mm, boxes 0..1 per face
-function rawMat(op,rep){const q=RAW[S.mat],x=tiled(q.tex||'brush',...(rep||[1/400,1/400]));
-  const m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),map:x.map,roughnessMap:x.rough,metalness:q.m,roughness:Math.min(1,q.r*1.3),envMapIntensity:1.25,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+function rawMat(op,rep){const q=look(),kd=q.tex,x=tiled(kd,...(rep||[1/TILE[kd],1/TILE[kd]]));
+  const m=metalShader(new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),map:x.map,roughnessMap:x.rough,normalMap:x.rough,metalness:q.m,roughness:q.r,envMapIntensity:q.e||1.15,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),kd);
   if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
 // freshly cut end face: bright and fine
-function capMat(op){const q=RAW[S.mat],m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).offsetHSL(0,0,.12).convertSRGBToLinear(),metalness:.95,roughness:.22,envMapIntensity:1.3,side:THREE.DoubleSide});
+function capMat(op){const q=look(),m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).offsetHSL(0,0,.12).convertSRGBToLinear(),metalness:.95,roughness:.22,envMapIntensity:1.3,side:THREE.DoubleSide});
   if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
 const barMats=op=>[capMat(op),rawMat(op)];
-function cutMat(){return new THREE.MeshStandardMaterial({color:new THREE.Color('#A8E6FF').convertSRGBToLinear(),metalness:.55,roughness:.35,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});}
+// a part lying on the sheet: the same metal, a little lighter and cooler, so it reads against the scrap around it
+function cutMat(){const m=rawMat(1),w=S.mat==='brass'||S.mat==='copper';m.color.lerp(new THREE.Color(w?'#FFF1DC':'#A8E6FF').convertSRGBToLinear(),w?.3:S.mat==='steel'?.34:.3);if(!w)m.emissive.set(0x0a1c26);return m;}
 const softEdge=new THREE.LineBasicMaterial({color:0x0A1430,transparent:true,opacity:.18});
 const goldEdge=new THREE.LineBasicMaterial({color:0x0B3A6E,transparent:true,opacity:.85});
 function sectionGeo(sec,L){const sh=new THREE.Shape(sec.outer.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)));sec.holes.forEach(h=>sh.holes.push(new THREE.Path(h.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)))));
@@ -1642,11 +1672,11 @@ function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geome
   labels=labels.filter(l=>{if(l.g===G){l.el.remove();return false;}return true;});}
 function addLabel(G,txt,pos){const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:G});}
 /* parts on the raw material: instanced, so hundreds of parts on many sheets stay light. PICK = what a tap can hit */
-let PICK=[];const ED={undo:[],msg:'',bad:false,drag:null,lay:null,was:false,tok:0};const HOT=new THREE.Color('#FFC46B').convertSRGBToLinear(),COLD=new THREE.Color('#A8E6FF').convertSRGBToLinear();
+let PICK=[];const ED={undo:[],msg:'',bad:false,drag:null,lay:null,was:false,tok:0};const HOT=new THREE.Color(1.7,1,.32),COLD=new THREE.Color(1,1,1);
 const turnXY=u=>{const o=MW_CUT.pose(u.P,u.a);return [o.ox,o.oy];};
 function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P))by.set(u.P,[]);by.get(u.P).push(u);}
   const y0=Math.max(.5,S.nest.W/1500),m4=new THREE.Matrix4(),ed=[],bn={up:[],down:[]},p=new THREE.Vector3();let room=1.8e6;
-  for(const [P,us] of by){const g=flatGeo(P),mat=cutMat();mat.color.set(0xffffff);const M=new THREE.InstancedMesh(g,mat,us.length);M.castShadow=true;const e=new THREE.EdgesGeometry(g,25),ea=e.attributes.position.array;
+  for(const [P,us] of by){const g=boxUV(flatGeo(P)),mat=cutMat();const M=new THREE.InstancedMesh(g,mat,us.length);M.castShadow=true;const e=new THREE.EdgesGeometry(g,25),ea=e.attributes.position.array;
     us.forEach((u,i)=>{const [ox,oy]=turnXY(u);m4.makeRotationY(u.a*Math.PI/180);m4.setPosition(u.x+ox+u.dx,y0,-(u.y+oy)+u.dz);M.setMatrixAt(i,m4);M.setColorAt(i,COLD);
       if((room-=ea.length)>0)for(let k=0;k<ea.length;k+=3){p.set(ea[k],ea[k+1],ea[k+2]).applyMatrix4(m4);ed.push(p.x,p.y,p.z);}
       for(const b of P.bends||[])for(const q of [[b.s[0],b.s[1]],[b.s[2],b.s[3]]]){p.set(q[0]-P.b.x0,P.t+.4,-(q[1]-P.b.y0)).applyMatrix4(m4);bn[b.dir==='up'?'up':'down'].push(p.x,p.y,p.z);}});
@@ -1700,7 +1730,7 @@ function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.find
 function sheetAt(e){const L=ED.lay,r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const v=new THREE.Vector3();if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return null;
   const {W,H}=S.nest,c=Math.max(0,Math.min(L.cols-1,Math.floor((v.x+(L.px-W)/2)/L.px))),w=Math.max(0,Math.floor((v.z+H+(L.pz-H)/2)/L.pz)),i=Math.min(L.n-1,w*L.cols+c),col=i%L.cols,row=Math.floor(i/L.cols);return {i:L.first+i,x:v.x-col*L.px,y:-(v.z-row*L.pz),dx:col*L.px,dz:row*L.pz};}
 function dragShow(){const d=ED.drag,o=MW_CUT.pose(d.u.P,d.a),ok=MW_CUT.free(MW_CUT.placed(d.u.P,d.x,d.y,d.a),d.others(d.i),nestQ());d.node.rotation.y=d.a*Math.PI/180;d.node.position.set(d.x+o.ox+d.dx,Math.max(2,S.nest.W/500),-(d.y+o.oy)+d.dz);d.mat.color.set(ok?'#FFC46B':'#FF6A4D').convertSRGBToLinear();d.ok=ok;}
-function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=flatGeo(d.u.P);d.mat=cutMat();d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
+function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=boxUV(flatGeo(d.u.P));d.mat=cutMat();d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
 function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.on)return;const p=MW_CUT.nearest(d.u.P,d.x,d.y,d.u.a,d.others(d.i),nestQ(),180);
   if(!p){rebuildStock();ED.msg=`אין שם מקום: צריך ${S.nest.gap} מ״מ מחלקים אחרים ו-${NEST.margin} מ״מ משולי הפח. החלק חזר למקומו.`;ED.bad=true;S.nSel={u:d.u,P:d.u.P};paintPick();nestUI();return;}
   pushUndo();const Z=snapNest(),k=S.nest.sheets[d.from].used.indexOf(d.u);let sel;const row=[d.u.t,p.x,p.y,d.u.a];if(d.i===d.from){Z[d.i][k]=row;sel=[d.i,k];}else{Z[d.from].splice(k,1);Z[d.i].push(row);sel=[d.i,Z[d.i].length-1];}
@@ -1744,7 +1774,7 @@ function rebuildStock(fit){
   if(nested&&S.nIso&&S.nSel){isoStock(fit);return;}
   if(S.job==='sheet'){
     const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),t=S.sheet.t;
-    const N=S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{const q0=RAW[S.mat].tex,m=rawMat(1),e=capMat(1);m.map=m.map.clone();m.roughnessMap=m.roughnessMap.clone();for(const x of [m.map,m.roughnessMap]){x.needsUpdate=true;x.center.set(0,0);x.rotation=Math.PI/2;{const T=q0==='mill'?900:q0==='spangle'?520:400;x.repeat.set(H/T,W/T);}}return [e,e,m,m,e,e];})(),list=[];
+    const N=S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{boxUV(box);const m=rawMat(1),e=capMat(1);return [e,e,m,m,e,e];})(),list=[];
     show.forEach((b,i)=>{const dx=(i%cols)*px,dz=Math.floor(i/cols)*pz,sh=new THREE.Mesh(box,ms);sh.position.set(dx+W/2,t/2,dz-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
       if(b)for(const u of b.used){u.dx=dx;u.dz=dz;if(!(ED.drag&&ED.drag.on&&ED.drag.u===u))list.push(u);}if(all)addLabel(stockRoot,`${i+1}`,new THREE.Vector3(dx+W/2,t,dz-H-70));});
     ED.lay={cols,px,pz,n:show.length,first:all?0:S.nestPage,all};if(list.length)sheetParts(list);
@@ -1756,10 +1786,9 @@ function rebuildStock(fit){
     const all=nested&&S.nestAll,bars=!nested?[null]:all?S.nest.bars.slice(0,40):[S.nest.bars[S.nestPage]||S.nest.bars[0]];
     bars.forEach((b,i)=>{const z=i*step;
       if(!b){const m=new THREE.Mesh(sectionGeo(sec,L),barMats(1));m.castShadow=true;m.position.z=z;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),softEdge));stockRoot.add(m);return;}
-      const bm=barMats(1)[1];
       for(const c of b.cuts){const g=barPartGeo(c.P);g.userData.keep=true;const on=partMatches(c.P);
         if(!c.P._be){c.P._be=on?cutEdges(g):new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}
-        const n=new THREE.Group(),m=new THREE.Mesh(g,on?bm.clone():cutMat());m.castShadow=true;PICK.push({o:m,u:c});n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
+        const n=new THREE.Group(),m=new THREE.Mesh(g,on?rawMat(1):cutMat());m.castShadow=true;PICK.push({o:m,u:c});n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
       if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
       if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),barMats(.38));m.position.set(0,0,z);stockRoot.add(m);}
       const tag=el('div','dim-label',`${(all?i:S.nestPage)+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
@@ -1792,8 +1821,9 @@ function renderCustom(p,on){const w=$('customBox');w.hidden=!on;if(!on){w.innerH
   if(w.dataset.fam===p.f.id&&w.children.length)return;w.dataset.fam=p.f.id;w.innerHTML='';
   const v=S.prof.cv||{};for(const [k] of p.f.dims){const f=el('div','fld'),id='cd_'+k;const lb=el('label',null,`${DIM_HE[k]||k} (מ״מ)`);lb.htmlFor=id;
     const i=document.createElement('input');i.id=id;i.type='number';i.min='0.5';i.step='0.1';i.inputMode='decimal';i.className='num';i.dataset.k=k;if(v[k])i.value=v[k];f.append(lb,i);w.append(f);}
-  const n=el('p','hint','מידה שאינה בקטלוג. המחיר יאושר לאחר בדיקת זמינות.');n.style.gridColumn='1/-1';w.append(n);}
+  const n=el('p','hint','מידה שאינה בקטלוג. המחיר יאושר לאחר בדיקת זמינות.');n.style.gridColumn='1/-1';const e=el('p','msg err');e.id='cdErr';e.style.gridColumn='1/-1';w.append(n,e);}
 function readCustom(){const f=profNow().f,v={};for(const i of $('customBox').querySelectorAll('input'))v[i.dataset.k]=parseFloat(i.value)||0;S.prof.cv=v;S.prof.cfam=f.id;
+  const e=$('cdErr');if(customValid(f,v)&&!cutOk(f.id,{...v,H:v.H||0})){e.textContent=`אנחנו חותכים ${f.id==='chs'?'צינור עגול עד קוטר':'פרופיל עד גודל'} ${sideMax(f.id)} מ״מ ועובי עד ${fmt(maxT())} מ״מ.`;return;}e.textContent='';
   if(customValid(f,v)){S.prof.size='custom';stockChanged();}}
 function renderCatalog(){
   $('sheetCat').hidden=S.job!=='sheet';$('profCat').hidden=S.job!=='prof';
@@ -1805,9 +1835,10 @@ function renderCatalog(){
     renderCustom(p,cus);
     $('wallBox').hidden=!p.f.split||!!cus;$('wallLbl').textContent=(p.f.id==='flat'||p.f.id==='angle'?'עובי':'עובי דופן')+' (מ״מ)';
     fillSel('wallSel',p.f.split?[...p.f.sizes.filter(x=>x.o===p.s.o).map(x=>[x.id,fmt(x.tt)+(stockHas({kind:'prof',mat:S.mat,fam:p.f.id,sid:x.id})?' ✓ במלאי':''),x.id===p.s.id]),...(CUSTOM_OK.includes(p.f.id)?[['__custom','מידה אחרת',false]]:[])]:[]);
-    $('famStd').textContent=`${p.f.std} · מוט 6 מטר`;}
+    $('famStd').textContent=`${p.f.std} · מוט 6 מטר · חיתוך עד ${p.f.id==='chs'?'קוטר':'גודל'} ${sideMax(p.f.id)} מ״מ, עובי עד ${fmt(maxT())} מ״מ`;}
   else{const mine=INV.stock.filter(i=>i.kind==='sheet'&&i.qty>0&&i.mat===S.mat&&(!i.grade||i.grade===matGrade(S.mat,'sheet')[2])),only=INV.only&&mine.length,uniq=a=>[...new Map(a.map(x=>[x.join('x'),x])).values()];
-    const szs=uniq([...(only?[]:SHEETS),...mine.map(i=>[Math.min(i.w,i.h),Math.max(i.w,i.h)])]),ths=[...new Set([...(only?[]:THICK),...mine.map(i=>i.t)])].sort((a,b)=>a-b);
+    const szs=uniq([...(only?[]:SHEETS),...mine.map(i=>[Math.min(i.w,i.h),Math.max(i.w,i.h)])]),ths=[...new Set([...(only?[]:THICK),...mine.map(i=>i.t)])].filter(t=>t<=maxT()).sort((a,b)=>a-b);
+    if(stage===3&&S.sheet.t>maxT()){S.sheet.t=ths[ths.length-1]||maxT();S.sheet.ct=false;syncStock();}$('csT').max=maxT();$('thickMax').textContent=`${MAT_NAME[S.mat]}: חיתוך עד עובי ${fmt(maxT())} מ״מ.`;
     if(only&&!mine.some(i=>stockHas({kind:'sheet',mat:S.mat,w:S.sheet.w,h:S.sheet.h,t:S.sheet.t}))){const i=mine[0];Object.assign(S.sheet,{w:Math.min(i.w,i.h),h:Math.max(i.w,i.h),t:i.t,cs:false,ct:false});syncStock();}
     if(stage===3&&!szs.some(([w,h])=>S.sheet.w===w&&S.sheet.h===h)){Object.assign(S.sheet,{w:1250,h:2500});syncStock();}if(stage===3)S.sheet.cs=false;
     const std=szs.some(([w,h])=>S.sheet.w===w&&S.sheet.h===h)&&!S.sheet.cs,stdT=ths.includes(S.sheet.t)&&!S.sheet.ct,g2=matGrade(S.mat,'sheet')[2];
@@ -1821,7 +1852,7 @@ function renderCatalog(){
 function stockChanged(){unfitStale();setTimeout(renderProfWarn);syncStock();for(const P of S.parts){delete P._bg;delete P._be;}renderCatalog();computeNest();rebuildStock(true);sceneDirty=true;update();stinfo();}
 $('sizeSel').addEventListener('change',e=>{const [w,h]=e.target.value.split('x').map(Number);S.sheet.cs=false;S.sheet.w=w;S.sheet.h=h;stockChanged();});
 $('thickSel').addEventListener('change',e=>{if(e.target.value==='__custom'){S.sheet.ct=true;stockChanged();$('csT').focus();$('csT').select();return;}S.sheet.ct=false;S.sheet.t=+e.target.value;stockChanged();});
-$('thickCustom').addEventListener('change',()=>{const t=+$('csT').value;if(t>=.3&&t<=50){S.sheet.t=t;stockChanged();}else $('csTErr').textContent=`כתבו עובי בין 0.3 ל-50 מ״מ. כרגע מחושב ${fmt(S.sheet.t)} מ״מ.`;});
+$('thickCustom').addEventListener('change',()=>{const t=+$('csT').value;if(t>=.3&&t<=maxT()){S.sheet.t=t;stockChanged();}else $('csTErr').textContent=`כתבו עובי בין 0.3 ל-${fmt(maxT())} מ״מ. כרגע מחושב ${fmt(S.sheet.t)} מ״מ.`;});
 $('famSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;S.prof.fam=b.dataset.fam;const f=CATALOG.find(x=>x.id===S.prof.fam);S.prof.size=f.def;stockChanged();});
 $('customBox').addEventListener('change',readCustom);
 $('outSel').addEventListener('change',e=>{const p=profNow();
@@ -2159,12 +2190,13 @@ function renderShot(G){ // diagonal studio render for the template's render box 
   const w=124*KPX,h=Math.round(70.5*KPX);
   if(!rRen){rRen=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}
   rRen.setPixelRatio(1);rRen.setSize(w,h,false);
-  const sc=new THREE.Scene();sc.background=new THREE.Color(SH.BG);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x1a2c55,.9));const l1=new THREE.DirectionalLight(0xffffff,.9);l1.position.set(1,2,1.5);sc.add(l1);const l2=new THREE.DirectionalLight(0xbfd4ff,.35);l2.position.set(-1.5,.8,-1);sc.add(l2);
-  const r=ralInfo(),m=S.paint&&r?new THREE.MeshStandardMaterial({color:r.hex,metalness:.1,roughness:.6,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0xC9D0D6,metalness:.65,roughness:.32,side:THREE.DoubleSide});
-  sc.add(new THREE.Mesh(G.geo,m));sc.add(new THREE.LineSegments(G.edges,new THREE.LineBasicMaterial({color:0x0A1A3A,transparent:true,opacity:.35})));
+  const sc=new THREE.Scene();sc.background=new THREE.Color(SH.BG);rRen.outputEncoding=THREE.sRGBEncoding;rRen.toneMapping=THREE.ACESFilmicToneMapping;rRen.toneMappingExposure=1.05;
+  if(!rRen.mwEnv){try{const e=envFor(rRen);if(ENV_IMG.naturalWidth)rRen.mwEnv=e;sc.environment=e;}catch(_){}}else sc.environment=rRen.mwEnv;
+  const l1=new THREE.DirectionalLight(0xffffff,1);l1.position.set(1,2,1.5);sc.add(new THREE.HemisphereLight(0xdfe8ff,0x0b1a3c,.4),l1);
+  const r=ralInfo(),pt=S.paint&&r,m=rawMat(1);if(pt){const x=tiled('powder',1/TILE.powder,1/TILE.powder);m.map=x.map;m.roughnessMap=m.normalMap=x.rough;metalShader(m,'powder');m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness=.5;m.envMapIntensity=.6;}
+  sc.add(new THREE.Mesh(boxUV(G.geo),m));sc.add(new THREE.LineSegments(G.edges,new THREE.LineBasicMaterial({color:0x040A18,transparent:true,opacity:.45})));
   const b=G.geo.boundingBox,W=b.max.x-b.min.x,D=b.max.z-b.min.z,H=b.max.y,M=Math.max(W,D,H);
-  const grid=new THREE.GridHelper(M*3,24,0x3D72AE,0x1F4E85);grid.position.y=-.05;sc.add(grid);
+  const grid=new THREE.GridHelper(M*3,24,0x3D72AE,0x1F4E85);grid.material.toneMapped=false;grid.geometry.attributes.color.array.forEach((v,i,a)=>{a[i]=Math.pow(v,2.2);});grid.position.y=-.05;sc.add(grid);
   const cam=new THREE.PerspectiveCamera(30,w/h,M/100,M*100),d=M*1.9;cam.position.set(d*.62,d*.6,d*.85);cam.lookAt(0,H*.35,0);
   rRen.render(sc,cam);return rRen.domElement;
 }
