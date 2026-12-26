@@ -6,6 +6,9 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
+    // the order is mine: I sent it, or my number (checked by SMS) is one of the numbers of the customer it belongs to
+    function mine(d) { return signedIn() && (d.uid == request.auth.uid || request.auth.token.phone_number in d.phones); }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;            // added by hand in the console
@@ -21,6 +24,20 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // customers opened in the back office: one customer, one or more phone numbers
+    match /accounts/{id} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.phone_number in resource.data.phones);
+      allow create, delete: if isAdmin();
+      // a user marks only his own entry; a manager changes the users, but never the managers or who was added by MW Studio
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.token.phone_number in resource.data.phones
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+          && request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([request.auth.token.phone_number]))
+        || (signedIn() && request.auth.token.phone_number in resource.data.managers
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phones', 'members', 'updatedAt'])
+          && request.resource.data.phones.hasAll(resource.data.managers) && request.resource.data.phones.size() <= 30);
+    }
+
     // saved customer details
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
@@ -29,7 +46,7 @@ service cloud.firestore {
 
     // orders = the customer's projects
     match /orders/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || mine(resource.data);
       // MW Studio may open an order for anyone (from admin.html);
       // a customer creates its own order; status, payment, price link and invoices start empty
       allow create: if isAdmin() || signedIn()
@@ -38,10 +55,12 @@ service cloud.firestore {
         && request.resource.data.payment == 'unset'
         && request.resource.data.payUrl == ''
         && request.resource.data.invoices.size() == 0
+        && (!('phones' in request.resource.data) || request.resource.data.phones.size() == 0 || request.auth.token.phone_number in request.resource.data.phones)
+        && (!('acc' in request.resource.data) || request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(request.resource.data.acc)).data.phones)
         && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen']);   // set only in the back office
       // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
-      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+      allow update: if isAdmin() || (mine(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'updatedAt'])
         // a new delivery address always raises the alert in the back office; pickup / delivery itself stays as ordered
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['delivery', 'custAlert', 'alertOpen'])
@@ -50,11 +69,15 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['drawing'])
           || (resource.data.drawing.auto == true && request.resource.data.drawing.auto == true
             && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+'))));
+      // after a manager changed the users of the account, its orders get the same list of numbers
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phones', 'updatedAt'])
+        && request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(resource.data.acc)).data.managers
+        && request.resource.data.phones == get(/databases/$(database)/documents/accounts/$(resource.data.acc)).data.phones;
       allow delete: if isAdmin();
 
       // the 3D model shown in the personal area: written once, with the order
       match /view/{n} {
-        function owns() { return signedIn() && get(/databases/$(database)/documents/orders/$(id)).data.uid == request.auth.uid; }
+        function owns() { return mine(get(/databases/$(database)/documents/orders/$(id)).data); }
         allow read: if isAdmin() || owns();
         allow create: if isAdmin() || owns();
         allow update, delete: if isAdmin();

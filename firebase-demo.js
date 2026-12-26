@@ -17,9 +17,9 @@
     async update(data){await wait();const all=db();const old=(all[col]||{})[id];if(!old)throw err('not-found');for(const k in data)old[k]=inp(data[k],old[k]);save(K,all);},
     async delete(){const all=db();delete (all[col]||{})[id];save(K,all);}};}
   function Query(col,f){f=f||{w:[],o:null,l:0};return {
-    where(a,op,v){return Query(col,{...f,w:f.w.concat([[a,v]])});},orderBy(a,dir){return Query(col,{...f,o:[a,dir]});},limit(n){return Query(col,{...f,l:n});},
+    where(a,op,v){return Query(col,{...f,w:f.w.concat([[a,v,op]])});},orderBy(a,dir){return Query(col,{...f,o:[a,dir]});},limit(n){return Query(col,{...f,l:n});},
     doc(id){return Doc(col,id||('d'+Date.now()));},
-    async get(){await wait(80);let rows=Object.entries(db()[col]||{}).filter(([id,v])=>f.w.every(([a,val])=>v[a]===val));
+    async get(){await wait(80);let rows=Object.entries(db()[col]||{}).filter(([id,v])=>f.w.every(([a,val,op])=>op==='array-contains'?(v[a]||[]).includes(val):v[a]===val));
       if(f.o){const [a,dir]=f.o,g=v=>v&&v.__t||v||0;rows.sort((x,y)=>(g(x[1][a])-g(y[1][a]))*(dir==='desc'?-1:1));}if(f.l)rows=rows.slice(0,f.l);
       const docs=rows.map(([id,v])=>({id,exists:true,data:()=>out(v)}));return {docs,empty:!docs.length,size:docs.length,forEach:fn=>docs.forEach(fn)};}};}
   const fs=()=>({collection:c=>Query(c)});
@@ -33,12 +33,14 @@
       const mo=path.match(/^orders\/([^/]+)\/drawing\//);if(mo){const o=(db().orders||{})[mo[1]];if(!o||(o.payment!=='paid'&&o.drawingOpen!==true))throw err('storage/unauthorized');}
       if(!m)throw err('storage/object-not-found');return m.url||fileStore[path]||'data:text/plain;charset=utf-8,'+encodeURIComponent('קובץ הדגמה גדול – לא נשמר בדפדפן');}})});
   let user=load(KU,null);const subs=[];
-  const setUser=u=>{user=u;save(KU,u);subs.forEach(f=>f(u));};
+  // a phone user can connect Google; afterwards the demo Google button enters the same user
+  const live=u=>u&&u.phoneNumber?Object.assign(u,{linkWithPopup:async()=>{await wait(300);const n={...u,providerData:[...(u.providerData||[]),{providerId:'google.com',email:'demo.customer@example.com'}]};localStorage.setItem('mwdemo_google',JSON.stringify(n));setUser(n);return {user:live(n)};}}):u;
+  const setUser=u=>{user=live(u);save(KU,u);subs.forEach(f=>f(user));};user=live(user);
   const authObj={get currentUser(){return user;},languageCode:'he',
     onAuthStateChanged(f){subs.push(f);setTimeout(()=>f(user),0);return ()=>{};},
     async signInWithPhoneNumber(phone){await wait(400);if(!/^\+9725\d{8}$|^\+972[2-9]\d{7,8}$/.test(phone))throw err('auth/invalid-phone-number');
       return {confirm:async code=>{await wait(300);if(code!=='123456')throw err('auth/invalid-verification-code');const u={uid:'demo-'+phone.replace(/\D/g,''),phoneNumber:phone,displayName:null,email:null};setUser(u);return {user:u};}};},
-    async signInWithPopup(){await wait(300);const u={uid:'demo-google',phoneNumber:null,displayName:'לקוח לדוגמה',email:'demo.customer@example.com'};setUser(u);return {user:u};},
+    async signInWithPopup(){await wait(300);const u=load('mwdemo_google',null)||{uid:'demo-google',phoneNumber:null,displayName:'לקוח לדוגמה',email:'demo.customer@example.com'};setUser(u);return {user:u};},
     async signInWithRedirect(p){return this.signInWithPopup(p);},async getRedirectResult(){return null;},
     async signOut(){setUser(null);}};
   const auth=()=>authObj;

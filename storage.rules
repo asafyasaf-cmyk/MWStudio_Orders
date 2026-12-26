@@ -5,7 +5,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function order(id) { return firestore.get(/databases/(default)/documents/orders/$(id)).data; }
     function isAdmin() { return request.auth != null && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)); }
-    function owns(id) { return request.auth != null && order(id).uid == request.auth.uid; }
+    function owns(id) { return request.auth != null && (order(id).uid == request.auth.uid || request.auth.token.phone_number in order(id).phones); }
     function small() { return request.resource.size < 50 * 1024 * 1024; }
 
     // files the customer uploaded
