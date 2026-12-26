@@ -124,7 +124,7 @@ async function loadOrders(){$('list').innerHTML='';$('list').append(el('p','hint
   catch(e){console.warn(e);$('list').innerHTML='';$('list').append(el('p','err','הטעינה נכשלה: '+(e.code||e.message)));}}
 $('reload').onclick=loadOrders;['q','fSt','fPay'].forEach(i=>$(i).addEventListener('input',render));
 function render(){const q=$('q').value.trim().toLowerCase(),fs=$('fSt').value,fp=$('fPay').value;
-  const rows=orders.filter(o=>(!fs||o.status===fs)&&(!fp||o.payment===fp)&&(!q||[o.id,o.name,o.phone,o.email,o.product,o.project].join(' ').toLowerCase().includes(q)));
+  const rows=orders.filter(o=>(!fs||o.status===fs)&&(!fp||o.payment===fp)&&(!q||[o.id,o.name,(o.client||{}).company,o.phone,o.email,o.product,o.project].join(' ').toLowerCase().includes(q)));
   $('count').textContent=`${rows.length} הזמנות${rows.length!==orders.length?` מתוך ${orders.length}`:''} · ממתינות לתשלום: ${orders.filter(o=>o.payment==='required').length}`;
   const L=$('list');L.innerHTML='';for(const o of rows)L.append(card(o));}
 function card(o){const w=el('div','o');const s=el('button','sum');s.type='button';
@@ -170,15 +170,23 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   // files, drawing, invoices
   const g3=el('div','g2');
   const fc=el('div','files');fc.append(el('label','l','קבצי הלקוח'));(o.files||[]).forEach(async f=>fc.append(await link(f.path,f.label&&f.label!==f.name?`${f.label} (${f.name})`:f.name)));if(!(o.files||[]).length)fc.append(el('span',null,'אין'));
-  const dc=el('div','files');dc.append(el('label','l','שרטוט (נפתח ללקוח רק כשמסומן "שולם")'));
+  const dc=el('div','files');dc.append(el('label','l','שרטוט'));
   if(o.drawing)link(o.drawing.path,o.drawing.name).then(a=>dc.insertBefore(a,dc.children[1]||null));else dc.append(el('span',null,'אין שרטוט'));
   const du=el('label','up');const dI=el('input');dI.type='file';dI.accept='application/pdf,.pdf';du.append(dI,document.createTextNode(o.drawing?'החלפת השרטוט (PDF)':'העלאת שרטוט (PDF)'));
   dI.onchange=async()=>{const f=dI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/drawing/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});await patch(o,{drawing:{name:f.name,path}},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
-  dc.append(du);g3.append(fc,dc);if(FILES_ON)E.append(g3);else E.append(el('p','hint','הקבצים והשרטוט של ההזמנה נמצאים במייל ההזמנה (חיפוש לפי מספר ההזמנה).'));
+  dc.append(du);
+  if(o.drawing){const open=o.payment==='paid'||o.drawingOpen===true,ob=el('button',null,o.drawingOpen===true?'נעילת השרטוט':'פתיחת השרטוט ללקוח בלי תשלום');ob.type='button';ob.onclick=()=>patch(o,{drawingOpen:o.drawingOpen!==true},msg);
+    dc.append(el('p','hint',o.payment==='paid'?'פתוח ללקוח: ההזמנה שולמה.':open?'פתוח ללקוח באישור שלך.':'נעול. נפתח אוטומטית כשמסמנים "שולם".'));if(o.payment!=='paid')dc.append(ob);}
+  g3.append(fc,dc);if(FILES_ON)E.append(g3);else E.append(el('p','hint','הקבצים והשרטוט של ההזמנה נמצאים במייל ההזמנה (חיפוש לפי מספר ההזמנה).'));
   const ic=el('div','files');ic.append(el('label','l','חשבוניות'));(o.invoices||[]).forEach(async v=>ic.append(await link(v.path,`${v.name} · ${fdate(v.at)}`)));if(!(o.invoices||[]).length)ic.append(el('span',null,'אין עדיין'));
   const iu=el('label','up');const iI=el('input');iI.type='file';iI.accept='application/pdf,.pdf';iu.append(iI,document.createTextNode('+ העלאת חשבונית (PDF)'));
   iI.onchange=async()=>{const f=iI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/invoices/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});await patch(o,{invoices:(o.invoices||[]).concat([{name:f.name,path,at:Date.now()}])},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
   ic.append(iu);if(FILES_ON)E.append(ic);
+  // customer's business details, delivery
+  const cl=o.client||{},cr=[['חברה / עסק',cl.company],['ח.פ / ע.מ',cl.taxId],['כתובת',[cl.address,cl.city,cl.zip].filter(Boolean).join(', ')],['טלפון נוסף',cl.phone2],['מייל לחשבוניות',cl.billEmail]].filter(x=>x[1]),dv=o.delivery;
+  if(cr.length){const c=el('div','files');c.append(el('label','l','פרטי הלקוח'));cr.forEach(([k,v])=>c.append(el('span',null,`${k}: ${v}`)));E.append(c);}
+  if(dv){const c=el('div','files');c.append(el('label','l','קבלת ההזמנה'),el('span',null,dv.type==='ship'?`משלוח: ${dv.address||'לפי המיקום במפה'}`:'איסוף עצמי'));if(dv.note)c.append(el('span',null,`הנחיות: ${dv.note}`));
+    if(dv.type==='ship'){const has=typeof dv.lat==='number',q=has?`${dv.lat},${dv.lng}`:encodeURIComponent(dv.address||'');[['Google Maps',`https://www.google.com/maps?q=${q}`],['Waze',has?`https://waze.com/ul?ll=${q}&navigate=yes`:`https://waze.com/ul?q=${q}`]].forEach(([n,h])=>{const x=el('a',null,n);x.href=h;x.target='_blank';x.rel='noopener';c.append(x);});c.append(el('span',null,has?'המיקום סומן במפה.':'הלקוח לא סימן מיקום מדויק.'),el('span',null,'מחיר המשלוח לא כלול: להוסיף אותו למחיר ההזמנה.'));}E.append(c);}
   // contact + order text
   const ct=el('div','hint');const ph=String(o.phone||'').replace(/\D/g,'').replace(/^0/,'972');
   if(ph){const wa=el('a',null,'וואטסאפ ללקוח');wa.target='_blank';wa.rel='noopener';wa.href=`https://wa.me/${ph}?text=${encodeURIComponent(`שלום ${o.name||''}, עדכון על הזמנה ${o.id}${o.project?` (${o.project})`:''}: ${STN[o.status]||''} · ${PAYN[o.payment]||''}${S&&o.payment==='required'?`\nסה״כ לתשלום: ${money2(S.due)} כולל מע״מ`:''}${o.payment==='required'&&linkOk(o)?`\nלתשלום באשראי: ${o.payUrl}`:''}`)}`;ct.append(wa,document.createTextNode(' · '));}
@@ -207,7 +215,7 @@ $('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
   try{const id=newId(),db=firebase.firestore(),st=firebase.storage(),FV=firebase.firestore.FieldValue,ref=db.collection('orders').doc(id);
     const total=$('nTotal').value===''?null:Number($('nTotal').value),desc=$('nDesc').value.trim(),project=$('nProject').value.trim(),email=$('nEmail').value.trim();
     const text=[`הזמנה ${id} (נפתחה במסך הניהול)`,`שם: ${name}`,`טלפון: ${phone}`,email?`מייל: ${email}`:'',`מוצר: ${product}`,project?`פרויקט: ${project}`:'',desc?`\n${desc}`:'',total!=null?`\nסה״כ: ${money(total)} לפני מע״מ`:''].filter(Boolean).join('\n');
-    await ref.set({id,uid:nUser?nUser.uid:null,name,phone,email,product,project,customer:nUser?'לקוח רשום (הזמנה ידנית)':'הזמנה ידנית',job:'',material:'',stock:'',qty:1,total,text,
+    await ref.set({id,uid:nUser?nUser.uid:null,name,phone,email,product,project,client:nUser?Object.fromEntries(['company','taxId','address','city','zip','phone2','billEmail'].map(k=>[k,nUser[k]||''])):{},customer:nUser?'לקוח רשום (הזמנה ידנית)':'הזמנה ידנית',job:'',material:'',stock:'',qty:1,total,text,
       status:$('nStatus').value,payment:$('nPay').value,payUrl:'',adminNote:$('nNote').value.trim(),invoices:[],files:[],drawing:null,createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});
     const files=[];for(const f of $('nFiles').files){const path=`orders/${id}/files/${Date.now()}_${safe(f.name)}`;await st.ref(path).put(f,{contentType:f.type||'application/octet-stream'});files.push({name:f.name,label:f.name,path,size:f.size,by:'admin',at:Date.now()});}
     const upd={};if(files.length)upd.files=files;

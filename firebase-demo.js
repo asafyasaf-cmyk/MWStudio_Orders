@@ -11,7 +11,7 @@
   const inp=(v,old)=>{if(v&&typeof v==='object'){if(v.__fv==='ts')return {__t:Date.now()};if(v.__fv==='au')return (old||[]).concat(v.items);if(Array.isArray(v))return v.map(x=>inp(x));const o={};for(const k in v)o[k]=inp(v[k],old&&old[k]);return o;}return v;};
   const err=(code)=>Object.assign(new Error(code),{code});
   const wait=(ms=120)=>new Promise(r=>setTimeout(r,ms));
-  function Doc(col,id){return {id,
+  function Doc(col,id){return {id,collection:c=>Query(col+'/'+id+'/'+c),
     async get(){await wait(60);const d=db()[col]||{};const v=d[id];return {exists:!!v,id,data:()=>out(v)};},
     async set(data,opt){await wait();const all=db();all[col]=all[col]||{};const old=all[col][id]||{};all[col][id]=opt&&opt.merge?Object.assign({},old,inp(data,old)):inp(data);save(K,all);},
     async update(data){await wait();const all=db();const old=(all[col]||{})[id];if(!old)throw err('not-found');for(const k in data)old[k]=inp(data[k],old[k]);save(K,all);},
@@ -30,7 +30,7 @@
       let url=null;if(file.size<1.2e6){url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file);});}else{fileStore[path]=URL.createObjectURL(file);}
       meta[path]={url,size:file.size,type:file.type};save(KF,meta);return {ref:{fullPath:path},metadata:{fullPath:path}};})();},
     async getDownloadURL(){await wait(60);const m=load(KF,{})[path];
-      const mo=path.match(/^orders\/([^/]+)\/drawing\//);if(mo){const o=(db().orders||{})[mo[1]];if(!o||o.payment!=='paid')throw err('storage/unauthorized');}
+      const mo=path.match(/^orders\/([^/]+)\/drawing\//);if(mo){const o=(db().orders||{})[mo[1]];if(!o||(o.payment!=='paid'&&o.drawingOpen!==true))throw err('storage/unauthorized');}
       if(!m)throw err('storage/object-not-found');return m.url||fileStore[path]||'data:text/plain;charset=utf-8,'+encodeURIComponent('קובץ הדגמה גדול – לא נשמר בדפדפן');}})});
   let user=load(KU,null);const subs=[];
   const setUser=u=>{user=u;save(KU,u);subs.forEach(f=>f(u));};

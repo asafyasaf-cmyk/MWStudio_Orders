@@ -14,9 +14,9 @@ service firebase.storage {
       allow create: if (isAdmin() || owns(id)) && small();
       allow update, delete: if isAdmin();
     }
-    // the drawing: the customer downloads it only after the order is marked paid
+    // the drawing: the customer downloads it only after the order is marked paid, or when MW Studio opens it
     match /orders/{id}/drawing/{name} {
-      allow read: if isAdmin() || (owns(id) && order(id).payment == 'paid');
+      allow read: if isAdmin() || (owns(id) && (order(id).payment == 'paid' || order(id).get('drawingOpen', false) == true));
       allow create: if (isAdmin() || owns(id)) && small();
       allow update, delete: if isAdmin();
     }
