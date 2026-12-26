@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="materials.js?v=2"></script><script src="firebase-config.js"></script>
+<script src="materials.js?v=2"></script><script src="nest.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +135,11 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 #partsTable .bom td{cursor:default}#partsTable select.num{width:auto;min-width:64px}
 .isobar{position:absolute;top:52px;inset-inline-start:8px;inset-inline-end:316px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 10px;font-size:13px;border-color:rgba(168,230,255,.45);z-index:4}
 .isobar[hidden]{display:none}
+.isobar.nsel span{flex:1}.isobar.nsel .x{background:transparent;color:var(--ink2);padding:0 8px;font-size:15px}
+.vcube{position:absolute;top:50px;inset-inline-end:4px;width:100px;height:100px;z-index:2;cursor:grab;touch-action:none;border-radius:12px;-webkit-tap-highlight-color:transparent}.vcube:active{cursor:grabbing}.vcube[hidden],.pgbar[hidden]{display:none}.vcube:focus-visible{outline:2px solid var(--gold)}
+.pgbar{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px;font-size:13px;z-index:3;white-space:nowrap;max-width:calc(100% - 16px)}
+.pgbar span{padding:0 6px;color:var(--ink)}.pgbar button{min-height:36px;min-width:40px;border:1px solid var(--line2);border-radius:6px;background:var(--wash);color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:0 8px}.pgbar #pgAll{font-size:13px;font-weight:600}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+@media(max-width:700px){.vcube{width:84px;height:84px;top:48px;inset-inline-end:2px}.isobar.nsel{inset-inline-end:92px;padding-inline-end:4px}.isobar.nsel button{padding:0 10px}.pgbar{bottom:52px}body[data-stage='4'] .fig,body[data-stage='5'] .fig{min-height:48vh}}
 .isobar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold)}
 .isobar button{white-space:nowrap;flex:none;border:0;background:var(--gold);color:var(--gold-ink);border-radius:999px;min-height:32px;font-weight:600;font-size:12.5px;cursor:pointer;padding:0 12px}
 .ctx{position:fixed;z-index:30;min-width:200px;padding:8px;background:var(--solid);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -298,8 +303,11 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
   <div class="preview" id="preview" hidden></div>
   <aside class="ppanel" id="ppanel" hidden aria-label="החלק הנבחר"></aside>
   <div class="isobar glass" id="isoBar" hidden><span></span><button type="button">חזרה למודל המלא</button></div>
+  <div class="vcube" id="vcube" tabindex="0" role="application" aria-label="קוביית מבט: גוררים כדי לסובב, לוחצים על צד, קצה או פינה כדי להסתכל משם. במקלדת: חצים" title="גררו לסיבוב · לחצו על צד, קצה או פינה" hidden></div>
+  <div class="pgbar glass" id="pgBar" hidden><button type="button" id="pgPrev" aria-label="הקודם">‹</button><span id="pgTxt" aria-live="polite"></span><button type="button" id="pgNext" aria-label="הבא">›</button><button type="button" id="pgAll" aria-pressed="false"></button></div>
+  <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button></div>
   <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span><span title="קליק ימני: תפריט · התקרבות, הסתרה, בידוד">R</span></div>
-  <div class="tb glass" id="tb"><button type="button" id="bAll">כל השלבים</button><button type="button" id="bExp">פירוק</button><button type="button" id="dimBtn" class="on">מידות</button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"></div>
+  <div class="tb glass" id="tb"><button type="button" id="bAll">כל השלבים</button><button type="button" id="bExp">פירוק</button><button type="button" id="bNest" hidden></button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"></div>
 </div>
 
 <aside class="panel" dir="rtl">
@@ -728,7 +736,7 @@ function section(fam,d){
    An order is one product made of parts. Files add parts: a DXF gives one part per closed outline, a STEP one part per solid
    (an assembly keeps its positions), a photo or PDF one part read by Claude, or a row for manual review.
    Identical parts are grouped and counted. */
-const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,pstage:0};
+const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,pstage:0};
 const KIND_LABEL={dxf:'DXF',dwg:'DWG',step:'STEP',pdf:'PDF',image:'תמונה'};
 const RENDER=5;let sceneDirty=true;
 let fidSeq=0;
@@ -841,11 +849,11 @@ function go(n){
   for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
   const stockOn=(n===3||n===4)&&!!S.job,prodOn=n>=5&&S.parts.some(p=>p.kind!=='quote');
   if(n>=5&&sceneDirty)rebuildScene();
-  root.visible=n>=5;stockRoot.visible=stockOn;
+  S.nv=false;if(n!==4){S.nSel=null;S.nIso=false;}root.visible=n>=5;stockRoot.visible=stockOn;
   $('drop').hidden=!(n===4&&!S.parts.length);
-  $('tb').hidden=$('mice').hidden=$('resetView').hidden=!(stockOn||prodOn);
+  $('tb').hidden=$('mice').hidden=$('resetView').hidden=$('vcube').hidden=!(stockOn||prodOn);
   $('bAll').hidden=$('bExp').hidden=n!==RENDER;$('mice').hidden=$('mice').hidden||n<5;
-  labelsEl.hidden=!showDims||n===RENDER;
+  labelsEl.hidden=n===RENDER;
   if(n<5){$('preview').hidden=true;closePop();}
   if(n!==RENDER){hideCtx();if(S.iso)exitIso(true);setPStage(PSTAGES().length-1,true);}
   if(n===1){setDetMode('order');showS1(detReturn||S.cust?'details':'gate');$('toFile').textContent=detReturn?'שמירה וחזרה להזמנה':'המשך';$('skipDet').textContent=detReturn?'חזרה בלי לשמור':'דילוג';$('skipHint').hidden=!!detReturn;}
@@ -854,7 +862,7 @@ function go(n){
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
   if(n===RENDER){setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
   if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
-  stinfo();setStatus();requestAnimationFrame(()=>resize());
+  nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());
   $('s'+n).parentElement.scrollTop=0;
 }
 function stinfo(){const si=$('stinfo');si.innerHTML='';const bb=document.createElement('b');
@@ -1132,7 +1140,7 @@ function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 // what still has to be done before going on to the 3D view
 function fileHold(){const f=S.files.find(F=>F.broken||(F.bendOn&&!F.marks));return !f?'':f.broken?`${f.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`:`${f.name}: סמנו את קווי הכיפוף, כיוון וזווית.`;}
-function gate(){const h=fileHold(),N=S.nest;$('toRender').disabled=!S.parts.length||!!(N&&N.big.length)||!!h;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;}
+function gate(){const h=fileHold(),N=S.nest;$('toRender').disabled=!S.parts.length||!!(N&&N.big.length)||!!h||NQ.busy;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;}
 function stepper(v,label,set){const w=el('div','stepper sm'),i=el('input','num'),b=(t,d,l)=>{const x=el('button',null,t);x.type='button';x.setAttribute('aria-label',l);x.onclick=()=>go2(+i.value+d);return x;},go2=n=>{n=Math.max(1,Math.min(100000,Math.round(n)||1));i.value=n;set(n);};
   i.type='number';i.min=1;i.value=v;i.inputMode='numeric';i.setAttribute('aria-label',label);i.onchange=()=>go2(+i.value);w.append(b('−',-1,'פחות'),i,b('+',1,'יותר'));return w;}
 function renderFiles(){
@@ -1318,8 +1326,8 @@ function viewBox(test,withExp){const b=new THREE.Box3();
   return b.isEmpty()?box:b;}
 function fitDist(b,aspect){const r=b.getSize(new THREE.Vector3()).length()/2,v=THREE.MathUtils.degToRad(camera.fov)/2,h=Math.atan(Math.tan(v)*(aspect||camera.aspect));return r/Math.sin(Math.min(v,h))*1.08;}
 let camGoal=null;
-function fitView(test,animate){const st=stage<5;const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b);
-  const dir=(st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),pos=c.clone().add(dir.multiplyScalar(baseDist));
+function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b);
+  const dir=(from?from.clone():st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=st&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&dir.y<.99&&dir.y>-.99)c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
   camGoal=null;controls.target.copy(c);camera.position.copy(pos);controls.update();$('zm').value=.3;}
@@ -1327,18 +1335,37 @@ renderer.domElement.addEventListener('pointerdown',()=>{camGoal=null;});
 $('zm').addEventListener('input',e=>{if(!box&&!stockBox)return;const k=Math.pow(3,(.3-+e.target.value)*2.2),dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).add(dir.multiplyScalar(baseDist*k));controls.update();});
 controls.addEventListener('change',()=>{if(!box&&!stockBox)return;const d=camera.position.distanceTo(controls.target);$('zm').value=Math.max(0,Math.min(1,.3-Math.log(d/baseDist)/Math.log(3)/2.2));});
 $('resetView').addEventListener('click',()=>fitView());
-$('dimBtn').addEventListener('click',e=>{showDims=!showDims;e.currentTarget.classList.toggle('on',showDims);labelsEl.hidden=!showDims||stage===RENDER;if(dimLines)dimLines.visible=showDims&&stage!==RENDER;});
 $('origBtn').addEventListener('click',e=>{const pv=$('preview');pv.hidden=!pv.hidden;e.currentTarget.classList.toggle('on',!pv.hidden);e.currentTarget.textContent=pv.hidden?'השרטוט המקורי':'חזרה להדמיה';});
 function resize(){const r=viewer.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(viewer);
 const v3=new THREE.Vector3();
 (function loop(){requestAnimationFrame(loop);if(!INST.length&&!stockRoot.children.length)return;
   // explode: every instance eases toward its target offset
-  if(camGoal&&!REC){controls.target.lerp(camGoal.t,.15);camera.position.lerp(camGoal.p,.15);if(camera.position.distanceTo(camGoal.p)<baseDist*.002)camGoal=null;}
+  if(camGoal&&!REC){const a=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)),b=new THREE.Spherical().setFromVector3(v3.copy(camGoal.p).sub(camGoal.t)),q=.15;let d=b.theta-a.theta;d-=Math.round(d/(2*Math.PI))*2*Math.PI;
+    controls.target.lerp(camGoal.t,q);a.theta+=d*q;a.phi+=(b.phi-a.phi)*q;a.radius+=(b.radius-a.radius)*q;a.makeSafe();camera.position.setFromSpherical(a).add(controls.target);if(camera.position.distanceTo(camGoal.p)<baseDist*.002){camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);camGoal=null;}}
   const k=S.exp&&!S.iso?1:0;for(const I of INST){const t=I.ex.clone().multiplyScalar(k);I.cur.lerp(t,REDUCED?1:.22);I.node.position.copy(I.home).add(I.cur);}
   if(dimLines)dimLines.visible=showDims&&stage!==RENDER&&!S.exp;
-  if(REC)return;controls.update();renderer.render(scene,camera);
+  if(REC)return;controls.update();renderer.render(scene,camera);drawCube();
   const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(S.exp&&l.g===root)?'hidden':'visible';}})();
+/* ---------- view cube: turns with the model; drag it to orbit, tap a side, an edge or a corner to look from there ---------- */
+const cubeEl=$('vcube'),cubeSc=new THREE.Scene(),cubeCam=new THREE.OrthographicCamera(-1.02,1.02,1.02,-1.02,.1,10),cubeZ=[];let cubeHot=null;
+{const A=.62,B=.19,mk=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).convertSRGBToLinear(),toneMapped:false});
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const n=Math.abs(i)+Math.abs(j)+Math.abs(k);if(!n)continue;const z=v=>v?B:A,p=v=>v*(A+B)/2,base=n===1?'#DCEBFA':n===2?'#9CC3EA':'#6FA3D8',m=new THREE.Mesh(new THREE.BoxGeometry(z(i),z(j),z(k)),mk(base));m.position.set(p(i),p(j),p(k));m.userData={d:new THREE.Vector3(i,j,k),base:new THREE.Color(base).convertSRGBToLinear()};cubeSc.add(m);cubeZ.push(m);}
+  cubeSc.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0x0B2D57,toneMapped:false})));
+  const face=(t,x,y,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0B2D57';g.font='700 78px Heebo, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(t,128,134);const q=new THREE.CanvasTexture(c);q.encoding=THREE.sRGBEncoding;q.anisotropy=4;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({map:q,transparent:true,toneMapped:false}));m.rotation.set(rx,ry,0);m.position.set(x[0],x[1],x[2]).multiplyScalar(.506);cubeSc.add(m);};
+  const h=Math.PI/2;face('חזית',[0,0,1],0,0,0);face('אחור',[0,0,-1],0,0,2*h);face('ימין',[1,0,0],0,0,h);face('שמאל',[-1,0,0],0,0,-h);face('מעל',[0,1,0],0,-h,0);face('מתחת',[0,-1,0],0,h,0);}
+function drawCube(){if(cubeEl.hidden||cubeEl.offsetParent===null)return;const w=cubeEl.offsetWidth,x=cubeEl.offsetLeft,y=viewer.clientHeight-cubeEl.offsetTop-w;
+  cubeCam.quaternion.copy(camera.quaternion);cubeCam.position.set(0,0,4).applyQuaternion(camera.quaternion);for(const m of cubeZ){if(m===cubeHot)m.material.color.set(0xFFC46B).convertSRGBToLinear();else m.material.color.copy(m.userData.base);}
+  const bg=scene.background;renderer.autoClear=false;renderer.setScissorTest(true);renderer.setScissor(x,y,w,w);renderer.setViewport(x,y,w,w);renderer.clearDepth();renderer.render(cubeSc,cubeCam);renderer.setScissorTest(false);renderer.setViewport(0,0,viewer.clientWidth,viewer.clientHeight);renderer.autoClear=true;}
+function lookFrom(d){const v=d.clone().normalize();if(Math.abs(v.y)>.999)v.z=1e-3;fitView(null,true,v);}
+function orbitBy(dx,dy){camGoal=null;const o=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));o.theta-=dx;o.phi=Math.max(.001,Math.min(Math.PI-.001,o.phi-dy));camera.position.setFromSpherical(o).add(controls.target);controls.update();}
+{const ray=new THREE.Raycaster();let dn=null;const at=e=>{const r=cubeEl.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cubeCam);const h=ray.intersectObjects(cubeZ,false)[0];return h?h.object:null;};
+  cubeEl.addEventListener('pointerdown',e=>{e.stopPropagation();cubeEl.setPointerCapture(e.pointerId);dn={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,mv:false};cubeHot=at(e);});
+  cubeEl.addEventListener('pointermove',e=>{if(!dn){cubeHot=e.pointerType==='mouse'?at(e):null;return;}if(!dn.mv&&Math.hypot(e.clientX-dn.x0,e.clientY-dn.y0)<6)return;dn.mv=true;cubeHot=null;orbitBy((e.clientX-dn.x)*.018,(e.clientY-dn.y)*.018);dn.x=e.clientX;dn.y=e.clientY;});
+  cubeEl.addEventListener('pointerup',e=>{const d=dn;dn=null;if(d&&!d.mv){const z=at(e);if(z)lookFrom(z.userData.d);}if(e.pointerType!=='mouse')cubeHot=null;});
+  cubeEl.addEventListener('pointercancel',()=>{dn=null;cubeHot=null;});cubeEl.addEventListener('pointerleave',()=>{if(!dn)cubeHot=null;});cubeEl.addEventListener('contextmenu',e=>e.preventDefault());
+  cubeEl.addEventListener('keydown',e=>{const k={ArrowLeft:[-.26,0],ArrowRight:[.26,0],ArrowUp:[0,-.26],ArrowDown:[0,.26]}[e.key];if(k){e.preventDefault();orbitBy(...k);}});}
 function ralInfo(){const k=String(S.ral).replace(/\D/g,'');return RAL[k]?{k,hex:RAL[k][0],name:RAL[k][1]}:null;}
 // colour of every instance: bare metal until the paint stage; the selected part glows gold
 function applyLook(){
@@ -1354,7 +1381,7 @@ function applyLook(){
 
 /* ---------- raw material: sheet and profile catalogs, nesting, stock view ---------- */
 const SHEETS=[[1000,2000],[1250,2500],[1500,3000]];      // standard sheet sizes, mm
-const NEST={gap:6,margin:10,kerf:3,trim:10,bar:6000};    // part spacing and sheet edge (mm); saw/laser kerf and end trim for bars
+const NEST={thin:3,gapThin:5,gapThick:10,margin:10,kerf:3,trim:10,bar:6000};    // part spacing: 5 mm up to 3 mm thick, 10 mm above; sheet edge (mm); saw/laser kerf and end trim for bars
 // Aluminium sizes: Alucenter standard-profile catalog (S-1.pdf, 2024), sharp-corner tables. Only rows whose catalog weight agrees with
 // the section's own calculation were taken. Steel tubes also carry the extended RHS table of edrey.co.il (sides up to 200).
 const AL_SIZES={shs:[[10,1],[10.1,1.45],[12.4,1.2],[12.7,1.6],[14,1],[19.05,3.2],[20,1.5],[20,2],[25,1.5],[25,2],[25,3],[25.4,1.6],[25.4,3.2],[27.5,1.05],[27.5,1.25],[27.9,1.4],[30,1.5],[30,2],[30,3],[31.75,3.2],[35,3],[38.1,3.25],[40,1.3],[40,1.5],[40,2],[40,2.5],[40,3],[40,5],[42.85,2.3],[44,2],[50,2],[50,3],[50,4],[50,5],[50.8,2.25],[50.8,3.2],[50.8,6.35],[60,2],[70,2],[70,4],[76.2,6.35],[80,2],[80,4],[85,2],[100,3],[100,4],[100,5],[101.6,3.25],[101.6,6.35],[101.6,9.5],[101.6,12.7],[123,2.6],[150,5],[152.4,6.35],[152.4,12.7]],
@@ -1416,33 +1443,30 @@ function stockUnitKg(){if(S.job==='prof')return profNow().kgm*NEST.bar/1000;cons
 // every part follows the chosen stock: sheet thickness, or the profile's wall
 function syncStock(){const t=S.job==='prof'?profNow().t:S.sheet.t;for(const P of S.parts)if(P.kind==='flat'||(S.job==='prof'&&P.kind==='solid'))P.t=t;S.dwg=null;}
 
-/* MaxRects (best short side fit) on rectangles around each part, 0° or 90° */
-function mrInsert(bin,w,h){let best=null;
-  for(const r of bin.free)for(const [ww,hh,rot] of [[w,h,0],[h,w,1]]){if(ww<=r.w+1e-6&&hh<=r.h+1e-6){const s1=Math.min(r.w-ww,r.h-hh),s2=Math.max(r.w-ww,r.h-hh);if(!best||s1<best.s1||(s1===best.s1&&s2<best.s2))best={x:r.x,y:r.y,w:ww,h:hh,rot,s1,s2};}}
-  if(!best)return null;const nf=[];
-  for(const r of bin.free){if(best.x>=r.x+r.w||best.x+best.w<=r.x||best.y>=r.y+r.h||best.y+best.h<=r.y){nf.push(r);continue;}
-    if(best.x>r.x)nf.push({x:r.x,y:r.y,w:best.x-r.x,h:r.h});
-    if(best.x+best.w<r.x+r.w)nf.push({x:best.x+best.w,y:r.y,w:r.x+r.w-best.x-best.w,h:r.h});
-    if(best.y>r.y)nf.push({x:r.x,y:r.y,w:r.w,h:best.y-r.y});
-    if(best.y+best.h<r.y+r.h)nf.push({x:r.x,y:best.y+best.h,w:r.w,h:r.y+r.h-best.y-best.h});}
-  const inside=(a,b)=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h;
-  bin.free=nf.filter((a,i)=>!nf.some((b,j)=>j!==i&&inside(a,b)&&(j<i||!inside(b,a))));
-  return best;}
-function nestSheets(){
-  const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=NEST.gap,m=NEST.margin,UW=W-2*m+g,UH=H-2*m+g,items=[],big=[];
-  for(const P of S.parts){if(P.kind!=='flat')continue;const w=P.b.w+g,h=P.b.h+g;
-    if(!((w<=UW&&h<=UH)||(h<=UW&&w<=UH))){big.push(P.id);continue;}for(let i=0;i<P.qty*S.qty;i++)items.push({P,w,h});}
-  if(!items.length)return {kind:'sheet',W,H,sheets:[],count:0,util:0,big,n:0};
-  if(items.length>4000){const a=items.reduce((s,it)=>s+it.P.net,0),count=Math.ceil(a/(W*H*.75));return {kind:'sheet',W,H,sheets:[],count,util:a/(count*W*H),big,n:items.length,approx:true};}
-  items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h);
-  const bins=[];
-  for(const it of items){let pl=null,bin=null;
-    for(const b of bins){if(b.full>b.minA)continue;pl=mrInsert(b,it.w,it.h);if(pl){bin=b;break;}}
-    if(!pl){bin={free:[{x:0,y:0,w:UW,h:UH}],used:[],full:0,minA:Infinity};bins.push(bin);pl=mrInsert(bin,it.w,it.h);}
-    bin.used.push({P:it.P,x:m+pl.x,y:m+pl.y,rot:pl.rot});}
-  let net=0;const sheets=bins.map(b=>{const a=b.used.reduce((s,u)=>s+u.P.net,0);net+=a;return {used:b.used,util:a/(W*H)};});
-  return {kind:'sheet',W,H,sheets,count:sheets.length,util:net/(sheets.length*W*H),big,n:items.length};
-}
+/* sheets: nest.js. A quick arrangement at once, then a worker looks for a tighter one (up to 2.5 s) and replaces it. */
+const nestGap=()=>S.sheet.t<=NEST.thin?NEST.gapThin:NEST.gapThick;
+const NQ={cache:new Map(),key:'',busy:false,seq:0,w:null,wait:[],timer:0};
+function nestJob(){const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0;
+  for(const P of S.parts){if(P.kind!=='flat')continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;if(!((w<=UW&&h<=UH)||(h<=UW&&w<=UH))){big.push(P.id);continue;}
+    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.map(x=>x.pts.map(f)),qty:q});ps.push(P);}
+  return {q:{W,H,margin:m,gap:g,types},ps,big,n,area};}
+function nestFrom(J,r){const {W,H,gap}=J.q,sheets=r.sheets.map(b=>({used:b.map(([t,x,y,a])=>({P:J.ps[t],x,y,a})),util:b.reduce((s,u)=>s+J.ps[u[0]].net,0)/(W*H)}));return {kind:'sheet',W,H,gap,sheets,count:sheets.length,util:J.area/(sheets.length*W*H),big:J.big,n:J.n};}
+function nestDone(){NQ.busy=false;NQ.wait.splice(0).forEach(f=>f());}
+const nestReady=()=>NQ.busy?new Promise(r=>NQ.wait.push(r)):Promise.resolve();
+function nestSheets(){const J=nestJob(),{W,H,gap}=J.q;clearTimeout(NQ.timer);
+  if(!J.n){NQ.key='';nestDone();return {kind:'sheet',W,H,gap,sheets:[],count:0,util:0,big:J.big,n:0};}
+  if(J.n>4000){NQ.key='';nestDone();const count=Math.ceil(J.area/(W*H*.75));return {kind:'sheet',W,H,gap,sheets:[],count,util:J.area/(count*W*H),big:J.big,n:J.n,approx:true};}
+  const key=JSON.stringify(J.q);if(NQ.cache.has(key)){NQ.key=key;nestDone();return nestFrom(J,NQ.cache.get(key));}
+  const r=MW_NEST.solve(J.q,{quick:true});if(NQ.key!==key||!NQ.busy){NQ.key=key;NQ.busy=true;}NQ.timer=setTimeout(()=>nestImprove(J.q,key,r),120);return nestFrom(J,r);}
+function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!==NQ.key)return;const best=r&&!r.error&&r.sheets&&r.score<first.score-1e-9?r:first;NQ.cache.set(key,best);if(NQ.cache.size>12)NQ.cache.delete(NQ.cache.keys().next().value);nestDone();
+    if(viewBack||S.job!=='sheet')return;computeNest();if(nestOn())rebuildStock();update();setStatus();};
+  const ms=2500,here=()=>setTimeout(()=>{let r=null;try{r=MW_NEST.solve(q,{ms:700});}catch(e){console.warn('nest',e);}end(r);},30);
+  try{if(NQ.w)NQ.w.terminate();const w=NQ.w=new Worker('nest.js?v=1'),stop=setTimeout(()=>{w.terminate();if(NQ.w===w)NQ.w=null;end(null);},9000);w.onmessage=e=>{clearTimeout(stop);end(e.data.r);};w.onerror=e=>{clearTimeout(stop);console.warn('nest worker',e.message);w.terminate();if(NQ.w===w)NQ.w=null;here();};w.postMessage({id,q,ms});}
+  catch(e){console.warn('nest worker',e);here();}}
+// the arrangement is saved with the order, so the back office sees exactly the sheets the customer saw
+function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
+  return N.kind==='sheet'?{...o,W:N.W,H:N.H,gap:N.gap,s:N.sheets.map(b=>[b.util,...b.used.map(u=>[ix(u.P),r(u.x),r(u.y),u.a])])}:{...o,s:N.bars.map(b=>[b.rest,...b.cuts.map(c=>[ix(c.P),r(c.x),r(c.L)])])};}
+function unpackNest(z,parts){if(!z)return null;const {s,...o}=z;o.big=[];if(z.kind==='sheet')o.sheets=s.map(([util,...u])=>({util,used:u.map(([i,x,y,a])=>({P:parts[i],x,y,a}))}));else o.bars=s.map(([rest,...c])=>({rest,cuts:c.map(([i,x,L])=>({P:parts[i],x,L}))}));return o;}
 /* bars: first fit decreasing; every cut takes its length plus the kerf, one end is trimmed */
 function partLen(P){return P.kind==='solid'?P.solid.dims[0]:0;}
 function nestBars(){
@@ -1454,7 +1478,11 @@ function nestBars(){
   bars.forEach(b=>{b.rest=Math.max(0,NEST.bar-b.used);});
   return {kind:'bar',bars,count:bars.length,util:bars.length?len/(bars.length*NEST.bar):0,big,n:items.length};
 }
-function computeNest(){S.nest=S.job==='prof'?nestBars():S.job==='sheet'?nestSheets():null;S.nestPage=Math.min(S.nestPage||0,Math.max(0,((S.nest&&S.nest.sheets)||[]).length-1));renderNest();}
+function computeNest(){if(S.job!=='sheet'){NQ.key='';clearTimeout(NQ.timer);nestDone();}S.nest=S.job==='prof'?nestBars():S.job==='sheet'?nestSheets():null;S.nestPage=Math.min(S.nestPage||0,Math.max(0,nestPages()-1));renderNest();nestUI();}
+const nestPages=()=>{const N=S.nest;return N&&N.count&&!N.approx?(N.sheets||N.bars).length:0;};
+// the raw material with the parts on it is on screen: step 4, or step 5 after pressing the sheets / bars button
+const nestOn=()=>stage===4||(stage===RENDER&&!!S.nv);
+const nestWord=n=>S.job==='prof'?(n===1?'מוט':'מוטות'):(n===1?'פח':'פחים');
 const pct=v=>Math.round(v*100)+'%';
 function nestSummary(){const N=S.nest;if(!N||!N.count)return '';return N.kind==='sheet'?`${N.count} ${N.count===1?'פח':'פחים'} ⁦${N.H}×${N.W}×${fmt(S.sheet.t)}⁩ · ניצול ${pct(N.util)}`:`${N.count} ${N.count===1?'מוט':'מוטות'} ${profNow().label} 6 מ׳ · ניצול ${pct(N.util)}`;}
 function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=S.nest;
@@ -1466,11 +1494,8 @@ function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=
     const kv2=el('div','kv');kv2.append(el('span',null,'חלקים לחיתוך'),el('b',null,String(N.n)));
     const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${(N.count*stockUnitKg()).toFixed(1)} ק״ג`));
     c.append(h,sub,bar,kv,kv2,kv3);
-    if(N.kind==='sheet'&&N.sheets.length>1){const pg=el('div','nest-pg'),pv=el('button',null,'‹'),nx=el('button',null,'›'),t=el('span',null,`פח ${S.nestPage+1} מתוך ${N.sheets.length} · ${pct(N.sheets[S.nestPage].util)}`);
-      pv.type=nx.type='button';pv.setAttribute('aria-label','הפח הקודם');nx.setAttribute('aria-label','הפח הבא');pv.disabled=S.nestPage===0;nx.disabled=S.nestPage>=N.sheets.length-1;
-      pv.onclick=()=>{S.nestPage--;renderNest();rebuildStock();};nx.onclick=()=>{S.nestPage++;renderNest();rebuildStock();};pg.append(nx,t,pv);c.append(pg);}
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
-    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?`סידור מלבני עם סיבוב 90°, ${NEST.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':`סידור לפי צורת החלק, עם סיבובים של 90°. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
   gate();
   if(N.big.length)c.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
 }
@@ -1548,39 +1573,70 @@ const cutLine=new THREE.LineBasicMaterial({color:0xFFB547});
 function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geometry&&!x.geometry.userData.keep)x.geometry.dispose();if(x.material)for(const q of [].concat(x.material))if(q!==edgeMat&&q!==goldEdge&&q!==softEdge&&q!==cutLine&&q!==shadowMat&&q!==dimMat){q.dispose();}});G.remove(o);}
   labels=labels.filter(l=>{if(l.g===G){l.el.remove();return false;}return true;});}
 function addLabel(G,txt,pos){const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:G});}
+/* parts on the raw material: instanced, so hundreds of parts on many sheets stay light. PICK = what a tap can hit */
+let PICK=[];const HOT=new THREE.Color('#FFC46B').convertSRGBToLinear(),COLD=new THREE.Color('#A8E6FF').convertSRGBToLinear();
+const turnXY=(u)=>{const w=u.P.b.w,h=u.P.b.h;return u.a===90?[h,0]:u.a===180?[w,h]:u.a===270?[0,w]:[0,0];};
+function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P))by.set(u.P,[]);by.get(u.P).push(u);}
+  const y0=Math.max(.5,S.nest.W/1500),m4=new THREE.Matrix4(),ed=[],bn={up:[],down:[]},p=new THREE.Vector3();let room=1.8e6;
+  for(const [P,us] of by){const g=flatGeo(P),mat=cutMat();mat.color.set(0xffffff);const M=new THREE.InstancedMesh(g,mat,us.length);M.castShadow=true;const e=new THREE.EdgesGeometry(g,25),ea=e.attributes.position.array;
+    us.forEach((u,i)=>{const [ox,oy]=turnXY(u);m4.makeRotationY(u.a*Math.PI/180);m4.setPosition(u.x+ox+u.dx,y0,-(u.y+oy)+u.dz);M.setMatrixAt(i,m4);M.setColorAt(i,COLD);
+      if((room-=ea.length)>0)for(let k=0;k<ea.length;k+=3){p.set(ea[k],ea[k+1],ea[k+2]).applyMatrix4(m4);ed.push(p.x,p.y,p.z);}
+      for(const b of P.bends||[])for(const q of [[b.s[0],b.s[1]],[b.s[2],b.s[3]]]){p.set(q[0]-P.b.x0,P.t+.4,-(q[1]-P.b.y0)).applyMatrix4(m4);bn[b.dir==='up'?'up':'down'].push(p.x,p.y,p.z);}});
+    e.dispose();M.instanceMatrix.needsUpdate=true;M.frustumCulled=false;stockRoot.add(M);PICK.push({o:M,us});}
+  const line=(v,mt)=>{if(!v.length)return;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const l=new THREE.LineSegments(q,mt);l.frustumCulled=false;stockRoot.add(l);};
+  line(ed,goldEdge);line(bn.up,new THREE.LineBasicMaterial({color:0x1E9E57}));line(bn.down,new THREE.LineBasicMaterial({color:0xE06A00}));paintPick();}
+function paintPick(){for(const q of PICK){if(q.us){q.us.forEach((u,i)=>q.o.setColorAt(i,S.nSel&&S.nSel.u===u?HOT:COLD));q.o.instanceColor.needsUpdate=true;}else for(const m of [].concat(q.o.material))if(m.emissive)m.emissive.set(S.nSel&&S.nSel.u===q.u?0x7a4a08:0);}}
+function pickStock(ray){const h=ray.intersectObjects(PICK.map(q=>q.o),false)[0];if(!h)return null;const q=PICK.find(q=>q.o===h.object);return q.us?q.us[h.instanceId]:q.u;}
+function selStock(u){S.nSel=u?{u,P:u.P}:null;S.nIso=false;paintPick();nestUI();}
+function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P):boxUV(flatGeo(P));if(prof)g.userData.keep=true;if(!g.boundingBox)g.computeBoundingBox();if(prof&&!g.attributes.uv)boxUV(g);
+  const m=new THREE.Mesh(g,rawMat(1));m.castShadow=true;stockRoot.add(m,new THREE.LineSegments(new THREE.EdgesGeometry(g,25),edgeMat));if((P.bends||[]).length&&!prof)stockRoot.add(bendLines(P));
+  stockBox=g.boundingBox.clone();const s=stockBox.getSize(new THREE.Vector3());stockDir.set(prof?.45:.12,prof?.6:1,prof?.95:.62);
+  addLabel(stockRoot,fmt(s.x),new THREE.Vector3((stockBox.min.x+stockBox.max.x)/2,stockBox.max.y,stockBox.max.z));addLabel(stockRoot,fmt(s.z),new THREE.Vector3(stockBox.max.x,stockBox.max.y,(stockBox.min.z+stockBox.max.z)/2));
+  addGround(stockRoot,stockBox);if(fit)fitView(null,true);nestUI();setStatus();}
+// bar over the picture: page through the sheets / bars, or see them all; and the bar of the part that was tapped
+function nestUI(){const n=nestOn()?nestPages():0,all=S.nestAll,pg=$('pgBar');if(S.nSel&&(!n||!S.parts.includes(S.nSel.P))){S.nSel=null;S.nIso=false;}
+  pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
+  const b=$('nSel');b.hidden=!S.nSel;if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
+  const v=$('bNest'),can=stage===RENDER&&nestPages()>0;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
+  $('bAll').hidden=$('bExp').hidden=stage!==RENDER||!!S.nv;}
+function nestGo(d){S.nestPage=Math.max(0,Math.min(nestPages()-1,S.nestPage+d));S.nSel=null;rebuildStock(true);nestUI();setStatus();}
+$('pgPrev').addEventListener('click',()=>nestGo(-1));$('pgNext').addEventListener('click',()=>nestGo(1));
+$('pgAll').addEventListener('click',()=>{S.nestAll=!S.nestAll;nestGo(0);});
+$('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>selStock(null));
+function setNestView(on){if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);nestUI();applyLook();fitView(null,true);setStatus();}
+$('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
   clearGroup(stockRoot);if(!S.job){stockBox=null;return;}
-  const nested=stage===4&&S.nest&&S.nest.count&&!S.nest.approx;
+  const nested=nestOn()&&nestPages()>0;PICK=[];
+  if(nested&&S.nIso&&S.nSel){isoStock(fit);return;}
   if(S.job==='sheet'){
     const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),t=S.sheet.t;
-    const sh=new THREE.Mesh(new THREE.BoxGeometry(W,t,H),(()=>{const q0=RAW[S.mat].tex,m=rawMat(1),e=capMat(1);m.map=m.map.clone();m.roughnessMap=m.roughnessMap.clone();for(const x of [m.map,m.roughnessMap]){x.needsUpdate=true;x.center.set(0,0);x.rotation=Math.PI/2;{const T=q0==='mill'?900:q0==='spangle'?520:400;x.repeat.set(H/T,W/T);}}return [e,e,m,m,e,e];})());sh.position.set(W/2,t/2,-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
-    if(nested){const pg=S.nest.sheets[S.nestPage]||S.nest.sheets[0],geos=new Map(),cm=cutMat();
-      for(const u of pg.used){let G=geos.get(u.P);if(!G){const g=flatGeo(u.P);G={g,e:new THREE.EdgesGeometry(g,25)};geos.set(u.P,G);}
-        const n=new THREE.Group(),m=new THREE.Mesh(G.g,cm);m.castShadow=true;n.add(m,new THREE.LineSegments(G.e,goldEdge));if((u.P.bends||[]).length)n.add(bendLines(u.P));
-        n.rotation.y=u.rot?Math.PI/2:0;n.position.set(u.x+(u.rot?u.P.b.h:0),Math.max(.5,W/1500),-u.y);stockRoot.add(n);}
-}
-    addLabel(stockRoot,`${W}`,new THREE.Vector3(W/2,t,0));addLabel(stockRoot,`${H}`,new THREE.Vector3(W,t,-H/2));
-    stockBox=new THREE.Box3(new THREE.Vector3(0,0,-H),new THREE.Vector3(W,t,0));stockDir.set(.12,1,.62);
+    const N=S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{const q0=RAW[S.mat].tex,m=rawMat(1),e=capMat(1);m.map=m.map.clone();m.roughnessMap=m.roughnessMap.clone();for(const x of [m.map,m.roughnessMap]){x.needsUpdate=true;x.center.set(0,0);x.rotation=Math.PI/2;{const T=q0==='mill'?900:q0==='spangle'?520:400;x.repeat.set(H/T,W/T);}}return [e,e,m,m,e,e];})(),list=[];
+    show.forEach((b,i)=>{const dx=(i%cols)*px,dz=Math.floor(i/cols)*pz,sh=new THREE.Mesh(box,ms);sh.position.set(dx+W/2,t/2,dz-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
+      if(b)for(const u of b.used){u.dx=dx;u.dz=dz;list.push(u);}if(all)addLabel(stockRoot,`${i+1}`,new THREE.Vector3(dx+W/2,t,dz-H-70));});
+    if(list.length)sheetParts(list);
+    if(all&&N.sheets.length>show.length)addLabel(stockRoot,`+${N.sheets.length-show.length}`,new THREE.Vector3(((cols-1)*px+W)/2,t,(rows-1)*pz+140));
+    if(!all){addLabel(stockRoot,`${W}`,new THREE.Vector3(W/2,t,0));addLabel(stockRoot,`${H}`,new THREE.Vector3(W,t,-H/2));}
+    stockBox=new THREE.Box3(new THREE.Vector3(0,0,-H-(all?70:0)),new THREE.Vector3((cols-1)*px+W,t,(rows-1)*pz));stockDir.set(all?0:.12,1,all?.35:.62);
   }else{
     const P0=profNow(),sec=P0.sec,L=NEST.bar,step=Math.max(sec.w,sec.h)*2.6+40;
-    const bars=nested?S.nest.bars.slice(0,12):[null];
+    const all=nested&&S.nestAll,bars=!nested?[null]:all?S.nest.bars.slice(0,40):[S.nest.bars[S.nestPage]||S.nest.bars[0]];
     bars.forEach((b,i)=>{const z=i*step;
       if(!b){const m=new THREE.Mesh(sectionGeo(sec,L),barMats(1));m.castShadow=true;m.position.z=z;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),softEdge));stockRoot.add(m);return;}
-      const cm=cutMat();
       const bm=barMats(1)[1];
       for(const c of b.cuts){const g=barPartGeo(c.P);g.userData.keep=true;const on=partMatches(c.P);
         if(!c.P._be){c.P._be=on?cutEdges(g):new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}
-        const n=new THREE.Group(),m=new THREE.Mesh(g,on?bm:cm);m.castShadow=true;n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
+        const n=new THREE.Group(),m=new THREE.Mesh(g,on?bm.clone():cutMat());m.castShadow=true;PICK.push({o:m,u:c});n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
       if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
       if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),barMats(.38));m.position.set(0,0,z);stockRoot.add(m);}
-      const tag=el('div','dim-label',`${i+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
+      const tag=el('div','dim-label',`${(all?i:S.nestPage)+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
     const zMax=(bars.length-1)*step;
     addLabel(stockRoot,'6000',new THREE.Vector3(L/2,0,zMax+sec.w/2+20));if(!nested)addLabel(stockRoot,P0.sl,new THREE.Vector3(0,sec.h+10,0));
     stockBox=new THREE.Box3(new THREE.Vector3(0,0,-sec.w/2),new THREE.Vector3(L,sec.h,zMax+sec.w/2));stockDir.set(.25,.55,.95);
     if(!nested){const S0=Math.max(sec.w,sec.h),Lv=Math.min(L,S0*4.5+70);addGround(stockRoot,new THREE.Box3(new THREE.Vector3(0,0,-S0*3),new THREE.Vector3(Lv*2.2,sec.h,S0*3)));
       stockBox=new THREE.Box3(new THREE.Vector3(0,0,-sec.w/2),new THREE.Vector3(Lv,sec.h,sec.w/2));stockDir.set(-.5,.38,.78);
       if(fit||!stockRoot.userData.fitted){fitView(null,!fit);stockRoot.userData.fitted=true;}setStatus();return;}
-    if(nested&&S.nest.bars.length>12){const e=el('div','dim-label',`+${S.nest.bars.length-12} מוטות`);labelsEl.appendChild(e);labels.push({el:e,pos:new THREE.Vector3(L/2,0,zMax+step*.8),g:stockRoot});}
+    if(all&&S.nest.bars.length>40){const e=el('div','dim-label',`+${S.nest.bars.length-40} מוטות`);labelsEl.appendChild(e);labels.push({el:e,pos:new THREE.Vector3(L/2,0,zMax+step*.8),g:stockRoot});}
   }
   addGround(stockRoot,stockBox);
   if(fit||!stockRoot.userData.fitted){fitView(null,!fit);stockRoot.userData.fitted=true;}
@@ -1677,7 +1733,7 @@ function PSTAGES(){
 }
 function setPStage(i,quiet){const st=PSTAGES();S.pstage=Math.max(0,Math.min(st.length-1,i));S.exp=stage===RENDER&&st[S.pstage].exp;
   $('bExp').classList.toggle('on',S.exp);$('bAll').classList.toggle('on',S.pstage===st.length-1);
-  const w=$('pstages');w.innerHTML='';st.forEach((s,j)=>{const b=el('button',j===S.pstage?'cur':j<S.pstage?'done':'',`${j+1} · ${s.name}`);b.type='button';b.onclick=()=>setPStage(j);w.append(b);});
+  const w=$('pstages');w.innerHTML='';st.forEach((s,j)=>{const b=el('button',j===S.pstage?'cur':j<S.pstage?'done':'',`${j+1} · ${s.name}`);b.type='button';b.onclick=()=>{if(S.nv)setNestView(false);setPStage(j);};w.append(b);});
   applyLook();if(!quiet&&stage===RENDER){if(INST.some(I=>I.alt))fitView(null,true);stinfo();setStatus();}}
 let REC=false;
 $('bAll').addEventListener('click',()=>setPStage(PSTAGES().length-1));
@@ -1688,7 +1744,7 @@ const PI=id=>S.parts.find(p=>p.id===id);
 function setStatus(){const st=$('status');st.textContent='';
   if(stage===RENDER&&S.sel&&PI(S.sel)){const b=el('b',null,S.sel);st.append(b,document.createTextNode(' '+PI(S.sel).name+' '),el('span','k','· Esc מנקה'));return;}
   if(stage<=4){if(!S.job)return;const N=S.nest;
-    if(stage===4&&N&&N.count){st.append(el('b',null,N.kind==='sheet'?(N.count===1?'פח אחד':`${N.count} פחים`):(N.count===1?'מוט אחד':`${N.count} מוטות`)),document.createTextNode(' '),el('span','k',N.kind==='sheet'&&N.sheets.length?`· פח ${S.nestPage+1} · ${nParts(N.sheets[S.nestPage].used.length)} · ניצול ${pct(N.sheets[S.nestPage].util)}`:`· ניצול ${pct(N.util)}`));return;}
+    if(stage===4&&N&&N.count){if(S.nIso&&S.nSel){st.append(el('b',null,S.nSel.P.id),document.createTextNode(' '+S.nSel.P.name));return;}st.append(el('b',null,N.kind==='sheet'?(N.count===1?'פח אחד':`${N.count} פחים`):(N.count===1?'מוט אחד':`${N.count} מוטות`)),document.createTextNode(' '),el('span','k',N.kind==='sheet'&&N.sheets.length&&!(S.nestAll&&N.count>1)?`${N.count>1?`פח ${S.nestPage+1} · `:''}${nParts(N.sheets[S.nestPage].used.length)} · ניצול ${pct(N.sheets[S.nestPage].util)}`:`ניצול ${pct(N.util)}`));return;}
     st.append(el('b',null,stockLabel()),document.createTextNode(' '),el('span','k',`${matLabel()} · ${stockUnitKg().toFixed(1)} ק״ג`));return;}
   if(!S.parts.length)return;
   const t=totals(),n=S.parts.reduce((s,p)=>s+(p.kind==='quote'?0:p.qty),0);
@@ -1697,7 +1753,7 @@ function setStatus(){const st=$('status');st.textContent='';
 function select(id){S.sel=id;applyLook();setStatus();renderBom();renderCard();}
 function renderBom(){const w=$('bomWrap');w.innerHTML='';const t=el('table','bom'),tb=el('tbody');
   for(const P of S.parts){const tr=el('tr',S.sel===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));
-    tr.onclick=()=>{if(P.kind==='quote'){select(P.id);showSource(P);return;}select(P.id);openPop(P.id);};tb.append(tr);}
+    tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}select(P.id);openPop(P.id);};tb.append(tr);}
   t.append(tb);w.append(t);}
 function kvRows(P,m){const r=ralInfo(),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`],['כמות',`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`],
   ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
@@ -1757,13 +1813,14 @@ function openCtx(x,y,id){ctxEl.innerHTML='';const P=id&&PI(id);ctxEl.append(el('
   it('מסגור המודל',()=>fitView());if(S.hid.size)it(`הצגת הכול (${S.hid.size} מוסתרים)`,()=>{S.hid.clear();applyLook();setStatus();});
   ctxEl.hidden=false;const r=ctxEl.getBoundingClientRect();ctxEl.style.left=Math.min(x,innerWidth-r.width-8)+'px';ctxEl.style.top=Math.min(y,innerHeight-r.height-8)+'px';}
 document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.target))hideCtx();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso)exitIso();else if(S.sel)select(null);});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso)exitIso();else if(S.nIso)$('nIso').click();else if(S.nSel)selStock(null);else if(S.sel)select(null);});
 {const ray=new THREE.Raycaster();let down=null;
   const pick=(e)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
     const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];return hit?hit.object.userData.pid:null;};
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
   renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.button];});
-  renderer.domElement.addEventListener('pointerup',e=>{if(!down||!INST.length)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved||stage<5)return;
+  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);selStock(pickStock(ray));}return;}
+    if(stage<5||!INST.length)return;
     const id=pick(e);if(btn===2&&stage===RENDER){openCtx(e.clientX,e.clientY,id);return;}
     if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);}else if(stage===RENDER){select(null);closePop();}});}
 
@@ -2211,7 +2268,7 @@ $('orderForm').addEventListener('submit',async e=>{
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){closePop();S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+function reset(){closePop();S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
 
 /* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
    orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
@@ -2350,7 +2407,7 @@ async function startVerify(){const phone=$('cPhone').value.trim(),btn=$('sendBtn
   catch(err){console.warn('sms',err);$('formErr').hidden=false;$('formErr').textContent=otpMsg(err);resetVerifier();}
   finally{btn.disabled=false;btn.textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';}}
 function resetVerifier(){if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
-async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw new Error('no user');S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);
+async function saveOrderCloud(){await nestReady();const u=firebase.auth().currentUser;if(!u)throw new Error('no user');S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);
   let dw=null;if(FILES_ON&&t.geom){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
   if(dw)dw.auto=true;const g=matGrade(S.mat,S.job);let view=[];try{view=await packView();}catch(e){console.warn('view',e);}
   await ref.set({client:bizNow(),delivery:deliveryNow(),view:view.length,id:S.id,uid:u.uid,name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),product:$('cProduct').value.trim(),project:$('cProject').value.trim(),
@@ -2370,10 +2427,10 @@ async function saveOrderCloud(){const u=firebase.auth().currentUser;if(!u)throw 
    the drawing is made again when the customer renames the project or the product. */
 const VIEW_KEYS=['job','sheet','prof','mat','grade','paint','ral','finish','lang','qty'];
 const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r);},b64u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function packView(){const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces};
+async function packView(){await nestReady();const nest=packNest();const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces};
     if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[]});const q=P.solid;
     o.solid={V:q.V,A:q.A,t:q.t,cut:q.cut,pierces:q.pierces,dims:q.dims,bent:q.bent,inst:q.inst.map(m=>({v:u8b64(new Uint8Array(new Float32Array(m.vertices).buffer)),i:u8b64(new Uint8Array(new Uint32Array(m.triangles).buffer))}))};return o;});
-  if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name})),parts});
+  if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name})),parts,nest});
   const z=typeof CompressionStream==='undefined'?'R'+u8b64(new TextEncoder().encode(js)):u8b64(new Uint8Array(await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())),out=[];
   for(let i=0;i<z.length;i+=700000)out.push(z.slice(i,i+700000));if(out.length>40)throw new Error('model too large');return out;}
 async function saveView(ref,view){for(let i=0;i<view.length;i++)for(let k=0;;k++){try{await ref.collection('view').doc('m'+i).set({d:view[i]});break;}catch(e){console.warn('view save',i,e);if(k>=3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)));}}}
@@ -2384,7 +2441,7 @@ async function loadView(o){if(o._view)return o._view;const c=fbDb().collection('
   return o._view=m;}
 // put a saved order on the stage instead of the open one; the returned function puts everything back
 function swapIn(o,m){const keep=Object.assign({},S),f=['cProduct','cProject'].map(i=>[i,$(i).value]),w=WHO;
-  Object.assign(S,JSON.parse(JSON.stringify(m.s)),{id:o.id,parts:m.parts,files:m.files,dwg:null,nest:null,sel:null,iso:null,hid:new Set(),pstage:0,exp:false});$('cProduct').value=o.product||'';$('cProject').value=o.project||'';WHO=o;sceneDirty=true;
+  Object.assign(S,JSON.parse(JSON.stringify(m.s)),{id:o.id,parts:m.parts,files:m.files,dwg:null,nest:unpackNest(m.nest,m.parts),nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,sel:null,iso:null,hid:new Set(),pstage:0,exp:false});$('cProduct').value=o.product||'';$('cProject').value=o.project||'';WHO=o;sceneDirty=true;
   return ()=>{Object.assign(S,keep);f.forEach(([i,v])=>$(i).value=v);WHO=w;sceneDirty=true;};}
 async function redrawOrder(o){const m=await loadView(o),back=swapIn(o,m);let d;try{d=await makeDrawing();}finally{back();}
   if(!d)throw new Error('no drawing');const path=`orders/${o.id}/drawing/${Date.now()}_${safeName(d.name)}`;await fbSt().ref(path).put(d.blob,{contentType:'application/pdf'});return {name:d.name,path,auto:true};}

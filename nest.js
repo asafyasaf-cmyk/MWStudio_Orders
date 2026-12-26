@@ -1,0 +1,150 @@
+// MW Studio – sheet nesting. Runs in a Web Worker (new Worker('nest.js')) and, for the first quick answer, on the page itself.
+// q = {W,H,margin,gap,types:[{w,h,pts:[[x,y]…],holes:[[[x,y]…]…],qty}]} in mm; every part starts at its own 0,0.
+// Answer: {sheets:[[ [type, x, y, angle], … ], …], score}. x,y = lower-left corner of the turned part on the sheet; angle 0/90/180/270.
+// Two methods, the better result wins: rectangles (exact spacing) and true shape (parts go into each other's hollows and openings).
+(function (root) {
+  const now = () => (root.performance || Date).now();
+  // ---------- rectangles: MaxRects with several placing rules ----------
+  function mrInsert(bin, w, h, rule) {
+    let best = null;
+    for (const r of bin.free) for (const [ww, hh, rot] of [[w, h, 0], [h, w, 1]]) {
+      if (ww > r.w + 1e-6 || hh > r.h + 1e-6) continue;
+      const a = r.w - ww, b = r.h - hh;
+      const [s1, s2] = rule === 1 ? [Math.max(a, b), Math.min(a, b)] : rule === 2 ? [r.w * r.h - ww * hh, Math.min(a, b)] : rule === 3 ? [r.x + ww, r.y] : rule === 4 ? [r.y + hh, r.x] : [Math.min(a, b), Math.max(a, b)];
+      if (!best || s1 < best.s1 - 1e-9 || (Math.abs(s1 - best.s1) < 1e-9 && s2 < best.s2)) best = { x: r.x, y: r.y, w: ww, h: hh, rot, s1, s2 };
+    }
+    if (!best) return null;
+    const nf = [];
+    for (const r of bin.free) {
+      if (best.x >= r.x + r.w || best.x + best.w <= r.x || best.y >= r.y + r.h || best.y + best.h <= r.y) { nf.push(r); continue; }
+      if (best.x > r.x) nf.push({ x: r.x, y: r.y, w: best.x - r.x, h: r.h });
+      if (best.x + best.w < r.x + r.w) nf.push({ x: best.x + best.w, y: r.y, w: r.x + r.w - best.x - best.w, h: r.h });
+      if (best.y > r.y) nf.push({ x: r.x, y: r.y, w: r.w, h: best.y - r.y });
+      if (best.y + best.h < r.y + r.h) nf.push({ x: r.x, y: best.y + best.h, w: r.w, h: r.y + r.h - best.y - best.h });
+    }
+    const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+    bin.free = nf.filter((a, i) => !nf.some((b, j) => j !== i && inside(a, b) && (j < i || !inside(b, a))));
+    return best;
+  }
+  function rects(q, order, rule) {
+    const g = q.gap, m = q.margin, UW = q.W - 2 * m + g, UH = q.H - 2 * m + g, bins = [];
+    for (const t of order) {
+      const T = q.types[t], w = T.w + g, h = T.h + g; let from = 0; // a type that did not fit a sheet will not fit it later either
+      for (let i = 0; i < T.qty; i++) {
+        let pl = null, k = from;
+        for (; k < bins.length; k++) { pl = mrInsert(bins[k], w, h, rule); if (pl) break; }
+        if (!pl) { bins.push({ free: [{ x: 0, y: 0, w: UW, h: UH }], used: [] }); k = bins.length - 1; pl = mrInsert(bins[k], w, h, rule); if (!pl) return null; }
+        from = k; bins[k].used.push([t, m + pl.x, m + pl.y, pl.rot ? 90 : 0]);
+      }
+    }
+    return bins.map(b => b.used);
+  }
+  // ---------- true shape ----------
+  const turn = (p, a, w, h) => a === 90 ? [h - p[1], p[0]] : a === 180 ? [w - p[0], h - p[1]] : a === 270 ? [p[1], w - p[0]] : p;
+  function segDist2(px, py, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; let u = l ? ((px - a[0]) * dx + (py - a[1]) * dy) / l : 0; u = u < 0 ? 0 : u > 1 ? 1 : u; const x = a[0] + u * dx - px, y = a[1] + u * dy - py; return x * x + y * y; }
+  function hits(a, b, x0, y0, x1, y1) { // segment against a square
+    let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+    for (const [p, q] of [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]]) {
+      if (Math.abs(p) < 1e-12) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
+    }
+    return true;
+  }
+  // grid cells (size r) closer than `grow` to the shape, as runs along y for every column x. Any cell that is only partly covered counts.
+  function mask(rings, w, h, r, grow) {
+    const pad = grow ? Math.ceil(grow / r) + 1 : 0, nx = Math.ceil(w / r - 1e-6) + 2 * pad, ny = Math.ceil(h / r - 1e-6) + 2 * pad, M = new Uint8Array(nx * ny), e = .01, lim = Math.max(0, grow - e), lim2 = lim * lim;
+    for (const R of rings) for (let i = 0; i < R.length; i++) {
+      const A = R[i], B = R[(i + 1) % R.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.ceil(L / (12 * r)));
+      for (let k = 0; k < n; k++) {
+        const a = [A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n], b = [A[0] + (B[0] - A[0]) * (k + 1) / n, A[1] + (B[1] - A[1]) * (k + 1) / n];
+        const cx0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - grow) / r) + pad), cx1 = Math.min(nx - 1, Math.floor((Math.max(a[0], b[0]) + grow) / r) + pad), cy0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - grow) / r) + pad), cy1 = Math.min(ny - 1, Math.floor((Math.max(a[1], b[1]) + grow) / r) + pad);
+        for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+          const o = cx * ny + cy; if (M[o]) continue;
+          const x0 = (cx - pad) * r + e, y0 = (cy - pad) * r + e, x1 = x0 + r - 2 * e, y1 = y0 + r - 2 * e;
+          if (hits(a, b, x0, y0, x1, y1)) { M[o] = 1; continue; }
+          if (!lim) continue;
+          const sq = (p) => { const dx = Math.max(x0 - p[0], 0, p[0] - x1), dy = Math.max(y0 - p[1], 0, p[1] - y1); return dx * dx + dy * dy; };
+          if (Math.min(sq(a), sq(b), segDist2(x0, y0, a, b), segDist2(x1, y0, a, b), segDist2(x0, y1, a, b), segDist2(x1, y1, a, b)) < lim2) M[o] = 1;
+        }
+      }
+    }
+    for (let cx = 0; cx < nx; cx++) { // inside, by crossings along the column centre
+      const x = (cx - pad + .5) * r + 1e-7, c = [];
+      for (const R of rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; if ((a[0] > x) !== (b[0] > x)) c.push(a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1])); }
+      c.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < c.length; i += 2) { const s = Math.max(0, Math.ceil(c[i] / r - .5) + pad), f = Math.min(ny - 1, Math.floor(c[i + 1] / r - .5) + pad); if (f >= s) M.fill(1, cx * ny + s, cx * ny + f + 1); }
+    }
+    const cols = [];
+    for (let cx = 0; cx < nx; cx++) { const s = []; let y = 0; const o = cx * ny; while (y < ny) { while (y < ny && !M[o + y]) y++; if (y >= ny) break; const a = y; while (y < ny && M[o + y]) y++; s.push(a - pad, y - 1 - pad); } cols.push(s); }
+    return { pad, cols, nx, ny };
+  }
+  // positions of A (corner cell) that would come too close to Q, relative to Q's corner cell: runs along y per column
+  function noFit(Q, A) {
+    const X0 = -Q.pad - (A.nx - 1), nX = Q.nx + A.nx - 1, lo = -Q.pad - (A.ny - 1), nY = Q.ny + A.ny, D = new Int32Array(nX * (nY + 1)), out = [];
+    for (let i = 0; i < Q.nx; i++) { const qs = Q.cols[i]; if (!qs.length) continue;
+      for (let j = 0; j < A.nx; j++) { const as = A.cols[j], o = (i - Q.pad - j - X0) * (nY + 1);
+        for (let a = 0; a < qs.length; a += 2) for (let b = 0; b < as.length; b += 2) { D[o + qs[a] - as[b + 1] - lo]++; D[o + qs[a + 1] - as[b] - lo + 1]--; } } }
+    for (let x = 0; x < nX; x++) { const s = [], o = x * (nY + 1); let c = 0, st = -1; for (let y = 0; y <= nY; y++) { c += D[o + y]; if (c > 0 && st < 0) st = y; else if (c <= 0 && st >= 0) { s.push(st + lo, y - 1 + lo); st = -1; } } out.push(s); }
+    return { X0, cols: out };
+  }
+  function shapes(q, r) { // distinct turns of every type
+    return q.types.map(T => { const seen = new Set(), res = [];
+      for (const a of [0, 90, 180, 270]) { const f = R => R.map(p => turn(p, a, T.w, T.h)), rings = [f(T.pts), ...T.holes.map(f)], w = a % 180 ? T.h : T.w, h = a % 180 ? T.w : T.h, raw = mask(rings, w, h, r, 0), key = raw.nx + '|' + raw.cols.map(c => c.join()).join(';'); if (seen.has(key)) continue; seen.add(key); res.push({ a, w, h, raw, big: mask(rings, w, h, r, q.gap) }); }
+      return res; });
+  }
+  function trueShape(q, C, order, rule, stop) {
+    const { r, sh, nfp } = C, UX = q.W - 2 * q.margin, UY = q.H - 2 * q.margin, left = q.types.map(t => t.qty), out = [];
+    let total = left.reduce((a, b) => a + b, 0);
+    while (total > 0) {
+      const used = [], placed = [];
+      for (const t of order) {
+        if (!left[t]) continue;
+        const F = [];
+        for (const s of sh[t]) { if (rule.turn != null && sh[t].some(z => z.a % 180 === rule.turn) && s.a % 180 !== rule.turn) continue;
+          const nx = Math.floor((UX - s.w) / r + 1e-6) + 1, ny = Math.floor((UY - s.h) / r + 1e-6) + 1; if (nx < 1 || ny < 1) continue; F.push({ s, nx, ny, M: new Uint8Array(nx * ny), p: 0 }); }
+        if (!F.length) for (const s of sh[t]) { const nx = Math.floor((UX - s.w) / r + 1e-6) + 1, ny = Math.floor((UY - s.h) / r + 1e-6) + 1; if (nx >= 1 && ny >= 1) F.push({ s, nx, ny, M: new Uint8Array(nx * ny), p: 0 }); }
+        const forbid = (f, z) => { const k = z.id + '>' + t + '_' + f.s.a; let N = nfp.get(k); if (!N) { N = noFit(z.s.big, f.s.raw); nfp.set(k, N); }
+          for (let i = 0; i < N.cols.length; i++) { const x = z.x + N.X0 + i; if (x < 0 || x >= f.nx) continue; const c = N.cols[i], o = x * f.ny; for (let j = 0; j < c.length; j += 2) { const a = Math.max(0, z.y + c[j]), b = Math.min(f.ny - 1, z.y + c[j + 1]); if (b >= a) f.M.fill(1, o + a, o + b + 1); } } };
+        for (const f of F) for (const z of placed) forbid(f, z);
+        while (left[t] > 0) {
+          if (now() > stop) return null;
+          let best = null;
+          for (const f of F) { if (f.p < 0) continue; f.p = f.M.indexOf(0, f.p); if (f.p < 0) continue; const x = Math.floor(f.p / f.ny), y = f.p % f.ny, v = rule.edge ? x + f.s.w / r : x; if (!best || v < best.v - 1e-6 || (Math.abs(v - best.v) < 1e-6 && y < best.y)) best = { f, x, y, v }; }
+          if (!best) break;
+          const z = { id: t + '_' + best.f.s.a, s: best.f.s, x: best.x, y: best.y }; placed.push(z); used.push([t, q.margin + z.x * r, q.margin + z.y * r, best.f.s.a]); left[t]--; total--;
+          for (const f of F) if (f.p >= 0) forbid(f, z);
+        }
+      }
+      if (!used.length) return null;
+      out.push(used); // the same sheet again as long as there are enough parts for it
+      const n = q.types.map(() => 0); for (const u of used) n[u[0]]++;
+      const k = Math.min(...n.map((c, t) => c ? Math.floor(left[t] / c) : Infinity));
+      for (let i = 0; i < k; i++) { out.push(used.map(u => u.slice())); n.forEach((c, t) => { left[t] -= c; total -= c; }); }
+    }
+    return out;
+  }
+  // fewer sheets first, then the longest whole leftover on the last one
+  function score(q, S) { let best = Infinity;
+    for (const s of S) { let x = 0, y = 0; for (const [t, px, py, a] of s) { const T = q.types[t]; x = Math.max(x, px + (a % 180 ? T.h : T.w)); y = Math.max(y, py + (a % 180 ? T.w : T.h)); } best = Math.min(best, Math.min(x / q.W, y / q.H)); }
+    return S.length + best * .999; }
+  function orders(q) { const id = q.types.map((_, i) => i), by = f => [...id].sort((a, b) => f(q.types[b]) - f(q.types[a])); return [by(t => Math.max(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w * t.h), by(t => Math.min(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w + t.h)]; }
+  const flip = q => ({ ...q, W: q.H, H: q.W, types: q.types.map(T => ({ ...T, w: T.h, h: T.w, pts: T.pts.map(p => [p[1], p[0]]), holes: T.holes.map(R => R.map(p => [p[1], p[0]])) })) }); // mirrored about the diagonal
+  const unflip = S => S.map(s => s.map(([t, x, y, a]) => [t, y, x, (360 - a) % 360]));
+  function solve(q, opt) {
+    const t0 = now(), end = t0 + (opt.ms || 0); let best = null, runs = 0;
+    const take = (S, how) => { if (!S) return; runs++; const v = score(q, S); if (!best || v < best.score - 1e-9) best = { sheets: S, score: v, how }; };
+    const O = orders(q); take(rects(q, O[0], 0), 'rect');
+    if (opt.quick || !best) return best;
+    for (const rule of [0, 3, 4, 1, 2]) for (const o of O) { if (now() > t0 + opt.ms * .3) break; take(rects(q, o, rule), 'rect' + rule); }
+    const qs = [q, flip(q)], rules = [{ edge: 1 }, { edge: 0 }, { turn: 0 }, { turn: 90 }]; let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const nT = q.types.length, per = q.types.reduce((a, t) => a + t.w + t.h, 0);
+    for (const r of nT <= 30 && per < 9000 ? [2, 1] : [3]) {
+      const C = qs.map(x => ({ r, sh: null, nfp: new Map() }));
+      const run = (k, o, rule) => { if (now() > end) return; if (!C[k].sh) C[k].sh = shapes(qs[k], r); const S = trueShape(qs[k], C[k], o, rule, end); take(S && (k ? unflip(S) : S), 'shape' + r); };
+      for (const o of nT > 1 ? O : [O[0]]) for (const rule of rules) for (const k of [0, 1]) run(k, o, rule);
+      if (r === 1 || nT > 30 || per >= 9000) while (nT > 1 && now() < end) { const o = [...O[Math.floor(rnd() * O.length)]]; for (let i = 0; i < 1 + rnd() * 3; i++) { const a = Math.floor(rnd() * nT), b = Math.floor(rnd() * nT);[o[a], o[b]] = [o[b], o[a]]; } run(rnd() < .5 ? 0 : 1, o, rules[Math.floor(rnd() * 4)]); }
+    }
+    best.runs = runs; best.took = now() - t0; return best;
+  }
+  root.MW_NEST = { solve };
+  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = solve(e.data.q, { ms: e.data.ms }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
+})(typeof self !== 'undefined' ? self : globalThis);
