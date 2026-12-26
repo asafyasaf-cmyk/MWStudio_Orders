@@ -973,7 +973,14 @@ window.MW_EN=[
 ["שמירה","Save"],
 ["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"],
 ["האתר עודכן. ההזמנה שלכם נשמרת.","The site was updated. Your order is kept."],
-["טעינת הגרסה החדשה","Load the new version"]
+["טעינת הגרסה החדשה","Load the new version"],
+["שחרור לקו הכיפוף · {0}","Relief for the bend line · {0}"],
+["צלעות","Sides"],
+["פתחים","Openings"],
+["{0} צלעות, מפורטות בשרטוט","{0} sides, listed on the drawing"],
+["{0} פתחים, מפורטים בשרטוט","{0} openings, listed on the drawing"],
+["חריץ {0}","Slot {0}"],
+["פתח {0}","Opening {0}"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
