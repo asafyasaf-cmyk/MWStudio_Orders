@@ -39,10 +39,10 @@ service cloud.firestore {
         && request.resource.data.payUrl == ''
         && request.resource.data.invoices.size() == 0
         && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen']);   // set only in the back office
-      // the customer may only rename the project / product and add or rename files; everything else is MW Studio's.
+      // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'files', 'drawing', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'updatedAt'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['drawing'])
           || (resource.data.drawing.auto == true && request.resource.data.drawing.auto == true
             && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+'))));
