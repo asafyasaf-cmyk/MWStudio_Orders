@@ -145,6 +145,18 @@
     }
     best.runs = runs; best.took = now() - t0; return best;
   }
-  root.MW_NEST = { solve };
-  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = solve(e.data.q, { ms: e.data.ms }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
+  // put more parts into what is left free on one sheet. fixed = rings of the parts already there, in sheet millimetres (outline and
+  // openings together); avail[t] = how many of type t may still go in. Answer: [[type,x,y,angle]…]
+  function fill(q, fixed, avail, ms) {
+    const end = now() + (ms || 2000), m = q.margin, UX = q.W - 2 * m, UY = q.H - 2 * m, left = [...avail], out = [], order = orders(q)[1].filter(t => left[t] > 0), r = order.length <= 6 && UX * UY < 5e6 ? 1 : 2, placed = [], nf = new Map();
+    const all = fixed.length ? mask(fixed.map(R => R.map(p => [p[0] - m, p[1] - m])), UX, UY, r, q.gap) : null, sh = shapes({ ...q, types: q.types.map((T, t) => left[t] > 0 ? T : { w: 1, h: 1, pts: [[0, 0], [1, 0], [1, 1], [0, 1]], holes: [] }) }, r);
+    const forbid = (f, N, zx, zy) => { for (let i = 0; i < N.cols.length; i++) { const x = zx + N.X0 + i; if (x < 0 || x >= f.nx) continue; const c = N.cols[i], o = x * f.ny; for (let j = 0; j < c.length; j += 2) { const a = Math.max(0, zy + c[j]), b = Math.min(f.ny - 1, zy + c[j + 1]); if (b >= a) f.M.fill(1, o + a, o + b + 1); } } };
+    const pair = (z, t, s) => { const k = z.k + '>' + t + '_' + s.a; if (!nf.has(k)) nf.set(k, noFit(z.s.big, s.raw)); return nf.get(k); };
+    for (const t of order) { const F = [];
+      for (const s of sh[t]) { if (now() > end) return out; const nx = Math.floor((UX - s.w) / r + 1e-6) + 1, ny = Math.floor((UY - s.h) / r + 1e-6) + 1; if (nx < 1 || ny < 1) continue; const f = { s, nx, ny, M: new Uint8Array(nx * ny), p: 0 }; if (all) forbid(f, noFit(all, s.raw), 0, 0); for (const z of placed) forbid(f, pair(z, t, s), z.x, z.y); F.push(f); }
+      while (left[t] > 0 && now() < end) { let best = null; for (const f of F) { if (f.p < 0) continue; f.p = f.M.indexOf(0, f.p); if (f.p < 0) continue; const x = Math.floor(f.p / f.ny), y = f.p % f.ny, v = x + f.s.w / r; if (!best || v < best.v - 1e-6 || (Math.abs(v - best.v) < 1e-6 && y < best.y)) best = { f, x, y, v }; }
+        if (!best) break; const z = { k: t + '_' + best.f.s.a, s: best.f.s, x: best.x, y: best.y }; placed.push(z); out.push([t, m + z.x * r, m + z.y * r, best.f.s.a]); left[t]--; for (const f of F) if (f.p >= 0) forbid(f, pair(z, t, f.s), z.x, z.y); } }
+    return out; }
+  root.MW_NEST = { solve, fill };
+  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = e.data.fill ? fill(e.data.q, e.data.fill, e.data.avail, e.data.ms) : solve(e.data.q, { ms: e.data.ms }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
 })(typeof self !== 'undefined' ? self : globalThis);

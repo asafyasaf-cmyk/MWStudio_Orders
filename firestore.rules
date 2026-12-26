@@ -42,7 +42,11 @@ service cloud.firestore {
       // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'updatedAt'])
+        // a new delivery address always raises the alert in the back office; pickup / delivery itself stays as ordered
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['delivery', 'custAlert', 'alertOpen'])
+          || (request.resource.data.alertOpen == true && request.resource.data.delivery.type == resource.data.delivery.type
+            && !(resource.data.status in ['done', 'canceled'])))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['drawing'])
           || (resource.data.drawing.auto == true && request.resource.data.drawing.auto == true
             && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+'))));

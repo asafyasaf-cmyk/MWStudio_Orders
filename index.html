@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="materials.js?v=2"></script><script src="nest.js?v=1"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="materials.js?v=2"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -121,7 +121,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 .pp-outs button.on{color:#A8E6FF;border-color:rgba(168,230,255,.55)}.pp-outs button:disabled{opacity:.38;cursor:default}
 .pp-msg{padding:0 12px 10px;font-size:11.5px;color:#8299C9;min-height:0}.pp-msg:empty{display:none}
 .ppanel.fold>:not(.pp-head){display:none}
-@media(max-width:700px){.isobar{inset-inline-end:8px}.ppanel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);background:rgba(18,66,124,.94)}}
+@media(max-width:700px){.isobar{inset-inline-end:8px}.ppanel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:46vh;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);background:rgba(18,66,124,.94)}}
 @media(min-width:960px){body{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto minmax(0,1fr)}
 .top{grid-column:1/-1}.stages,.stinfo{grid-column:1}.fig{grid-column:1;margin-bottom:12px}.panel{grid-column:2;grid-row:2/5;max-height:none;margin:10px 12px 12px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -143,7 +143,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 @media(max-width:700px){.tb:has(.edt:not([hidden])){gap:3px;padding:3px}.tb .edt{gap:3px}.tb .edt button,.tb #bEdit{padding:2px 6px}.tb .edt .ic{min-width:36px}.tb .edt input{width:42px}.edt label{font-size:0;gap:0}}
 .vcube{position:absolute;top:50px;inset-inline-end:4px;width:100px;height:100px;z-index:2;cursor:grab;touch-action:none;border-radius:12px;-webkit-tap-highlight-color:transparent}.vcube:active{cursor:grabbing}.vcube[hidden],.pgbar[hidden]{display:none}.vcube:focus-visible{outline:2px solid var(--gold)}
 .pgbar{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px;font-size:13px;z-index:3;white-space:nowrap;max-width:calc(100% - 16px)}
-.pgbar span{padding:0 6px;color:var(--ink)}.pgbar button{min-height:36px;min-width:40px;border:1px solid var(--line2);border-radius:6px;background:var(--wash);color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:0 8px}.pgbar #pgAll{font-size:13px;font-weight:600}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+.pgbar span{padding:0 6px;color:var(--ink)}.pgbar button{min-height:36px;min-width:40px;border:1px solid var(--line2);border-radius:6px;background:var(--wash);color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:0 8px}.pgbar #pgAll,.pgbar #pgFlat{font-size:13px;font-weight:600}.pgbar [hidden]{display:none}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
 @media(max-width:700px){.vcube{width:84px;height:84px;top:48px;inset-inline-end:2px}.isobar.nsel{inset-inline-end:92px;padding-inline-end:4px}.isobar.nsel button{padding:0 10px}.pgbar{bottom:52px}body[data-stage='4'] .fig,body[data-stage='5'] .fig{min-height:48vh}}
 .isobar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold)}
 .isobar button{white-space:nowrap;flex:none;border:0;background:var(--gold);color:var(--gold-ink);border-radius:999px;min-height:32px;font-weight:600;font-size:12.5px;cursor:pointer;padding:0 12px}
@@ -309,11 +309,10 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
   </label>
   <div class="preview" id="preview" hidden></div>
   <aside class="ppanel" id="ppanel" hidden aria-label="החלק הנבחר"></aside>
-  <div class="isobar glass" id="isoBar" hidden><span></span><button type="button">חזרה למודל המלא</button></div>
   <div class="vcube" id="vcube" tabindex="0" role="application" aria-label="קוביית מבט: גוררים כדי לסובב, לוחצים על צד, קצה או פינה כדי להסתכל משם. במקלדת: חצים" title="גררו לסיבוב · לחצו על צד, קצה או פינה" hidden></div>
-  <div class="pgbar glass" id="pgBar" hidden><button type="button" id="pgPrev" aria-label="הקודם">‹</button><span id="pgTxt" aria-live="polite"></span><button type="button" id="pgNext" aria-label="הבא">›</button><button type="button" id="pgAll" aria-pressed="false"></button></div>
+  <div class="pgbar glass" id="pgBar" hidden><button type="button" id="pgPrev" aria-label="הקודם">‹</button><span id="pgTxt" aria-live="polite"></span><button type="button" id="pgNext" aria-label="הבא">›</button><button type="button" id="pgAll" aria-pressed="false"></button><button type="button" id="pgFlat" aria-pressed="false" hidden>פריסה</button></div>
   <div class="rotk" id="rotK" role="slider" tabindex="0" aria-label="סיבוב החלק במקום" aria-valuemin="0" aria-valuemax="359" title="גררו לסיבוב 360°" hidden>⟳</div>
-  <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button><div id="nBend" hidden></div></div>
+  <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="edAdd" hidden>+ עוד חלק</button><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button><div id="nBend" hidden></div></div>
   <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span><span title="קליק ימני: תפריט · התקרבות, הסתרה, בידוד">R</span></div>
   <div class="tb glass" id="tb"><button type="button" id="bAll">כל השלבים</button><button type="button" id="bExp">פירוק</button><button type="button" id="bEdit" hidden>הזזת חלקים</button><button type="button" id="bNest" hidden></button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"><span class="edt" id="edt" hidden><button type="button" class="ic" id="edL" aria-label="סיבוב 90° שמאלה" title="סיבוב 90° שמאלה">⟲</button><button type="button" class="ic" id="edR" aria-label="סיבוב 90° ימינה" title="סיבוב 90° ימינה">⟳</button><label>זווית<input id="edA" type="number" step="1" min="-360" max="360" inputmode="numeric" aria-label="זווית החלק במעלות"></label><button type="button" id="edU">ביטול</button><button type="button" id="edAuto">אוטומטי</button></span></div>
 </div>
@@ -441,7 +440,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
     <div class="grp">שלבי ייצור</div>
     <div class="pstages" id="pstages"></div>
     <div class="card" id="card" style="margin-top:10px"><p class="hint">לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו ולהוריד שרטוט, STEP או DXF.</p></div>
-    <div class="btns" style="margin:0 0 6px"><button type="button" id="vidAll">סרטון הדמיה</button><button type="button" id="zipAll" class="vhide">כל הקבצים (ZIP)</button></div><div class="msg" id="msgAll"></div>
+    <div class="btns" style="margin:0 0 6px"><button type="button" id="zipAll" class="vhide">כל הקבצים (ZIP)</button></div><div class="msg" id="msgAll"></div>
     <div class="grp">רשימת חלקים</div>
     <div id="bomWrap"></div>
     <div class="btns next vclose"><button type="button" class="pri grow" id="viewClose">חזרה להזמנה</button></div>
@@ -753,7 +752,7 @@ function section(fam,d){
    An order is one product made of parts. Files add parts: a DXF gives one part per closed outline, a STEP one part per solid
    (an assembly keeps its positions), a photo or PDF one part read by Claude, or a row for manual review.
    Identical parts are grouped and counted. */
-const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,pstage:0};
+const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,flat:false,pstage:0};
 const KIND_LABEL={dxf:'DXF',dwg:'DWG',step:'STEP',pdf:'PDF',image:'תמונה'};
 const RENDER=5;let sceneDirty=true;
 let fidSeq=0;
@@ -870,7 +869,7 @@ function go(n){
   if(n===2)[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.job===S.job));
   if(n===3){renderCatalog();rebuildStock(true);}
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
-  if(n===RENDER){setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
+  if(n===RENDER){partStart();setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
   if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=detailsOk()?'שליחת ההזמנה':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
   nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());
   $('s'+n).parentElement.scrollTop=0;
@@ -1183,7 +1182,7 @@ function renderFiles(){
 function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks),sel=stage===RENDER&&ppId?S.parts.findIndex(p=>p.id===ppId):-1;
   if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>p.wantBend=p.bends.length>0);F.open=r.open;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
   F.note=`${n===1?'חלק אחד':n+' חלקים'}${r.open?` · ${r.open} קווים פתוחים`:''}`;renumber();syncStock();S.sel=null;S.dwg=null;sceneDirty=true;rebuildStock();update();afterParts();
-  if(stage===RENDER){if(S.iso)exitIso(true);rebuildScene();setPStage(PSTAGES().length-1);renderBom();const P=S.parts[sel];if(P){select(P.id);openPop(P.id);zoomTo(instBox(INST.filter(I=>I.P===P)));}else{closePop();renderCard();fitView(null,true);}}}
+  if(stage===RENDER){const P=S.parts[sel],one=!!S.iso;S.iso=null;rebuildScene();partStart();if(P)S.iso=one||shownParts().length===1?P.id:null;lastIso=S.iso||lastIso;setPStage(PSTAGES().length-1);renderBom();renderCard();nestUI();if(P)openPop(P.id);else closePop();fitView(null,true);}}
 /* ---------- marking the bend lines: tap a line, choose Up or Down and the angle ---------- */
 let BE=null,beZoom=1;
 let genSeq=0;
@@ -1342,24 +1341,24 @@ function rebuildScene(){
   for(const I of INST){I.node.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==edgeMat)o.material.dispose();});root.remove(I.node);}
   INST=[];labels=labels.filter(l=>{if(l.g===root){l.el.remove();return false;}return true;});sceneDirty=false;[ground,shadowPlane,dimLines].forEach(o=>o&&root.remove(o));
   // one group per file: STEP keeps its assembly positions, DXF and photo parts are laid out side by side; groups stand in a row
-  let cursor=0;const GAP=40;
-  for(const F of S.files){
-    const ps=S.parts.filter(p=>p.fid===F.fid&&p.kind!=='quote');if(!ps.length)continue;
-    const local=[];
-    if(F.kind==='step'){for(const P of ps)for(const m of P.solid.inst){const g=meshGeo(m);local.push({P,g,pos:new THREE.Vector3()});}}
-    else{let x=0;for(const P of ps){const fold=foldGeo(P),g=fold||flatGeo(P);local.push({P,g,fold:!!fold,pos:new THREE.Vector3(x,0,0)});x+=g.boundingBox.max.x+GAP;}}
-    const gb=new THREE.Box3();local.forEach(L=>{const b=L.g.boundingBox.clone().translate(L.pos);gb.union(b);});
-    const shift=new THREE.Vector3(cursor-gb.min.x,-gb.min.y,-(gb.min.z+gb.max.z)/2);
-    const gc=gb.getCenter(new THREE.Vector3()).add(shift),gsize=gb.getSize(new THREE.Vector3()).length();
+  const blocks=[];
+  for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid&&p.kind!=='quote');if(!ps.length)continue;
+    if(F.kind==='step'){const local=[];for(const P of ps)for(const m of P.solid.inst)local.push({P,g:meshGeo(m)});blocks.push({F,local});}
+    else for(const P of ps){const fold=foldGeo(P);blocks.push({F,local:[{P,g:fold||flatGeo(P),fold:!!fold}]});}}
+  // rows of about the same width, big ones first at the back, so everything is seen together and not in one long line
+  for(const b of blocks){b.box=new THREE.Box3();b.local.forEach(L=>b.box.union(L.g.boundingBox));const z=b.box.getSize(new THREE.Vector3());b.w=z.x;b.d=z.z;}
+  {const g=Math.max(25,Math.max(0,...blocks.map(b=>Math.max(b.w,b.d)))*.06),A=blocks.reduce((a,b)=>a+(b.w+g)*(b.d+g),0),lim=Math.max(Math.sqrt(A*1.35),...blocks.map(b=>b.w))+1;let x=0,z=0,row=0;
+    for(const b of [...blocks].sort((a,b)=>b.d-a.d||b.w-a.w)){if(x>0&&x+b.w>lim){z+=row+g;x=0;row=0;}b.x=x;b.z=z;x+=b.w+g;row=Math.max(row,b.d);}}
+  for(const {F,local,box:gb,x,z} of blocks){
+    const shift=new THREE.Vector3(x-gb.min.x,-gb.min.y,z-gb.min.z),gc=gb.getCenter(new THREE.Vector3()).add(shift),gsize=gb.getSize(new THREE.Vector3()).length();
     for(const L of local){
       const node=new THREE.Group(),mat=partMat(),mesh=new THREE.Mesh(L.g,mat);mesh.castShadow=true;mesh.userData.pid=L.P.id;
       boxUV(L.g);const own=new THREE.Group();own.add(mesh,new THREE.LineSegments(new THREE.EdgesGeometry(L.g,25),edgeMat));node.add(own);
       let alt=null;if((L.P.bends||[]).length){alt=new THREE.Group();const fg=boxUV(flatGeo(L.P)),fm=new THREE.Mesh(fg,mat);fm.castShadow=true;fm.userData.pid=L.P.id;alt.add(fm,new THREE.LineSegments(new THREE.EdgesGeometry(fg,25),edgeMat),bendLines(L.P));alt.visible=!L.fold;own.visible=L.fold;node.add(alt);}
-      const home=L.pos.clone().add(shift),c=L.g.boundingBox.getCenter(new THREE.Vector3()).add(home);
+      const home=shift.clone(),c=L.g.boundingBox.getCenter(new THREE.Vector3()).add(home);
       let dir=c.clone().sub(gc);if(F.kind!=='step'||local.length<2)dir.set(0,0,0);else{dir.y=Math.max(dir.y,0)+gsize*.02;dir.normalize();}
       node.position.copy(home);root.add(node);INST.push({P:L.P,node,own,alt,fold:L.fold,mesh,mat,home,ex:dir.multiplyScalar(gsize*.32),cur:new THREE.Vector3()});
     }
-    cursor+=gb.max.x-gb.min.x+GAP*3;
   }
   if(!INST.length){box=null;return;}
   box=new THREE.Box3();INST.forEach(I=>box.union(I.mesh.geometry.boundingBox.clone().translate(I.home)));
@@ -1379,18 +1378,18 @@ function rebuildScene(){
 }
 // box of the visible parts at their home positions, plus their exploded positions when asked
 function viewBox(test,withExp){const b=new THREE.Box3();
-  INST.filter(I=>(S.iso?I.P.id===S.iso:I.node.visible)&&(!test||test(I))).forEach(I=>{const g=I.mesh.geometry.boundingBox;b.union(g.clone().translate(I.home));if(I.alt&&I.alt.visible)b.union(I.alt.children[0].geometry.boundingBox.clone().translate(I.home));if(withExp)b.union(g.clone().translate(I.home).translate(I.ex));});
+  INST.filter(I=>(S.iso?I.P.id===S.iso:I.node.visible)&&(!test||test(I))).forEach(I=>{const g=(I.alt&&I.alt.visible?I.alt.children[0]:I.mesh).geometry.boundingBox;b.union(g.clone().translate(I.home));if(withExp)b.union(g.clone().translate(I.home).translate(I.ex));});
   return b.isEmpty()?box:b;}
 function fitDist(b,aspect){const r=b.getSize(new THREE.Vector3()).length()/2,v=THREE.MathUtils.degToRad(camera.fov)/2,h=Math.atan(Math.tan(v)*(aspect||camera.aspect));return r/Math.sin(Math.min(v,h))*1.08;}
 let camGoal=null;
-function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(st&&S.ned&&S.nestAll&&viewer.clientWidth<500?1.28:1);
-  const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=st&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&dir.y<.99&&dir.y>-.99)c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
+function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(st&&S.ned&&S.nestAll?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
+  const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=(st||stage===RENDER)&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&(Math.abs(dir.y)<.99||S.flat))c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
   camGoal=null;controls.target.copy(c);camera.position.copy(pos);controls.update();$('zm').value=.3;}
 // a part was chosen: go close to it from the direction you are already looking, clear of the part window; without a box, back to the whole picture
 const camDir=()=>camera.position.clone().sub(controls.target).normalize();
-function zoomTo(b){if(REC)return;if(!b||b.isEmpty()){fitView(null,true,camDir());return;}
+function zoomTo(b){if(!b||b.isEmpty()){fitView(null,true,camDir());return;}
   const d=camDir(),dist=Math.max(camera.near*6,fitDist(b)*1.55),c=b.getCenter(new THREE.Vector3()),v=viewer.getBoundingClientRect(),p=$('ppanel').hidden?null:$('ppanel').getBoundingClientRect(),px=2*dist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/v.height;
   if(p){const right=new THREE.Vector3().crossVectors(camera.up,d).normalize(),up=new THREE.Vector3().crossVectors(d,right).normalize();if(p.width>v.width*.8){const cover=Math.min(v.height*.6,Math.max(0,v.bottom-p.top));c.addScaledVector(up,-cover/2*px);}else if(p.left<v.left+v.width/2)c.addScaledVector(right,-Math.max(0,p.right-v.left)/2*px);else c.addScaledVector(right,Math.max(0,v.right-p.left)/2*px);}
   const pos=c.clone().addScaledVector(d,dist);if(REDUCED){controls.target.copy(c);camera.position.copy(pos);controls.update();}else camGoal={t:c,p:pos};}
@@ -1405,12 +1404,12 @@ new ResizeObserver(resize).observe(viewer);
 const v3=new THREE.Vector3();
 (function loop(){requestAnimationFrame(loop);if(!INST.length&&!stockRoot.children.length)return;
   // explode: every instance eases toward its target offset
-  if(camGoal&&!REC){const a=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)),b=new THREE.Spherical().setFromVector3(v3.copy(camGoal.p).sub(camGoal.t)),q=.15;let d=b.theta-a.theta;d-=Math.round(d/(2*Math.PI))*2*Math.PI;
+  if(camGoal){const a=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)),b=new THREE.Spherical().setFromVector3(v3.copy(camGoal.p).sub(camGoal.t)),q=.15;let d=b.theta-a.theta;d-=Math.round(d/(2*Math.PI))*2*Math.PI;
     controls.target.lerp(camGoal.t,q);a.theta+=d*q;a.phi+=(b.phi-a.phi)*q;a.radius+=(b.radius-a.radius)*q;a.makeSafe();camera.position.setFromSpherical(a).add(controls.target);if(camera.position.distanceTo(camGoal.p)<baseDist*.002){camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);camGoal=null;}}
   const k=S.exp&&!S.iso?1:0;for(const I of INST){const t=I.ex.clone().multiplyScalar(k);I.cur.lerp(t,REDUCED?1:.22);I.node.position.copy(I.home).add(I.cur);}
   if(dimLines)dimLines.visible=showDims&&stage!==RENDER&&!S.exp;
-  if(REC)return;controls.update();ringNow();renderer.render(scene,camera);drawCube();
-  const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(S.exp&&l.g===root)?'hidden':'visible';}})();
+  controls.update();ringNow();renderer.render(scene,camera);drawCube();
+  const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(l.g===root&&(S.exp||stage===RENDER))?'hidden':'visible';}})();
 /* ---------- view cube: turns with the model; drag it to orbit, tap a side, an edge or a corner to look from there ---------- */
 const cubeEl=$('vcube'),cubeSc=new THREE.Scene(),cubeCam=new THREE.OrthographicCamera(-1.02,1.02,1.02,-1.02,.1,10),cubeZ=[];let cubeHot=null;
 {const A=.62,B=.19,mk=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).convertSRGBToLinear(),toneMapped:false});
@@ -1439,7 +1438,7 @@ function applyLook(){
     if(painted){m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness={matte:.8,satin:.48,gloss:.2}[S.finish];m.envMapIntensity=.55;}
     else{m.color.set(q.c).convertSRGBToLinear();m.metalness=q.m;m.roughness=Math.min(1,q.r*1.3);m.envMapIntensity=1.25;}
     m.emissive.set(S.sel===I.P.id&&stage===RENDER?0x6b4a12:0x000000);
-    if(I.alt){const f=!I.fold||(stage===RENDER&&ps.key==='cut');I.alt.visible=f;I.own.visible=!f;}
+    if(I.alt){const f=!I.fold||(stage===RENDER&&(ps.key==='cut'||(S.flat&&S.iso===I.P.id)));I.alt.visible=f;I.own.visible=!f;}
     I.node.visible=S.iso?I.P.id===S.iso:!S.hid.has(I.P.id)&&(stage!==RENDER||ps.show(I.P));m.needsUpdate=true;}
 }
 
@@ -1525,7 +1524,7 @@ function nestSheets(){const J=nestJob(),{W,H,gap}=J.q;clearTimeout(NQ.timer);
 function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!==NQ.key)return;const best=r&&!r.error&&r.sheets&&r.score<first.score-1e-9?r:first;NQ.cache.set(key,best);if(NQ.cache.size>12)NQ.cache.delete(NQ.cache.keys().next().value);nestDone();
     if(viewBack||S.job!=='sheet')return;computeNest();if(nestOn())rebuildStock();update();setStatus();};
   const ms=2500,here=()=>setTimeout(()=>{let r=null;try{r=MW_NEST.solve(q,{ms:700});}catch(e){console.warn('nest',e);}end(r);},30);
-  try{if(NQ.w)NQ.w.terminate();const w=NQ.w=new Worker('nest.js?v=1'),stop=setTimeout(()=>{w.terminate();if(NQ.w===w)NQ.w=null;end(null);},9000);w.onmessage=e=>{clearTimeout(stop);end(e.data.r);};w.onerror=e=>{clearTimeout(stop);console.warn('nest worker',e.message);w.terminate();if(NQ.w===w)NQ.w=null;here();};w.postMessage({id,q,ms});}
+  try{if(NQ.w)NQ.w.terminate();const w=NQ.w=new Worker('nest.js?v=2'),stop=setTimeout(()=>{w.terminate();if(NQ.w===w)NQ.w=null;end(null);},9000);w.onmessage=e=>{clearTimeout(stop);end(e.data.r);};w.onerror=e=>{clearTimeout(stop);console.warn('nest worker',e.message);w.terminate();if(NQ.w===w)NQ.w=null;here();};w.postMessage({id,q,ms});}
   catch(e){console.warn('nest worker',e);here();}}
 // the arrangement is saved with the order, so the back office sees exactly the sheets the customer saw
 function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
@@ -1638,7 +1637,7 @@ function clearGroup(G){for(const o of [...G.children]){o.traverse(x=>{if(x.geome
   labels=labels.filter(l=>{if(l.g===G){l.el.remove();return false;}return true;});}
 function addLabel(G,txt,pos){const e=el('div','dim-label',txt);labelsEl.appendChild(e);labels.push({el:e,pos,g:G});}
 /* parts on the raw material: instanced, so hundreds of parts on many sheets stay light. PICK = what a tap can hit */
-let PICK=[];const ED={undo:[],msg:'',bad:false,drag:null,lay:null,was:false};const HOT=new THREE.Color('#FFC46B').convertSRGBToLinear(),COLD=new THREE.Color('#A8E6FF').convertSRGBToLinear();
+let PICK=[];const ED={undo:[],msg:'',bad:false,drag:null,lay:null,was:false,tok:0};const HOT=new THREE.Color('#FFC46B').convertSRGBToLinear(),COLD=new THREE.Color('#A8E6FF').convertSRGBToLinear();
 const turnXY=u=>{const o=MW_CUT.pose(u.P,u.a);return [o.ox,o.oy];};
 function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P))by.set(u.P,[]);by.get(u.P).push(u);}
   const y0=Math.max(.5,S.nest.W/1500),m4=new THREE.Matrix4(),ed=[],bn={up:[],down:[]},p=new THREE.Vector3();let room=1.8e6;
@@ -1661,10 +1660,10 @@ function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P)
 // bar over the picture: page through the sheets / bars, or see them all; and the bar of the part that was tapped
 function nestUI(){const n=nestOn()?nestPages():0,all=S.nestAll,pg=$('pgBar');if(S.nSel&&(!n||!S.parts.includes(S.nSel.P))){S.nSel=null;S.nIso=false;}
   pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
-  const ed=S.ned&&n>0,b=$('nSel');b.hidden=!S.nSel&&!ed;b.classList.toggle('bad',ed&&!!ED.bad);$('nIso').hidden=ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(ed)b.querySelector('span').textContent=ED.msg||(S.nSel?`${S.nSel.P.id} · גררו להזזה. לסיבוב 360° במקום גררו את הידית הצהובה.`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
+  const ed=S.ned&&n>0,b=$('nSel');b.hidden=!S.nSel&&!ed;b.classList.toggle('bad',ed&&!!ED.bad);$('nIso').hidden=ed||!S.nSel;$('edAdd').hidden=!ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(ed)b.querySelector('span').textContent=ED.msg||(S.nSel?`${S.nSel.P.id} · גררו להזזה. לסיבוב 360° במקום גררו את הידית הצהובה.`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${P.name} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
   {const w=$('nBend'),P=S.nSel&&S.nSel.P;w.innerHTML='';w.className='bendui';w.hidden=ed||!P||S.nIso||stage!==4||!canBend(P);if(!w.hidden)w.append(...bendUI(P,()=>nestUI()).childNodes);}
   const v=$('bNest'),can=stage===RENDER&&nestPages()>0;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
-  $('bAll').hidden=$('bExp').hidden=stage!==RENDER||!!S.nv;
+  $('bAll').hidden=$('bExp').hidden=stage!==RENDER||!!S.nv;if(S.job==='sheet')$('bExp').hidden=true;$('pgFlat').hidden=true;$('pgAll').hidden=false;if(stage===RENDER&&!S.nv)partsUI();
   const be=$('bEdit'),canE=stage===4&&S.job==='sheet'&&n>0&&!viewBack&&!S.nIso;be.hidden=!canE;be.disabled=NQ.busy;be.textContent=ed?'סיום':'הזזת חלקים';be.classList.toggle('on',ed);$('edt').hidden=!ed;$('zm').hidden=ed;$('zm').previousElementSibling.hidden=ed;
   if(ed){const u=S.nSel&&S.nSel.u;for(const i of ['edL','edR','edA'])$(i).disabled=!u;if(document.activeElement!==$('edA'))$('edA').value=u?Math.round(u.a*100)/100:'';$('edU').disabled=!ED.undo.length;$('edAuto').disabled=!S.nest.manual;}}
 /* ---------- moving parts by hand (step 4). Every place is checked against the same spacing as the automatic arrangement ---------- */
@@ -1673,12 +1672,25 @@ const placedOf=(i,not)=>S.nest.sheets[i].used.filter(u=>u!==not).map(u=>MW_CUT.p
 const snapNest=()=>S.nest.sheets.map(b=>b.used.map(u=>[u.t,u.x,u.y,u.a]));
 function setNedit(on){S.ned=on;S.nSel=null;ED.undo=[];ED.was=!!(S.nest&&S.nest.manual);ED.msg='';ED.bad=false;ED.drag=null;rebuildStock();nestUI();setStatus();if(on)fitView(null,true,new THREE.Vector3(0,1,.001));else fitView(null,true);}
 // keep an arrangement made by hand: it replaces the automatic one for this order until the parts or the sheet change
-function commitNest(sheets,sel,manual){const c=NQ.cache.get(NQ.key);if(!c)return;const auto=c.auto||c,keep=sheets.filter(b=>b.length),n0=S.nest.count;
-  NQ.cache.set(NQ.key,manual?{sheets:keep,score:0,manual:true,auto}:auto);computeNest();if(sel){const i=sheets.slice(0,sel[0]).filter(b=>b.length).length,u=S.nest.sheets[i]&&S.nest.sheets[i].used[sel[1]];if(u){S.nSel={u,P:u.P};if(!S.nestAll)S.nestPage=i;}}
+function commitNest(sheets,sel,manual){const key=JSON.stringify(nestJob().q),c=NQ.cache.get(key),auto=c?c.auto||(c.manual?null:c):null,keep=sheets.filter(b=>b.length),n0=S.nest.count;
+  if(!manual&&!auto){NQ.cache.delete(key);setNedit(false);computeNest();rebuildStock(true);update();nestUI();setStatus();return;}
+  NQ.cache.delete(key);NQ.cache.set(key,manual?{sheets:keep,score:0,manual:true,auto}:auto);computeNest();if(sel){const i=sheets.slice(0,sel[0]).filter(b=>b.length).length,u=S.nest.sheets[i]&&S.nest.sheets[i].used[sel[1]];if(u){S.nSel={u,P:u.P};if(!S.nestAll)S.nestPage=i;}}
   rebuildStock(S.nest.count!==n0);update();nestUI();setStatus();}
+const pushUndo=()=>{ED.undo.push({z:snapNest(),q:S.parts.map(p=>p.qty)});if(ED.undo.length>40)ED.undo.shift();};
+// ask the worker for room on sheet i: list = rows already there, avail = how many of each type may come
+function askFill(list,avail){const J=nestJob(),fixed=list.flatMap(([t,x,y,a])=>MW_CUT.placed(J.ps[t],x,y,a).R),here=()=>{try{return MW_NEST.fill(J.q,fixed,avail,900);}catch(e){console.warn('fill',e);return [];}};
+  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=2');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
+async function fillSheet(i,sel){const Z=snapNest(),tok=++ED.tok,nT=nestJob().q.types.length;if(i>=Z.length-1)return;const avail=Array(nT).fill(0);for(let j=i+1;j<Z.length;j++)for(const r of Z[j])avail[r[0]]++;
+  const was=ED.msg,bad=ED.bad;if(!was)sayEd('בודק אם נכנסים עוד חלקים לפח…');ED.fill=tok;const add=await askFill(Z[i],avail);if(ED.fill===tok)ED.fill=0;if(tok!==ED.tok||!S.ned||ED.drag)return;if(!add.length){if(!was)sayEd('');return;}
+  Z[i].push(...add);for(const [t] of add)for(let j=Z.length-1;j>i;j--){const k=Z[j].findLastIndex(r=>r[0]===t);if(k>=0){Z[j].splice(k,1);break;}}
+  const gone=Z.filter(b=>!b.length).length;ED.msg=`${add.length===1?'נכנס עוד חלק אחד':`נכנסו עוד ${add.length} חלקים`} מהפחים הבאים.${gone?gone===1?' נחסך פח אחד.':` נחסכו ${gone} פחים.`:''}`;ED.bad=bad&&false;commitNest(Z,sel,true);}
+async function addCopy(){const s=S.nSel;if(!s)return;const P=s.P,u=s.u,t=u.t,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;const tok=++ED.tok,k=S.nest.sheets[i].used.indexOf(u),need=S.qty,Z=snapNest(),avail=Array(nestJob().q.types.length).fill(0);avail[t]=need;sayEd('מחפש מקום…');const add=await askFill(Z[i],avail);if(tok!==ED.tok||!S.ned||ED.drag)return;
+  if(add.length<need){sayEd(need>1?`אין מקום בפח הזה לעוד ${need} יחידות (אחת לכל מוצר).`:`אין מקום בפח הזה לעוד ${P.id}.`,true);return;}
+  pushUndo();P.qty++;for(const q of S.parts)if(q.fid===P.fid)delete q.base;S.dwg=null;Z[i].push(...add);ED.msg=`נוסף ${P.id}. עכשיו ${P.qty*S.qty} יח׳ בהזמנה, והמחיר עודכן.`;ED.bad=false;renderFiles();commitNest(Z,[i,k],true);}
+$('edAdd').addEventListener('click',addCopy);
 const sayEd=(t,bad)=>{ED.msg=t;ED.bad=!!bad;nestUI();};
 function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),p=MW_CUT.nearest(u.P,u.x+(o.w-n.w)/2,u.y+(o.h-n.h)/2,a,placedOf(i,u),nestQ(),400);
-  if(!p){sayEd('אין מקום לסיבוב הזה בפח. הזיזו חלקים או בחרו זווית אחרת.',true);return;}ED.undo.push(snapNest());const S2=snapNest(),k=S.nest.sheets[i].used.indexOf(u);S2[i][k]=[u.t,p.x,p.y,a];ED.msg='';ED.bad=false;commitNest(S2,[i,k],true);}
+  if(!p){sayEd('אין מקום לסיבוב הזה בפח. הזיזו חלקים או בחרו זווית אחרת.',true);return;}pushUndo();const S2=snapNest(),k=S.nest.sheets[i].used.indexOf(u);S2[i][k]=[u.t,p.x,p.y,a];ED.msg='';ED.bad=false;commitNest(S2,[i,k],true);fillSheet(i,[i,k]);}
 // where the pointer is on the sheets: sheet number and position on it
 function sheetAt(e){const L=ED.lay,r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const v=new THREE.Vector3();if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return null;
   const {W,H}=S.nest,c=Math.max(0,Math.min(L.cols-1,Math.floor((v.x+(L.px-W)/2)/L.px))),w=Math.max(0,Math.floor((v.z+H+(L.pz-H)/2)/L.pz)),i=Math.min(L.n-1,w*L.cols+c),col=i%L.cols,row=Math.floor(i/L.cols);return {i:L.first+i,x:v.x-col*L.px,y:-(v.z-row*L.pz),dx:col*L.px,dz:row*L.pz};}
@@ -1686,11 +1698,11 @@ function dragShow(){const d=ED.drag,o=MW_CUT.pose(d.u.P,d.a),ok=MW_CUT.free(MW_C
 function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=flatGeo(d.u.P);d.mat=cutMat();d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
 function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.on)return;const p=MW_CUT.nearest(d.u.P,d.x,d.y,d.u.a,d.others(d.i),nestQ(),180);
   if(!p){rebuildStock();ED.msg=`אין שם מקום: צריך ${S.nest.gap} מ״מ מחלקים אחרים ו-${NEST.margin} מ״מ משולי הפח. החלק חזר למקומו.`;ED.bad=true;S.nSel={u:d.u,P:d.u.P};paintPick();nestUI();return;}
-  ED.undo.push(snapNest());if(ED.undo.length>40)ED.undo.shift();const Z=snapNest(),k=S.nest.sheets[d.from].used.indexOf(d.u);let sel;const row=[d.u.t,p.x,p.y,d.u.a];if(d.i===d.from){Z[d.i][k]=row;sel=[d.i,k];}else{Z[d.from].splice(k,1);Z[d.i].push(row);sel=[d.i,Z[d.i].length-1];}
-  ED.msg=Math.hypot(p.x-d.x,p.y-d.y)>4?`הוצמד למקום הקרוב ששומר על ${S.nest.gap} מ״מ.`:'';ED.bad=false;commitNest(Z,sel,true);}
+  pushUndo();const Z=snapNest(),k=S.nest.sheets[d.from].used.indexOf(d.u);let sel;const row=[d.u.t,p.x,p.y,d.u.a];if(d.i===d.from){Z[d.i][k]=row;sel=[d.i,k];}else{Z[d.from].splice(k,1);Z[d.i].push(row);sel=[d.i,Z[d.i].length-1];}
+  ED.msg=Math.hypot(p.x-d.x,p.y-d.y)>4?`הוצמד למקום הקרוב ששומר על ${S.nest.gap} מ״מ.`:'';ED.bad=false;const emptied=!Z[d.from].length&&d.from<d.i?1:0;commitNest(Z,sel,true);fillSheet(sel[0]-emptied,[sel[0]-emptied,sel[1]]);}
 {ED.ray=new THREE.Raycaster();const own=e=>S.ned&&nestOn()&&e.target===renderer.domElement;
   viewer.addEventListener('pointerdown',e=>{if(!own(e)||e.button!==0)return;if(!e.isPrimary){if(ED.drag){const on=ED.drag.on;ED.drag=null;controls.enabled=true;if(on)rebuildStock();}return;}
-    const r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const u=pickStock(ED.ray),q=u&&sheetAt(e);if(!q)return;const from=S.nest.sheets.findIndex(b=>b.used.includes(u));if(from<0)return;camGoal=null;controls.enabled=false;ED.msg='';ED.bad=false;selStock(u);
+    const r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const u=pickStock(ED.ray),q=u&&sheetAt(e);if(!q)return;const from=S.nest.sheets.findIndex(b=>b.used.includes(u));if(from<0)return;camGoal=null;controls.enabled=false;ED.tok++;ED.msg='';ED.bad=false;selStock(u);
     ED.drag={u,from,i:from,gx:q.x-u.x,gy:q.y-u.y,x:u.x,y:u.y,dx:u.dx,dz:u.dz,sx:e.clientX,sy:e.clientY,on:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}} ,true);
   viewer.addEventListener('pointermove',e=>{const d=ED.drag;if(!d||d.rot||!e.isPrimary)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5)return;dragStart();}const q=sheetAt(e);if(!q)return;d.i=q.i;d.x=q.x-d.gx;d.y=q.y-d.gy;d.dx=q.dx;d.dz=q.dz;if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;if(ED.drag===d)dragShow();});},true);
   viewer.addEventListener('pointerup',e=>{if(ED.drag&&!ED.drag.rot&&e.isPrimary)dragEnd();},true);viewer.addEventListener('pointercancel',()=>{const d=ED.drag;ED.drag=null;controls.enabled=true;if(d&&d.on)rebuildStock();},true);}
@@ -1700,25 +1712,26 @@ const midOf=(P,x,y,a)=>{const o=MW_CUT.pose(P,a),u=P.b.w/2,v=P.b.h/2;return {x:x
 function ringNow(){const k=$('rotK'),d=ED.drag,s=S.nSel,on=S.ned&&nestOn()&&s&&!S.nIso&&!(d&&d.on&&!d.rot)&&camera.position.y>controls.target.y;if(!on){if(!k.hidden)k.hidden=true;RING.visible=false;return;}
   const u=s.u,rot=d&&d.rot,a=rot?d.a:u.a,C=rot?d.C:midOf(u.P,u.x,u.y,u.a),y=S.sheet.t+2,c=v3.set(C.x+u.dx,y,-C.y+u.dz).clone(),w=viewer.clientWidth,h=viewer.clientHeight,px=2*camera.position.distanceTo(c)*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/h,r=Math.max(56,Math.min(Math.min(w,h)*.36,Math.hypot(u.P.b.w,u.P.b.h)/2/px+16))*px,f=(a+90)*Math.PI/180;
   RING.position.copy(c);RING.scale.set(r,1,r);RING.visible=true;const q=v3.set(c.x+r*Math.cos(f),y,c.z-r*Math.sin(f)).project(camera);k.hidden=false;k.style.left=Math.max(22,Math.min(w-22,(q.x+1)/2*w))+'px';k.style.top=Math.max(22,Math.min(h-22,(1-q.y)/2*h))+'px';k.classList.toggle('bad',!!rot&&d.ok===false);k.setAttribute('aria-valuenow',Math.round(a)%360);}
-{const k=$('rotK');k.addEventListener('pointerdown',e=>{if(!S.nSel||ED.drag)return;e.preventDefault();k.setPointerCapture(e.pointerId);const u=S.nSel.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;camGoal=null;ED.msg='';ED.bad=false;ED.drag={u,from:i,i,rot:true,a:u.a,x:u.x,y:u.y,dx:u.dx,dz:u.dz,C:midOf(u.P,u.x,u.y,u.a),on:false,sx:e.clientX,sy:e.clientY};});
+{const k=$('rotK');k.addEventListener('pointerdown',e=>{if(!S.nSel||ED.drag)return;e.preventDefault();k.setPointerCapture(e.pointerId);const u=S.nSel.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;camGoal=null;ED.tok++;ED.msg='';ED.bad=false;ED.drag={u,from:i,i,rot:true,a:u.a,x:u.x,y:u.y,dx:u.dx,dz:u.dz,C:midOf(u.P,u.x,u.y,u.a),on:false,sx:e.clientX,sy:e.clientY};});
   k.addEventListener('pointermove',e=>{const d=ED.drag;if(!d||!d.rot)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)return;dragStart();}
     const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector3();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return;
     let a=Math.atan2(-(v.z-d.dz)-d.C.y,v.x-d.dx-d.C.x)*180/Math.PI-90;const n=Math.round(a/45)*45;a=Math.abs(a-n)<3?n:Math.round(a);d.a=((a%360)+360)%360;Object.assign(d,atMid(d.u.P,d.C,d.a));dragShow();$('edA').value=d.a;$('nSel').querySelector('span').textContent=`${d.u.P.id} · ⁦${d.a}°⁩${d.ok?'':' · אין מקום בזווית הזו'}`;});
   const end=()=>{const d=ED.drag;if(!d||!d.rot)return;ED.drag=null;if(!d.on)return;const P=d.u.P,ok=a=>{const p=atMid(P,d.C,a);return MW_CUT.free(MW_CUT.placed(P,p.x,p.y,a),d.others(d.i),nestQ());};let a=d.a,near=null;
     if(!ok(a)&&(near=MW_CUT.nearest(P,d.x,d.y,a,d.others(d.i),nestQ(),40))){ED.msg=`החלק זז ⁦${fmt(Math.max(1,Math.round(Math.hypot(near.x-d.x,near.y-d.y))))}⁩ מ״מ כדי לשמור על המרווח.`;ED.bad=false;}
     else if(!ok(a)){a=null;for(let k=1;k<=180&&a==null;k++)for(const t of [d.a+k,d.a-k]){const z=((t%360)+360)%360;if(ok(z)){a=z;break;}}if(a==null)a=d.u.a;ED.msg=`אין מקום ל-⁦${d.a}°⁩ כאן. החלק נעצר ב-⁦${a}°⁩, הזווית הפנויה הקרובה.`;ED.bad=true;}else{ED.msg='';ED.bad=false;}
-    if(Math.abs(a-d.u.a)<1e-6){rebuildStock();S.nSel={u:d.u,P};paintPick();nestUI();return;}const Z=snapNest(),q=S.nest.sheets[d.i].used.indexOf(d.u),p=near||atMid(P,d.C,a);ED.undo.push(snapNest());Z[d.i][q]=[d.u.t,p.x,p.y,a];commitNest(Z,[d.i,q],true);};
+    if(Math.abs(a-d.u.a)<1e-6){rebuildStock();S.nSel={u:d.u,P};paintPick();nestUI();return;}const Z=snapNest(),q=S.nest.sheets[d.i].used.indexOf(d.u),p=near||atMid(P,d.C,a);pushUndo();Z[d.i][q]=[d.u.t,p.x,p.y,a];commitNest(Z,[d.i,q],true);fillSheet(d.i,[d.i,q]);};
   k.addEventListener('pointerup',end);k.addEventListener('pointercancel',()=>{if(ED.drag&&ED.drag.rot){const on=ED.drag.on;ED.drag=null;if(on)rebuildStock();nestUI();}});
   k.addEventListener('keydown',e=>{const t={ArrowLeft:1,ArrowUp:1,ArrowRight:-1,ArrowDown:-1}[e.key];if(t&&S.nSel){e.preventDefault();turnSel(S.nSel.u.a+t*(e.shiftKey?15:1));}});}
 $('bEdit').addEventListener('click',()=>setNedit(!S.ned));$('edL').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a+90));$('edR').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a-90));
 $('edA').addEventListener('change',e=>{if(S.nSel&&e.target.value!==''&&isFinite(+e.target.value))turnSel(+e.target.value);});$('edA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
-$('edU').addEventListener('click',()=>{const z=ED.undo.pop();if(!z)return;ED.msg='';ED.bad=false;commitNest(z,null,ED.undo.length>0||!!ED.was);});
-$('edAuto').addEventListener('click',()=>{ED.undo.push(snapNest());ED.msg='';ED.bad=false;commitNest([],null,false);});
+$('edU').addEventListener('click',()=>{const e=ED.undo.pop();if(!e)return;ED.tok++;ED.msg='';ED.bad=false;let q=false;S.parts.forEach((p,i)=>{if(e.q[i]!=null&&p.qty!==e.q[i]){p.qty=e.q[i];q=true;}});if(q){S.dwg=null;renderFiles();}commitNest(e.z,null,ED.undo.length>0||!!ED.was);});
+$('edAuto').addEventListener('click',()=>{pushUndo();ED.msg='';ED.bad=false;commitNest([],null,false);});
 function nestGo(d){S.nestPage=Math.max(0,Math.min(nestPages()-1,S.nestPage+d));S.nSel=null;rebuildStock(true);nestUI();setStatus();}
-$('pgPrev').addEventListener('click',()=>nestGo(-1));$('pgNext').addEventListener('click',()=>nestGo(1));
-$('pgAll').addEventListener('click',()=>{S.nestAll=!S.nestAll;nestGo(0);});
+const inParts=()=>stage===RENDER&&!S.nv;
+$('pgPrev').addEventListener('click',()=>inParts()?partGo(-1):nestGo(-1));$('pgNext').addEventListener('click',()=>inParts()?partGo(1):nestGo(1));
+$('pgAll').addEventListener('click',()=>{if(inParts()){closePop();if(S.iso)exitIso();else enterIso(PI(lastIso)?lastIso:shownParts()[0].id);return;}S.nestAll=!S.nestAll;nestGo(0);});
 $('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>{selStock(null);zoomTo(null);});
-function setNestView(on){if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);nestUI();applyLook();fitView(null,true);setStatus();}
+function setNestView(on){if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
 $('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
   clearGroup(stockRoot);if(!S.job){stockBox=null;return;}
@@ -1850,14 +1863,13 @@ function setPStage(i,quiet){const st=PSTAGES();S.pstage=Math.max(0,Math.min(st.l
   $('bExp').classList.toggle('on',S.exp);$('bAll').classList.toggle('on',S.pstage===st.length-1);
   const w=$('pstages');w.innerHTML='';st.forEach((s,j)=>{const b=el('button',j===S.pstage?'cur':j<S.pstage?'done':'',`${j+1} · ${s.name}`);b.type='button';b.onclick=()=>{if(S.nv)setNestView(false);setPStage(j);};w.append(b);});
   applyLook();if(!quiet&&stage===RENDER){if(INST.some(I=>I.alt))fitView(null,true);stinfo();setStatus();}}
-let REC=false;
 $('bAll').addEventListener('click',()=>setPStage(PSTAGES().length-1));
 $('bExp').addEventListener('click',()=>{S.exp=!S.exp;$('bExp').classList.toggle('on',S.exp);});
 
 /* ---------- selection, part window, isolate, hide, context menu (as on the display-shelves page) ---------- */
 const PI=id=>S.parts.find(p=>p.id===id);
 function setStatus(){const st=$('status');st.textContent='';
-  if(stage===RENDER&&S.sel&&PI(S.sel)){const b=el('b',null,S.sel);st.append(b,document.createTextNode(' '+PI(S.sel).name+' '),el('span','k','· Esc מנקה'));return;}
+  {const P=stage===RENDER&&!S.nv&&PI(S.sel||S.iso);if(P){st.append(el('b',null,P.id),document.createTextNode(' '+P.name));return;}}
   if(stage<=4){if(!S.job)return;const N=S.nest;
     if(stage===4&&N&&N.count){if(S.nIso&&S.nSel){st.append(el('b',null,S.nSel.P.id),document.createTextNode(' '+S.nSel.P.name));return;}st.append(el('b',null,N.kind==='sheet'?(N.count===1?'פח אחד':`${N.count} פחים`):(N.count===1?'מוט אחד':`${N.count} מוטות`)),document.createTextNode(' '),el('span','k',N.kind==='sheet'&&N.sheets.length&&!(S.nestAll&&N.count>1)?`${N.count>1?`פח ${S.nestPage+1} · `:''}${nParts(N.sheets[S.nestPage].used.length)} · ניצול ${pct(N.sheets[S.nestPage].util)}`:`ניצול ${pct(N.util)}`));return;}
     st.append(el('b',null,stockLabel()),document.createTextNode(' '),el('span','k',`${matLabel()} · ${stockUnitKg().toFixed(1)} ק״ג`));return;}
@@ -1867,13 +1879,13 @@ function setStatus(){const st=$('status');st.textContent='';
   if(box){const s=box.getSize(new THREE.Vector3());st.append(el('span','k',`· ⁦${fmt(s.x)}×${fmt(s.z)}×${fmt(s.y)}⁩ · ${t.kg.toFixed(2)} ק״ג`));}}
 function select(id){S.sel=id;applyLook();setStatus();renderBom();renderCard();}
 function renderBom(){const w=$('bomWrap');w.innerHTML='';const t=el('table','bom'),tb=el('tbody');
-  for(const P of S.parts){const tr=el('tr',S.sel===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));
-    tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}select(P.id);openPop(P.id);if(stage===RENDER&&!S.iso)zoomTo(instBox(INST.filter(I=>I.P.id===P.id&&I.node.visible)));};tb.append(tr);}
+  for(const P of S.parts){const tr=el('tr',(S.sel||S.iso)===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));
+    tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}if(S.iso&&S.iso!==P.id&&stage===RENDER){S.flat=false;enterIso(P.id);}select(P.id);openPop(P.id);if(stage===RENDER&&!S.iso)zoomTo(instBox(INST.filter(I=>I.P.id===P.id&&I.node.visible)));};tb.append(tr);}
   t.append(tb);w.append(t);}
 function kvRows(P,m){const r=ralInfo(),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`],['כמות',`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`],
   ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
   if((P.bends||[]).length)rows.push(['כיפוף',bendText(P)]);if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
-function renderCard(){const c=$('card');c.innerHTML='';const P=S.sel&&PI(S.sel);
+function renderCard(){const c=$('card');c.innerHTML='';const P=PI(S.sel||S.iso);
   if(!P){c.append(el('p','hint','לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו'+(viewBack?'.':' ולהוריד שרטוט, STEP או DXF.')));return;}
   c.append(el('h2',null,P.name),el('div','id',`${S.id||'MW'}-${P.id} · ${KIND_LABEL[fileOf(P).kind]}`));
   const m=measure(P);if(!m){c.append(el('p','hint','מחיר ושרטוט לאחר בדיקה אצלנו.'));return;}
@@ -1910,15 +1922,27 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   mk('STEP',()=>saveBlob(P.solid.shape.blobSTEP(),`${S.id||'MW'}-${P.id}.step`),P.kind!=='solid'||!P.solid.shape);
   mk('DXF',()=>saveBlob(new Blob([partDXF(P)],{type:'image/vnd.dxf'}),`${S.id||'MW'}-${P.id}.dxf`),P.kind!=='flat');
   if(!DWG_LOCK)mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
-  mk(S.iso===id?'כל המודל':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);openPop(id);},false,S.iso===id?'on':'');
+  if(shownParts().length>1)mk(S.iso===id?'כל החלקים':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);openPop(id);},false,S.iso===id?'on':'');
   mk('התקרבות',()=>fitView(I=>I.P.id===id));
   mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();});
-  mk('סרטון הדמיה',()=>recordVideo(id,msg),stage!==RENDER||!window.MediaRecorder,'vid');
+  if(P.kind==='flat'&&stage===RENDER)mk('פריסה',()=>{closePop();S.flat=true;enterIso(id);},false,S.flat&&S.iso===id?'on':'');
   ppEl.append(outs,msg);if(canBend(P)&&stage===RENDER)ppEl.insertBefore(bendUI(P,i=>{if(PI(i))openPop(i);}),f);ppEl.hidden=false;}
 function closePop(){ppEl.hidden=true;ppId=null;}
-function enterIso(id){S.iso=id;applyLook();const bar=$('isoBar');bar.querySelector('span').textContent=`מוצג רק ${id} · ${PI(id).name}`;bar.hidden=false;fitView(I=>I.P.id===id,true);}
-function exitIso(quiet){S.iso=null;$('isoBar').hidden=true;applyLook();if(!quiet)fitView(null,true);}
-$('isoBar').querySelector('button').addEventListener('click',()=>{exitIso();if(ppId)openPop(ppId);});
+// S.iso = the part shown alone in step 5; S.flat = it is shown as a flat pattern with its sizes and bend lines
+const shownParts=()=>S.parts.filter(P=>P.kind!=='quote');let lastIso=null;
+const FLATG=new THREE.Group();scene.add(FLATG);
+function enterIso(id){S.iso=lastIso=id;if(S.sel!==id)S.sel=null;const P=PI(id);if(!P||P.kind!=='flat')S.flat=false;applyLook();flatMarks();nestUI();renderBom();renderCard();setStatus();fitView(null,true,S.flat?new THREE.Vector3(0,1,.001):null);}
+function exitIso(quiet){S.iso=null;S.flat=false;flatMarks();applyLook();if(!quiet){nestUI();renderBom();renderCard();setStatus();fitView(null,true);}}
+// what step 5 opens with: sheet parts one by one, a tube frame as the whole product
+function partStart(){const ps=shownParts();S.flat=false;S.iso=ps.length&&(ps.length===1||S.job==='sheet')?ps[0].id:null;lastIso=S.iso;flatMarks();applyLook();}
+function flatMarks(){clearGroup(FLATG);const I=S.iso&&S.flat&&stage===RENDER&&!S.nv&&INST.find(I=>I.P.id===S.iso);if(stage===RENDER&&!S.nv)labelsEl.hidden=!I;if(!I)return;
+  const P=I.P,h=I.home,y=P.t+1,e=Math.max(P.b.w,P.b.h)*.05;addLabel(FLATG,fmt(P.b.w),new THREE.Vector3(h.x+P.b.w/2,y,h.z+e));addLabel(FLATG,fmt(P.b.h),new THREE.Vector3(h.x+P.b.w+e,y,h.z-P.b.h/2));
+  for(const b of P.bends||[])addLabel(FLATG,`${b.dir==='up'?'Up':'Down'} ${fmt(b.ang)}°`,new THREE.Vector3(h.x+(b.s[0]+b.s[2])/2-P.b.x0,y,h.z-((b.s[1]+b.s[3])/2-P.b.y0)));}
+function partsUI(){const ps=shownParts(),pg=$('pgBar'),i=ps.findIndex(P=>P.id===S.iso),P=ps[i],prod=S.job==='prof';pg.hidden=!ps.length||(ps.length===1&&P&&P.kind!=='flat');if(pg.hidden)return;
+  $('pgTxt').textContent=P?(ps.length>1?`${P.id}‏ · ${i+1} מתוך ${ps.length}`:P.id):prod?'המוצר השלם':`כל החלקים · ${ps.length}`;$('pgPrev').hidden=$('pgNext').hidden=ps.length<2||!P;$('pgPrev').disabled=i<=0;$('pgNext').disabled=i>=ps.length-1;
+  $('pgAll').hidden=ps.length<2;$('pgAll').textContent=P?(prod?'המוצר השלם':'כל החלקים'):'חלק בנפרד';$('pgAll').setAttribute('aria-pressed','false');const f=$('pgFlat');f.hidden=!P||P.kind!=='flat';f.textContent=S.flat&&(P&&(P.bends||[]).length)?'מכופף':'פריסה';f.setAttribute('aria-pressed',!!S.flat);}
+function partGo(d){const ps=shownParts(),i=ps.findIndex(P=>P.id===S.iso)+d;if(ps[i]){closePop();enterIso(ps[i].id);}}
+$('pgFlat').addEventListener('click',()=>{if(!S.iso)return;S.flat=!S.flat;closePop();enterIso(S.iso);});
 const ctxEl=$('ctx');
 function hideCtx(){ctxEl.hidden=true;}
 function openCtx(x,y,id){ctxEl.innerHTML='';const P=id&&PI(id);ctxEl.append(el('div','ch',P?`${P.id} · ${P.name}`:'המודל'));
@@ -1928,7 +1952,7 @@ function openCtx(x,y,id){ctxEl.innerHTML='';const P=id&&PI(id);ctxEl.append(el('
   it('מסגור המודל',()=>fitView());if(S.hid.size)it(`הצגת הכול (${S.hid.size} מוסתרים)`,()=>{S.hid.clear();applyLook();setStatus();});
   ctxEl.hidden=false;const r=ctxEl.getBoundingClientRect();ctxEl.style.left=Math.min(x,innerWidth-r.width-8)+'px';ctxEl.style.top=Math.min(y,innerHeight-r.height-8)+'px';}
 document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.target))hideCtx();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel){selStock(null);if(!S.ned)zoomTo(null);}else if(S.sel){select(null);if(stage===RENDER)zoomTo(null);}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso&&shownParts().length>1)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel){selStock(null);if(!S.ned)zoomTo(null);}else if(S.sel){select(null);if(stage===RENDER)zoomTo(null);}});
 {const ray=new THREE.Raycaster();let down=null,hitI=null;
   const pick=(e)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
     const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];hitI=hit?INST.find(I=>I.mesh===hit.object||(I.alt&&I.alt.children[0]===hit.object)):null;return hit?hit.object.userData.pid:null;};
@@ -1939,61 +1963,6 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hid
     const id=pick(e);if(btn===2&&stage===RENDER){openCtx(e.clientX,e.clientY,id);return;}
     if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);if(stage===RENDER&&!S.iso&&hitI)zoomTo(instBox([hitI]));}else if(stage===RENDER){const had=S.sel;select(null);closePop();if(had&&!S.iso)zoomTo(null);}});}
 
-
-/* ---------- short render video (MediaRecorder): the product through its production stages, or one part turning ---------- */
-const VW=1280,VH=720;
-function videoMime(){return ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';}
-async function recordVideo(partId,msgEl){
-  if(REC||!INST.length||!window.MediaRecorder)return;
-  const msg=msgEl||$('msgAll'),btns=[$('vidAll'),...document.querySelectorAll('#ppanel .vid')];
-  const mime=videoMime();if(!mime){msg.textContent='הדפדפן לא תומך בהקלטת סרטון.';return;}
-  S.id=S.id||newOrderId();
-  const keep={stage:S.pstage,iso:S.iso,sel:S.sel,pr:renderer.getPixelRatio(),fit:renderer.domElement.style.objectFit};
-  // timeline: each production stage ~2.4 s while the camera turns; a single part turns once in 6 s
-  const st=PSTAGES(),seq=partId?[{i:st.length-1,dur:6}]:st.map((x,i)=>({i,dur:i===st.length-1?3.4:2.4}));
-  const total=seq.reduce((a,x)=>a+x.dur,0);
-  REC=true;btns.forEach(b=>b&&(b.disabled=true));hideCtx();
-  if(partId){S.iso=partId;S.sel=null;}else{S.sel=null;}
-  setPStage(seq[0].i,true);applyLook();
-  renderer.setPixelRatio(1);renderer.setSize(VW,VH,false);renderer.domElement.style.objectFit='contain';
-  const cam=camera.clone();cam.aspect=VW/VH;
-  const b=viewBox(partId?I=>I.P.id===partId:null,!partId),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),M=Math.max(sz.x,sz.y,sz.z);
-  const d=fitDist(b,VW/VH)*1.02;cam.near=M/300;cam.far=M*300;cam.updateProjectionMatrix();
-  const cv=document.createElement('canvas');cv.width=VW;cv.height=VH;const x=cv.getContext('2d');
-  const logo=document.querySelector('.top img'),r=ralInfo(),prod=$('cProduct').value.trim()||'המוצר',P=partId&&PI(partId);
-  const sub=P?`${P.id} · ${P.name} · ${matLabel()} · ${fmt(P.t)} מ״מ`:`${matLabel()}${S.paint&&r?` · RAL ${r.k} ${r.name}`:''} · ${S.qty} יח׳`;
-  const stream=cv.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-  const done=new Promise(res=>rec.onstop=res);
-  const a0=Math.atan2(.85,.55),el=.62;
-  const frame=t=>{ // t in seconds
-    let acc=0,k=0;for(;k<seq.length-1&&t>=acc+seq[k].dur;k++)acc+=seq[k].dur;
-    if(!partId&&S.pstage!==seq[k].i){setPStage(seq[k].i,true);applyLook();}
-    const ang=a0+(t/total)*(partId?Math.PI*2:Math.PI*.9)*(REDUCED?0:1),dir=new THREE.Vector3(Math.cos(ang)*Math.sqrt(1-el*el),el,Math.sin(ang)*Math.sqrt(1-el*el));
-    cam.position.copy(c).add(dir.multiplyScalar(d));cam.lookAt(c);renderer.render(scene,cam);
-    const g=x.createRadialGradient(VW*.5,VH*.35,40,VW*.5,VH*.5,VW*.75);g.addColorStop(0,'#2163AD');g.addColorStop(1,'#123F78');x.fillStyle=g;x.fillRect(0,0,VW,VH);
-    x.drawImage(renderer.domElement,0,0,VW,VH);
-    x.fillStyle='rgba(4,20,55,.72)';x.fillRect(0,0,VW,74);x.fillRect(0,VH-64,VW,64);
-    x.direction='rtl';x.textAlign='right';x.fillStyle='#EAF1FF';x.font='700 30px Heebo, sans-serif';x.fillText(prod,VW-104,36);
-    x.font='400 18px Heebo, sans-serif';x.fillStyle='#CFE0F7';x.fillText(sub,VW-104,61);
-    if(logo&&logo.complete)x.drawImage(logo,VW-88,10,56,56);
-    const s2=PSTAGES()[S.pstage];x.fillStyle='#A8E6FF';x.font='600 22px Heebo, sans-serif';
-    x.fillText(partId?'הדמיית חלק':`שלב ${S.pstage+1} מתוך ${st.length} · ${s2.name}`,VW-32,VH-25);
-    x.direction='ltr';x.textAlign='left';x.fillStyle='#CFE0F7';x.font='500 16px ui-monospace, Menlo, monospace';x.fillText(`MW STUDIO · ${S.id}`,32,VH-27);
-    // progress line
-    x.fillStyle='rgba(168,230,255,.25)';x.fillRect(0,VH-3,VW,3);x.fillStyle='#A8E6FF';x.fillRect(0,VH-3,VW*Math.min(1,t/total),3);
-  };
-  try{
-    frame(0);rec.start(250);const t0=performance.now();
-    await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;frame(Math.min(t,total));msg.textContent=`מקליט סרטון… ${Math.ceil(Math.max(0,total-t))} שנ׳`;if(t>=total+.3)res();else requestAnimationFrame(tick);};requestAnimationFrame(tick);});
-    rec.stop();await done;
-    const ext=mime.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(chunks,{type:mime.split(';')[0]});
-    saveBlob(blob,`${S.id}${P?'-'+P.id:''}_render.${ext}`);msg.textContent=`הסרטון ירד · ${Math.round(total)} שנ׳ · ${(blob.size/1024/1024).toFixed(1)}MB`;
-  }catch(e){console.warn(e);msg.textContent='הסרטון לא נוצר. נסו שוב.';}
-  finally{REC=false;S.iso=keep.iso;S.sel=keep.sel;renderer.setPixelRatio(keep.pr);renderer.domElement.style.objectFit=keep.fit;resize();setPStage(keep.stage,true);applyLook();btns.forEach(b=>b&&(b.disabled=false));stinfo();setStatus();}
-}
-$('vidAll').addEventListener('click',()=>recordVideo(null,$('msgAll')));
-if(!window.MediaRecorder)$('vidAll').hidden=true;
 
 /* ---------- ZIP (stored, no compression) of every part's files ---------- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -2563,7 +2532,7 @@ function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=vie
   const sheets=n===4&&nestPages()>0;if(sheets!==!!S.nv)setNestView(sheets);$('s5').hidden=n!==5;V.hidden=n===5;V.innerHTML='';V.parentElement.scrollTop=0;
   const si=$('stinfo');si.innerHTML='';si.append(el('b',null,`${o.project||o.product||o.id}: `),document.createTextNode(`הזמנה ⁦${o.id}⁩ · ${STATUS_NAME[o.status]||o.status}`));if(n===5)return;
   const card=t=>{const c=el('div','card');if(t)c.append(el('h2',null,t));V.append(c);return c;},kv=(c,k,v,x)=>{if(v==null||v==='')return;const r=el('div','kv'+(x||''));r.append(el('span',null,k),el('b',null,String(v)));c.append(r);},lock=t=>V.append(el('div','vlock',`🔒 ${t}`));
-  if(n===1)viewDetails(o,V);
+  if(n===1){viewDetails(o,V);viewAddress(o,V);}
   if(n===3){lock('החומר נקבע בהזמנה ולא ניתן לשינוי.');const c=card(matLabel()),g=S.grade&&matGrade(S.mat,S.job);if(g)c.append(el('div','id',`⁦${g[0]} (${g[1]})⁩`));
     if(S.job==='prof'){kv(c,'פרופיל',profNow().label);kv(c,'אורך מוט','6000 מ״מ');}else{kv(c,'מידת פח',`⁦${S.sheet.w}×${S.sheet.h}⁩ מ״מ`);kv(c,'עובי',`${fmt(S.sheet.t)} מ״מ`);}const r=ralInfo();kv(c,'צבע',S.paint&&r?`RAL ${r.k} ${r.name}`:'ללא');}
   if(n===4){lock('הקובץ והנסטינג נקבעו בהזמנה ולא ניתנים לשינוי.');const N=S.nest;for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid);if(!ps.length)continue;const c=card(F.name);for(const P of ps){const m=measure(P);kv(c,`${P.id} · ${P.name.replace(/\s*⁦.*⁩/,'')}`,`${m?`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · `:''}${P.qty*S.qty} יח׳`);if(bendText(P))kv(c,'כיפוף',bendText(P));}}
@@ -2582,6 +2551,16 @@ function viewDetails(o,V){const c=el('form','card'),I={},q=o.client||{},f=(k,l,v
     let part='';if(JSON.stringify([o.name||'',o.email||'',q])!==JSON.stringify([v.name,v.email,client])){try{await ref.update({...pers,updatedAt:FV().serverTimestamp()});Object.assign(o,pers);}catch(e){console.warn('details',e);part=' הפרטים האישיים לא נשמרו: שלחו לנו אותם בוואטסאפ.';b.disabled=false;}}
     if(JSON.stringify([o.project||'',o.product||'',o.name||'',o.client||{}])!==was&&FILES_ON&&o.drawing&&o.drawing.auto&&o.view){m.textContent='מעדכן את השרטוט…';try{const d=await redrawOrder(o);await ref.update({drawing:d,updatedAt:FV().serverTimestamp()});o.drawing=d;m.textContent=(part?'השמות והשרטוט עודכנו.':'הפרטים והשרטוט עודכנו ✓')+part;}catch(e){console.warn('redraw',e);o._stale=true;m.textContent='עודכן, אבל השרטוט לא. נסו שוב מעמוד ההזמנה.'+part;}}
     else m.textContent=(part?'השמות עודכנו.':'עודכן ✓')+part;$('stinfo').querySelector('b').textContent=`${o.project||o.product||o.id}: `;};}
+// the delivery address of a sent order. The change is kept with the order and raises an alert in the back office (custAlert, alertOpen)
+function viewAddress(o,V){const d=o.delivery,c=el('form','card');c.noValidate=true;c.append(el('h2',null,'כתובת למשלוח'));V.append(c);if(!d||d.type!=='ship'){c.append(el('p','hint','ההזמנה באיסוף עצמי. למעבר למשלוח כתבו לנו.'));return;}
+  if(['done','canceled'].includes(o.status)){c.append(el('p',null,d.address||''),el('p','hint','ההזמנה הסתיימה, ולכן הכתובת נעולה.'));return;}
+  const f=(id,l,v)=>{const w=el('div','fld'),i=el('input'),b=el('label',null,l);i.id=id;b.htmlFor=id;i.value=v||'';w.append(b,i);c.append(w);return i;},A=f('v_ship','כתובת מלאה: רחוב, מספר, עיר',d.address),N=f('v_note','הנחיות למשלוח',d.note),r=el('div','btns'),b=el('button','pri','עדכון הכתובת'),m=el('span','pp-msg');
+  b.type='submit';b.disabled=true;m.setAttribute('role','status');r.append(b,m);c.append(r,el('p','hint','MW Studio מקבלת התראה על השינוי. מחיר המשלוח עשוי להשתנות.'));c.oninput=()=>{b.disabled=false;m.textContent='';};
+  c.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;const address=A.value.trim(),note=N.value.trim(),old=o.delivery;if(address.length<4){m.textContent='כתבו כתובת מלאה.';A.focus();return;}if(address===(old.address||'')&&note===(old.note||'')){m.textContent='לא היה שינוי.';b.disabled=true;return;}
+    b.disabled=true;m.textContent='מעדכן…';let p=address===(old.address||'')&&typeof old.lat==='number'?{lat:old.lat,lng:old.lng}:null;if(!p)try{p=await Promise.race([(async()=>(await openMap()).find(address))(),new Promise(r=>setTimeout(()=>r(null),8000))]);}catch(e){console.warn('find',e);}
+    const delivery={...old,address,note,lat:p?+(+p.lat).toFixed(6):null,lng:p?+(+p.lng).toFixed(6):null},was=o.alertOpen&&o.custAlert?o.custAlert.from:[old.address,old.note].filter(Boolean).join(' · '),up={delivery,custAlert:{kind:'address',from:was||'',to:[address,note].filter(Boolean).join(' · '),at:Date.now()},alertOpen:true};
+    try{await fbDb().collection('orders').doc(o.id).update({...up,updatedAt:FV().serverTimestamp()});Object.assign(o,up);m.textContent=p?'הכתובת עודכנה ✓':'הכתובת עודכנה ✓ לא מצאנו אותה במפה, ניצור קשר אם צריך.';}
+    catch(e){console.warn('address',e);m.textContent='הכתובת לא נשמרה. שלחו לנו אותה בוואטסאפ.';b.disabled=false;}};}
 async function openView(o,btn,at){btn.disabled=true;const was=btn.textContent;btn.textContent='טוען הדמיה…';
   try{const m=await loadView(o);viewBack=swapIn(o,m);viewBack.id=o.id;viewBack.o=o;pCur=null;document.body.classList.add('viewing','vnav');vTexts=vTexts||[1,2,3,4,5,6,7].map(i=>$('st'+i).textContent);for(const i in VNAV)$('st'+i).textContent=VNAV[i];go(RENDER);viewGo(at||5);}
   catch(e){console.warn('view',e);btn.after(el('p','hint','ההדמיה לא נטענה. נסו לרענן.'));}
