@@ -6,17 +6,19 @@ service firebase.storage {
     function order(id) { return firestore.get(/databases/(default)/documents/orders/$(id)).data; }
     function isAdmin() { return request.auth != null && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)); }
     function owns(id) { return request.auth != null && (order(id).uid == request.auth.uid || request.auth.token.phone_number in order(id).phones); }
+    // the customer downloads files and drawings only after the order is marked paid, or when MW Studio opens them
+    function opened(id) { return order(id).payment == 'paid' || order(id).get('drawingOpen', false) == true; }
     function small() { return request.resource.size < 50 * 1024 * 1024; }
 
     // files the customer uploaded
     match /orders/{id}/files/{name} {
-      allow read: if isAdmin() || owns(id);
+      allow read: if isAdmin() || (owns(id) && opened(id));
       allow create: if (isAdmin() || owns(id)) && small();
       allow update, delete: if isAdmin();
     }
-    // the drawing: the customer downloads it only after the order is marked paid, or when MW Studio opens it
+    // the drawing
     match /orders/{id}/drawing/{name} {
-      allow read: if isAdmin() || (owns(id) && (order(id).payment == 'paid' || order(id).get('drawingOpen', false) == true));
+      allow read: if isAdmin() || (owns(id) && opened(id));
       allow create: if (isAdmin() || owns(id)) && small();
       allow update, delete: if isAdmin();
     }

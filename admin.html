@@ -227,7 +227,7 @@ async function loadModel(o){const c=firebase.firestore().collection('orders').do
   return JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.slice(1))):await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());}
 function saveAs(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 // orders sent before the arrangement was saved: arrange the parts now
-function autoNest(m){const s=m.s.sheet,ps=m.parts.map((P,i)=>({P,i})).filter(x=>x.P.kind==='flat'),q={W:Math.max(s.w,s.h),H:Math.min(s.w,s.h),margin:10,gap:s.t<=3?5:10};
+function autoNest(m){const s=m.s.sheet,ps=m.parts.map((P,i)=>({P,i})).filter(x=>x.P.kind==='flat'&&!x.P.drop),q={W:Math.max(s.w,s.h),H:Math.min(s.w,s.h),margin:10,gap:s.t<=3?5:10};
   q.types=ps.map(({P})=>({w:P.b.w,h:P.b.h,qty:P.qty*(m.s.qty||1),pts:P.flat.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]),holes:P.flat.holes.map(h=>h.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]))}));const r=MW_NEST.solve(q,{ms:1500});if(!r)throw new Error('nest');
   return {kind:'sheet',W:q.W,H:q.H,gap:q.gap,count:r.sheets.length,made:true,s:r.sheets.map(b=>[b.reduce((a,u)=>a+ps[u[0]].P.net,0)/(q.W*q.H),...b.map(([t,x,y,a])=>[ps[t].i,x,y,a])])};}
 function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצים לייצור'));if(!(o.view>0)){c.append(el('p','hint','אין הדמיה שמורה. לחצו "הכנת הדמיה" למעלה, ואז הקבצים יופיעו כאן.'));return c;}
@@ -235,7 +235,7 @@ function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצי�
   (async()=>{const mk=o.id+'|'+o.view+'|'+(o.files||[]).filter(f=>f.part).map(f=>f.path).join(),m=MODELS.get(mk)||await loadModel(o),dxf=[],row=(name,sub,...btn)=>{const r=el('div','prow'),n=el('div');n.append(el('b',null,name),el('span','hint',sub));r.append(n,...btn);c.append(r);},btn=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=fn;return b;};w.remove();MODELS.clear();MODELS.set(mk,m);
     const qty=m.s.qty||1,DX='image/vnd.dxf';c.append(el('div','igrp','חלקים בנפרד'));
     for(const P of m.parts){const sub=` ${P.name} · ${P.qty*qty} יח׳`;
-      if(P.kind==='flat'){const n=`${o.id}_${P.id}_x${P.qty*qty}.dxf`,d=MW_CUT.partDXF(P);dxf.push([n,d]);row(P.id,sub+((P.bends||[]).length?' · עם קווי כיפוף':''),btn('DXF',()=>saveAs(d,n,DX)));continue;}
+      if(P.kind==='flat'){const n=`${o.id}_${P.id}_x${P.qty*qty}.dxf`,d=MW_CUT.partDXF(P);if(!P.drop)dxf.push([n,d]);row(P.id,sub+(P.drop?` · נופל מתוך ${P.drop}, לא לחתוך בנפרד`:'')+((P.bends||[]).length?' · עם קווי כיפוף':''),btn('DXF',()=>saveAs(d,n,DX)));continue;}
       const re=new RegExp(`_${P.id}(_fitted)?\\.step$`,'i'),f=(o.files||[]).filter(f=>re.test(f.name)).pop();if(f){const a=await link(f.path,'STEP');a.classList.add('btn');row(P.id,sub+(/_fitted/.test(f.name)?' · מותאם לפרופיל':''),a);}
       else row(P.id,sub,el('span','hint','STEP נפרד יופק ב"בנייה מחדש של ההדמיה"'));}
     let N=m.nest;const box=el('div');c.append(box);
@@ -283,8 +283,8 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   const du=el('label','up');const dI=el('input');dI.type='file';dI.accept='application/pdf,.pdf';du.append(dI,document.createTextNode(o.drawing?'החלפת השרטוט (PDF)':'העלאת שרטוט (PDF)'));
   dI.onchange=async()=>{const f=dI.files[0];if(!f)return;msg.textContent='מעלה…';const path=`orders/${o.id}/drawing/${Date.now()}_${safe(f.name)}`;try{await firebase.storage().ref(path).put(f,{contentType:'application/pdf'});let prev=0;try{msg.textContent='מכין את השרטוט לצפייה…';prev=await drawingPages(f,ref(o));}catch(e){console.warn('preview',e);}await patch(o,{drawing:{name:f.name,path,prev}},msg);}catch(e){msg.className='msgline err';msg.textContent='ההעלאה נכשלה: '+(e.code||e.message);}};
   dc.append(du);
-  if(o.drawing){const open=o.payment==='paid'||o.drawingOpen===true,ob=el('button',null,o.drawingOpen===true?'נעילת ההורדה':'פתיחת ההורדה ללקוח בלי תשלום');ob.type='button';ob.onclick=()=>patch(o,{drawingOpen:o.drawingOpen!==true},msg);
-    dc.append(el('p','hint',o.payment==='paid'?'פתוח ללקוח: ההזמנה שולמה.':open?'פתוח ללקוח באישור שלך.':'הלקוח רואה את השרטוט ולא יכול להוריד. ההורדה נפתחת כשמסמנים "שולם".'));if(o.payment!=='paid')dc.append(ob);}
+  if(o.drawing||(o.files||[]).length){const open=o.payment==='paid'||o.drawingOpen===true,ob=el('button',null,o.drawingOpen===true?'נעילת ההורדה':'פתיחת הורדת הקבצים והשרטוט בלי תשלום');ob.type='button';ob.onclick=()=>patch(o,{drawingOpen:o.drawingOpen!==true},msg);
+    dc.append(el('p','hint',o.payment==='paid'?'פתוח ללקוח: ההזמנה שולמה.':open?'פתוח ללקוח באישור שלך.':'הלקוח רואה את ההדמיה והשרטוט ולא יכול להוריד קבצים. ההורדה נפתחת כשמסמנים "שולם".'));if(o.payment!=='paid')dc.append(ob);}
   g3.append(fc,dc);if(FILES_ON)E.append(g3);else E.append(el('p','hint','הקבצים והשרטוט של ההזמנה נמצאים במייל ההזמנה (חיפוש לפי מספר ההזמנה).'));
   const ic=el('div','files');ic.append(el('label','l','חשבוניות'));(o.invoices||[]).forEach(async v=>ic.append(await link(v.path,`${v.name} · ${fdate(v.at)}`)));if(!(o.invoices||[]).length)ic.append(el('span',null,'אין עדיין'));
   const iu=el('label','up');const iI=el('input');iI.type='file';iI.accept='application/pdf,.pdf';iu.append(iI,document.createTextNode('+ העלאת חשבונית (PDF)'));

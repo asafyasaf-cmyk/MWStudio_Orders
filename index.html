@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=1"></script><script src="materials.js?v=3"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=2"></script><script src="materials.js?v=3"></script><script src="ral.js?v=1"></script><script src="nest.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ button,input,select,textarea{font-family:inherit}
 .fbtn{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;display:grid;place-items:center;color:var(--ink2);cursor:pointer;padding:0;z-index:2}
 .mice{position:absolute;bottom:52px;inset-inline-start:8px;display:flex;gap:4px}
 .mice span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(12,48,96,.6);color:var(--mute);font-size:10px;font-family:var(--mono);cursor:help}
-@media(hover:none){.mice{display:none}}
+@media(hover:none),(pointer:coarse),(max-width:700px){.mice{display:none!important}}
 .labels{position:absolute;inset:0;pointer-events:none}
 .dim-label{position:absolute;transform:translate(-50%,-50%);font:500 11.5px var(--mono);color:var(--gold);background:var(--panel);border:1px solid rgba(168,230,255,.45);padding:1px 6px;border-radius:6px;white-space:nowrap;direction:ltr}
 /* the drop plate, inside the figure until a part is loaded */
@@ -292,6 +292,10 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-top:10px;cursor:pointer}.chk input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
 .lang{display:inline-flex;border:1px solid var(--line2)}.lang button{min-height:40px;min-width:84px;padding:4px 14px;border:0;background:var(--wash);color:var(--ink);font:600 14px Heebo,Arial,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}.hero .lang{margin:6px auto 2px}.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:left}html[lang=en] .otp{text-align:center}html[lang=en] select.dd,html[lang=en] #matSel{direction:ltr;text-align:left;padding:10px 34px 10px 12px;background-position:right 12px center}html[lang=en] .kv b,html[lang=en] .bom td.q{text-align:right}
+.ralfan{min-height:42px;padding:4px 14px;border:1px solid var(--gold);background:var(--gold-wash);color:var(--gold);font:700 14px inherit;cursor:pointer}.ral-line{flex-wrap:wrap}#ralDlg{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);height:760px;padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink)}#ralDlg[open]{display:flex;flex-direction:column}#ralDlg::backdrop{background:rgba(4,20,45,.75)}.rftabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;flex:none}.rftabs button{flex:none;min-height:36px;padding:2px 12px;border:1px solid var(--line2);border-bottom:5px solid var(--c);background:var(--wash);color:var(--ink);font:600 13px inherit;cursor:pointer}#rfBody{flex:1;overflow:auto}.rfs h3{margin:6px 0;font-size:14px}.rfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-bottom:12px}.rfl button{height:74px;padding:0;border:1px solid rgba(255,255,255,.35);display:flex;align-items:flex-end;cursor:pointer}.rfl b{flex:1;background:#F4F6FB;color:#0B2D57;font:700 12.5px/20px var(--mono)}.rfl [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+.hidn{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;font-size:14px;font-weight:600;color:#FFC58A;border-color:#FF9F43;max-width:calc(100% - 24px)}.hidn[hidden]{display:none}.hidn.mid{top:45%}.hidn button{min-height:36px;padding:2px 14px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 13px inherit;cursor:pointer}.bom tr.hid td{opacity:.6}.dtag{display:inline-block;margin-inline-start:6px;padding:0 7px;border:1px solid var(--line2);color:var(--gold);font-size:11.5px}.flock{padding:0 12px}
+.dwgw{overflow:hidden}.dwgn{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.dwgn[hidden]{display:none}.dwgn button{min-width:52px;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.dwgn button:disabled{opacity:.35}#lbN{background:#0E3B6C;padding:6px;margin:0}
+#nDrop{flex-wrap:wrap}#nDrop #ndHint:not([hidden]){display:block!important;flex-basis:100%;margin:0;font-size:12.5px}.dhint{color:var(--gold)!important}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mw" viewBox="0 0 251.5 265.0"><path fill-rule="evenodd" d="M248.9 262.5L247.6 261.9L245.9 260.8L244.1 259.8L242.1 258.7L240.1 257.6L239.2 257.1L238.3 256.6L235.1 254.8L231.9 253L231.5 252.7L231.1 252.5L228.9 251.2L226.6 249.9L225.6 249.4L224.6 248.8L222.2 247.5L219.9 246.1L218.5 245.3L217.1 244.6L214.5 243.1L211.9 241.6L206.9 238.8L201.9 236L201.5 235.7L201.1 235.5L198.1 233.8L195 232L194.9 232L194.8 232L193.4 231.1L192 230.3L190.9 230L189.7 229.7L189.2 229.5L188.6 229.2L187.2 228L185.9 226.8L182.9 225.1L179.9 223.5L178.4 222.6L176.9 221.7L175 220.7L173.1 219.7L172.8 219.4L172.4 219.1L171.2 218.4L170.1 217.8L168.4 216.9L166.6 215.9L161.6 213L156.6 210.2L153.8 208.6L150.9 207L150.5 206.7L150.1 206.5L147 204.7L143.9 203L143.5 202.7L143.1 202.5L140 200.7L136.9 199L136.5 198.7L136.1 198.5L133.1 196.8L130 195L129.9 195L129.8 195L128.2 194L126.7 193L125.8 193L124.9 193L123.3 193.9L121.6 194.8L119.8 195.9L118 197L117.9 197L117.7 197L115.3 198.4L112.9 199.9L111.5 200.6L110.1 201.3L107.9 202.7L105.7 204L105.6 204L105.5 204L102.4 205.8L99.4 207.5L99 207.8L98.6 208L94.8 210.2L90.9 212.3L88.5 213.6L86.1 214.9L84.9 215.7L83.6 216.5L82 217.4L80.3 218.2L78.3 219.4L76.4 220.6L75.2 221.2L74.1 221.8L72.5 222.7L70.9 223.6L69.8 224.3L68.8 225L68.6 225L68.5 225L65.3 226.8L62.2 228.6L61.3 229.1L60.4 229.6L59 230.4L57.6 231.1L56.5 231.8L55.4 232.5L55 232.5L54.6 232.5L54.4 232.1L54.2 231.7L54.3 162.7L54.3 93.6L54.5 93.2L54.7 92.9L57.1 94.1L59.4 95.3L59.7 95.6L60 95.8L63.4 97.7L66.9 99.7L70.8 101.8L74.6 104L75 104.3L75.4 104.5L78.5 106.3L81.6 108L82 108.3L82.4 108.5L85.4 110.2L88.5 112L88.7 112L89 112L89.6 112.8L90.2 113.5L90.3 140.9L90.3 168.2L90.4 168.6L90.6 169L91.3 169L92 169L94.2 167.8L96.4 166.7L98.6 165.3L100.8 164L100.9 164L101 164L104.8 161.8L108.6 159.7L110.2 158.8L111.9 157.9L114.2 156.5L116.6 155.2L117.6 154.6L118.6 154.1L121 152.7L123.3 151.4L124.3 150.8L125.3 150.2L125.8 150.2L126.2 150.2L127.3 150.8L128.4 151.4L130 152.4L131.6 153.4L133.5 154.4L135.4 155.4L138.4 157.2L141.5 159L141.6 159L141.7 159L143.1 159.8L144.4 160.7L146.9 162.1L149.4 163.4L151 164.4L152.6 165.3L154.2 166.2L155.9 167.1L157 167.7L158.1 168.4L161.4 170.2L164.6 172L165 172.3L165.4 172.5L168.4 174.2L171.5 176L171.6 176L171.7 176L173.9 177.3L176.1 178.7L177.8 179.6L179.4 180.5L182.4 182.2L185.4 183.9L186.1 184.3L186.9 184.7L190.4 186.7L193.9 188.7L197.8 190.8L201.6 193L202 193.3L202.4 193.5L205.4 195.2L208.5 197L208.6 197L208.7 197L210.1 197.9L211.5 198.8L212.1 199L212.7 199.2L213.1 199L213.5 198.7L214.1 197.7L214.6 196.6L214.8 109L214.9 21.4L215.3 20.7L215.7 20.1L217.9 18.8L220.1 17.4L221.5 16.7L222.9 15.9L225.5 14.4L228.1 12.8L230.1 11.6L232.1 10.4L233.5 9.7L234.9 9L236 8.3L237.1 7.6L239.6 6.1L242.1 4.7L243.4 3.8L244.7 3L244.9 3L245 3L247.6 1.5L250.2 -0L250.6 -0L251 -0L251.2 0.5L251.5 1L251.5 131.5L251.5 262L251.2 262.6L251 263.2L250.6 263.2L250.1 263.2L248.9 262.5ZM1.4 262.6L1.2 262.4L1.2 259.8L1.2 257.1L0.8 255.9L0.4 254.6L0.2 213.2L-0 171.9L0.1 86.3L0.2 0.7L0.5 0.4L0.8 0.1L1.6 0.6L2.4 1.1L4.9 2.5L7.5 4L7.6 4L7.7 4L9.1 4.8L10.4 5.7L12.9 7.1L15.4 8.4L18.1 10L20.9 11.5L22.6 12.5L24.4 13.4L26 14.4L27.6 15.4L29.5 16.4L31.4 17.4L34.4 19.2L37.5 21L37.6 21L37.7 21L39.1 21.8L40.4 22.7L42.6 23.9L44.9 25.1L45.8 25.6L46.6 26.2L50.1 28.1L53.5 30L53.6 30L53.8 30L54.5 30.5L55.2 31L57.8 32.5L60.5 34L60.6 34L60.7 34L62.9 35.4L65.2 36.7L66.9 37.6L68.6 38.5L69.8 39.2L70.9 39.9L72.9 41L74.9 42.1L76 42.7L77.1 43.4L80.3 45.2L83.5 47L83.6 47L83.7 47L85.9 48.3L88.1 49.7L89.8 50.5L91.4 51.4L93.3 52.6L95.3 53.8L97 54.6L98.6 55.5L100.2 56.5L101.9 57.4L107.7 60.7L113.5 64L113.6 64L113.7 64L115.9 65.3L118.1 66.7L119.8 67.6L121.4 68.4L122.9 69.3L124.4 70.2L124.9 70.4L125.5 70.5L127 69.7L128.6 68.9L130.2 68L131.8 67L131.9 67L132 67L135.2 65.2L138.3 63.4L139.2 62.9L140.1 62.4L143.4 60.5L146.6 58.7L147.4 58.3L148.1 57.9L151.1 56.2L154.1 54.5L155.9 53.5L157.6 52.5L160.2 51.1L162.9 49.6L164.1 48.9L165.4 48.2L167 47.3L168.6 46.4L169.7 45.7L170.7 45L170.8 45L171 45L174.8 42.9L178.6 40.7L179.4 40.3L180.1 39.9L183.1 38.2L186.1 36.5L187.5 35.7L188.9 34.9L191.6 33.4L194.4 31.9L195 31.5L195.6 31.1L196.2 30.9L196.7 30.7L197.1 31.1L197.5 31.5L197.5 100.3L197.5 169L197.2 169.5L197 170L196.3 170L195.7 170L195 169.5L194.4 169.1L191.1 167.3L187.9 165.6L186 164.6L184.1 163.6L181 161.8L177.9 160.1L175.5 158.8L173.1 157.6L170 155.8L166.9 154.1L164.3 152.8L161.8 151.4L161.5 150.8L161.2 150.2L161.2 122.5L161.3 94.8L161.1 94.4L160.9 94L160.5 94L160.1 94L159.2 94.5L158.4 95.1L157.1 95.7L155.9 96.4L153.1 97.9L150.4 99.3L149.4 100L148.4 100.6L146 101.8L143.6 103.1L140.5 104.8L137.4 106.6L136.1 107.2L134.9 107.9L132.6 109.1L130.4 110.3L129.4 110.9L128.5 111.5L127.1 112.3L125.7 113L125.3 113L124.8 113L122.9 111.9L120.9 110.7L116 108L111.1 105.2L109.6 104.4L108.1 103.6L105.5 102.1L102.9 100.6L101.1 99.6L99.3 98.6L96.7 97.1L94.1 95.6L93 95L91.8 94.4L89.4 93L86.9 91.6L85.1 90.6L83.3 89.6L80.2 87.8L77 86L76.9 86L76.8 86L74.6 84.7L72.4 83.3L69.9 82L67.4 80.7L65.6 79.6L63.8 78.6L62.2 77.7L60.6 76.8L58.2 75.5L55.9 74.1L54.2 73.2L52.6 72.3L50.1 70.9L47.7 69.5L45.9 68.5L44.1 67.5L41.1 65.8L38 64L37.3 63.8L36.7 63.7L36.5 64L36.3 64.4L36.3 153.9L36.2 243.4L35.8 243.8L35.4 244.2L33.4 245.4L31.4 246.6L28.8 248L26.1 249.3L23.9 250.7L21.7 252L21.6 252L21.5 252L17.6 254.2L13.6 256.4L12.8 256.9L11.9 257.4L8.3 259.4L4.7 261.4L3.6 262.1L2.4 262.7L2 262.7L1.6 262.8L1.4 262.6Z"/></symbol></svg>
@@ -318,6 +322,8 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <div class="pgbar glass" id="pgBar" hidden><button type="button" id="pgPrev" aria-label="הקודם">‹</button><span id="pgTxt" aria-live="polite"></span><button type="button" id="pgNext" aria-label="הבא">›</button><button type="button" id="pgAll" aria-pressed="false"></button><button type="button" id="pgFlat" aria-pressed="false" hidden>פריסה</button></div>
   <div class="rotk" id="rotK" role="slider" tabindex="0" aria-label="סיבוב החלק במקום" aria-valuemin="0" aria-valuemax="359" title="גררו לסיבוב 360°" hidden>⟳</div>
   <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="edAdd" hidden>+ עוד חלק</button><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button><div id="nBend" hidden></div></div>
+  <div class="isobar glass nsel" id="nDrop" hidden><span></span><button type="button" id="ndAdd">+ הוספה להזמנה</button><button type="button" id="ndRm">הסרה</button><button type="button" class="x" id="ndX" aria-label="ביטול הבחירה">✕</button><p class="hint" id="ndHint">בלי תוספת חיתוך וחומר. המידות קטנות מהפתח ברוחב קו הלייזר.</p></div>
+  <div class="hidn glass" id="hidN" hidden><span></span><button type="button" id="hidShow">הצגה</button></div>
   <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span><span title="קליק ימני: תפריט · התקרבות, הסתרה, בידוד">R</span></div>
   <div class="tb glass" id="tb"><button type="button" id="bAll">כל השלבים</button><button type="button" id="bExp">פירוק</button><button type="button" id="bEdit" hidden>הזזת חלקים</button><button type="button" id="bNest" hidden></button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"><span class="edt" id="edt" hidden><button type="button" class="ic" id="edL" aria-label="סיבוב 90° שמאלה" title="סיבוב 90° שמאלה">⟲</button><button type="button" class="ic" id="edR" aria-label="סיבוב 90° ימינה" title="סיבוב 90° ימינה">⟳</button><label>זווית<input id="edA" type="number" step="1" min="-360" max="360" inputmode="numeric" aria-label="זווית החלק במעלות"></label><button type="button" id="edU">ביטול</button><button type="button" id="edAuto">אוטומטי</button></span></div>
 </div>
@@ -433,7 +439,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
       <label class="toggle"><input type="checkbox" id="paint"> צביעה בתנור (RAL)</label>
       <div id="paintOpts" hidden>
         <div class="ral-chips" id="ralChips"></div>
-        <div class="ral-line"><div class="swatch" id="swatch"></div><input id="ral" class="num" type="text" inputmode="numeric" value="7016" aria-label="מספר RAL"><select id="finish" aria-label="גימור"><option value="matte">מט</option><option value="satin">חצי מבריק</option><option value="gloss">מבריק</option></select></div>
+        <div class="ral-line"><div class="swatch" id="swatch"></div><input id="ral" class="num" type="text" inputmode="numeric" value="7016" aria-label="מספר RAL"><button type="button" class="ralfan" id="ralFan">מניפת צבעים</button><select id="finish" aria-label="גימור"><option value="matte">מט</option><option value="satin">חצי מבריק</option><option value="gloss">מבריק</option></select></div>
         <div class="ral-name" id="ralName"></div>
       </div>
     </div>
@@ -445,8 +451,8 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <section id="s5" hidden>
     <div class="grp">שלבי ייצור</div>
     <div class="pstages" id="pstages"></div>
-    <div class="card" id="card" style="margin-top:10px"><p class="hint">לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו ולהוריד שרטוט, STEP או DXF.</p></div>
-    <div class="btns" style="margin:0 0 6px"><button type="button" id="zipAll" class="vhide">כל הקבצים (ZIP)</button></div><div class="msg" id="msgAll"></div>
+    <div class="card" id="card" style="margin-top:10px"><p class="hint">לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו.</p></div>
+    <div class="btns" style="margin:0 0 6px"><button type="button" id="zipAll" hidden>כל הקבצים (ZIP)</button></div><div class="msg" id="msgAll"></div>
     <div class="grp">רשימת חלקים</div>
     <div id="bomWrap"></div>
     <div class="btns next vclose"><button type="button" class="pri grow" id="viewClose">חזרה להזמנה</button></div>
@@ -478,7 +484,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
       <div class="grp">שרטוט לאישור</div>
       <div class="pills" id="langSeg" role="group" aria-label="שפת השרטוט"><button type="button" data-lang="he" aria-pressed="true">עברית</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
       <p class="loading" id="dwgLoading" style="margin-top:8px"><span class="spin"></span><span id="dwgLoadingT">מכין שרטוט…</span></p>
-      <img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden>
+      <div class="dwgw"><img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden></div><div class="dwgn" id="dwgN" hidden><button type="button" id="dwgPrev" aria-label="הקודם">‹</button><span id="dwgT" aria-live="polite"></span><button type="button" id="dwgNext" aria-label="הבא">›</button></div>
       <div class="msg" id="dwgPages"></div>
       <div class="btns"><button type="button" id="dwgDl" disabled>הורדת השרטוט (PDF)</button></div>
       <div class="plock" id="dwgLock" hidden><i>🔒</i><span>זה שרטוט לאישור בלבד. רואים אותו גם באזור האישי, ושם הוא נפתח להורדה אחרי התשלום.</span></div>
@@ -532,6 +538,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <div id="beSvg" dir="ltr"></div><div class="btns" id="beAll" hidden><button type="button" data-all="up">הכול Up</button><button type="button" data-all="down">הכול Down</button></div><button type="button" class="bendb" id="beNew">+ צור קו כיפוף חדש</button>
   <div id="beList"></div>
   <div class="msg err" id="beErr" hidden></div><div class="btns"><button type="button" class="pri grow" id="beOk">אישור</button><button type="button" id="beNo">ביטול</button></div></dialog>
+<dialog id="ralDlg" aria-labelledby="rfT"><div class="behead"><h2 id="rfT">מניפת RAL</h2><button type="button" id="rfX" aria-label="סגירה">✕</button></div><div class="rftabs" id="rfTabs"></div><div id="rfBody"></div><p class="hint" style="margin:8px 0 0">הגוון על המסך מקורב. הגוון המדויק נקבע לפי מניפת RAL מודפסת.</p></dialog>
 <dialog id="lineDlg" aria-labelledby="lnT"><div class="behead"><h2 id="lnT">קו כיפוף חדש</h2><button type="button" id="lnOut" aria-label="הקטנה">−</button><button type="button" id="lnIn" aria-label="הגדלה">+</button><button type="button" id="lnFit" aria-label="כל החלק">⛶</button><button type="button" id="lnX" aria-label="סגירה">✕</button></div>
   <p class="hint" id="lnHint"></p><div id="lnSvg" dir="ltr"></div>
   <div id="lnForm"></div><p class="msg err" id="lnErr" hidden></p><p class="hint" id="lnRel" hidden>קצה שלא מגיע לשולי החלק דורש חריץ שחרור בייצור. בהדמיה הכיפוף מוצג לכל הרוחב.</p>
@@ -540,7 +547,7 @@ html[lang=en] .num,html[lang=en] .done-no,html[lang=en] .card .id{text-align:lef
   <div class="row2" style="margin-top:8px"><div class="fld"><label for="mdMat">חומר</label><select id="mdMat"></select></div><div class="fld"><label for="mdT">עובי פח (רק ל-DXF)</label><input id="mdT" type="number" min="0.5" step="0.1" class="num"></div></div>
   <div class="btns"><button type="button" class="pri grow" id="mdGo" disabled>בנייה ושמירה</button></div></dialog>
 <div id="recaptchaBox"></div>
-<div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"></div></div>
+<div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"><div class="dwgn" id="lbN" hidden><button type="button" id="lbPrev" aria-label="הקודם">‹</button><span id="lbT"></span><button type="button" id="lbNext" aria-label="הבא">›</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -581,6 +588,7 @@ const RAL={1003:['#F9A800','צהוב איתות'],1013:['#E3D9C6','לבן צדפ
 6005:['#0F4336','ירוק טחב'],6009:['#27352A','ירוק אשוח'],6018:['#48A43F','ירוק צהבהב'],6029:['#006F3D','ירוק מנטה'],
 7001:['#8C969D','אפור כסוף'],7016:['#383E42','אפור אנתרציט'],7021:['#2F3234','אפור שחור'],7024:['#474A50','אפור גרפיט'],7035:['#CBD0CC','אפור בהיר'],7037:['#7F8274','אפור אבק'],7040:['#9DA3A6','אפור חלון'],7042:['#8F9695','אפור תנועה A'],
 8017:['#45302B','חום שוקולד'],9001:['#E9E0D2','קרם'],9002:['#D7D5CB','לבן אפרפר'],9003:['#ECECE7','לבן איתות'],9005:['#0E0E10','שחור'],9006:['#A1A1A0','אלומיניום לבן'],9007:['#878581','אלומיניום אפור'],9010:['#F1ECE1','לבן טהור'],9011:['#27292B','שחור גרפיט'],9016:['#F1F0EA','לבן תנועה']};
+for(const g in MW_RAL)for(const c of MW_RAL[g].split(',')){const [n,h]=c.split(' ');RAL[n]=['#'+h,(RAL[n]||[])[1]||`גוון ${g}`];}
 
 
 
@@ -1006,11 +1014,11 @@ async function addFile(f){
   if(!k||!ok.includes(k)){showErr(`${f.name}: ${S.job==='prof'?'בחיתוך פרופילים וצינורות מעלים קובץ STEP.':k==='step'?'בחיתוך פחים מעלים DXF או DWG. ל-STEP של צינורות בחרו "חיתוך פרופילים וצינורות".':'בחיתוך פחים מעלים רק DXF או DWG.'}`);return;}
   if(f.size>20*1024*1024){showErr(`${f.name}: גדול מ-20MB. שלחו אותו בוואטסאפ.`);return;}
   $('loading').hidden=false;$('loadingT').textContent=k==='step'?`קורא ${f.name}… (בפעם הראשונה כמה שניות)`:k==='dxf'?`קורא ${f.name}…`:k==='dwg'?`ממיר ${f.name} ל-DXF… (בפעם הראשונה כמה שניות)`:ORDERS_ENDPOINT?`קורא את השרטוט ${f.name}… (עד חצי דקה)`:`מוסיף ${f.name}…`;
-  const F={fid:++fidSeq,file:f,name:f.name,kind:k,ai:null,aiDxf:null,note:''};let parts=[];
+  const F={fid:++fidSeq,file:f,name:f.name,kind:k,ai:null,aiDxf:null,note:''};if(f.drop)F.drop=f.drop;let parts=[];
   try{
     if(k==='dxf'||k==='dwg'){const txt=k==='dwg'?await dwgToDXF(f):await f.text();if(k==='dwg')F.conv=txt;F.dxf=txt;let r;
       try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null);}catch(e){if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
-      parts=r.parts;F.open=r.open;
+      parts=r.parts;F.open=r.open;if(f.dropQty)for(const p of parts)p.qty=f.dropQty;
       F.note=F.broken?'לא נמצא קו מתאר סגור. אם יש בקובץ קווי כיפוף, סמנו אותם.':`${(n=>n===1?'חלק אחד':n+' חלקים')(parts.reduce((s,p)=>s+p.qty,0))}${r.open?` · ${r.open} קווים פתוחים`:''}`;}
     else if(k==='step'){parts=await solidPartsFromSTEP(f,F.fid);F.note=`${parts.reduce((s,p)=>s+p.qty,0)} חלקים · ${parts.length} סוגים`;}
     else if(ORDERS_ENDPOINT){try{const r=await readDrawing(f,k);F.ai=r.ai;F.aiDxf=r.dxf;
@@ -1159,7 +1167,7 @@ function stepFiles(){return S.parts.filter(P=>P.kind==='solid'&&P.solid.shape&&!
 function fittedFiles(){return [...S.parts.filter(P=>P.kind==='flat'&&(P.bends||[]).length).map(P=>({name:`${S.id}_${P.id}_bend.dxf`,type:'image/vnd.dxf',label:`${P.id} – DXF עם כיווני כיפוף`,blob:new Blob([partDXF(P)],{type:'image/vnd.dxf'})})),...S.parts.filter(P=>P.kind==='solid'&&P.fit&&P.fit===profKey()).map(P=>({name:`${S.id}_${P.id}_fitted.step`,label:`${P.id} – קובץ מותאם לחיתוך`,blob:P.solid.shape.blobSTEP()}))];}
 // a fitted part goes back to the file's own shape when the profile changes
 function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!==k&&P.solid.orig){Object.assign(P.solid,P.solid.orig);delete P.solid.orig;delete P.fit;delete P.fitBar;delete P._bg;delete P._be;sceneDirty=true;}}
-function removeFile(fid){S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
+function removeFile(fid){for(const F of [...S.files])if(F.drop&&F.drop.fid===fid&&F.fid!==fid)removeFile(F.fid);S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
 function afterParts(){if(stage===4)go(4);else{renderFiles();renderPartsTable();computeNest();}renderProfWarn();}
 // what still has to be done before going on to the 3D view
 // larger than the machine cuts: a typed size, or the section of an uploaded STEP
@@ -1185,7 +1193,7 @@ function renderFiles(){
   const w=$('fileList');w.innerHTML='';
   for(const F of S.files){const c=el('div','card fcard'),ps=S.parts.filter(p=>p.fid===F.fid),one=ps.length===1;c.append(el('h2',null,F.name),el('div','id',`${KIND_LABEL[F.kind]} · ${F.note}`));
     const size=P=>{const m=measure(P);return !m?'לבדיקה':S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩`;},rows=[];
-    if(one)c.append(el('p','hint fpart',`${ps[0].id} · ${ps[0].name}${/[0-9]/.test(ps[0].name)?'':' · '+size(ps[0])}`));
+    if(one)c.append(el('p','hint fpart',`${ps[0].id} · ${ps[0].name}${/[0-9]/.test(ps[0].name)?'':' · '+size(ps[0])}${dropTag(ps[0])?' · '+dropTag(ps[0]):''}`));
     else for(const P of ps){const r=el('div','frow'),st=stepper(P.qty,`כמות ${P.id}`,n=>{P.qty=n;F.mult=1;for(const q of ps)delete q.base;S.dwg=null;qtyChanged();});rows.push([P,st]);r.append(el('b','i',P.id),el('span','grow',`${P.name} · ${size(P)}`),st);c.append(r);if(canBend(P))c.append(bendUI(P));}
     // quantity of the file and its removal, side by side
     const a=el('div','frow fact'),rm=el('button','frm','הסרה');rm.type='button';rm.onclick=()=>removeFile(F.fid);
@@ -1314,10 +1322,10 @@ function measure(P){ // per piece
   return null;
 }
 function piecePrice(P){const m=measure(P),r=ralInfo();if(!m)return null;
-  const c={cut:m.cut*PRICE.cutPerMm,pier:m.pierces*PRICE.perPierce,mat:m.kg*(priceKg()||0),bend:(P.bends||[]).length*(PRICE.perBend||0),paint:S.paint&&r?m.m2*PRICE.paintPerM2:0};
+  const c={cut:m.cut*PRICE.cutPerMm,pier:m.pierces*PRICE.perPierce,mat:dropHost(P)?0:m.kg*(priceKg()||0),bend:(P.bends||[]).length*(PRICE.perBend||0),paint:S.paint&&r?m.m2*PRICE.paintPerM2:0};
   return {...c,unit:priceKg()==null?null:Math.ceil(c.cut+c.pier+c.mat+c.paint+c.bend),m};}
 function totals(){let unit=0,kg=0,priced=0,quote=0,geom=0;
-  for(const P of S.parts){const pp=piecePrice(P);if(!pp){quote++;continue;}geom++;kg+=pp.m.kg*P.qty;if(pp.unit==null){quote++;continue;}priced++;unit+=pp.unit*P.qty;}
+  for(const P of S.parts){const pp=piecePrice(P);if(!pp){quote++;continue;}geom++;if(!dropHost(P))kg+=pp.m.kg*P.qty;if(pp.unit==null){quote++;continue;}priced++;unit+=pp.unit*P.qty;}
   // leftover raw material = stock from the nesting minus the parts. It is charged; when the customer leaves it at the shop it is credited.
   const N=S.nest,stockKg=N&&N.count?N.count*stockUnitKg():0,remKg=Math.max(0,stockKg-kg*S.qty),remCost=Math.ceil(remKg*(priceKg()||0));
   const credit=S.remCredit?Math.round(remCost*PRICE.remnantCredit):0;
@@ -1499,8 +1507,11 @@ function applyLook(){
     else{m.color.set(q.c).convertSRGBToLinear();m.metalness=q.m;m.roughness=q.r;m.envMapIntensity=q.e||1.15;}
     m.emissive.set(S.sel===I.P.id&&stage===RENDER?0x6b4a12:0x000000);
     if(I.alt){const f=!I.fold||(stage===RENDER&&(ps.key==='cut'||(S.flat&&S.iso===I.P.id)));I.alt.visible=f;I.own.visible=!f;}
-    I.node.visible=S.iso?I.P.id===S.iso:!S.hid.has(I.P.id)&&(stage!==RENDER||ps.show(I.P));m.needsUpdate=true;}
-}
+    I.node.visible=(S.iso?I.P.id===S.iso:stage!==RENDER||ps.show(I.P))&&!S.hid.has(I.P.id);m.needsUpdate=true;}
+  hidNote();}
+// a note over the model while something is hidden, with a button that brings it back
+function hidNote(){for(const id of [...S.hid])if(!PI(id))S.hid.delete(id);const L=S.iso?(S.hid.has(S.iso)?[S.iso]:[]):[...S.hid],w=$('hidN'),on=L.length>0&&!nestOn()&&stage>=RENDER&&stage<7;w.hidden=!on;w.classList.toggle('mid',!!S.iso);if(on)w.querySelector('span').textContent=L.length===1?`${L[0]} מוסתר`:`חלקים מוסתרים: ${L.join(', ')}`;}
+function showHid(){if(S.iso)S.hid.delete(S.iso);else S.hid.clear();applyLook();renderBom();setStatus();}
 
 /* ---------- raw material: sheet and profile catalogs, nesting, stock view ---------- */
 const SHEETS=[[1000,2000],[1250,2500],[1500,3000]];      // standard sheet sizes, mm
@@ -1569,9 +1580,27 @@ function syncStock(){const t=S.job==='prof'?profNow().t:S.sheet.t;for(const P of
 /* sheets: nest.js. A quick arrangement at once, then a worker looks for a tighter one (up to 2.5 s) and replaces it. */
 const nestGap=()=>S.sheet.t<=NEST.thin?NEST.gapThin:NEST.gapThick;
 const NQ={cache:new Map(),key:'',busy:false,seq:0,w:null,wait:[],timer:0};
+/* a piece that falls out of an opening can be ordered as a part of its own. It is a file like any other (so it gets a drawing, bends and files),
+   marked with the part and the opening it comes from: F.drop={fid,k,c,w,h}. It is not arranged on the sheet and not cut again; there are at most as
+   many as the part it falls from. */
+const DROP_MIN=15;
+function dropHost(P){const d=P.kind==='flat'&&fileOf(P).drop;if(!d)return null;const H=S.parts.filter(p=>p.fid===d.fid)[d.k];if(!H||!H.flat)return null;const i=H.flat.holes.findIndex(h=>{const b=bbox(h.pts);return Math.abs(b.x0+b.w/2-d.c[0])<.3&&Math.abs(b.y0+b.h/2-d.c[1])<.3&&Math.abs(b.w-d.w)<.3&&Math.abs(b.h-d.h)<.3;});return i<0?null:{P:H,i};}
+const dropTag=P=>{const d=dropHost(P);return d?`נופל מתוך ${d.P.id}`:'';};
+const dropOf=(H,i)=>S.parts.find(P=>{const d=dropHost(P);return d&&d.P===H&&d.i===i;});
+const holeOk=h=>{const b=bbox(h.pts);return Math.min(b.w,b.h)>=DROP_MIN;};
+function fixDrops(){let ch=false;for(const P of S.parts){if(P.kind!=='flat'||!fileOf(P).drop)continue;const d=dropHost(P);if(d){if(P.cut){P.cut=0;P.pierces=0;}if(P.qty>d.P.qty){P.qty=d.P.qty;ch=true;}}else if(!P.cut){P.cut=plen(P.flat.pts,true);P.pierces=1;ch=true;}}return ch;}
+async function addDrop(){const n=S.nDrop;if(!n||dropOf(n.u.P,n.i))return;const H=n.u.P,h=H.flat.holes[n.i],b=bbox(h.pts),same=S.parts.filter(p=>p.fid===H.fid),N=S.nest,
+    Z=N&&N.manual&&!N.sheets.some(s=>s.used.some(u=>u.P===H&&s.used.some(q=>{if(q===u)return false;const R=MW_CUT.placed(H,u.x,u.y,u.a).R[1+n.i].map(p=>({x:p[0],y:p[1]})),o=MW_CUT.pose(q.P,q.a);return inside({x:q.x+o.w/2,y:q.y+o.h/2},R);})))?snapNest():null;
+  const dxf=MW_CUT.partDXF({flat:{pts:h.pts,holes:[]},b:{x0:0,y0:0,w:b.w,h:b.h},bends:[]}),f=new File([dxf],`${H.id}_opening_${n.i+1}.dxf`,{type:'image/vnd.dxf'});f.drop={fid:H.fid,k:same.indexOf(H),c:[b.x0+b.w/2,b.y0+b.h/2],w:b.w,h:b.h};f.dropQty=H.qty;setDrop(null);await addFile(f);if(Z)commitNest(Z,null,true);}
+// which opening of a part on the sheet was tapped
+function holeAt(e){if(S.job!=='sheet'||!S.nest||!ED.lay||viewBack)return null;const q=sheetAt(e),b=q&&S.nest.sheets[q.i];if(!b)return null;for(const u of b.used){const R=MW_CUT.placed(u.P,u.x,u.y,u.a).R;for(let i=0;i<u.P.flat.holes.length;i++)if(holeOk(u.P.flat.holes[i])&&inside({x:q.x,y:q.y},R[i+1].map(p=>({x:p[0],y:p[1]}))))return {u,i,dx:q.dx,dz:q.dz};}return null;}
+const DROPG=new THREE.Group();scene.add(DROPG);
+function setDrop(n){S.nDrop=n;if(n)S.nSel=null;clearGroup(DROPG);const w=$('nDrop');w.hidden=!n;if(!n)return;const H=n.u.P,h=H.flat.holes[n.i],b=bbox(h.pts),P=dropOf(H,n.i),R=MW_CUT.placed(H,n.u.x,n.u.y,n.u.a).R[n.i+1],y=S.sheet.t+Math.max(1,S.nest.W/900);
+  const g=new THREE.ShapeGeometry(new THREE.Shape(R.map(p=>new THREE.Vector2(p[0],p[1]))));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xFFC46B,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));m.position.set(n.dx,y,n.dz);DROPG.add(m);
+  w.querySelector('span').textContent=P?`${P.id} · ${dropTag(P)} · ${P.qty*S.qty} יח׳`:`החלק שנופל מהפתח ב-${H.id} · ⁦${fmt(Math.max(b.w,b.h))}×${fmt(Math.min(b.w,b.h))}⁩`;$('ndAdd').hidden=!!P;$('ndRm').hidden=!P;$('ndHint').hidden=!!P;}
 function nestJob(){const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0;
-  for(const P of S.parts){if(P.kind!=='flat')continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;if(!((w<=UW&&h<=UH)||(h<=UW&&w<=UH))){big.push(P.id);continue;}
-    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.map(x=>x.pts.map(f)),qty:q});ps.push(P);}
+  for(const P of S.parts){if(P.kind!=='flat'||dropHost(P))continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;if(!((w<=UW&&h<=UH)||(h<=UW&&w<=UH))){big.push(P.id);continue;}
+    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.filter((x,i)=>!dropOf(P,i)).map(x=>x.pts.map(f)),qty:q});ps.push(P);}
   return {q:{W,H,margin:m,gap:g,types},ps,big,n,area};}
 function nestFrom(J,r){const {W,H,gap}=J.q,sheets=r.sheets.map(b=>({used:b.map(([t,x,y,a])=>({t,P:J.ps[t],x,y,a})),util:b.reduce((s,u)=>s+J.ps[u[0]].net,0)/(W*H)}));return {kind:'sheet',W,H,gap,sheets,count:sheets.length,util:J.area/(sheets.length*W*H),big:J.big,n:J.n,manual:!!r.manual};}
 function nestDone(){NQ.busy=false;NQ.wait.splice(0).forEach(f=>f());}
@@ -1601,7 +1630,7 @@ function nestBars(){
   bars.forEach(b=>{b.rest=Math.max(0,NEST.bar-b.used);});
   return {kind:'bar',bars,count:bars.length,util:bars.length?len/(bars.length*NEST.bar):0,big,n:items.length};
 }
-function computeNest(){if(S.nSel&&!S.nIso)S.nSel=null;if(S.job!=='sheet'){NQ.key='';clearTimeout(NQ.timer);nestDone();}S.nest=S.job==='prof'?nestBars():S.job==='sheet'?nestSheets():null;S.nestPage=Math.min(S.nestPage||0,Math.max(0,nestPages()-1));renderNest();nestUI();}
+function computeNest(){if(fixDrops()&&stage===4)setTimeout(renderFiles);setDrop(null);if(S.nSel&&!S.nIso)S.nSel=null;if(S.job!=='sheet'){NQ.key='';clearTimeout(NQ.timer);nestDone();}S.nest=S.job==='prof'?nestBars():S.job==='sheet'?nestSheets():null;S.nestPage=Math.min(S.nestPage||0,Math.max(0,nestPages()-1));renderNest();nestUI();}
 const nestPages=()=>{const N=S.nest;return N&&N.count&&!N.approx?(N.sheets||N.bars).length:0;};
 // the raw material with the parts on it is on screen: step 4, or step 5 after pressing the sheets / bars button
 const nestOn=()=>stage===4||(stage===RENDER&&!!S.nv);
@@ -1619,6 +1648,7 @@ function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=
     c.append(h,sub,bar,kv,kv2,kv3);
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
     c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:`סידור לפי צורת החלק, עם סיבובים של 90°. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+  if(N.kind==='sheet'&&N.count&&!viewBack&&S.parts.some(P=>P.kind==='flat'&&P.flat.holes.some((h,i)=>holeOk(h)&&!dropOf(P,i))))c.append(el('p','hint dhint','💡 לחצו על פתח בתוך חלק בפח כדי להוסיף להזמנה את החלק שנופל ממנו.'));
   gate();
   if(N.big.length)c.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
 }
@@ -1720,6 +1750,8 @@ function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P
       for(const b of P.bends||[])for(const q of [[b.s[0],b.s[1]],[b.s[2],b.s[3]]]){p.set(q[0]-P.b.x0,P.t+.4,-(q[1]-P.b.y0)).applyMatrix4(m4);bn[b.dir==='up'?'up':'down'].push(p.x,p.y,p.z);}});
     e.dispose();M.instanceMatrix.needsUpdate=true;M.frustumCulled=false;stockRoot.add(M);PICK.push({o:M,us});}
   const line=(v,mt)=>{if(!v.length)return;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const l=new THREE.LineSegments(q,mt);l.frustumCulled=false;stockRoot.add(l);};
+  const left=new Map();for(const [P,us] of by)P.flat.holes.forEach((h,i)=>{const Q=dropOf(P,i);if(!Q)return;const g=boxUV(flatGeo(Q));g.translate(Q.b.x0-P.b.x0,0,-(Q.b.y0-P.b.y0));const n=us.filter(()=>{const k=left.has(Q)?left.get(Q):Q.qty*S.qty;left.set(Q,k-1);return k>0;}),M=new THREE.InstancedMesh(g,cutMat(),Math.max(1,n.length));M.count=n.length;
+    n.forEach((u,k)=>{const [ox,oy]=turnXY(u);m4.makeRotationY(u.a*Math.PI/180);m4.setPosition(u.x+ox+u.dx,y0*.6,-(u.y+oy)+u.dz);M.setMatrixAt(k,m4);});M.frustumCulled=false;stockRoot.add(M);});
   line(ed,goldEdge);line(bn.up,new THREE.LineBasicMaterial({color:0x1E9E57}));line(bn.down,new THREE.LineBasicMaterial({color:0xE06A00}));paintPick();}
 function paintPick(){for(const q of PICK){if(q.us){q.us.forEach((u,i)=>q.o.setColorAt(i,S.nSel&&S.nSel.u===u?HOT:COLD));q.o.instanceColor.needsUpdate=true;}else for(const m of [].concat(q.o.material))if(m.emissive)m.emissive.set(S.nSel&&S.nSel.u===q.u?0x7a4a08:0);}}
 function pickStock(ray){const h=ray.intersectObjects(PICK.map(q=>q.o),false)[0];if(!h)return null;const q=PICK.find(q=>q.o===h.object);return q.us?q.us[h.instanceId]:q.u;}
@@ -1760,7 +1792,7 @@ async function fillSheet(i,sel){const Z=snapNest(),tok=++ED.tok,nT=nestJob().q.t
 async function addCopy(){const s=S.nSel;if(!s)return;const P=s.P,u=s.u,t=u.t,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;const tok=++ED.tok,k=S.nest.sheets[i].used.indexOf(u),need=S.qty,Z=snapNest(),avail=Array(nestJob().q.types.length).fill(0);avail[t]=need;sayEd('מחפש מקום…');const add=await askFill(Z[i],avail);if(tok!==ED.tok||!S.ned||ED.drag)return;
   if(add.length<need){sayEd(need>1?`אין מקום בפח הזה לעוד ${need} יחידות (אחת לכל מוצר).`:`אין מקום בפח הזה לעוד ${P.id}.`,true);return;}
   pushUndo();P.qty++;for(const q of S.parts)if(q.fid===P.fid)delete q.base;S.dwg=null;Z[i].push(...add);ED.msg=`נוסף ${P.id}. עכשיו ${P.qty*S.qty} יח׳ בהזמנה, והמחיר עודכן.`;ED.bad=false;renderFiles();commitNest(Z,[i,k],true);}
-$('edAdd').addEventListener('click',addCopy);
+$('edAdd').addEventListener('click',addCopy);$('ndAdd').addEventListener('click',addDrop);$('ndX').addEventListener('click',()=>setDrop(null));$('ndRm').addEventListener('click',()=>{const n=S.nDrop,P=n&&dropOf(n.u.P,n.i);if(P)removeFile(P.fid);});
 const sayEd=(t,bad)=>{ED.msg=t;ED.bad=!!bad;nestUI();};
 function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),p=MW_CUT.nearest(u.P,u.x+(o.w-n.w)/2,u.y+(o.h-n.h)/2,a,placedOf(i,u),nestQ(),400);
   if(!p){sayEd('אין מקום לסיבוב הזה בפח. הזיזו חלקים או בחרו זווית אחרת.',true);return;}pushUndo();const S2=snapNest(),k=S.nest.sheets[i].used.indexOf(u);S2[i][k]=[u.t,p.x,p.y,a];ED.msg='';ED.bad=false;commitNest(S2,[i,k],true);fillSheet(i,[i,k]);}
@@ -1953,14 +1985,14 @@ function setStatus(){const st=$('status');st.textContent='';
   if(box){const s=box.getSize(new THREE.Vector3());st.append(el('span','k',`· ⁦${fmt(s.x)}×${fmt(s.z)}×${fmt(s.y)}⁩ · ${t.kg.toFixed(2)} ק״ג`));}}
 function select(id){S.sel=id;applyLook();setStatus();renderBom();renderCard();}
 function renderBom(){const w=$('bomWrap');w.innerHTML='';const t=el('table','bom'),tb=el('tbody');
-  for(const P of S.parts){const tr=el('tr',(S.sel||S.iso)===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));
+  for(const P of S.parts){const tr=el('tr',(S.sel||S.iso)===P.id?'sel':'');tr.append(el('td','i',P.id),el('td',null,P.name+(P.kind==='quote'?' · לבדיקה':'')),el('td','q',`×${P.qty}`));if(dropTag(P))tr.children[1].append(el('small','dtag',dropTag(P)));if(S.hid.has(P.id)){tr.classList.add('hid');tr.children[1].append(el('small','dtag','מוסתר'));}
     tr.onclick=()=>{if(S.nv)setNestView(false);if(P.kind==='quote'){select(P.id);showSource(P);return;}if(S.iso&&S.iso!==P.id&&stage===RENDER){S.flat=false;enterIso(P.id);}select(P.id);openPop(P.id);if(stage===RENDER&&!S.iso)zoomTo(instBox(INST.filter(I=>I.P.id===P.id&&I.node.visible)));};tb.append(tr);}
   t.append(tb);w.append(t);}
 function kvRows(P,m){const r=ralInfo(),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`],['כמות',`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`],
-  ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
+  ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],...(dropTag(P)?[['מקור',dropTag(P)]]:[]),['צבע',S.paint&&r?`RAL ${r.k} · ${r.name}`:'ללא']];
   if((P.bends||[]).length)rows.push(['כיפוף',bendText(P)]);if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
 function renderCard(){const c=$('card');c.innerHTML='';const P=PI(S.sel||S.iso);
-  if(!P){c.append(el('p','hint','לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו'+(viewBack?'.':' ולהוריד שרטוט, STEP או DXF.')));return;}
+  if(!P){c.append(el('p','hint','לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו.'));return;}
   c.append(el('h2',null,P.name),el('div','id',`${S.id||'MW'}-${P.id} · ${KIND_LABEL[fileOf(P).kind]}`));
   const m=measure(P);if(!m){c.append(el('p','hint','מחיר ושרטוט לאחר בדיקה אצלנו.'));return;}
   for(const [a,b] of kvRows(P,m)){const kv=el('div','kv');kv.append(el('span',null,a),el('b',null,String(b)));c.append(kv);}
@@ -1993,19 +2025,19 @@ function openPop(id){const P=PI(id);if(!P||P.kind==='quote')return;ppId=id;ppEl.
   const fv=flatSVG(P),f=el('div','pp-flat'),wv=document.createElement('div');wv.innerHTML=fv.svg;f.append(wv.firstChild,el('small',null,fv.cap));ppEl.append(f);
   const outs=el('div','pp-outs'),msg=el('div','pp-msg');
   const mk=(t,fn,dis,cls)=>{const b=el('button',cls,t);b.type='button';b.onclick=fn;b.disabled=!!dis;outs.append(b);return b};
-  mk('STEP',()=>saveBlob(P.solid.shape.blobSTEP(),`${S.id||'MW'}-${P.id}.step`),P.kind!=='solid'||!P.solid.shape);
-  mk('DXF',()=>saveBlob(new Blob([partDXF(P)],{type:'image/vnd.dxf'}),`${S.id||'MW'}-${P.id}.dxf`),P.kind!=='flat');
-  if(!DWG_LOCK)mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
+  mk('STEP',()=>saveBlob(P.solid.shape.blobSTEP(),`${S.id||'MW'}-${P.id}.step`),P.kind!=='solid'||!P.solid.shape||!dlOpen());
+  mk('DXF',()=>saveBlob(new Blob([partDXF(P)],{type:'image/vnd.dxf'}),`${S.id||'MW'}-${P.id}.dxf`),P.kind!=='flat'||!dlOpen());
+  if(dlOpen())mk('שרטוט PDF',async()=>{msg.textContent='מכין שרטוט…';try{const blob=await partPDF(P);saveBlob(blob,`${S.id||'MW'}-${P.id}_${S.lang.toUpperCase()}.pdf`);msg.textContent='';}catch(e){console.warn(e);msg.textContent='השרטוט לא נוצר. נסו שוב.';}});
   if(shownParts().length>1)mk(S.iso===id?'כל החלקים':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);openPop(id);},false,S.iso===id?'on':'');
   mk('התקרבות',()=>fitView(I=>I.P.id===id));
-  mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();});
-  if(P.kind==='flat'&&stage===RENDER)mk('פריסה',()=>{closePop();S.flat=true;enterIso(id);},false,S.flat&&S.iso===id?'on':'');
-  ppEl.append(outs,msg);if(canBend(P)&&stage===RENDER)ppEl.insertBefore(bendUI(P,i=>{if(PI(i))openPop(i);}),f);ppEl.hidden=false;}
+  mk('הסתרה',()=>{S.hid.add(id);closePop();select(null);applyLook();renderBom();});
+  if(P.kind==='flat'&&stage===RENDER)mk('פריסה',()=>{closePop();S.flat=true;enterIso(id);},!(P.bends||[]).length,S.flat&&S.iso===id?'on':'');
+  if(!dlOpen())msg.textContent='🔒 הורדת קבצים נפתחת אחרי שהתשלום מאושר.';ppEl.append(outs,msg);if(canBend(P)&&stage===RENDER)ppEl.insertBefore(bendUI(P,i=>{if(PI(i))openPop(i);}),f);ppEl.hidden=false;}
 function closePop(){ppEl.hidden=true;ppId=null;}
 // S.iso = the part shown alone in step 5; S.flat = it is shown as a flat pattern with its sizes and bend lines
 const shownParts=()=>S.parts.filter(P=>P.kind!=='quote');let lastIso=null;
 const FLATG=new THREE.Group();scene.add(FLATG);
-function enterIso(id){S.iso=lastIso=id;if(S.sel!==id)S.sel=null;const P=PI(id);if(!P||P.kind!=='flat')S.flat=false;applyLook();flatMarks();nestUI();renderBom();renderCard();setStatus();fitView(null,true,S.flat?new THREE.Vector3(0,1,.001):null);}
+function enterIso(id){S.iso=lastIso=id;if(S.sel!==id)S.sel=null;const P=PI(id);if(!P||P.kind!=='flat'||!(P.bends||[]).length)S.flat=false;applyLook();flatMarks();nestUI();renderBom();renderCard();setStatus();fitView(null,true,S.flat?new THREE.Vector3(0,1,.001):null);}
 function exitIso(quiet){S.iso=null;S.flat=false;flatMarks();applyLook();if(!quiet){nestUI();renderBom();renderCard();setStatus();fitView(null,true);}}
 // what step 5 opens with: sheet parts one by one, a tube frame as the whole product
 function partStart(){const ps=shownParts();S.flat=false;S.iso=ps.length&&(ps.length===1||S.job==='sheet')?ps[0].id:null;lastIso=S.iso;flatMarks();applyLook();}
@@ -2014,16 +2046,16 @@ function flatMarks(){clearGroup(FLATG);const I=S.iso&&S.flat&&stage===RENDER&&!S
   for(const b of P.bends||[])addLabel(FLATG,`${b.dir==='up'?'Up':'Down'} ${fmt(b.ang)}°`,new THREE.Vector3(h.x+(b.s[0]+b.s[2])/2-P.b.x0,y,h.z-((b.s[1]+b.s[3])/2-P.b.y0)));}
 function partsUI(){const ps=shownParts(),pg=$('pgBar'),i=ps.findIndex(P=>P.id===S.iso),P=ps[i],prod=S.job==='prof';pg.hidden=!ps.length||(ps.length===1&&P&&P.kind!=='flat');if(pg.hidden)return;
   $('pgTxt').textContent=P?(ps.length>1?`${P.id}‏ · ${i+1} מתוך ${ps.length}`:P.id):prod?'המוצר השלם':`כל החלקים · ${ps.length}`;$('pgPrev').hidden=$('pgNext').hidden=ps.length<2||!P;$('pgPrev').disabled=i<=0;$('pgNext').disabled=i>=ps.length-1;
-  $('pgAll').hidden=ps.length<2;$('pgAll').textContent=P?(prod?'המוצר השלם':'כל החלקים'):'חלק בנפרד';$('pgAll').setAttribute('aria-pressed','false');const f=$('pgFlat');f.hidden=!P||P.kind!=='flat';f.textContent=S.flat&&(P&&(P.bends||[]).length)?'מכופף':'פריסה';f.setAttribute('aria-pressed',!!S.flat);}
+  $('pgAll').hidden=ps.length<2;$('pgAll').textContent=P?(prod?'המוצר השלם':'כל החלקים'):'חלק בנפרד';$('pgAll').setAttribute('aria-pressed','false');const f=$('pgFlat');f.hidden=!P||P.kind!=='flat';f.disabled=!P||!(P.bends||[]).length;f.title=f.disabled?'פריסה קיימת רק בחלק מכופף':'';f.textContent=S.flat&&(P&&(P.bends||[]).length)?'מכופף':'פריסה';f.setAttribute('aria-pressed',!!S.flat);}
 function partGo(d){const ps=shownParts(),i=ps.findIndex(P=>P.id===S.iso)+d;if(ps[i]){closePop();enterIso(ps[i].id);}}
-$('pgFlat').addEventListener('click',()=>{if(!S.iso)return;S.flat=!S.flat;closePop();enterIso(S.iso);});
+$('hidShow').addEventListener('click',showHid);$('pgFlat').addEventListener('click',()=>{if(!S.iso)return;S.flat=!S.flat;closePop();enterIso(S.iso);});
 const ctxEl=$('ctx');
 function hideCtx(){ctxEl.hidden=true;}
 function openCtx(x,y,id){ctxEl.innerHTML='';const P=id&&PI(id);ctxEl.append(el('div','ch',P?`${P.id} · ${P.name}`:'המודל'));
   const it=(t,fn)=>{const b=el('button',null,t);b.type='button';b.setAttribute('role','menuitem');b.onclick=()=>{hideCtx();fn();};ctxEl.append(b);};
-  if(P){it('התקרבות',()=>fitView(I=>I.P.id===id));it('הסתרה',()=>{S.hid.add(id);if(S.sel===id)select(null);applyLook();setStatus();});it(S.iso===id?'יציאה מבידוד':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);});
+  if(P){it('התקרבות',()=>fitView(I=>I.P.id===id));it('הסתרה',()=>{S.hid.add(id);if(S.sel===id)select(null);applyLook();renderBom();setStatus();});it(S.iso===id?'יציאה מבידוד':'בידוד',()=>{S.iso===id?exitIso():enterIso(id);});
     it('פרטי החלק',()=>{select(id);openPop(id);});ctxEl.append(el('hr'));}
-  it('מסגור המודל',()=>fitView());if(S.hid.size)it(`הצגת הכול (${S.hid.size} מוסתרים)`,()=>{S.hid.clear();applyLook();setStatus();});
+  it('מסגור המודל',()=>fitView());if(S.hid.size)it(`הצגת הכול (${S.hid.size} מוסתרים)`,()=>{S.hid.clear();applyLook();renderBom();setStatus();});
   ctxEl.hidden=false;const r=ctxEl.getBoundingClientRect();ctxEl.style.left=Math.min(x,innerWidth-r.width-8)+'px';ctxEl.style.top=Math.min(y,innerHeight-r.height-8)+'px';}
 document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.target))hideCtx();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso&&shownParts().length>1)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel){selStock(null);if(!S.ned)zoomTo(null);}else if(S.sel){select(null);if(stage===RENDER)zoomTo(null);}});
@@ -2032,7 +2064,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hid
     const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];hitI=hit?INST.find(I=>I.mesh===hit.object||(I.alt&&I.alt.children[0]===hit.object)):null;return hit?hit.object.userData.pid:null;};
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
   renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.button];});
-  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const u=pickStock(ray),had=S.nSel;if(!S.ned||!u)selStock(u);if(!S.ned){if(u)zoomTo(stockBoxOf(u));else if(had)zoomTo(null);}}return;}
+  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const u=pickStock(ray),had=S.nSel,dr=!u&&!S.ned&&stage===4?holeAt(e):null;setDrop(null);if(!S.ned||!u)selStock(u);if(dr){setDrop(dr);return;}if(!S.ned){if(u)zoomTo(stockBoxOf(u));else if(had)zoomTo(null);}}return;}
     if(stage<5||!INST.length)return;
     const id=pick(e);if(btn===2&&stage===RENDER){openCtx(e.clientX,e.clientY,id);return;}
     if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);if(stage===RENDER&&!S.iso&&hitI)zoomTo(instBox([hitI]));}else if(stage===RENDER){const had=S.sel;select(null);closePop();if(had&&!S.iso)zoomTo(null);}});}
@@ -2049,12 +2081,12 @@ function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
     cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length;}
   const size=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});}
-$('zipAll').addEventListener('click',async()=>{const msg=$('msgAll'),b=$('zipAll');b.disabled=true;S.id=S.id||newOrderId();
+$('zipAll').addEventListener('click',async()=>{if(!dlOpen())return;const msg=$('msgAll'),b=$('zipAll');b.disabled=true;S.id=S.id||newOrderId();
   try{const enc=new TextEncoder(),files=[];const id=S.id;
     for(const P of S.parts){if(P.kind==='quote')continue;msg.textContent=`מכין ${P.id}…`;
       if(P.kind==='flat')files.push([`${id}/${P.id}.dxf`,enc.encode(partDXF(P))]);
       if(P.kind==='solid')files.push([`${id}/${P.id}.step`,new Uint8Array(await P.solid.shape.blobSTEP().arrayBuffer())]);
-      if(!DWG_LOCK)files.push([`${id}/${P.id}_${S.lang.toUpperCase()}.pdf`,new Uint8Array(await (await partPDF(P)).arrayBuffer())]);}
+      files.push([`${id}/${P.id}_${S.lang.toUpperCase()}.pdf`,new Uint8Array(await (await partPDF(P)).arrayBuffer())]);}
     for(const F of S.files)files.push([`${id}/original/${F.name}`,new Uint8Array(await F.file.arrayBuffer())]);
     files.push([`${id}/BOM.csv`,enc.encode('﻿'+['מק"ט,שם,כמות למוצר,עובי,מידות,משקל ק"ג'].concat(S.parts.map(P=>{const m=measure(P);return [P.id,`"${P.name}"`,P.qty,m?fmt(P.t):'',m?`${fmt(m.W)}x${fmt(m.D)}x${fmt(m.H)}`:'',m?m.kg.toFixed(2):''].join(',');})).join('\n'))]);
     saveBlob(zip(files),`${id}_files.zip`);msg.textContent=`${files.length} קבצים`;}
@@ -2073,6 +2105,12 @@ $('ralChips').innerHTML=POPULAR.map(k=>`<button type="button" class="ral-chip" d
 function updateRal(){const r=ralInfo();$('swatch').style.background=r?r.hex:'transparent';$('ralName').textContent=r?r.name:(S.ral?'מספר RAL לא מוכר':'');$('ralName').classList.toggle('bad',!r&&!!S.ral);
   document.querySelectorAll('.ral-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ral===String(r&&r.k)));S.dwg=null;applyLook();update();}
 $('ralChips').addEventListener('click',e=>{const b=e.target.closest('.ral-chip');if(!b)return;S.ral=b.dataset.ral;$('ral').value=S.ral;updateRal();});
+// the fan: every RAL Classic shade, one leaf for each family
+{const D=$('ralDlg'),B=$('rfBody');let made=false;const open=()=>{if(!made){made=true;for(const g in MW_RAL){const L=MW_RAL[g].split(',').map(c=>c.split(' ')),sec=el('section','rfs'),t=el('button',null,g);t.type='button';t.style.setProperty('--c','#'+L[L.length>>1][1]);t.onclick=()=>sec.scrollIntoView({block:'start',behavior:REDUCED?'auto':'smooth'});$('rfTabs').append(t);sec.append(el('h3',null,g));
+      const w=el('div','rfl');for(const [n,h] of L){const b=el('button');b.type='button';b.dataset.ral=n;b.title=RAL[n][1];b.setAttribute('aria-label',`RAL ${n} ${RAL[n][1]}`);b.style.background='#'+h;b.append(el('b',null,n));w.append(b);}sec.append(w);B.append(sec);}}
+    for(const b of B.querySelectorAll('[data-ral]'))b.setAttribute('aria-pressed',b.dataset.ral===S.ral);D.showModal();const c=B.querySelector('[aria-pressed=true]');if(c)c.scrollIntoView({block:'center'});};
+  $('ralFan').addEventListener('click',open);$('rfX').addEventListener('click',()=>D.close());D.addEventListener('click',e=>{if(e.target===D)D.close();});
+  B.addEventListener('click',e=>{const b=e.target.closest('[data-ral]');if(!b)return;S.ral=b.dataset.ral;$('ral').value=S.ral;D.close();updateRal();});}
 $('ral').addEventListener('input',e=>{S.ral=e.target.value.trim();updateRal();});
 $('paint').addEventListener('change',e=>{S.paint=e.target.checked;$('paintOpts').hidden=!S.paint;S.dwg=null;applyLook();update();});
 $('finish').addEventListener('change',e=>{S.finish=e.target.value;applyLook();});
@@ -2283,20 +2321,25 @@ async function makeDrawing(){
   const key=[S.lang,S.mat,S.grade,S.qty,S.paint,S.ral,S.id,$('cProduct').value,$('cProject').value,JSON.stringify(dwgClient(true)),...parts.map(p=>p.id+p.t+'x'+p.qty+JSON.stringify(p.bends||0))].join('|');
   if(S.dwg&&S.dwg.key===key)return S.dwg;
   const my=++dwgSeq;$('dwgLoading').hidden=false;
-  const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});let first=null;
+  const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true}),pages=[];let first=null;
   for(let i=0;i<parts.length;i++){if(my!==dwgSeq)return S.dwg;$('dwgLoadingT').textContent=`מכין שרטוט ${i+1} מתוך ${parts.length}…`;
-    const url=(await buildSheetCanvas(S.lang,parts[i],i+1,parts.length)).toDataURL('image/jpeg',.9);if(i)pdf.addPage('a3','landscape');pdf.addImage(url,'JPEG',0,0,420,297);if(!i)first=url;}
+    const url=(await buildSheetCanvas(S.lang,parts[i],i+1,parts.length)).toDataURL('image/jpeg',.9);if(i)pdf.addPage('a3','landscape');pdf.addImage(url,'JPEG',0,0,420,297);if(!i)first=url;if(stage===6&&!viewBack)pages.push([parts[i].id,await stampPreview(url)]);}
   const dwg={key,blob:pdf.output('blob'),url:first,pages:parts.length,name:`${S.id}_drawing_${S.lang.toUpperCase()}.pdf`};
   if(my!==dwgSeq)return S.dwg;
-  S.dwg=dwg;$('dwgImg').src=DWG_LOCK?await stampPreview(first):first;$('dwgImg').hidden=false;$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
-  $('dwgPages').textContent=parts.length>1?`${parts.length} עמודים · עמוד לכל חלק`:'';
+  S.dwg=dwg;DP.list=pages.length?pages:[[parts[0].id,await stampPreview(first)]];dwgShow(Math.min(DP.i,DP.list.length-1));$('dwgLoading').hidden=true;$('dwgDl').disabled=false;
   return dwg;
 }
+// the pages of the drawing on the price step: arrows, a swipe or the arrow keys
+const DP={list:[],i:0};
+function dwgShow(i){const n=DP.list.length;if(!n)return;DP.i=Math.max(0,Math.min(n-1,i));const [id,u]=DP.list[DP.i];$('dwgImg').src=u;$('dwgImg').hidden=false;$('dwgN').hidden=$('lbN').hidden=n<2;$('dwgT').textContent=$('lbT').textContent=`${id} · שרטוט ${DP.i+1} מתוך ${n}`;for(const [a,d] of [['dwgPrev',DP.i<=0],['dwgNext',DP.i>=n-1],['lbPrev',DP.i<=0],['lbNext',DP.i>=n-1]])$(a).disabled=d;if(!$('lightbox').hidden)$('lightImg').src=u;}
+for(const [a,d] of [['dwgPrev',-1],['dwgNext',1],['lbPrev',-1],['lbNext',1]])$(a).addEventListener('click',e=>{e.stopPropagation();dwgShow(DP.i+d);});
+for(const i of ['dwgImg','lightImg']){let x0=null,y0=0;const im=$(i);im.style.touchAction='pan-y';im.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;im._sw=false;});im.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<40||Math.abs(e.clientY-y0)>Math.abs(dx))return;im._sw=true;const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(dx>0?s:-s));});}
+document.addEventListener('keydown',e=>{if($('lightbox').hidden||!/^Arrow(Left|Right)$/.test(e.key))return;const s=document.documentElement.dir==='rtl'?1:-1;dwgShow(DP.i+(e.key==='ArrowLeft'?s:-s));});
 function downloadDwg(){if(S.dwg)saveBlob(S.dwg.blob,S.dwg.name);}
 $('dwgDl').addEventListener('click',downloadDwg);$('dwgDl2').addEventListener('click',downloadDwg);
 $('langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;[...$('langSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));makeDrawingSoon();});
-$('dwgImg').addEventListener('click',()=>{$('lightImg').src=$('dwgImg').src;$('lightbox').hidden=false;});
-$('lightbox').addEventListener('click',()=>{$('lightbox').hidden=true;});
+$('dwgImg').addEventListener('click',()=>{if($('dwgImg')._sw)return;$('lightImg').src=$('dwgImg').src;$('lightbox').hidden=false;});
+$('lightbox').addEventListener('click',()=>{if($('lightImg')._sw){$('lightImg')._sw=false;return;}$('lightbox').hidden=true;});
 
 /* ---------- delivery: address and an exact pin ----------
    Google Maps with the key from firebase-config.js (public by design; limited in Google Cloud to orders.mwstudio.ai and to the
@@ -2370,6 +2413,7 @@ function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),r=ralInfo(),N=S.nest
   out.push(`☐ חומר: ${raw} ${kind}${matLabel()} ${size}${prof?', 6 מ׳':' מ״מ'}`);
   for(const P of S.parts){const m=measure(P);out.push(`☐ כמות: ${P.qty*S.qty} יח׳ · ${!m?'לבדיקה לפי השרטוט':prof?`אורך ${fmt(m.len)} מ״מ`:`${L(`${fmt(m.W)}×${fmt(m.D)}`)} מ״מ`} (${P.id})`);}
   for(const P of S.parts)if(bendText(P))out.push(`☐ כיפוף: ${P.id} · ${P.bends.length===1?'כיפוף אחד':P.bends.length+' כיפופים'} · ${bendText(P)}`);
+  for(const P of S.parts)if(dropTag(P))out.push(`⚠️ ${P.id}: ${dropTag(P)}. לא לחתוך בנפרד, לשמור אחרי החיתוך`);
   out.push(`☐ צביעה: ${S.paint&&r?`RAL ${r.k} ${r.name}, ${$('finish').selectedOptions[0].text}`:'ללא'}`);
   if(t.priced&&t.remKg>.05)out.push(`☐ שארית: ${t.remKg.toFixed(1)} ק״ג ${S.remCredit?'נשארת במפעל':'נמסרת ללקוח'}`);
   const d=deliveryNow();out.push(`☐ קבלה: ${d.type==='ship'?`משלוח${d.address?` · ${d.address}`:''}${d.note?` · ${d.note}`:''}`:'איסוף עצמי'}`);if(d.type==='ship'&&d.lat!=null)out.push(gmap(d));
@@ -2381,7 +2425,7 @@ function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),r=ralInfo(),N=S.nest
   return out.join('\n');}
 function orderText(){
   const r=ralInfo(),t=totals();
-  const lines=S.parts.map(P=>{const pp=piecePrice(P);if(!pp)return `${P.id} · ${P.name} · ×${P.qty} · לבדיקה`;const m=pp.m;return `${P.id} · ${P.name} · ${S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · ${fmt(P.t)} מ״מ`} · ×${P.qty} · ${pp.unit==null?'מחיר לאחר בדיקה':money(pp.unit)+' ליח׳'}${bendText(P)?` · כיפוף: ${bendText(P)}`:''}`;});
+  const lines=S.parts.map(P=>{const pp=piecePrice(P);if(!pp)return `${P.id} · ${P.name} · ×${P.qty} · לבדיקה`;const m=pp.m;return `${P.id} · ${P.name} · ${S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · ${fmt(P.t)} מ״מ`} · ×${P.qty} · ${pp.unit==null?'מחיר לאחר בדיקה':money(pp.unit)+' ליח׳'}${bendText(P)?` · כיפוף: ${bendText(P)}`:''}${dropTag(P)?` · ${dropTag(P)}, לא לחתוך בנפרד`:''}`;});
   return [`הזמנה חדשה ⁦${S.id}⁩`,$('cCompany').value.trim()?`חברה: ${$('cCompany').value.trim()}${$('cTax').value.trim()?` · ח.פ/ע.מ ${$('cTax').value.trim()}`:''}`:$('cTax').value.trim()?`ח.פ/ע.מ: ${$('cTax').value.trim()}`:'',`שם: ${$('cName').value.trim()}`,`סוג לקוח: ${S.cust==='member'?'לקוח רשום':'לקוח מזדמן'}`,`טלפון: ${$('cPhone').value.trim()}`,$('cEmail').value.trim()?`מייל: ${$('cEmail').value.trim()}`:'',
     `מוצר: ${$('cProduct').value.trim()}`,$('cProject').value.trim()?`פרויקט: ${$('cProject').value.trim()}`:'',
     `קבצים: ${S.files.map(F=>F.name).join(', ')}`,'',`חלקים (למוצר):`,...lines,'',
@@ -2421,7 +2465,7 @@ $('orderForm').addEventListener('submit',async e=>{
   $('waBtn').href=`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(wa)}`;
   $('waBtn').textContent=st.ok?'שליחה גם בוואטסאפ':'שליחה בוואטסאפ';
   $('donePick').replaceChildren(...(SHIP.type==='pickup'?[pickupCard()]:[]));
-  $('dwgDl2').hidden=!S.dwg||DWG_LOCK;
+  $('dwgDl2').hidden=true;
   $('cloudBox').hidden=cloudSt===null;$('cloudMsg').textContent=cloudSt?!FILES_ON?'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס ואת התשלום.':'ההזמנה נשמרה באזור האישי: שם רואים את הסטטוס, משלמים, מוסיפים קבצים, ואחרי התשלום מורידים את השרטוט.':'השמירה באזור האישי נכשלה. ההזמנה נשלחה אלינו כרגיל.';$('toPortal').hidden=!cloudSt;
   go(7);
 });
@@ -2434,7 +2478,8 @@ function reset(){closePop();S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[
    The drawing file opens only once MW Studio marks the order paid (enforced by storage.rules, not only here).
    firestore.rules / storage.rules / admin.html in the repository complete it. */
 let ME=null,detMode='order',otpReturn=0,cloudSt=null,pOrders=[],pCur=null;
-const DWG_LOCK=!!FIREBASE_CONFIG;
+// files and drawings are downloaded only from a sent order that is paid, or that MW Studio opened for download
+const DWG_LOCK=true;function dlOpen(){const o=viewBack&&viewBack.o;return !!modelOn||!!(o&&(o.payment==='paid'||o.drawingOpen===true));}
 const ORDER_STEPS=[['received','התקבלה'],['review','בבדיקה'],['quote','הצעת מחיר'],['production','בייצור'],['ready','מוכן לאיסוף'],['done','נמסרה']];
 const STATUS_NAME=Object.assign(Object.fromEntries(ORDER_STEPS),{canceled:'בוטלה'});
 const PAY_NAME={unset:'ממתין לאישור מחיר',required:'ממתין לתשלום',paid:'שולם'};
@@ -2578,7 +2623,8 @@ async function openOrder(id){const o=pOrders.find(x=>x.id===id);if(!o)return;pCu
   // files: download, rename, add
   const c5=el('div','card');c5.append(el('div','grp','קבצים'));const fl=el('div','pfiles');c5.append(fl);
   const files=(o.files||[]).map(f=>Object.assign({},f));
-  for(const f of files.filter(f=>!f.part)){const row=el('div','pfrow'),inp=el('input');inp.value=f.label||f.name;inp.setAttribute('aria-label','שם הקובץ');inp.oninput=()=>{f.label=inp.value.trim()||f.name;rn.disabled=false;rm.textContent='';};row.append(inp,await linkFor(f.path,'הורדה'));fl.append(row);}
+  for(const f of files.filter(f=>!f.part)){const row=el('div','pfrow'),inp=el('input');inp.value=f.label||f.name;inp.setAttribute('aria-label','שם הקובץ');inp.oninput=()=>{f.label=inp.value.trim()||f.name;rn.disabled=false;rm.textContent='';};row.append(inp,open4?await linkFor(f.path,'הורדה'):el('span','flock','🔒'));fl.append(row);}
+  if(files.length&&!open4)fl.append(el('p','hint','ההורדה תיפתח אחרי שהתשלום יאושר.'));
   if(!files.length)fl.append(el('p','hint','אין קבצים.'));
   const rn=el('button',null,'עדכן');rn.type='button';rn.disabled=true;rn.hidden=!files.length;const rm=el('span','pp-msg');
   rn.onclick=async()=>{rn.disabled=true;try{await fbDb().collection('orders').doc(o.id).update({files,updatedAt:FV().serverTimestamp()});o.files=files;rm.textContent='עודכן ✓';}catch(e){console.warn(e);rm.textContent='העדכון נכשל.';rn.disabled=false;}};
@@ -2624,10 +2670,10 @@ async function saveOrderCloud(){await nestReady();const u=firebase.auth().curren
    the drawing is made again when the customer renames the project or the product. */
 const VIEW_KEYS=['job','sheet','prof','mat','grade','paint','ral','finish','lang','qty'];
 const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r);},b64u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function packView(){await nestReady();const nest=packNest();const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces};
+async function packView(){await nestReady();const nest=packNest();const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces,...(dropTag(P)?{drop:dropHost(P).P.id}:{})};
     if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[]});const q=P.solid;
     o.solid={V:q.V,A:q.A,t:q.t,cut:q.cut,pierces:q.pierces,dims:q.dims,bent:q.bent,inst:q.inst.map(m=>({v:u8b64(new Uint8Array(new Float32Array(m.vertices).buffer)),i:u8b64(new Uint8Array(new Uint32Array(m.triangles).buffer))}))};return o;});
-  if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name})),parts,nest});
+  if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name,...(F.drop?{drop:F.drop}:{})})),parts,nest});
   const z=typeof CompressionStream==='undefined'?'R'+u8b64(new TextEncoder().encode(js)):u8b64(new Uint8Array(await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())),out=[];
   for(let i=0;i<z.length;i+=700000)out.push(z.slice(i,i+700000));if(out.length>40)throw new Error('model too large');return out;}
 async function saveView(ref,view){for(let i=0;i<view.length;i++)for(let k=0;;k++){try{await ref.collection('view').doc('m'+i).set({d:view[i]});break;}catch(e){console.warn('view save',i,e);if(k>=3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)));}}}
