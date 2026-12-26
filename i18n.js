@@ -993,7 +993,9 @@ window.MW_EN=[
 ["מחיקה","Delete"],
 ["מוט עגול מלא","Solid round bar"],
 ["{0} · מוט 6 מטר · {1}: חיתוך מוט מלא עד קוטר {2} מ״מ","{0} · 6 m bar · {1}: solid bar cut up to {2} mm diameter"],
-["אנחנו חותכים מוט מלא עד קוטר {0} מ״מ.","We cut solid bar up to {0} mm diameter."]
+["אנחנו חותכים מוט מלא עד קוטר {0} מ״מ.","We cut solid bar up to {0} mm diameter."],
+["צמצום ההדמיה","Fold the 3D view"],
+["הצגת ההדמיה","Show the 3D view"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
