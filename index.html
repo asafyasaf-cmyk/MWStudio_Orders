@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=9"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=3"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=9"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=3"></script><script src="dims.js?v=4"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=1"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Assistant:wght@400;600;700&family=Bebas+Neue&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1657,7 +1657,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261227000134';
+const BUILD='261227003430';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
@@ -2390,21 +2390,22 @@ function dwgClient(he){const c=WHO||{name:$('cName').value.trim(),phone:$('cPhon
   return {name:b.company||c.name||'',sub:[b.taxId?`${he?'ח.פ/ע.מ':'ID'} ${b.taxId}`:'',[b.company?c.name:'',c.phone].filter(Boolean).join(' · ')]};}
 let WHO=null; // set while a saved order is drawn or shown: its own customer, not the open form
 async function buildSheetCanvas(lang,P,page,pages){
-  await document.fonts.ready;
+  await document.fonts.ready;await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);
   const sh=new Sheet(lang),m=measure(P),r=ralInfo(),t=k=>sh.t(k),G=partGeoFor(P);
   const prod=($('cProduct').value.trim()||shapeName(P)).slice(0,34),d=new Date(),p=x=>String(x).padStart(2,'0'),date=`${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`;
   sh.newSheet(`${prod} · ${P.id}`);
   const bn=P.kind==='flat'&&(P.bends||[]).length?P.bends:null,GF=bn?partGeoFor(P,true):null,top=viewSegs((GF||G).edges,'top'),front=viewSegs(G.edges,'front'),side=viewSegs(G.edges,'side');
   const fl=P.kind==='flat',one=fl&&!bn; // an unbent sheet: the views from the front and the side are only its thickness, so they get a narrow strip
-  const R1=one?{x:14,y:80,w:264,h:184}:bn?{x:14,y:136,w:264,h:128}:{x:22,y:116,w:252,h:148},R2=one?{x:22,y:55,w:150,h:23}:bn?{x:14,y:68,w:156,h:66}:{x:22,y:60,w:150,h:54},R3=one?{x:190,y:55,w:88,h:23}:bn?{x:176,y:60,w:102,h:74}:{x:190,y:60,w:88,h:54};
-  const n=fl?partScale(top.w,top.h,R1.w-40,R1.h-(bn?32:46)):fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,one?0:front.h,R2.w-20,one?1:R2.h-26),nS=fitScale(side.w,one?0:side.h,R3.w-20,one?1:R3.h-26);
+  // a sheet part gets the whole left side of the page; the bent views stand under the render, and an unbent sheet needs none
+  const R1=fl?{x:14,y:54,w:266,h:212}:{x:22,y:116,w:252,h:148},R2=bn?{x:284,y:134,w:122,h:50}:{x:22,y:60,w:150,h:54},R3=bn?{x:284,y:84,w:122,h:50}:{x:190,y:60,w:88,h:54};
+  const n=fl?partScale(top.w,top.h,R1.w-48,R1.h-52):fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,front.h,R2.w-30,R2.h-26),nS=fitScale(side.w,side.h,R3.w-30,R3.h-26);
   const tb=drawView(sh,top,n,R1,t(bn?'flat':'top'),{h:!fl,v:!fl});
   if(bn){sh.g.save();for(const b of bn){const [x1,y1,x2,y2]=b.s.map((v,i)=>i%2?v-P.b.y0-P.b.h/2:v-P.b.x0-P.b.w/2),p=tb.P([x1,y1]),q=tb.P([x2,y2]),up=b.dir==='up',c=up?'#8EE0B0':'#FFB547';sh.g.setLineDash([3*KPX,1.2*KPX]);sh.line(...p,...q,c,.6);sh.g.setLineDash([]);
       let a=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;if(a>90.01)a-=180;if(a<=-89.99)a+=180;const r=a*Math.PI/180;sh.text((p[0]+q[0])/2-Math.sin(r)*1.2,(p[1]+q[1])/2+Math.cos(r)*1.2,`K${bn.indexOf(b)+1} · ${up?'UP':'DOWN'} ${fmt(b.ang)}°`,{fs:6.5,bold:true,ha:'center',va:'bottom',rot:a,c});}sh.g.restore();GF.geo.dispose();GF.edges.dispose();}
-  drawView(sh,front,nF,R2,t('front'),{h:!!bn&&realLen(P,front.w),v:front.h/nF>=2&&(!bn||realLen(P,front.h))});
-  drawView(sh,side,nS,R3,t('side'),{h:!one&&(!bn||realLen(P,side.w)),v:side.h/nS>=2&&(!bn||realLen(P,side.h))});
-  if(front.h/nF<2)sh.text(R2.x+R2.w/2,R2.y+(R2.h-10)/2+(bn?-11:-3),`\u2066t = ${fmt(P.t)}\u2069 ${t('mm')}`,{fs:8,ha:'center',c:SH.ACC});
-  if(fl)try{MW_DIMS.partDims(sh,tb.P,P,n,{x0:284,x1:406,y0:bn?54.5+4.6*(Math.min(4,new Set(bn.map(q=>q.dir+q.ang)).size)+4.1)+3:57,y1:180,vy0:one?79:135},bn);if(bn)bendBox(sh,P);}catch(e){console.warn('dims',e);}
+  if(!one){drawView(sh,front,nF,R2,t('front'),{h:!!bn&&realLen(P,front.w),v:front.h/nF>=2&&(!bn||realLen(P,front.h))});
+  drawView(sh,side,nS,R3,t('side'),{h:!one&&(!bn||realLen(P,side.w)),v:side.h/nS>=2&&(!bn||realLen(P,side.h))});}
+  if(!one&&front.h/nF<2)sh.text(R2.x+R2.w/2,R2.y+(R2.h-10)/2+(bn?-11:-3),`\u2066t = ${fmt(P.t)}\u2069 ${t('mm')}`,{fs:8,ha:'center',c:SH.ACC});
+  if(fl)try{MW_DIMS.partDims(sh,tb.P,P,n,{x0:13,x1:281,y0:55,y1:258},bn);if(bn)bendBox(sh,P);}catch(e){console.warn('dims',e);}
   sh.renderBox(renderShot(G));
   const he=lang==='he';
   sh.titleBlock({no:`${S.id||''}-${P.id}`,status:t('st'),weight:`${m.kg.toFixed(m.kg<1?2:1)} ${t('kg')}`,product:prod,
@@ -2414,7 +2415,7 @@ async function buildSheetCanvas(lang,P,page,pages){
   return sh.c;
 }
 // above the title block: what the press brake needs – radius, K factor, die, punch and reliefs
-function bendBox(sh,P){const b=biOf(P);if(!b)return;const he=sh.lang==='he',I=b.I,X0=288,X1=410,Y0=54.5,rh=4.6,g=new Map();(P.bends||[]).forEach((q,i)=>{const k=q.dir+q.ang;if(!g.has(k))g.set(k,{q,l:[]});g.get(k).l.push(i+1);});const rows=[...g.values()].slice(0,4),y1=Y0+rh*(rows.length+4.1),W=[17,17,18,12,15,15,15,13],T=he?['קו','זווית','רדיוס פנימי','K','פריזמה','סכין','ניכוי','kN/m']:['LINE','ANGLE','INSIDE R','K','DIE','PUNCH','DEDUCT','kN/m'];
+function bendBox(sh,P){const b=biOf(P);if(!b)return;const he=sh.lang==='he',I=b.I,X0=288,X1=410,Y0=54.5,rh=4.6,g=new Map();(P.bends||[]).forEach((q,i)=>{const k=q.dir+q.ang;if(!g.has(k))g.set(k,{q,l:[]});g.get(k).l.push(i+1);});const rows=[...g.values()].slice(0,4),y1=Y0+rh*(rows.length+5.1),W=[17,17,18,12,15,15,15,13],T=he?['קו','זווית','רדיוס פנימי','K','פריזמה','סכין','ניכוי','kN/m']:['LINE','ANGLE','INSIDE R','K','DIE','PUNCH','DEDUCT','kN/m'];
   sh.rect(X0,Y0,X1-X0,y1-Y0,{fc:'#0A2C52',ec:'#EAF1FF',lw:.5});const tx=he?X1-1.5:X0+1.5,ha=he?'right':'left',LR=s=>`\u2066${s}\u2069`;let y=y1-rh/2;
   sh.text(tx,y,he?'נתוני כיפוף':'BENDING DATA',{fs:7.5,bold:true,ha,va:'center'});sh.text(he?X0+1.5:X1-1.5,y,I.src==='shop'?(he?'לפי כיפוף ניסיון במפעל':'FROM SHOP TEST BEND'):(he?'ערך מחושב – לאמת בפס ניסיון':'CALCULATED – VERIFY ON A TEST STRIP'),{fs:6,ha:he?'left':'right',va:'center',c:I.src==='shop'?'#8EE0B0':'#FFD48A'});y-=rh;
   const row=(v,o)=>{let x=he?X1:X0;v.forEach((s,i)=>{const w=W[i];sh.text(he?x-w/2:x+w/2,y,s,{fs:6.8,ha:'center',va:'center',...o});x+=he?-w:w;});sh.line(X0,y-rh/2,X1,y-rh/2,'#2A5C93',.3);y-=rh;};row(T,{c:SH.ACC,bold:true,fs:6});
@@ -2422,6 +2423,7 @@ function bendBox(sh,P){const b=biOf(P);if(!b)return;const he=sh.lang==='he',I=b.
   for(const {q,l} of rows)row([lines(l),`${q.dir==='up'?'UP':'DOWN'} ${fmt(q.ang)}°`,`R${I.r}`,String(I.K),`V${I.V} / ${I.pa}°`,`R${I.pr} / ${I.pa}°`,MW_BEND.bd(I,P.t,q.ang).toFixed(2),String(Math.round(I.kn))].map(LR));
   const n=b.rel.filter(r=>r.state==='need'&&r.k==='none').length,en=t=>he?t:t.replace(/מלבני/g,'rect').replace(/מעוגל/g,'round').replace(/עגול/g,'circle').replace(/ללא/g,'none');
   sh.text(tx,y,`${he?'שחרורים':'Reliefs'}: ${en(relSum(P)||'ללא')}${n?(he?` · ${n} קצוות בלי שחרור`:` · ${n} ends without a relief`):''}`,{fs:6.5,ha,va:'center',c:n?'#FFB547':undefined});y-=rh;
+  const sd=[...new Set(b.sides.map(l=>`${l.b==null?`K${l.a+1}`:`K${l.a+1}–K${l.b+1}`}: ${fmt(l.out)}`))],fsz=sd.length>5?5.4:6.5;sh.text(tx,y,`${he?'צלעות אחרי כיפוף, מבחוץ':'Sides after bending, outside'}: ${LR(sd.slice(0,8).join(' · '))}`,{fs:fsz,ha,va:'center'});y-=rh;
   sh.text(tx,y,he?`דופן מינימלית מבחוץ: ${LR(fmt(I.minLeg))} · חור רחוק מהקו לפחות ${LR(fmt(I.near))} מ"מ`:`Shortest side (outside): ${fmt(I.minLeg)} · hole to bend line at least ${fmt(I.near)} mm`,{fs:6.5,ha,va:'center',c:b.short||b.holes?'#FFB547':undefined});}
 async function partPDF(P){S.id=S.id||newOrderId();const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
   pdf.addImage((await buildSheetCanvas(S.lang,P,1,1)).toDataURL('image/jpeg',.9),'JPEG',0,0,420,297);return pdf.output('blob');}
