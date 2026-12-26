@@ -1,7 +1,6 @@
 // The English texts of the order site: [Hebrew as written in index.html / materials.js, English]. {0}, {1}… = the changing parts of a text.
 // A new Hebrew text in the site needs a line here; without one it stays in Hebrew.
 window.MW_EN=[
-["הזמנת חיתוך וכיפוף","Cutting and bending order"],
 ["הזמנת חיתוך לייזר וכיפוף","Laser cutting and bending order"],
 ["פחים · פרופילים וצינורות","Sheets · profiles and tubes"],
 ["האזור שלי","My area"],
@@ -971,7 +970,8 @@ window.MW_EN=[
 ["עגול {0} ×{1}","Circle {0} ×{1}"],
 ["רדיוס פנימי:","Inside radius:"],
 ["פריזמה וסכין:","Die and punch:"],
-["שמירה","Save"]
+["שמירה","Save"],
+["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
