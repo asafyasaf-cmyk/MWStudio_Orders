@@ -115,8 +115,6 @@ window.MW_EN=[
 ["נסטינג","Nesting"],
 ["צבע","Colour"],
 ["צביעה בתנור (RAL)","Powder coating (RAL)"],
-["מספר RAL","RAL number"],
-["גימור","Finish"],
 ["מט","Matt"],
 ["חצי מבריק","Satin"],
 ["מבריק","Gloss"],
@@ -488,7 +486,6 @@ window.MW_EN=[
 ["הרכבה וריתוך","Assembly and welding"],
 ["הרכבת החלקים לפי ה-STEP וריתוך. החלקים במקומם הסופי.","The parts are assembled by the STEP and welded. The parts are in their final place."],
 ["צביעה בתנור","Powder coating"],
-["צביעה אלקטרוסטטית בתנור · RAL {0} {1} · {2}.","Powder coating · RAL {0} {1} · {2}."],
 ["מוכן","Ready"],
 ["המוצר","The product"],
 ["{0} · {1} יח׳ · {2} ק״ג למוצר.","{0} · {1} pcs · {2} kg per product."],
@@ -500,7 +497,6 @@ window.MW_EN=[
 ["{0}{1} · ניצול {2}","{0}{1} · {2} used"],
 ["ניצול {0}","{0} used"],
 ["{0} · {1} ק״ג","{0} · {1} kg"],
-["· {0}×{1}×{2} · {3} ק״ג","· {0}×{1}×{2} · {3} kg"],
 ["· לבדיקה","· to be checked"],
 ["{0} · {1} מ\"מ","{0} · {1} mm"],
 ["מידות","Size"],
@@ -880,7 +876,7 @@ window.MW_EN=[
 ["גוון {0}","{0} shade"],
 ["🔒 הורדת קבצים נפתחת אחרי שהתשלום מאושר.","🔒 File download opens once the payment is confirmed."],
 ["פריסה קיימת רק בחלק מכופף","A flat pattern exists only for a bent part"],
-["{0} מוסתר","{0} is hidden"],
+["{0} מוסתר","{0} hidden"],
 ["מוסתר","Hidden"],
 ["חלקים מוסתרים: {0}","Hidden parts: {0}"],
 ["הצגה","Show"],
@@ -997,7 +993,11 @@ window.MW_EN=[
 ["החלק {0} לא במקום מאושר, ולכן הוא באדום. כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","Part {0} is not in an allowed place, so it is red. To continue, press \"Move parts\" and put it back on the sheet, by hand or with \"Automatic\"."],
 ["{0} חלקים לא במקום מאושר, ולכן הם באדום. כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","{0} parts are not in an allowed place, so they are red. To continue, press \"Move parts\" and put them back on the sheet, by hand or with \"Automatic\"."],
 ["החלק {0} לא במקום מאושר, ולכן הוא באדום (פח {1}). כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","Part {0} is not in an allowed place, so it is red (sheet {1}). To continue, press \"Move parts\" and put it back on the sheet, by hand or with \"Automatic\"."],
-["{0} חלקים לא במקום מאושר, ולכן הם באדום (פח {1}). כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","{0} parts are not in an allowed place, so they are red (sheet {1}). To continue, press \"Move parts\" and put them back on the sheet, by hand or with \"Automatic\"."]
+["{0} חלקים לא במקום מאושר, ולכן הם באדום (פח {1}). כדי להמשיך לוחצים \"הזזת חלקים\" ומחזירים לפח, ביד או בכפתור \"אוטומטי\".","{0} parts are not in an allowed place, so they are red (sheet {1}). To continue, press \"Move parts\" and put them back on the sheet, by hand or with \"Automatic\"."],
+["שינוי שם","Rename"],
+["אותו צבע לכל הקבצים","Same colour for all files"],
+["{0} חלקים מוסתרים","{0} parts hidden"],
+["{0}: מספר RAL לא מוכר. בחרו גוון מהמניפה או בטלו את הצביעה.","{0}: unknown RAL number. Choose a shade from the fan or turn the colour off."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
