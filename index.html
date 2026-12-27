@@ -206,9 +206,9 @@ body{font-family:var(--ui)}
 /* header = drawing title strip: title on the right, logo and trade line on the left */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;margin:8px 12px 0;border:1.5px solid rgba(255,255,255,.7);background:rgba(12,48,96,.85);position:relative;z-index:2}
 .top h1{font:700 22px/1.2 var(--ui);margin:0}.top .httl small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-.top .hlogo{display:flex;align-items:center;gap:12px;flex:none}.top .hlogo img{height:36px}
+.top .hlogo{display:grid;grid-template-columns:auto auto;align-items:center;gap:6px 12px;flex:none}.top .hlogo .mebtn{grid-row:2;grid-column:1/-1;justify-self:end;min-height:28px;padding:0 10px}.top .hlogo img{height:36px}
 .top .hlogo span{font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--acc,#A8E6FF);direction:ltr;white-space:nowrap}
-@media(max-width:700px){.top .hlogo span,.top .httl small{display:none}.top h1{font-size:18px}.top .hlogo img{height:30px}}
+@media(max-width:700px){.top .hlogo span,.top .httl small{display:none}.top h1{font-size:18px}.top .hlogo{grid-template-columns:auto}.top .hlogo img{height:30px;justify-self:end}.top .hlogo .mebtn{position:relative}.top .hlogo .mebtn::after{content:'';position:absolute;inset:-6px}}
 /* drawing sheet behind the entry screen */
 .sheetbg{position:fixed;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
 body.minimal .sheetbg{opacity:.2}
