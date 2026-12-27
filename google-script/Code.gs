@@ -1,7 +1,7 @@
 /**
  * MW Studio – order mailer and drawing reader.
  * 1. action "read": the website sends a photo or PDF of a drawing; Claude reads the part and returns its flat geometry.
- * 2. action "visit": a signed-in customer entered the website; a short note is emailed to the shop.
+ * 2. action "visit": a signed-in customer entered the website; the shop gets a notification on the phone (ntfy), or a short mail.
  * 3. otherwise: the website sends an order; it is emailed to the shop with the customer's file, DXF and drawing PDF.
  * Paste into script.google.com → New project, then Deploy → Web app (see README.md).
  * The Anthropic API key lives in Project Settings → Script properties as ANTHROPIC_API_KEY, never in this file.
@@ -93,9 +93,11 @@ function smsCount_(key) {
 
 /* ---------- a customer entered the website ----------
    The signed-in customer's own token reads his own record, so nobody can use this to send anything else. No mail for the shop's own (admin) accounts.
+   The notification goes to the phone through the ntfy app once ntfySetup was run; if it cannot be sent, a mail goes out instead.
    Gmail sends about 100 mails a day from a free account and orders go out from the same quota, so visits stop at VISIT_DAILY_LIMIT. */
 const VISIT_MAIL = true;                        // false = no mails about visits
 const VISIT_DAILY_LIMIT = 50;
+const PUSH_DAILY_LIMIT = 200;                   // on the phone there is no mail quota to keep
 
 function visitMail_(d) {
   if (!VISIT_MAIL) return { ok: true, off: true };
@@ -118,18 +120,51 @@ function visitMail_(d) {
   const text = [isNew ? 'משתמש חדש נכנס לאתר ההזמנות בפעם הראשונה.' : `${who} נכנס/ה עכשיו לאתר ההזמנות.`, '',
     `שעה: ${Utilities.formatDate(at, tz, 'dd/MM/yyyy HH:mm')}`, u.company ? `חברה: ${line(u.company, 60)}` : '', ph ? `טלפון: ${line(ph, 20)}` : '', u.email || me.email ? `מייל: ${line(u.email || me.email, 80)}` : '',
     `כניסות החודש: ${m.n || 1}`, `זמן שימוש החודש: ${Math.round((m.s || 0) / 60)} דק׳`, '', `הכרטיס שלו: ${SITE_URL}admin.html#u=${uid}`].filter((x, i, l) => x || (i && l[i - 1])).join('\n');
+  if (push_(isNew ? 'משתמש חדש באתר' : 'כניסה לאתר ההזמנות', `${isNew && ph ? 'מספר שמסתיים ב-' + ph.slice(-4) : who}\nכניסה ${m.n || 1} החודש · ${Utilities.formatDate(at, tz, 'HH:mm')}`, `${SITE_URL}admin.html#u=${uid}`)) return { ok: true, push: true };
+  if (!mailLeft_()) return { ok: false, error: 'rate_limited' };
   MailApp.sendEmail(OWNER_EMAIL, isNew ? `משתמש חדש באתר: ${who}` : `כניסה לאתר: ${who}`, text, { name: 'MW Studio – כניסות' });
   return { ok: true };
 }
 
-// One mail for a visit, and at most VISIT_DAILY_LIMIT a day.
+/* A notification on the phone, through the free ntfy app. The channel name works like a password: whoever knows it can read the notifications.
+   It is made here once, kept in Script properties (NTFY_TOPIC) and never written in this file. No phone numbers or e-mail addresses are sent.
+   NTFY_TOKEN (optional) = access token of an ntfy account, if ntfy refuses messages because Google's servers are shared. */
+function push_(title, message, click) {
+  const P = PropertiesService.getScriptProperties(), topic = P.getProperty('NTFY_TOPIC'), token = P.getProperty('NTFY_TOKEN');
+  if (!topic) return false;
+  try {
+    const r = UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: token ? { Authorization: 'Bearer ' + token } : {},
+      payload: JSON.stringify({ topic: topic, title: title, message: message, click: click, tags: ['bust_in_silhouette'], priority: 4 }) });
+    if (r.getResponseCode() === 200) return true;
+    console.warn('ntfy', r.getResponseCode(), clip_(r.getContentText(), 200));
+  } catch (err) { console.warn('ntfy', String(err)); }
+  return false;
+}
+
+/** Run once from the editor (▶ ntfySetup): makes the channel, writes its name in the log and sends a test notification. */
+function ntfySetup() {
+  const P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('NTFY_TOPIC')) P.setProperty('NTFY_TOPIC', 'mw' + Utilities.getUuid().replace(/-/g, '').slice(0, 14));
+  console.log('channel: ' + P.getProperty('NTFY_TOPIC'));
+  console.log('sent: ' + push_('MW Studio', 'בדיקה: ההתראות מאתר ההזמנות מחוברות.', SITE_URL + 'admin.html'));
+}
+
+// mails about visits: at most VISIT_DAILY_LIMIT a day
+function mailLeft_() {
+  const P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd'), v = String(P.getProperty('visit_mails') || '').split(':'), n = v[0] === day ? Number(v[1]) : 0;
+  if (n >= VISIT_DAILY_LIMIT) return false;
+  P.setProperty('visit_mails', day + ':' + (n + 1));
+  return true;
+}
+
+// One notification for a visit, and at most PUSH_DAILY_LIMIT a day.
 function visitCount_(uid) {
   const lock = LockService.getScriptLock();
   lock.waitLock(5000);
   try {
     const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd');
     const v = String(P.getProperty('visits') || '').split(':'), n = v[0] === day ? Number(v[1]) : 0;
-    if (n >= VISIT_DAILY_LIMIT || C.get('visit_' + uid)) return false;
+    if (n >= PUSH_DAILY_LIMIT || C.get('visit_' + uid)) return false;
     P.setProperty('visits', day + ':' + (n + 1)); C.put('visit_' + uid, '1', 1500);
     return true;
   } finally { lock.releaseLock(); }
