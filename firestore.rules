@@ -8,6 +8,9 @@ service cloud.firestore {
 
     // the order is mine: I sent it, or my number (checked by SMS) is one of the numbers of the customer it belongs to
     function mine(d) { return signedIn() && (d.uid == request.auth.uid || request.auth.token.phone_number in d.phones); }
+    // or it was shared with my number: to look, or also to update names and details
+    function shared(d) { return signedIn() && request.auth.token.phone_number in d.sharePhones; }
+    function sharedEdit(d) { return shared(d) && d.share[request.auth.token.phone_number].role == 'edit'; }
 
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -46,21 +49,32 @@ service cloud.firestore {
 
     // orders = the customer's projects
     match /orders/{id} {
-      allow read: if isAdmin() || mine(resource.data);
+      allow read: if isAdmin() || mine(resource.data) || shared(resource.data);
       // MW Studio may open an order for anyone (from admin.html);
       // a customer creates its own order; status, payment, price link and invoices start empty
-      allow create: if isAdmin() || signedIn()
+      // (or 'draft': a project saved before it is sent for a price)
+      function fresh() { return signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'received'
+        && request.resource.data.status in ['draft', 'received']
         && request.resource.data.payment == 'unset'
         && request.resource.data.payUrl == ''
         && request.resource.data.invoices.size() == 0
         && (!('phones' in request.resource.data) || request.resource.data.phones.size() == 0 || request.auth.token.phone_number in request.resource.data.phones)
         && (!('acc' in request.resource.data) || request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(request.resource.data.acc)).data.phones)
-        && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen']);   // set only in the back office
+        && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen']); }   // set only in the back office
+      allow create: if isAdmin() || fresh();
+      // until it is sent, its owner may save it again, send it or delete it
+      function myDraft(d) { return signedIn() && d.uid == request.auth.uid && d.status == 'draft'; }
+      allow update: if myDraft(resource.data) && fresh();
+      allow delete: if myDraft(resource.data);
+      // sharing: the customer himself chooses who sees the project, up to 20 numbers
+      allow update: if mine(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share', 'sharePhones', 'updatedAt'])
+        && request.resource.data.sharePhones is list && request.resource.data.sharePhones.size() <= 20
+        && request.resource.data.share.keys().toSet() == request.resource.data.sharePhones.toSet();
       // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
-      allow update: if isAdmin() || (mine(resource.data)
+      allow update: if isAdmin() || ((mine(resource.data) || sharedEdit(resource.data))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'updatedAt'])
         // a new delivery address always raises the alert in the back office; pickup / delivery itself stays as ordered
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['delivery', 'custAlert', 'alertOpen'])
@@ -77,10 +91,11 @@ service cloud.firestore {
 
       // the 3D model shown in the personal area: written once, with the order
       match /view/{n} {
-        function owns() { return mine(get(/databases/$(database)/documents/orders/$(id)).data); }
-        allow read: if isAdmin() || owns();
-        allow create: if isAdmin() || owns();
-        allow update, delete: if isAdmin();
+        function order() { return get(/databases/$(database)/documents/orders/$(id)).data; }
+        allow read: if isAdmin() || mine(order()) || shared(order());
+        allow create: if isAdmin() || mine(order());
+        // the model of a project is replaced each time it is saved, until it is sent
+        allow update, delete: if isAdmin() || (order().uid == request.auth.uid && order().status == 'draft');
       }
     }
   }

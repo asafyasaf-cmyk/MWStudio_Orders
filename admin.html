@@ -133,13 +133,13 @@ const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
 const DEMO=/[?&]demo\b/.test(location.search),CFG=DEMO?{demo:true}:(window.MW_FIREBASE||null),FB_VER='10.12.2',FILES_ON=DEMO||!window.MW_FEATURES||window.MW_FEATURES.files!==false;
 const STEPS=[['received','התקבלה'],['review','בבדיקה'],['quote','הצעת מחיר'],['production','בייצור'],['ready','מוכן לאיסוף'],['done','נמסרה'],['canceled','בוטלה']];
-const STN=Object.fromEntries(STEPS),PAY=[['unset','ממתין לאישור מחיר'],['required','ממתין לתשלום'],['paid','שולם']],PAYN=Object.fromEntries(PAY);
+const STN=Object.assign(Object.fromEntries(STEPS),{draft:'לפני שליחה'}),PAY=[['unset','ממתין לאישור מחיר'],['required','ממתין לתשלום'],['paid','שולם']],PAYN=Object.fromEntries(PAY);
 const money=n=>n==null||n===''?'—':'₪'+Math.round(n).toLocaleString('he-IL');
 const tsD=v=>v&&v.toDate?v.toDate():v?new Date(v):null;
 const fdate=v=>{const d=tsD(v);return d?d.toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';};
 const safe=n=>String(n).replace(/[\/\\#?\[\]*]/g,'_').slice(-120);
 let orders=[],openId=null;
-STEPS.forEach(([k,n])=>{$('fSt').append(new Option(n,k));$('nStatus').append(new Option(n,k));});PAY.forEach(([k,n])=>{$('fPay').append(new Option(n,k));$('nPay').append(new Option(n,k));});
+$('fSt').append(new Option('לפני שליחה','draft'));STEPS.forEach(([k,n])=>{$('fSt').append(new Option(n,k));$('nStatus').append(new Option(n,k));});PAY.forEach(([k,n])=>{$('fPay').append(new Option(n,k));$('nPay').append(new Option(n,k));});
 function load(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s);});}
 async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;return;}
   if(DEMO)await load('firebase-demo.js');else{const b=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;await load(b+'firebase-app-compat.js');await Promise.all(['auth','firestore','storage'].map(m=>load(b+`firebase-${m}-compat.js`)));}
@@ -215,8 +215,8 @@ setInterval(async()=>{if(document.hidden||$('tabs').hidden)return;try{const q=aw
   if(fresh){if(!document.querySelector('.ed :focus'))render();showAlerts();}}catch(e){console.warn('alerts',e);}},60000);
 $('reload').onclick=loadOrders;['q','fSt','fPay'].forEach(i=>$(i).addEventListener('input',render));
 function render(){const q=$('q').value.trim().toLowerCase(),fs=$('fSt').value,fp=$('fPay').value;
-  const rows=orders.filter(o=>(!fs||o.status===fs)&&(!fp||o.payment===fp)&&(!q||[o.id,o.name,(o.client||{}).company,o.phone,o.email,o.product,o.project].join(' ').toLowerCase().includes(q)));
-  $('count').textContent=`${rows.length} הזמנות${rows.length!==orders.length?` מתוך ${orders.length}`:''} · ממתינות לתשלום: ${orders.filter(o=>o.payment==='required').length}`;
+  const rows=orders.filter(o=>(fs?o.status===fs:o.status!=='draft')&&(!fp||o.payment===fp)&&(!q||[o.id,o.name,(o.client||{}).company,o.phone,o.email,o.product,o.project].join(' ').toLowerCase().includes(q)));
+  const sent=orders.filter(o=>o.status!=='draft');$('count').textContent=`${rows.length} ${fs==='draft'?'פרויקטים לפני שליחה':'הזמנות'}${rows.length!==sent.length&&fs!=='draft'?` מתוך ${sent.length}`:''} · ממתינות לתשלום: ${orders.filter(o=>o.payment==='required').length}`;
   const L=$('list');L.innerHTML='';for(const o of rows)L.append(card(o));}
 function card(o){const w=el('div','o');const s=el('button','sum');s.type='button';
   const l=el('div');l.append(el('b',null,`${o.project||o.product||'ללא שם'} · ${o.name||''}`),el('div','s',[o.id,fdate(o.createdAt),o.phone,o.project?o.product:'',o.acc&&o.by&&o.by.name?`הזמין: ${o.by.name}`:''].filter(Boolean).join(' · ')));

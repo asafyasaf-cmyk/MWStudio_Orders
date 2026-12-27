@@ -12,6 +12,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
   if (d && d.action === 'read') return json_(readDrawing_(d));
+  if (d && d.action === 'share') return json_(shareSms_(d));
   if (!d || d.website) return json_({ ok: true });                       // hidden field filled = bot
   if (!d.id || !d.name || !d.phone) return json_({ ok: false, error: 'missing_fields' });
   try {
@@ -43,6 +44,50 @@ function testMail() {
 const clip_ = (v, n) => String(v == null ? '' : v).slice(0, n);
 const safeName_ = n => clip_(n || 'file', 120).replace(/[\\/:*?"<>|\r\n]+/g, '_');
 const json_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+/* ---------- SMS with the link of a shared project (019 SMS, https://docs.019sms.co.il) ----------
+   Script properties: SMS_USER, SMS_TOKEN, and SMS_SOURCE = the sender name approved by 019 (MWstudio).
+   The signed-in customer's own token reads the order, so the access rules decide; the number must already be on the project's share list.
+   The text is written here, so nobody can use this to send anything else. */
+const FB_PROJECT = 'mw-studio-orders', SITE_URL = 'https://orders.mwstudio.ai/';
+const SMS_DAILY_LIMIT = 100;
+
+function shareSms_(d) {
+  const P = PropertiesService.getScriptProperties(), user = P.getProperty('SMS_USER'), token = P.getProperty('SMS_TOKEN');
+  if (!user || !token) return { ok: false, error: 'sms_not_configured' };
+  const id = String(d.order || ''), to = String(d.to || ''), jwt = String(d.token || '');
+  if (!/^[\w-]{4,40}$/.test(id) || !/^\+9725\d{8}$/.test(to) || jwt.split('.').length !== 3) return { ok: false, error: 'bad_request' };
+  const res = UrlFetchApp.fetch(`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/orders/${id}`,
+    { headers: { Authorization: 'Bearer ' + jwt }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return { ok: false, error: 'not_allowed' };
+  const f = JSON.parse(res.getContentText()).fields || {}, list = v => ((v && v.arrayValue && v.arrayValue.values) || []).map(x => x.stringValue);
+  const me = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(jwt.split('.')[1])).getDataAsString());   // Firestore has just accepted this token
+  const own = (f.uid && f.uid.stringValue === me.sub) || (me.phone_number && list(f.phones).indexOf(me.phone_number) >= 0);
+  if (!own || list(f.sharePhones).indexOf(to) < 0) return { ok: false, error: 'not_allowed' };
+  if (!smsCount_(id + to)) return { ok: false, error: 'rate_limited' };
+  const s = k => clip_(f[k] && f[k].stringValue, 40).replace(/[\r\n]+/g, ' '), by = clip_(f.by && f.by.mapValue && f.by.mapValue.fields.name && f.by.mapValue.fields.name.stringValue, 30) || s('name') || 'MW STUDIO';
+  const text = `${by} שיתף איתך את הפרויקט "${s('project') || s('product') || id}" ב-MW STUDIO:\n${SITE_URL}#p=${id}\nנכנסים עם המספר הזה וקוד שמגיע ב-SMS.`;
+  const r = UrlFetchApp.fetch('https://019sms.co.il/api', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify({ sms: { user: { username: user }, source: P.getProperty('SMS_SOURCE') || 'MWstudio', destinations: { phone: [{ $: { id: id }, _: '0' + to.slice(4) }] }, message: text } }) });
+  let j = {};
+  try { j = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
+  const ok = r.getResponseCode() < 300 && String(j.status) === '0';
+  if (!ok) console.warn('sms', r.getResponseCode(), clip_(r.getContentText(), 300));
+  return ok ? { ok: true, sms: true } : { ok: false, error: 'sms_failed' };
+}
+
+// At most SMS_DAILY_LIMIT messages a day, and 3 a day to one number for one project.
+function smsCount_(key) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), k = 'sms_' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd');
+    const n = Number(P.getProperty(k) || 0), m = Number(C.get(key) || 0);
+    if (n >= SMS_DAILY_LIMIT || m >= 3) return false;
+    P.setProperty(k, String(n + 1)); C.put(key, String(m + 1), 21600);
+    return true;
+  } finally { lock.releaseLock(); }
+}
 
 /* ---------- reading a drawing with Claude ---------- */
 const AI_MODEL = 'claude-opus-5-5';

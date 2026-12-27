@@ -6,25 +6,28 @@ service firebase.storage {
     function order(id) { return firestore.get(/databases/(default)/documents/orders/$(id)).data; }
     function isAdmin() { return request.auth != null && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)); }
     function owns(id) { return request.auth != null && (order(id).uid == request.auth.uid || request.auth.token.phone_number in order(id).phones); }
+    // shared with my number (Firestore: share / sharePhones); 'edit' may also save the drawing again after a rename
+    function shared(id) { return request.auth != null && request.auth.token.phone_number in order(id).sharePhones; }
+    function sharedEdit(id) { return shared(id) && order(id).share[request.auth.token.phone_number].role == 'edit'; }
     // the customer downloads files and drawings only after the order is marked paid, or when MW Studio opens them
     function opened(id) { return order(id).payment == 'paid' || order(id).get('drawingOpen', false) == true; }
     function small() { return request.resource.size < 50 * 1024 * 1024; }
 
     // files the customer uploaded
     match /orders/{id}/files/{name} {
-      allow read: if isAdmin() || (owns(id) && opened(id));
+      allow read: if isAdmin() || ((owns(id) || shared(id)) && opened(id));
       allow create: if (isAdmin() || owns(id)) && small();
       allow update, delete: if isAdmin();
     }
     // the drawing
     match /orders/{id}/drawing/{name} {
-      allow read: if isAdmin() || (owns(id) && opened(id));
-      allow create: if (isAdmin() || owns(id)) && small();
+      allow read: if isAdmin() || ((owns(id) || shared(id)) && opened(id));
+      allow create: if (isAdmin() || owns(id) || sharedEdit(id)) && small();
       allow update, delete: if isAdmin();
     }
     // invoices: uploaded by MW Studio, read by the customer
     match /orders/{id}/invoices/{name} {
-      allow read: if isAdmin() || owns(id);
+      allow read: if isAdmin() || owns(id) || shared(id);
       allow write: if isAdmin() && small();
     }
   }
