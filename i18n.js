@@ -1327,7 +1327,24 @@ window.MW_EN=[
 ["שמירה כעותק","Save as copy"],
 ["מוכנות","Ready-made"],
 ["אורך כולל","Overall length"],
-["קו","Line"]
+["קו","Line"],
+["לפי הקובץ","As in the file"],
+["בקובץ כתוב","The file says"],
+["לעדכן לפי הקובץ","Update from the file"],
+["שפת הפריזמה","Die edge"],
+["קו הסכין","Punch line"],
+["לא חובה כאן. לפי הבחירה שלכם נחתכת מגרעת קטנה בשפה.","Not required here. As you chose, a small notch is cut in the edge."],
+["הכיפוף נגמר בשפה פתוחה, ואין לידו חומר שייקרע. לא צריך כאן שחרור.","The bend ends at an open edge with no metal beside it to tear. No relief is needed here."],
+["בקובץ כתוב כיפוף אחר: {0}.","The file has a different bend: {0}."],
+["(בין הדפנות {0}°)","({0}° between the sides)"],
+["צריך כאן שחרור. ליד הכיפוף יש חומר במרחק {0} מ״מ מקו הסכין, וצריך לפחות {1}.","A relief is needed here. There is metal beside the bend {0} mm from the punch line, and at least {1} is needed."],
+["כיפוף קל של {0}°. החומר כמעט לא זז, ולכן לא צריך כאן שחרור.","A slight bend of {0}°. The metal hardly moves, so no relief is needed here."],
+["{0} {1}° (בין הדפנות {2}°)","{0} {1}° ({2}° between the sides)"],
+["(הקובץ נפרס לפי R{0})","(the file was unfolded with R{0})"],
+["{0} מ״מ (הקובץ נפרס לפי R{1})","{0} mm (the file was unfolded with R{1})"],
+["לפי הקובץ: {0}","As in the file: {0}"],
+["שפת הפריזמה V{0}","Die edge V{0}"],
+["כיפוף:","Bend:"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
