@@ -8,7 +8,7 @@ const stTime = s => { s = Math.round(s || 0); if (!s) return '0'; if (s < 60) re
 const stD = v => v ? new Date(v).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '', stH = h => `${String(h).padStart(2, '0')}:00`, stN = (n, one, many) => n === 1 ? one : `${n} ${many}`;
 async function loadStats() {
   const w = $('stBody'); if (!ST.L) { w.innerHTML = ''; w.append(el('p', 'hint', 'טוען…')); }
-  try { const db = firebase.firestore(), [q] = await Promise.all([db.collection('orders').orderBy('createdAt', 'desc').limit(3000).get(), custData()]); ST.L = stBuild(q.docs.map(d => Object.assign({ id: d.id }, d.data()))); stDraw(); }
+  try { const db = firebase.firestore(), [q] = await Promise.all([db.collection('orders').orderBy('createdAt', 'desc').limit(3000).get(), custData()]); ST.L = stBuild(q.docs.map(d => Object.assign({ id: d.id }, d.data()))); stDraw(); if (ST.go) { ST.go = false; const z = document.querySelector('#stList .ed'); if (z) z.closest('.o').scrollIntoView({ block: 'start' }); } }
   catch (e) { console.warn(e); w.innerHTML = ''; w.append(el('p', 'err', 'הטעינה נכשלה: ' + (e.code || e.message))); } }
 // one line per person: everyone who signed in, and the numbers added in the back office that have not come in yet
 function stBuild(all) {

@@ -1,7 +1,8 @@
 /**
  * MW Studio – order mailer and drawing reader.
  * 1. action "read": the website sends a photo or PDF of a drawing; Claude reads the part and returns its flat geometry.
- * 2. otherwise: the website sends an order; it is emailed to the shop with the customer's file, DXF and drawing PDF.
+ * 2. action "visit": a signed-in customer entered the website; a short note is emailed to the shop.
+ * 3. otherwise: the website sends an order; it is emailed to the shop with the customer's file, DXF and drawing PDF.
  * Paste into script.google.com → New project, then Deploy → Web app (see README.md).
  * The Anthropic API key lives in Project Settings → Script properties as ANTHROPIC_API_KEY, never in this file.
  */
@@ -13,6 +14,7 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
   if (d && d.action === 'read') return json_(readDrawing_(d));
   if (d && d.action === 'share') return json_(shareSms_(d));
+  if (d && d.action === 'visit') return json_(visitMail_(d));
   if (!d || d.website) return json_({ ok: true });                       // hidden field filled = bot
   if (!d.id || !d.name || !d.phone) return json_({ ok: false, error: 'missing_fields' });
   try {
@@ -85,6 +87,50 @@ function smsCount_(key) {
     const n = Number(P.getProperty(k) || 0), m = Number(C.get(key) || 0);
     if (n >= SMS_DAILY_LIMIT || m >= 3) return false;
     P.setProperty(k, String(n + 1)); C.put(key, String(m + 1), 21600);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- a customer entered the website ----------
+   The signed-in customer's own token reads his own record, so nobody can use this to send anything else. No mail for the shop's own (admin) accounts.
+   Gmail sends about 100 mails a day from a free account and orders go out from the same quota, so visits stop at VISIT_DAILY_LIMIT. */
+const VISIT_MAIL = true;                        // false = no mails about visits
+const VISIT_DAILY_LIMIT = 50;
+
+function visitMail_(d) {
+  if (!VISIT_MAIL) return { ok: true, off: true };
+  const jwt = String(d.token || '');
+  if (jwt.split('.').length !== 3) return { ok: false, error: 'bad_request' };
+  let me; try { me = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(jwt.split('.')[1])).getDataAsString()); } catch (err) { return { ok: false, error: 'bad_request' }; }
+  const uid = String(me.sub || '');
+  if (!/^[\w-]{6,128}$/.test(uid)) return { ok: false, error: 'bad_request' };
+  const get = p => UrlFetchApp.fetch(`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/${p}`, { headers: { Authorization: 'Bearer ' + jwt }, muteHttpExceptions: true });
+  const res = get('users/' + uid);
+  if (res.getResponseCode() !== 200) return { ok: false, error: 'not_allowed' };
+  if (get('admins/' + uid).getResponseCode() === 200) return { ok: true, own: true };
+  const val = v => !v ? null : 'mapValue' in v ? obj(v.mapValue.fields) : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? v.doubleValue : 'stringValue' in v ? v.stringValue : null;
+  const obj = f => { const o = {}; for (const k in f || {}) o[k] = val(f[k]); return o; };
+  const u = obj(JSON.parse(res.getContentText()).fields), a = u.act || {}, line = (v, n) => clip_(v, n).replace(/[\r\n]+/g, ' ');
+  if (!(a.lastIn > Date.now() - 600000)) return { ok: false, error: 'no_visit' };
+  if (!visitCount_(uid)) return { ok: false, error: 'rate_limited' };
+  const tz = 'Asia/Jerusalem', at = new Date(a.lastIn), m = (a.m || {})[Utilities.formatDate(at, tz, 'yyyy-MM')] || {};
+  const ph = String(me.phone_number || u.phone || '').replace(/^\+972/, '0'), who = line(u.name || a.name || me.email || ph || 'לקוח', 60), isNew = !u.name && a.n === 1;
+  const text = [isNew ? 'משתמש חדש נכנס לאתר ההזמנות בפעם הראשונה.' : `${who} נכנס/ה עכשיו לאתר ההזמנות.`, '',
+    `שעה: ${Utilities.formatDate(at, tz, 'dd/MM/yyyy HH:mm')}`, u.company ? `חברה: ${line(u.company, 60)}` : '', ph ? `טלפון: ${line(ph, 20)}` : '', u.email || me.email ? `מייל: ${line(u.email || me.email, 80)}` : '',
+    `כניסות החודש: ${m.n || 1}`, `זמן שימוש החודש: ${Math.round((m.s || 0) / 60)} דק׳`, '', `הכרטיס שלו: ${SITE_URL}admin.html#u=${uid}`].filter((x, i, l) => x || (i && l[i - 1])).join('\n');
+  MailApp.sendEmail(OWNER_EMAIL, isNew ? `משתמש חדש באתר: ${who}` : `כניסה לאתר: ${who}`, text, { name: 'MW Studio – כניסות' });
+  return { ok: true };
+}
+
+// One mail for a visit, and at most VISIT_DAILY_LIMIT a day.
+function visitCount_(uid) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd');
+    const v = String(P.getProperty('visits') || '').split(':'), n = v[0] === day ? Number(v[1]) : 0;
+    if (n >= VISIT_DAILY_LIMIT || C.get('visit_' + uid)) return false;
+    P.setProperty('visits', day + ':' + (n + 1)); C.put('visit_' + uid, '1', 1500);
     return true;
   } finally { lock.releaseLock(); }
 }

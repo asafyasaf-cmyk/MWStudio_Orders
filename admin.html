@@ -136,7 +136,7 @@ a{color:var(--acc)}
     <div id="list"></div>
   </section>
 </main>
-<script src="stats.js?v=1"></script>
+<script src="stats.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
@@ -157,7 +157,7 @@ async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;re
     if(!u){$('login').hidden=false;return;}
     let ok=DEMO;if(!ok){try{ok=(await firebase.firestore().collection('admins').doc(u.uid).get()).exists;}catch(e){ok=false;}}
     if(!ok){$('uid').textContent=u.uid;$('noAdmin').hidden=false;return;}
-    $('tabs').hidden=false;showTab('app');loadOrders();loadShop();});}
+    $('tabs').hidden=false;{const x=/^#u=([\w-]+)$/.exec(location.hash);if(x){ST.open=x[1];ST.go=true;}showTab(x?'stat':'app');}loadOrders();loadShop();});}
 $('gIn').onclick=async()=>{$('lErr').hidden=true;try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p);}
   catch(e){if(e&&e.code==='auth/popup-blocked'){await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());return;}if(e&&e.code!=='auth/popup-closed-by-user'){$('lErr').hidden=false;$('lErr').textContent='הכניסה נכשלה: '+(e.code||e.message);}}};
 $('out').onclick=()=>firebase.auth().signOut();

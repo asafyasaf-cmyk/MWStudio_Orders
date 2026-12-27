@@ -1727,7 +1727,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261227035449';
+const BUILD='261227113206';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
@@ -2726,10 +2726,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.lang [data-l]')
 const USE={uid:null,s:0,n:0,at:0,touch:0,t:0,busy:null};
 for(const e of ['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(e,()=>{USE.touch=Date.now();},{passive:true,capture:true});
 function useStart(u){if(!u||u.isAnonymous||USE.uid===u.uid)return;useSave();Object.assign(USE,{uid:u.uid,s:0,at:0,touch:Date.now(),t:Date.now()});useSave(true);}
-function useSave(start){const u=ME,id=USE.uid,add=USE.s;if(!id||!start&&add<5||!u&&start)return;USE.s=0;const go=async()=>{const r=fbDb().collection('users').doc(id),d=await r.get(),a=(d.exists&&d.data().act)||{},now=new Date(),k=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`,m={n:0,s:0,...((a.m||{})[k]||{})},h=now.getHours(),D=now.getDate(),log=(a.log||[]).slice(-39),w={last:+now};
-    if(start&&!(+now-(a.last||0)<18e5)){const dv=matchMedia('(pointer:coarse)').matches?'ph':'pc';w.n=(a.n||0)+1;w.lastIn=+now;w.first=a.first||+now;w[dv]=(a[dv]||0)+1;w.h={...(a.h||{}),[h]:((a.h||{})[h]||0)+1};m.n++;m.d={...(m.d||{}),[D]:((m.d||{})[D]||0)+1};m.h={...(m.h||{}),[h]:((m.h||{})[h]||0)+1};log.push({at:+now,s:0,d:dv});}
+function useSave(start){const u=ME,id=USE.uid,add=USE.s;if(!id||!start&&add<5||!u&&start)return;USE.s=0;const go=async()=>{const r=fbDb().collection('users').doc(id),d=await r.get(),a=(d.exists&&d.data().act)||{},now=new Date(),k=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`,isIn=start&&!(+now-(a.last||0)<18e5),m={n:0,s:0,...((a.m||{})[k]||{})},h=now.getHours(),D=now.getDate(),log=(a.log||[]).slice(-39),w={last:+now};
+    if(isIn){const dv=matchMedia('(pointer:coarse)').matches?'ph':'pc';w.n=(a.n||0)+1;w.lastIn=+now;w.first=a.first||+now;w[dv]=(a[dv]||0)+1;w.h={...(a.h||{}),[h]:((a.h||{})[h]||0)+1};m.n++;m.d={...(m.d||{}),[D]:((m.d||{})[D]||0)+1};m.h={...(m.h||{}),[h]:((m.h||{})[h]||0)+1};log.push({at:+now,s:0,d:dv});}
     if(start){const c=Date.parse((u.metadata||{}).creationTime||'');w.created=a.created||c||+now;if(u.phoneNumber)w.phone=u.phoneNumber;if(u.email)w.email=u.email;if(u.displayName)w.name=u.displayName;w.prov=[...new Set((u.providerData||[]).map(p=>p&&p.providerId).filter(Boolean))];}
-    m.s+=add;w.s=(a.s||0)+add;if(add&&log.length)log[log.length-1]={...log[log.length-1],s:(log[log.length-1].s||0)+add};w.log=log;w.m={...(a.m||{}),[k]:m};await r.set({act:{...a,...w}},{merge:true});};
+    m.s+=add;w.s=(a.s||0)+add;if(add&&log.length)log[log.length-1]={...log[log.length-1],s:(log[log.length-1].s||0)+add};w.log=log;w.m={...(a.m||{}),[k]:m};await r.set({act:{...a,...w}},{merge:true});if(isIn&&!DEMO&&ORDERS_ENDPOINT&&u.getIdToken)u.getIdToken().then(token=>fetch(ORDERS_ENDPOINT,{method:'POST',keepalive:true,body:JSON.stringify({action:'visit',token})})).catch(e=>console.warn('visit mail',e));};
   USE.busy=Promise.resolve(USE.busy).then(go).catch(e=>{USE.s+=USE.uid===id?add:0;console.warn('use',e&&e.code||e);});}
 setInterval(()=>{const n=Date.now(),g=Math.min(20,Math.round((n-USE.t)/1000));USE.t=n;if(!USE.uid||!ME||document.hidden||n-USE.touch>12e4)return;USE.s+=g;if(USE.s>=120)useSave();},10000);
 document.addEventListener('visibilitychange',()=>{USE.t=Date.now();if(document.hidden)useSave();else if(USE.uid&&ME&&Date.now()-USE.touch>18e5){USE.touch=Date.now();useSave(true);}});addEventListener('pagehide',()=>useSave());
