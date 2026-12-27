@@ -1,14 +1,15 @@
 // MW Studio – sheet nesting. Runs in a Web Worker (new Worker('nest.js')) and, for the first quick answer, on the page itself.
-// q = {W,H,margin,gap,types:[{w,h,pts:[[x,y]…],holes:[[[x,y]…]…],qty}]} in mm; every part starts at its own 0,0.
+// q = {W,H,margin,gap,types:[{w,h,pts:[[x,y]…],holes:[[[x,y]…]…],qty,ang?}]} in mm; every part starts at its own 0,0.
+// ang = the only turns allowed for the part ([0,180] or [90,270]), when all parts must follow the grain of the sheet.
 // Answer: {sheets:[[ [type, x, y, angle], … ], …], score}. x,y = lower-left corner of the turned part on the sheet; angle in degrees: quarter turns,
 // and turns that lay a slanted side of the part along the sheet.
 // Two methods, the better result wins: rectangles (exact spacing) and true shape (parts go into each other's hollows and openings).
 (function (root) {
   const now = () => (root.performance || Date).now();
   // ---------- rectangles: MaxRects with several placing rules ----------
-  function mrInsert(bin, w, h, rule) {
+  function mrInsert(bin, w, h, rule, ang) {
     let best = null;
-    for (const r of bin.free) for (const [ww, hh, rot] of [[w, h, 0], [h, w, 1]]) {
+    for (const r of bin.free) for (const [ww, hh, rot] of [[w, h, 0], [h, w, 1]]) { if (ang && (ang[0] ? 1 : 0) !== rot) continue;
       if (ww > r.w + 1e-6 || hh > r.h + 1e-6) continue;
       const a = r.w - ww, b = r.h - hh;
       const [s1, s2] = rule === 1 ? [Math.max(a, b), Math.min(a, b)] : rule === 2 ? [r.w * r.h - ww * hh, Math.min(a, b)] : rule === 3 ? [r.x + ww, r.y] : rule === 4 ? [r.y + hh, r.x] : [Math.min(a, b), Math.max(a, b)];
@@ -33,8 +34,8 @@
       const T = q.types[t], w = T.w + g, h = T.h + g; let from = 0; // a type that did not fit a sheet will not fit it later either
       for (let i = 0; i < T.qty; i++) {
         let pl = null, k = from;
-        for (; k < bins.length; k++) { pl = mrInsert(bins[k], w, h, rule); if (pl) break; }
-        if (!pl) { bins.push({ free: [{ x: 0, y: 0, w: UW, h: UH }], used: [] }); k = bins.length - 1; pl = mrInsert(bins[k], w, h, rule); if (!pl) return null; }
+        for (; k < bins.length; k++) { pl = mrInsert(bins[k], w, h, rule, T.ang); if (pl) break; }
+        if (!pl) { bins.push({ free: [{ x: 0, y: 0, w: UW, h: UH }], used: [] }); k = bins.length - 1; pl = mrInsert(bins[k], w, h, rule, T.ang); if (!pl) return null; }
         from = k; bins[k].used.push([t, m + pl.x, m + pl.y, pl.rot ? 90 : 0]);
       }
     }
@@ -95,7 +96,7 @@
       const g = p => [p[0] - x0, p[1] - y0]; o = { rings: [P.map(g), ...T.holes.map(H => H.map(p => g(f(p))))], w: x1 - x0, h: y1 - y0 }; }
     m.set(a, o); return o; }
   // turns worth trying: quarter turns, and those that lay the longest slanted sides of the outline along the sheet (up to three directions)
-  function angles(T, free) { const A = [0, 90, 180, 270]; if (!free) return A; const M = Math.max(T.w, T.h), H = hull(T.pts), sum = [];
+  function angles(T, free) { if (T.ang) return T.ang; const A = [0, 90, 180, 270]; if (!free) return A; const M = Math.max(T.w, T.h), H = hull(T.pts), sum = [];
     const add = (R, k) => { for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < M * .12) continue; let d = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; d = ((d % 90) + 90) % 90; if (d < .15 || d > 89.85) continue; const z = sum.find(z => Math.abs(z.d - d) < .3); if (z) z.L += L * k; else sum.push({ d, L: L * k }); } };
     add(H, 1.5); add(T.pts, 1); sum.sort((a, b) => b.L - a.L); for (const z of sum.slice(0, 3)) for (const q of [0, 90, 180, 270]) A.push(+(((q - z.d) % 360 + 360) % 360).toFixed(4)); return A; }
   function hull(P) { const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), h = R => { const o = []; for (const q of R) { while (o.length > 1 && x(o[o.length - 2], o[o.length - 1], q) <= 1e-9) o.pop(); o.push(q); } o.pop(); return o; }; return [...h(p), ...h(p.reverse())]; }

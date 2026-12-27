@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=22"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=4"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=2"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=23"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -301,6 +301,7 @@ button.payb{border:0;cursor:pointer;font:inherit;font-weight:700}
 .fcard{cursor:pointer}.fcard.sel{border-color:#FFC46B;box-shadow:inset 0 0 0 1px #FFC46B}.fcard .fpart{margin:4px 0 0}.frow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.frow .grow{flex:1;min-width:0;font-size:13px}.frow .i,.berow .i{font:600 12px var(--ui);color:var(--gold)}.fact{margin-top:6px;padding-top:10px}.fact .fl{font-size:13px;color:var(--ink2)}.fact .frm{margin-inline-start:auto;min-height:40px;padding:0 16px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 13px var(--ui);cursor:pointer}.stepper.sm input{width:62px;padding:4px;text-align:center}.stepper.sm button{min-height:38px}
 .bendb{display:block;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--gold);background:var(--gold-wash);color:var(--gold);font:700 14px var(--ui);cursor:pointer}.bendb.need{background:#FF9F43;border-color:#FF9F43;color:#2A1500}
 .glassd{width:min(400px,calc(100vw - 32px));padding:22px;border:1px solid rgba(255,255,255,.45);background:rgba(24,84,150,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);color:#fff;box-shadow:0 18px 60px rgba(0,0,0,.35)}.glassd::backdrop{background:rgba(4,20,45,.28)}.glassd.fsh{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:rgba(24,84,150,.72)}.glassd h2{margin:0 0 8px;font-size:20px}.glassd p{margin:0 0 12px;line-height:1.5}#lgGo{width:100%;min-height:48px;font-size:16px;font-weight:700;border:1px solid #A8E6FF;background:#A8E6FF;color:#0B2D57;cursor:pointer}#lgGo:disabled{opacity:.6}.team summary{cursor:pointer}.tm{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.tm:first-of-type{margin-top:10px}.tm>div{flex:1;min-width:0}.tm button,.tmadd button{min-height:40px;padding:0 12px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);cursor:pointer}.tmadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;border-top:1px solid var(--line)}.tmadd .pri{grid-column:1/-1;background:var(--btn);color:var(--btn-ink);font-weight:700;border-color:var(--gold)}#linkDlg .btns{justify-content:space-between;align-items:center;margin-top:10px}#pGoogle{margin:4px 0 10px}
+#engDlg{width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink);overflow:auto}#engDlg::backdrop{background:rgba(4,20,45,.75)}#egSvg{max-height:50dvh;overflow:auto;background:#0A2C52;border:1px solid var(--line2);margin:8px 0}#egSvg svg{display:block;max-height:none}#egSvg path{fill:none;vector-effect:non-scaling-stroke;stroke-width:1.5;stroke:#CFE0F7;pointer-events:none}#egSvg .ot{stroke:#6F93BF}#egSvg .bd{stroke:#6F93BF;stroke-dasharray:6 4}#egSvg .on{stroke:#FF9BD2;stroke-width:3}#egSvg .hit{stroke:transparent;stroke-width:18;cursor:pointer;pointer-events:stroke}#egSvg .hit:hover{stroke:rgba(255,155,210,.28)}#egSvg rect{fill:rgba(255,155,210,.14);stroke:#FF9BD2;vector-effect:non-scaling-stroke}#egAll{flex-wrap:wrap}#egN{margin:6px 0;font-weight:700;color:#FF9BD2}.grainui{margin-bottom:12px}.grainui .seg{display:flex;gap:4px}.grainui .seg button{flex:1;min-height:42px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font:600 14px var(--ui);cursor:pointer}.grainui .seg button[aria-pressed=true]{background:var(--gold-wash);border-color:var(--gold);color:var(--gold);font-weight:700}.grainui .seg button:disabled{opacity:.45}.grainui .l{display:block;font-weight:700;margin-bottom:6px}.grainui .hint{margin:6px 0 0}
 #bendDlg{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:14px;border:1px solid var(--gold);background:#0E3B6C;color:var(--ink);overflow:auto}#bendDlg::backdrop{background:rgba(4,20,45,.75)}.behead{display:flex;gap:8px;align-items:center}.behead h2{flex:1;margin:0;font-size:18px;min-width:0;overflow-wrap:anywhere}.behead button{width:42px;height:38px;border:1px solid var(--line2);background:var(--wash);color:var(--ink);font-size:18px}
 #beSvg{max-height:42dvh;overflow:auto;background:#0A2C52;border:1px solid var(--line2);margin:8px 0}#beSvg svg{display:block;max-height:none}#beSvg path{fill:none;vector-effect:non-scaling-stroke;stroke-width:1.6;stroke:#CFE0F7}#beSvg .bn{stroke-width:3.4;stroke-dasharray:9 5}#beSvg .un{stroke:#fff}#beSvg .up{stroke:#7CF29C}#beSvg .down{stroke:#FF9F43}#beSvg .hit{stroke:transparent;stroke-width:26;cursor:pointer;pointer-events:stroke}#beSvg .nb{fill:#0A2C52;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}#beSvg text{fill:#fff;font-family:var(--mono);font-weight:700;text-anchor:middle;pointer-events:none}
 #beFile{margin:0;text-align:start}#lineDlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border:0;background:#0E3B6C;color:var(--ink)}#lineDlg[open]{display:flex;flex-direction:column;gap:8px}#lnHint{margin:0;font-size:16px;color:var(--ink)}#lnSvg{flex:1 1 0;min-height:180px;background:#0A2C52;border:1px solid var(--line2);touch-action:none;cursor:crosshair;overflow:hidden;user-select:none;-webkit-user-select:none}#lnSvg svg{display:block}
@@ -569,6 +570,11 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
   <div id="beSvg" dir="ltr"></div><div class="btns" id="beAll" hidden><button type="button" data-all="up">הכול Up</button><button type="button" data-all="down">הכול Down</button></div><button type="button" class="bendb" id="beNew">+ צור קו כיפוף חדש</button>
   <div id="beList"></div>
   <div class="msg err" id="beErr" hidden></div><div class="btns"><button type="button" class="pri grow" id="beOk">אישור</button><button type="button" id="beNo">ביטול</button></div></dialog>
+<dialog id="engDlg" aria-labelledby="egT"><div class="behead"><h2 id="egT">קווי צריבה</h2><button type="button" id="egOut" aria-label="הקטנה">−</button><button type="button" id="egIn" aria-label="הגדלה">+</button></div>
+  <p class="hint" id="egFile" dir="ltr"></p><p class="hint" id="egHint"></p>
+  <div class="btns" id="egAll"><button type="button" data-g="open"></button><button type="button" data-g="in"></button><button type="button" data-g="no">ניקוי</button></div>
+  <div id="egSvg" dir="ltr"></div><label class="chk"><input type="checkbox" id="egOne">לבחור כל קו בנפרד, בלי הקווים המחוברים אליו</label><p id="egN"></p>
+  <div class="msg err" id="egErr" hidden></div><div class="btns"><button type="button" class="pri grow" id="egOk">אישור</button><button type="button" id="egNo">ביטול</button></div></dialog>
 <div id="upBar" hidden><span>האתר עודכן. ההזמנה שלכם נשמרת.</span><button type="button" id="upGo">טעינת הגרסה החדשה</button></div>
 <dialog id="relDlg" aria-labelledby="rlT"><div class="behead"><h2 id="rlT">שחרור כיפוף</h2><button type="button" id="rlX" aria-label="סגירה">✕</button></div>
   <div class="rlnav"><button type="button" id="rlPrev" aria-label="הקצה הקודם">‹</button><b id="rlN" aria-live="polite"></b><button type="button" id="rlNext" aria-label="הקצה הבא">›</button></div>
@@ -596,7 +602,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
 const SHOP_WHATSAPP='972536568342';           // WhatsApp of the shop, without + or leading 0
 const ORDERS_ENDPOINT='https://script.google.com/macros/s/AKfycbwAY8Ui6B2-F3Km9btmcPtMyg63D7POnl9xtqKfZe11EFSO7aUOAhA5Z9Bmkq2s5XrINA/exec'; // Google Apps Script web app that emails the order (google-script/README.md). Empty = WhatsApp only
 // Price per piece = cut_mm × cutPerMm + pierces × perPierce + kg × perKg + painted m² × paintPerM2, rounded up
-const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},perBend:null,paintPerM2:70,remnantCredit:.7}; // remnantCredit: share of the leftover's price credited when the leftover stays at the shop
+const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,ss316:38,al:32},perBend:null,perEng:null,paintPerM2:70,remnantCredit:.7}; // remnantCredit: share of the leftover's price credited when the leftover stays at the shop
 const MM=window.MW_MAT;
 const MAT_NAME=Object.fromEntries(Object.entries(MM).map(([k,v])=>[k,v.he])),MAT_EN=Object.fromEntries(Object.entries(MM).map(([k,v])=>[k,v.en]));
 // professional grade and standard of each material, per job (sheet / profile); S.grade holds the chosen one
@@ -647,6 +653,7 @@ function parseDXF(text){
 }
 const gv=(e,c,d=0)=>{const x=e.g.find(p=>p[0]===c);return x?parseFloat(x[1]):d;};
 const gs=(e,c)=>{const x=e.g.find(p=>p[0]===c);return x?x[1]:'';};
+const isEngLayer=e=>/engrav|etch|\bmark(ing)?\b|צריבה|חריטה/i.test(gs(e,8));
 const isBendLayer=e=>/bend|fold|כיפוף|קיפול/i.test(gs(e,8));
 const nParts=n=>n===1?'חלק אחד':n+' חלקים';
 const bendHint=e=>{const t=gs(e,8);return /down|למטה/i.test(t)?'down':/up|למעלה/i.test(t)?'up':'';};
@@ -674,29 +681,29 @@ function arcPts(cx,cy,r,s,e){
 }
 // sel: the entities the customer marked as bend lines (a Set); without it, only the bend layer counts
 function entitiesToPaths(ents,sel){
-  const paths=[],bends=[];
+  const paths=[],bends=[],put=(ei,p)=>{p.ei=ei;paths.push(p);};
   for(let i=0;i<ents.length;i++){
     const e=ents[i];
     if(isBendLayer(e)||(sel&&sel.has(i))){const g=lineSeg(e);if(g&&(!sel||sel.has(i)))bends.push({ei:i,s:g});continue;}
-    if(e.type==='LINE')paths.push({pts:[{x:gv(e,10),y:gv(e,20)},{x:gv(e,11),y:gv(e,21)}],closed:false});
-    else if(e.type==='CIRCLE'){const cx=gv(e,10),cy=gv(e,20),r=gv(e,40);const pts=arcPts(cx,cy,r,0,360);pts.pop();paths.push({pts,closed:true,circle:r*2});}
-    else if(e.type==='ARC')paths.push({pts:arcPts(gv(e,10),gv(e,20),gv(e,40),gv(e,50),gv(e,51)),closed:false});
+    if(e.type==='LINE')put(i,{pts:[{x:gv(e,10),y:gv(e,20)},{x:gv(e,11),y:gv(e,21)}],closed:false});
+    else if(e.type==='CIRCLE'){const cx=gv(e,10),cy=gv(e,20),r=gv(e,40);const pts=arcPts(cx,cy,r,0,360);pts.pop();put(i,{pts,closed:true,circle:r*2});}
+    else if(e.type==='ARC')put(i,{pts:arcPts(gv(e,10),gv(e,20),gv(e,40),gv(e,50),gv(e,51)),closed:false});
     else if(e.type==='LWPOLYLINE'){
       const vs=[];for(const[c,v]of e.g){if(c===10)vs.push({x:+v,y:0,b:0});else if(c===20&&vs.length)vs[vs.length-1].y=+v;else if(c===42&&vs.length)vs[vs.length-1].b=+v;}
-      if(vs.length>1){const cl=(gv(e,70)&1)===1;paths.push({pts:polyPts(vs,cl),closed:cl});}
+      if(vs.length>1){const cl=(gv(e,70)&1)===1;put(i,{pts:polyPts(vs,cl),closed:cl});}
     }else if(e.type==='POLYLINE'){
-      const cl=(gv(e,70)&1)===1,vs=[];let j=i+1;
+      const cl=(gv(e,70)&1)===1,vs=[],i0=i;let j=i+1;
       while(j<ents.length&&ents[j].type==='VERTEX'){vs.push({x:gv(ents[j],10),y:gv(ents[j],20),b:gv(ents[j],42)});j++;}
-      i=j;if(vs.length>1)paths.push({pts:polyPts(vs,cl),closed:cl});
+      i=j;if(vs.length>1)put(i0,{pts:polyPts(vs,cl),closed:cl});
     }else if(e.type==='ELLIPSE'){
       const cx=gv(e,10),cy=gv(e,20),mx=gv(e,11),my=gv(e,21),k=gv(e,40,1);let s=gv(e,41,0),t=gv(e,42,Math.PI*2);
       while(t<=s)t+=Math.PI*2;const full=Math.abs(t-s-Math.PI*2)<1e-6,n=72,pts=[];
       for(let q=0;q<=n;q++){const u=s+(t-s)*q/n;pts.push({x:cx+mx*Math.cos(u)-k*my*Math.sin(u),y:cy+my*Math.cos(u)+k*mx*Math.sin(u)});}
-      if(full)pts.pop();paths.push({pts,closed:full});
+      if(full)pts.pop();put(i,{pts,closed:full});
     }else if(e.type==='SPLINE'){
       const fit=[],ctl=[];let last=null;
       for(const[c,v]of e.g){if(c===11){last={x:+v,y:0};fit.push(last);}else if(c===21&&last)last.y=+v;else if(c===10){last={x:+v,y:0};ctl.push(last);}else if(c===20&&last)last.y=+v;}
-      const pts=fit.length>1?fit:ctl;const cl=(gv(e,70)&1)===1;if(pts.length>1)paths.push({pts:cl?pts.slice(0,near(pts[0],pts[pts.length-1],1e-6)?-1:undefined):pts,closed:cl});
+      const pts=fit.length>1?fit:ctl;const cl=(gv(e,70)&1)===1;if(pts.length>1)put(i,{pts:cl?pts.slice(0,near(pts[0],pts[pts.length-1],1e-6)?-1:undefined):pts,closed:cl});
     }
   }
   return {paths,bends};
@@ -755,11 +762,13 @@ function straight(text){try{const {ents}=parseDXF(text);if(ents.some(e=>e.type==
       if(sec){if(code>=10&&code<=13&&ty!=='POLYLINE'){px=out.length+1;}else if(code>=20&&code<=23&&px>0&&ty!=='POLYLINE'){const x=+out[px],y=+tv;out[px]=String(+(x*c-y*n).toFixed(9));v=String(+(x*n+y*c).toFixed(9));px=-1;}else if((code===50||(code===51&&ty==='ARC'))&&/^(ARC|TEXT|MTEXT)$/.test(ty))v=String(+tv+A);}
       out.push(Q[i],v);}
     const res=out.join('\n'),z=analyse(res);return z.parts.length===d.parts.length&&Math.abs(z.net-d.net)<1e-3*d.net+.01?res:text;}catch(e){return text;}}
-function analyse(text,sel){
+// eng: entities that are engraved on the face and not cut (engraving)
+function analyse(text,sel,eng){
   const {ents,scale}=parseDXF(text);
   let {paths,bends}=entitiesToPaths(ents,sel);
   paths.forEach(p=>p.pts=p.pts.map(q=>({x:q.x*scale,y:q.y*scale})));
   bends=bends.map(b=>({ei:b.ei,s:b.s.map(v=>v*scale)}));
+  const es=eng&&eng.length?new Set(eng):null,engr=es?paths.filter(p=>es.has(p.ei)):[];if(es)paths=paths.filter(p=>!es.has(p.ei));
   if(paths.length===0)throw new Error('לא נמצאו קווים בקובץ. ייתכן שהשרטוט שמור בתוך בלוק (INSERT). יש לפרק אותו (Explode) ולשמור שוב.');
   const closed=paths.filter(p=>p.closed),chained=chain(paths.filter(p=>!p.closed),0.05);
   const loops=closed.concat(chained.filter(c=>c.closed)),openCount=chained.filter(c=>!c.closed).length;
@@ -775,7 +784,7 @@ function analyse(text,sel){
   let net=0,bbArea=0;
   parts.forEach(p=>{const b=bbox(p.pts);bbArea+=b.w*b.h;net+=p.abs-p.holes.reduce((s,h)=>s+h.abs,0);});
   const all=bbox(parts.flatMap(p=>p.pts));
-  return {parts,cut,pierces:loops.length+openCount,holes:loops.length-parts.length,net,bbArea,W:all.w,H:all.h,openCount,bends};
+  return {parts,cut,pierces:loops.length+openCount,holes:loops.length-parts.length,net,bbArea,W:all.w,H:all.h,openCount,bends,engr};
 }
 
 
@@ -843,20 +852,22 @@ function section(fam,d){
    An order is one product made of parts. Files add parts: a DXF gives one part per closed outline, a STEP one part per solid
    (an assembly keeps its positions), a photo or PDF one part read by Claude, or a row for manual review.
    Identical parts are grouped and counted. */
-const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,flat:false,pstage:0};
+const S={cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,flat:false,pstage:0,grain:''};
 const KIND_LABEL={dxf:'DXF',dwg:'DWG',step:'STEP',pdf:'PDF',image:'תמונה'};
 const RENDER=5;let sceneDirty=true;
 let fidSeq=0;
 const r1=v=>Math.round(v*10)/10;
 function renumber(){S.parts.forEach((p,i)=>p.id='P'+String(i+1).padStart(2,'0'));}
-function flatPartsFromDXF(text,fid,src,thick,nameHint,marks){
-  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys())),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2});
-  for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0);
+function flatPartsFromDXF(text,fid,src,thick,nameHint,marks,engr){
+  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys()),engr),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2});
+  // an engraved line belongs to the smallest part around it
+  const engOf=new Map();for(const e of d.engr){const m=e.pts[e.pts.length>>1],n=e.pts.length===2?{x:(e.pts[0].x+e.pts[1].x)/2,y:(e.pts[0].y+e.pts[1].y)/2}:m,p=d.parts.findLast(p=>inside(n,p.pts));if(p)engOf.set(p,[...(engOf.get(p)||[]),{pts:e.pts,closed:!!e.closed}]);}
+  for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0),eng=engOf.get(p)||[];
     const own=lines.filter(q=>inside(mid(q),p.pts)),bends=mk?own.map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang,rel:mk.get(q.ei).rel||null,...(mk.get(q.ei).fr?{fr:mk.get(q.ei).fr}:{})})):[],eis=mk?own.map(q=>q.ei):[],want=!mk&&own.length>0;
-    const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort()].join('|');
-    if(groups.has(key)){const g=groups.get(key);g.qty++;g.eis.push(...eis);g.wantBend=g.wantBend||want;continue;}
+    const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort(),...eng.map(e=>['e',r1(plen(e.pts,e.closed)),r1(e.pts[0].x-b.x0),r1(e.pts[0].y-b.y0)].join(',')).sort()].join('|');
+    if(groups.has(key)){const g=groups.get(key);g.qty++;g.n0++;g.eis.push(...eis);g.wantBend=g.wantBend||want;continue;}
     const W=Math.max(b.w,b.h),D=Math.min(b.w,b.h);
-    groups.set(key,{fid,src,kind:'flat',qty:1,t:thick||3,tAuto:thick||null,flat:p,b,net,bends,eis:[...eis],eis0:eis,wantBend:want,
+    groups.set(key,{fid,src,kind:'flat',qty:1,n0:1,...(eng.length?{eng}:{}),t:thick||3,tAuto:thick||null,flat:p,b,net,bends,eis:[...eis],eis0:eis,wantBend:want,
       name:`${nameHint||(p.holes.length?'פלטה':'פח')} ⁦${fmt(W)}×${fmt(D)}⁩`,
       cut:plen(p.pts,true)+p.holes.reduce((s,h)=>s+plen(h.pts,true),0),pierces:1+p.holes.length});}
   return {parts:[...groups.values()],open:d.openCount,bends:d.bends.length,box:[d.W,d.H]};
@@ -1093,8 +1104,8 @@ async function addFile(f){
   $('loading').hidden=false;$('loadingT').textContent=k==='step'?`קורא ${f.name}… (בפעם הראשונה כמה שניות)`:k==='dxf'?`קורא ${f.name}…`:k==='dwg'?`ממיר ${f.name} ל-DXF… (בפעם הראשונה כמה שניות)`:ORDERS_ENDPOINT?`קורא את השרטוט ${f.name}… (עד חצי דקה)`:`מוסיף ${f.name}…`;
   const F={fid:++fidSeq,file:f,name:f.name,kind:k,ai:null,aiDxf:null,note:''};if(f.drop)F.drop=f.drop;let parts=[];
   try{
-    if(k==='dxf'||k==='dwg'){const txt=straight(k==='dwg'?await dwgToDXF(f):await f.text());if(k==='dwg')F.conv=txt;F.dxf=txt;let r;{const b=[...bendsOf(F).values()];if(b.length&&b.every(o=>o.sure&&o.dir))F.marks=b.map(markOf);}
-      try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks);}catch(e){F.marks=null;if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
+    if(k==='dxf'||k==='dwg'){const txt=straight(k==='dwg'?await dwgToDXF(f):await f.text());if(k==='dwg')F.conv=txt;F.dxf=txt;let r;{const b=[...bendsOf(F).values()];if(b.length&&b.every(o=>o.sure&&o.dir))F.marks=b.map(markOf);const en=parseDXF(txt).ents.map((e,i)=>isEngLayer(e)&&!isBendLayer(e)&&/LINE|CIRCLE|ARC|ELLIPSE/.test(e.type)?i:-1).filter(i=>i>=0);if(en.length)F.engr=en;}
+      try{try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks,F.engr);}catch(e){if(!F.engr)throw e;F.engr=null;r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks);}}catch(e){F.marks=null;if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
       parts=r.parts;F.open=r.open;if(f.dropQty)for(const p of parts)p.qty=f.dropQty;
       F.note=F.broken?'לא נמצא קו מתאר סגור. אם יש בקובץ קווי כיפוף, סמנו אותם.':`${(n=>n===1?'חלק אחד':n+' חלקים')(parts.reduce((s,p)=>s+p.qty,0))}${r.open?` · ${r.open} קווים פתוחים`:''}`;}
     else if(k==='step'){parts=await solidPartsFromSTEP(f,F.fid);F.note=`${parts.reduce((s,p)=>s+p.qty,0)} חלקים · ${parts.length} סוגים`;if(parts.length===1&&parts[0].qty===1)F.note='חלק אחד';}
@@ -1250,7 +1261,7 @@ async function fitParts(ids,btn){const WAS=new Map(profCheck().filter(o=>o.kind=
 // STEP files after fitting, for the order: these replace the customer's file for cutting
 // every tube / profile part as its own STEP, for the back office (the fitted ones are already separate files)
 function stepFiles(){return S.parts.filter(P=>P.kind==='solid'&&P.solid.shape&&!(P.fit&&P.fit===profKey())).map(P=>({name:`${S.id}_${P.id}.step`,part:P.id,label:`${P.id} – STEP`,get blob(){return P.solid.shape.blobSTEP();}}));}
-function fittedFiles(){return [...S.parts.filter(P=>P.kind==='flat'&&(P.bends||[]).length).map(P=>({name:`${S.id}_${P.id}_bend.dxf`,type:'image/vnd.dxf',label:`${P.id} – DXF עם כיווני כיפוף`,blob:new Blob([partDXF(P)],{type:'image/vnd.dxf'})})),...S.parts.filter(P=>P.kind==='solid'&&P.fit&&P.fit===profKey()).map(P=>({name:`${S.id}_${P.id}_fitted.step`,label:`${P.id} – קובץ מותאם לחיתוך`,blob:P.solid.shape.blobSTEP()}))];}
+function fittedFiles(){return [...S.parts.filter(P=>P.kind==='flat'&&((P.bends||[]).length||(P.eng||[]).length)).map(P=>({name:`${S.id}_${P.id}_${(P.bends||[]).length?'bend':'engrave'}.dxf`,type:'image/vnd.dxf',label:`${P.id} – DXF עם ${[(P.bends||[]).length?'כיווני כיפוף':'',(P.eng||[]).length?'שכבת צריבה':''].filter(Boolean).join(' ו')}`,blob:new Blob([partDXF(P)],{type:'image/vnd.dxf'})})),...S.parts.filter(P=>P.kind==='solid'&&P.fit&&P.fit===profKey()).map(P=>({name:`${S.id}_${P.id}_fitted.step`,label:`${P.id} – קובץ מותאם לחיתוך`,blob:P.solid.shape.blobSTEP()}))];}
 // a fitted part goes back to the file's own shape when the profile changes
 function unfitStale(){const k=profKey();for(const P of S.parts)if(P.fit&&P.fit!==k&&P.solid.orig){Object.assign(P.solid,P.solid.orig);delete P.solid.orig;delete P.fit;delete P.fitBar;delete P._bg;delete P._be;sceneDirty=true;}}
 function removeFile(fid){for(const F of [...S.files])if(F.drop&&F.drop.fid===fid&&F.fid!==fid)removeFile(F.fid);S.ack.clear();S.checkNotes=[];S.files=S.files.filter(f=>f.fid!==fid);S.parts=S.parts.filter(p=>p.fid!==fid);renumber();S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;afterParts();}
@@ -1265,7 +1276,7 @@ function overLimit(){const m=MAT_NAME[S.mat];if(document.body.classList.contains
   for(const P of S.parts)if(P.kind==='solid'){const a=partSec(P).a;if(a>M+.5)return `${P.id}: ${what}, ובקובץ ⁦${fmt(a)}⁩ מ״מ.`;}
   return '';}
 function fileHold(){const lim=S.parts.length?overLimit():'';if(lim)return lim;const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
-  const c=S.files.find(F=>F.clr&&!RAL[String(F.clr.ral).replace(/\D/g,'')]);if(c)return `${c.name}: מספר RAL לא מוכר. בחרו גוון מהמניפה או בטלו את הצביעה.`;const P=S.parts.find(P=>P.wantBend&&!(P.bends||[]).length);return P?`${P.id} · ${fileOf(P).name}: הוסיפו קווי כיפוף, או בטלו את הסימון "חלק מכופף".`:'';}
+  const c=S.files.find(F=>F.clr&&!RAL[String(F.clr.ral).replace(/\D/g,'')]);if(c)return `${c.name}: מספר RAL לא מוכר. בחרו גוון מהמניפה או בטלו את הצביעה.`;const P=S.parts.find(P=>P.wantBend&&!(P.bends||[]).length);return P?`${P.id} · ${fileOf(P).name}: הוסיפו קווי כיפוף, או בטלו את הסימון "חלק מכופף".`:(q=>q?`${q.name}: בחרו קווי צריבה, או בטלו את הסימון "צריבה".`:'')(S.job==='sheet'&&S.files.find(F=>F.engr&&!F.engr.length));}
 /* "bent part" on a part: in the file list, on the sheet and in the part window. The tick opens the button that leads to the bend lines */
 const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&!viewBack&&!modelOn;};
 const isBent=P=>!!P.wantBend||(P.bends||[]).length>0;
@@ -1284,6 +1295,16 @@ function nameUI(F){const w=el('div','fname'),h=el('h2',null,F.name),b=el('button
   w.append(h,b);return w;}
 // what a part is called in lists: the name of its file, when the file holds just this part
 function partTitle(P){const F=fileOf(P);if(P.kind!=='flat'||!F.name||F.drop)return shapeName(P);const b=baseOf(F.name);return S.parts.filter(p=>p.fid===P.fid).length>1?`${b} · ${shapeName(P)}`:boxReal(P)?`${b} · ${P.name}`:b;}
+/* engraving: the tick is per file, F.engr = the lines of the file that are engraved on the face and not cut (null = no engraving).
+   The mark comes out black on steel, galvanized and stainless, white on aluminium, brass and copper */
+const canEng=F=>!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&S.job==='sheet'&&!viewBack&&!modelOn;
+const engWhite=()=>['al','brass','copper'].includes(S.mat),engName=()=>engWhite()?'לבן':'שחור';
+const engLen=P=>(P.eng||[]).reduce((a,e)=>a+plen(e.pts,e.closed),0),lenTxt=l=>l>=1000?`${(l/1000).toFixed(1)} מ׳`:`${Math.max(1,Math.round(l))} מ״מ`;
+const engTxt=P=>(P.eng||[]).length?`${engName()} · ${lenTxt(engLen(P))}`:'';
+function engUI(F){const l=el('label','chk'),k=el('input'),o=[],n=(F.engr||[]).length;k.type='checkbox';k.checked=!!F.engr;l.append(k,document.createTextNode('צריבה'));
+  k.onchange=()=>{if(k.checked){F.engr=[];renderFiles();openEng(F);}else{const had=n>0;F.engr=null;if(had)reparse(F);else renderFiles();}};
+  if(F.engr){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי צריבה · ${n}`:'בחירת קווי צריבה');b.type='button';b.onclick=()=>openEng(F);o.push(b);const L=S.parts.filter(p=>p.fid===F.fid).reduce((a,P)=>a+engLen(P),0);if(n)o.push(el('p','hint',`צריבה בצבע ${engName()} · ${lenTxt(L)}`));if(n&&F.clr)o.push(el('p','bwarn','הצבע מהתנור מכסה את הצריבה. בחרו צריבה או צביעה.'));}
+  return [l,...o];}
 function clrUI(F){const l=el('label','chk'),k=el('input'),p=el('div','clrp');k.type='checkbox';k.checked=!!F.clr;l.append(k,document.createTextNode('צביעה בתנור (RAL)'));p.hidden=!F.clr;
   const draw=()=>{p.innerHTML='';if(!F.clr)return;const n=String(F.clr.ral).replace(/\D/g,''),r=RAL[n],sw=el('button','swatch'),i=el('input','num'),fan=el('button','ralfan','מניפת צבעים'),f=el('select'),nm=el('div','ral-name'+(r?'':' bad'),r?r[1]:'מספר RAL לא מוכר'),one=el('div','ral-line');
     const pick=v=>{F.clr.ral=S.ral=v;clrChanged();draw();};sw.type=fan.type='button';sw.style.background=r?r[0]:'transparent';sw.setAttribute('aria-label','מניפת צבעים');sw.onclick=fan.onclick=()=>ralPick(n,pick);
@@ -1301,7 +1322,7 @@ function renderFiles(){
     const a=el('div','frow fact'),rm=el('button','frm','הסרה');rm.type='button';rm.onclick=()=>removeFile(F.fid);
     if(ps.length){a.append(el('span','fl',one?'כמות':'כמות סטים'),one?stepper(ps[0].qty,`כמות ${F.name}`,n=>{ps[0].qty=n;S.dwg=null;qtyChanged();}):stepper(F.mult||1,`כמות סטים ${F.name}`,n=>{for(const P of ps){if(!P.base)P.base=P.qty/(F.mult||1);P.qty=Math.max(1,Math.round(P.base*n));}F.mult=n;S.dwg=null;for(const [P,st] of rows)st.querySelector('input').value=P.qty;qtyChanged();}));}
     if(F.dxf&&S.job==='sheet'&&!F.drop){const ed=el('button','frm fed','עריכה');ed.type='button';ed.setAttribute('aria-label',`עריכת השרטוט ${F.name}`);ed.onclick=()=>editFile(F,ed);a.append(ed);}a.append(rm);c.append(a);
-    if(ps.length){const k=el('div','chks'),[l,pn]=clrUI(F);if(one&&canBend(ps[0])){const u=bendUI(ps[0]);k.append(u.firstChild,l);c.append(k,u,pn);}else{k.append(l);c.append(k,pn);}}
+    if(ps.length){const k=el('div','chks'),[l,pn]=clrUI(F);const [el0,...eo]=canEng(F)?engUI(F):[];if(one&&canBend(ps[0])){const u=bendUI(ps[0]);k.append(u.firstChild,l);if(el0)k.append(el0);c.append(k,u,...eo,pn);}else{k.append(l);if(el0)k.append(el0);c.append(k,...eo,pn);}}
     if(F.broken){const b=el('button','bendb need','סימון קווי כיפוף');b.type='button';b.onclick=()=>openBends(F);c.append(b);}
     if(F.ai){const x=el('div','aibox');x.innerHTML='<b>קראנו את השרטוט:</b> ';x.append(F.ai.reply||'');if((F.ai.assumptions||[]).length){const ul=el('ul');F.ai.assumptions.slice(0,5).forEach(z=>ul.append(el('li',null,z)));x.append(ul);}
       if(F.ai.question)x.append(el('div','q',`שאלה: ${F.ai.question} (אפשר לענות בהערות)`));c.append(x);}
@@ -1309,8 +1330,8 @@ function renderFiles(){
   $('nestBox').hidden=!S.parts.length;gate();
 }
 // the file is read again with the marked bend lines taken out of the cut
-function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks),sel=stage===RENDER&&ppId?S.parts.findIndex(p=>p.id===ppId):-1;
-  if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>p.wantBend=p.bends.length>0);F.open=r.open;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
+function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks,F.engr),sel=stage===RENDER&&ppId?S.parts.findIndex(p=>p.id===ppId):-1;
+  if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>{p.wantBend=p.bends.length>0;const o=old.find(o=>o.n0===p.n0&&Math.abs(o.b.x0-p.b.x0)+Math.abs(o.b.y0-p.b.y0)+Math.abs(o.b.w-p.b.w)+Math.abs(o.b.h-p.b.h)<.2);if(o)p.qty=o.qty;});F.open=r.open;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
   F.note=`${n===1?'חלק אחד':n+' חלקים'}${r.open?` · ${r.open} קווים פתוחים`:''}`;renumber();syncStock();S.sel=null;S.dwg=null;sceneDirty=true;rebuildStock();update();afterParts();
   if(stage===RENDER){const P=S.parts[sel],one=!!S.iso;S.iso=null;rebuildScene();partStart();if(P)S.iso=one||shownParts().length===1?P.id:null;lastIso=S.iso||lastIso;setPStage(PSTAGES().length-1);renderBom();renderCard();nestUI();if(P)openPop(P.id);else closePop();fitView(null,true);}}
 /* ---------- marking the bend lines: tap a line, choose Up or Down and the angle ---------- */
@@ -1322,11 +1343,11 @@ function openBends(F,P){let q;try{q=bendCandidates(F.dxf);}catch(e){console.warn
   const mine=(F.marks||[]).filter(m=>!scoped||(P.eis0||[]).includes(m.ei)),M=new Map(mine.map(b=>[b.ei,{...b}]));
   BE={F,P,q,M,all,scoped,rest:scoped?(F.marks||[]).filter(m=>!(P.eis||[]).includes(m.ei)):[],ln:null};beZoom=1;$('beErr').hidden=true;$('beTitle').textContent=P?`קווי כיפוף · ${P.id}`:'קווי כיפוף';$('beFile').textContent=F.name;$('beNew').hidden=!P;drawBends();if(!$('bendDlg').open)$('bendDlg').showModal();$('bendDlg').scrollTop=0;}
 // the file holds several closed parts, and this is one of them, once the likely bend lines are left out
-function several(F,P,cand){try{const d=analyse(F.dxf,new Set([...(F.marks||[]).map(m=>m.ei),...cand.filter(c=>c.guess).map(c=>c.ei)]));return !d.openCount&&d.parts.length>1&&d.parts.some(p=>{const b=bbox(p.pts);return Math.abs(b.x0-P.b.x0)+Math.abs(b.y0-P.b.y0)+Math.abs(b.w-P.b.w)+Math.abs(b.h-P.b.h)<.2;});}catch(_){return false;}}
+function several(F,P,cand){try{const d=analyse(F.dxf,new Set([...(F.marks||[]).map(m=>m.ei),...cand.filter(c=>c.guess).map(c=>c.ei)]),F.engr);return !d.openCount&&d.parts.length>1&&d.parts.some(p=>{const b=bbox(p.pts);return Math.abs(b.x0-P.b.x0)+Math.abs(b.y0-P.b.y0)+Math.abs(b.w-P.b.w)+Math.abs(b.h-P.b.h)<.2;});}catch(_){return false;}}
 /* a bend line that is not in the file: the flat part over the whole screen with its dimensions; tap from point to point, then type where each end
    starts. A point sits on a side of the part (measured from a corner of that side) or inside it (measured from the left and from the bottom). */
 function genOutline(){return genPart().pts;}
-function genPart(){const {F,P,M}=BE;try{const d=analyse(F.dxf,new Set([...M.keys(),...BE.rest.map(m=>m.ei)])),c={x:P.b.x0+P.b.w/2,y:P.b.y0+P.b.h/2},near=p=>{const b=bbox(p.pts);return Math.hypot(b.x0+b.w/2-c.x,b.y0+b.h/2-c.y);};return (BE.scoped?[...d.parts].sort((a,b)=>near(a)-near(b)):[...d.parts].sort((a,b)=>b.abs-a.abs))[0];}catch(_){return P.flat0||P.flat;}}
+function genPart(){const {F,P,M}=BE;try{const d=analyse(F.dxf,new Set([...M.keys(),...BE.rest.map(m=>m.ei)]),F.engr),c={x:P.b.x0+P.b.w/2,y:P.b.y0+P.b.h/2},near=p=>{const b=bbox(p.pts);return Math.hypot(b.x0+b.w/2-c.x,b.y0+b.h/2-c.y);};return (BE.scoped?[...d.parts].sort((a,b)=>near(a)-near(b)):[...d.parts].sort((a,b)=>b.abs-a.abs))[0];}catch(_){return P.flat0||P.flat;}}
 function lnOpen(){const pts=genOutline(),v=MW_CUT.arcs(pts).v||[],E=[];
   v.forEach((p,i)=>{if(p.b)return;const q=v[(i+1)%v.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<.3)return;const t=[(q.x-p.x)/L,(q.y-p.y)/L];let n=[t[1],-t[0]];if(inside({x:(p.x+q.x)/2+n[0]*.02,y:(p.y+q.y)/2+n[1]*.02},pts))n=[-n[0],-n[1]];E.push({a:[p.x,p.y],c:[q.x,q.y],t,n,L});});
   BE.ln={pts,b:bbox(pts),E,P:[null,null],par:null,mode:BE.mode||'par',v:null,drag:-1,mag:''};const d=$('lineDlg');if(!d.open)d.showModal();lnFit();lnForm();lnDraw();}
@@ -1407,6 +1428,35 @@ $('lnForm').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDe
   new ResizeObserver(()=>{if(BE&&BE.ln&&S.clientWidth){lnFitKeep();lnDraw();}}).observe(S);}
 // the form under the drawing grows as points are added: keep the whole part in view unless the customer has zoomed in
 function lnFitKeep(){const g=BE.ln;if(g.drag<0&&Math.abs(g.v.k/g.k0-1)<.02)lnFit();}
+/* ---------- choosing the engraved lines: tap a line (with the ones joined to it), drag a box with the mouse, or take a whole group ---------- */
+let EG=null;
+function openEng(F){let q;try{const {ents,scale}=parseDXF(F.dxf),mk=new Set((F.marks||[]).map(m=>m.ei)),r=entitiesToPaths(ents,mk);q={P:r.paths.map(p=>({ei:p.ei,closed:p.closed,pts:p.pts.map(z=>({x:z.x*scale,y:z.y*scale}))})),B:r.bends.map(b=>b.s.map(v=>v*scale)),txt:ents.some(e=>/^M?TEXT$|^INSERT$/.test(e.type)&&!isBendLayer(e))};
+    let O=[];try{O=analyse(F.dxf,mk,F.engr).parts.filter(p=>!p.d);}catch(_){}q.O=O;}catch(e){console.warn(e);return;}
+  const seg=(z,R)=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((z.x-a.x)*dx+(z.y-a.y)*dy)/l)):0;if(Math.hypot(a.x+dx*t-z.x,a.y+dy*t-z.y)<.03)return true;}return false;};
+  for(const p of q.P){p.b=bbox(p.pts);const n=p.pts.length,S5=Array.from({length:Math.min(5,n-1)},(_,k)=>{const i=Math.floor(k*(n-1)/Math.min(5,n-1));return {x:(p.pts[i].x+p.pts[i+1].x)/2,y:(p.pts[i].y+p.pts[i+1].y)/2};});p.out=q.O.some(o=>S5.every(z=>seg(z,o.pts)));p.in=!q.O.length||q.O.some(o=>inside(S5[0],o.pts));}
+  // lines that meet at their ends are one group; both ends met everywhere = a closed shape
+  const L=q.P.filter(p=>!p.out),up=new Map(L.map(p=>[p,p])),top=p=>{while(up.get(p)!==p)p=up.get(p);return p;},at=new Map(),K=z=>Math.round(z.x*10)+'_'+Math.round(z.y*10);
+  for(const p of L)if(!p.closed)for(const z of [p.pts[0],p.pts[p.pts.length-1]]){const k=K(z);if(!at.has(k))at.set(k,[]);at.get(k).push(p);}
+  for(const l of at.values())for(const p of l)up.set(top(p),top(l[0]));const G=new Map();for(const p of L){const t=top(p);if(!G.has(t))G.set(t,[]);G.get(t).push(p);p.g=G.get(t);}
+  for(const l of G.values()){l.shut=l.every(p=>p.closed||[p.pts[0],p.pts[p.pts.length-1]].every(z=>at.get(K(z)).length>1));}
+  EG={F,q,L,G:[...G.values()],sel:new Set((F.engr||[]).filter(i=>L.some(p=>p.ei===i))),z:1};$('egFile').textContent=F.name;$('egHint').textContent=`לחצו על הקווים שייצרבו על פני הפח ולא ייחתכו. עם עכבר אפשר גם לגרור מסגרת סביבם. הצריבה תצא בצבע ${engName()}.${q.txt?' טקסט בקובץ צריך להפוך לקווים (Explode) כדי לצרוב אותו.':''}`;$('egErr').hidden=true;$('egOne').checked=false;drawEng();if(!$('engDlg').open)$('engDlg').showModal();$('engDlg').scrollTop=0;}
+const egPick={open:()=>EG.G.filter(l=>!l.shut&&l.every(p=>p.in)).flat(),in:()=>EG.L.filter(p=>p.in),no:()=>[]};
+function drawEng(){const {q,L,sel}=EG,b=bbox(q.P.flatMap(p=>[{x:p.b.x0,y:p.b.y0},{x:p.b.x1,y:p.b.y1}])),m=Math.max(b.w,b.h)*.03+1,W=b.w+2*m,H=b.h+2*m,X=x=>(x-b.x0+m).toFixed(2),Y=y=>(b.y1-y+m).toFixed(2),D=p=>'M'+p.pts.map(z=>X(z.x)+' '+Y(z.y)).join('L')+(p.closed?'Z':'');EG.map={x:b.x0-m,y:b.y1+m};
+  let h='';for(const p of q.P)h+=`<path class="${p.out?'ot':sel.has(p.ei)?'on':''}" d="${D(p)}"/>`;for(const s of q.B)h+=`<path class="bd" d="M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}"/>`;for(const p of L)h+=`<path class="hit" data-ei="${p.ei}" d="${D(p)}"/>`;
+  $('egSvg').innerHTML=`<svg viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" style="width:${EG.z*100}%">${h}</svg>`;const on=L.filter(p=>sel.has(p.ei)),len=on.reduce((a,p)=>a+plen(p.pts,p.closed),0);
+  $('egN').textContent=on.length?`${on.length===1?'נבחר קו אחד':`נבחרו ${on.length} קווים`} · ${lenTxt(len)}`:'עוד לא נבחרו קווים';for(const [k,t] of [['open','קווים פתוחים'],['in','כל הקווים הפנימיים']]){const x=$('egAll').querySelector(`[data-g=${k}]`),n=egPick[k]().length;x.textContent=`${t} · ${n}`;x.disabled=!n;}}
+$('egAll').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;EG.sel=new Set(egPick[b.dataset.g]().map(p=>p.ei));$('egErr').hidden=true;drawEng();});
+for(const [i,k] of [['egIn',1.5],['egOut',1/1.5]])$(i).addEventListener('click',()=>{EG.z=Math.max(1,Math.min(12,EG.z*k));drawEng();});
+{const V=$('egSvg');let d=null,skip=false;const at=e=>{const s=V.querySelector('svg'),r=s.getBoundingClientRect(),k=s.viewBox.baseVal.width/r.width;return [(e.clientX-r.left)*k,(e.clientY-r.top)*k];};
+  V.addEventListener('pointerdown',e=>{skip=false;if(e.pointerType!=='mouse'||e.button!==0||!e.target.closest('svg'))return;d={a:at(e),x:e.clientX,y:e.clientY};});
+  V.addEventListener('pointermove',e=>{if(!d)return;if(!d.r){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.r=document.createElementNS('http://www.w3.org/2000/svg','rect');V.querySelector('svg').append(d.r);try{V.setPointerCapture(e.pointerId);}catch(_){}}d.b=at(e);const [x0,x1]=[d.a[0],d.b[0]].sort((a,b)=>a-b),[y0,y1]=[d.a[1],d.b[1]].sort((a,b)=>a-b);for(const [k,v] of [['x',x0],['y',y0],['width',x1-x0],['height',y1-y0]])d.r.setAttribute(k,v);d.q=[x0+EG.map.x,EG.map.y-y1,x1+EG.map.x,EG.map.y-y0];});
+  const end=()=>{const o=d;d=null;if(!o||!o.r)return;skip=true;for(const p of EG.L)if(p.b.x0>=o.q[0]&&p.b.x1<=o.q[2]&&p.b.y0>=o.q[1]&&p.b.y1<=o.q[3])EG.sel.add(p.ei);$('egErr').hidden=true;drawEng();};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',()=>{if(d&&d.r)drawEng();d=null;});
+  V.addEventListener('click',e=>{if(skip){skip=false;return;}const h=e.target.closest('[data-ei]');if(!h)return;const p=EG.L.find(p=>p.ei===+h.dataset.ei),l=$('egOne').checked?[p]:p.g,on=EG.sel.has(p.ei);for(const z of l)on?EG.sel.delete(z.ei):EG.sel.add(z.ei);$('egErr').hidden=true;drawEng();});}
+$('egNo').addEventListener('click',()=>$('engDlg').close());
+$('egOk').addEventListener('click',()=>{const {F,sel}=EG,l=[...sel].sort((a,b)=>a-b),bad=t=>{const x=$('egErr');x.hidden=false;x.textContent=t;x.scrollIntoView({block:'nearest'});};if(!l.length)return bad('לא נבחר אף קו. לחצו על קו בשרטוט, או ביטול.');
+  let d;try{d=analyse(F.dxf,new Set((F.marks||[]).map(m=>m.ei)),l);}catch(e){return bad('בלי הקווים שנבחרו קו המתאר לא נסגר. כנראה נבחר גם קו חיתוך.');}
+  const off=d.engr.filter(e=>!d.parts.some(p=>inside(e.pts.length===2?{x:(e.pts[0].x+e.pts[1].x)/2,y:(e.pts[0].y+e.pts[1].y)/2}:e.pts[e.pts.length>>1],p.pts)));if(off.length)return bad(off.length===1?'קו אחד שנבחר נמצא מחוץ לחלק. בטלו אותו.':`${off.length} קווים שנבחרו נמצאים מחוץ לחלק. בטלו אותם.`);
+  F.engr=l;$('engDlg').close();reparse(F);});
 function drawBends(){const {q,M}=BE,b=q.b,p=Math.max(b.w,b.h)*.05+1,W=b.w+2*p,H=b.h+2*p,X=x=>(x-b.x0+p).toFixed(2),Y=y=>(b.y1-y+p).toFixed(2),L=s=>`M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}`,fs=Math.max(W,H)/34;let h='',n=0;
   for(const c of q.ctx)h+=`<path class="cx" d="M${c.pts.map(z=>X(z.x)+' '+Y(z.y)).join('L')}${c.closed?'Z':''}"/>`;
   const ord=[...M.keys()];for(const c of q.cand){const m=M.get(c.ei);h+=`<path class="${m?'bn '+(m.dir||'un'):'cx'}" d="${L(c.s)}"/>`;}
@@ -1425,7 +1475,7 @@ for(const [i,k] of [['beIn',1.5],['beOut',1/1.5]])$(i).addEventListener('click',
 $('beNo').addEventListener('click',()=>$('bendDlg').close());
 $('beOk').addEventListener('click',()=>{const {F,P,q,M,rest,scoped}=BE,L=[...M.values()],keys=[...M.keys()],bad=t=>{$('beErr').hidden=false;$('beErr').textContent=t;$('beErr').scrollIntoView({block:'nearest'});};
   if(!L.length)return bad('לא סומן אף קו. לחצו על קו בשרטוט, או צרו קו כיפוף חדש.');const i=L.findIndex(m=>!m.dir);if(i>=0)return bad(`בחרו Up או Down לקו ${i+1}.`);const j=L.findIndex(m=>!(m.ang>=1&&m.ang<=179));if(j>=0)return bad(`הזווית של קו ${j+1} צריכה להיות בין 1 ל-179.`);
-  let d;try{d=analyse(F.dxf,new Set([...keys,...rest.map(m=>m.ei)]));}catch(e){return bad('בלי הקווים שסומנו קו המתאר לא נסגר. כנראה סומן גם קו חיתוך.');}
+  const eng=(F.engr||[]).filter(i=>!keys.includes(i));let d;try{d=analyse(F.dxf,new Set([...keys,...rest.map(m=>m.ei)]),eng);}catch(e){return bad('בלי הקווים שסומנו קו המתאר לא נסגר. כנראה סומן גם קו חיתוך.');}
   const same=(b,c)=>Math.abs(b.w-c.w)<=Math.max(.2,c.w*.015)&&Math.abs(b.h-c.h)<=Math.max(.2,c.h*.015),p0=scoped?d.parts.find(p=>{const b=bbox(p.pts);return same(b,P.b)&&Math.hypot(b.x0-P.b.x0,b.y0-P.b.y0)<1;}):null;
   if(scoped?!p0:d.W<q.b.w*.985||d.H<q.b.h*.985)return bad('אחד הקווים שסומנו הוא חלק מקו החיתוך. בטלו אותו.');
   const mid=m=>{const z=m.g?m.s:q.cand.find(c=>c.ei===m.ei).s;return {x:(z[0]+z[2])/2,y:(z[1]+z[3])/2};},host=scoped?[p0]:d.parts,o=L.findIndex(m=>!host.some(p=>inside(mid(m),p.pts)));if(o>=0)return bad(`קו ${o+1} נמצא מחוץ לחלק.`);
@@ -1433,7 +1483,7 @@ $('beOk').addEventListener('click',()=>{const {F,P,q,M,rest,scoped}=BE,L=[...M.v
     const b0=bbox(p0.pts),K=(p,b)=>p.pts.map(z=>Math.round((z.x-b.x0)*10)+','+Math.round((z.y-b.y0)*10)).sort().join(';'),k0=K(p0,b0);
     for(const p of d.parts){if(p===p0)continue;const b=bbox(p.pts);if(!same(b,b0)||p.holes.length!==p0.holes.length||K(p,b)!==k0)continue;const dx=b.x0-b0.x0,dy=b.y0-b0.y0;
       for(const m of L){const z=(m.g?m.s:q.cand.find(c=>c.ei===m.ei).s).map((v,i)=>v+(i%2?dy:dx));if(m.g){add.push({...m,ei:'g'+(++genSeq),s:z});continue;}const eq=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<.15),c=BE.all.find(c=>eq(c.s,z)||eq([c.s[2],c.s[3],c.s[0],c.s[1]],z));add.push(c?{ei:c.ei,dir:m.dir,ang:m.ang}:{ei:'g'+(++genSeq),g:true,s:z,dir:m.dir,ang:m.ang,info:m.info});}}}
-  F.marks=[...rest,...L.map(m=>({...m})),...add];const ei0=L[0].ei;$('bendDlg').close();reparse(F);const Q=S.parts.find(p=>p.fid===F.fid&&(p.eis0||[]).includes(ei0));if(Q&&!L.every(m=>m.seen))openRel(Q);});
+  F.marks=[...rest,...L.map(m=>({...m})),...add];if(F.engr)F.engr=eng.length?eng:null;const ei0=L[0].ei;$('bendDlg').close();reparse(F);const Q=S.parts.find(p=>p.fid===F.fid&&(p.eis0||[]).includes(ei0));if(Q&&!L.every(m=>m.seen))openRel(Q);});
 /* ---------- reliefs: a close view of the end of each bend line, with the smallest relief that keeps the metal from tearing there ---------- */
 let RL=null;
 function openRel(P){if(!P||!(P.bends||[]).length||!P.eis0)return;RL={P,F:fileOf(P),rel:P.bends.map(b=>[...(b.rel||[null,null])]),i:0};relPlan();if(!RL.list.length)return;const n=RL.list.findIndex(e=>e.state==='need');RL.i=Math.max(0,n);$('rlAll').checked=true;$('rlT').textContent=`שחרור כיפוף · ${P.id}`;relDraw();if(!$('relDlg').open)$('relDlg').showModal();$('relDlg').scrollTop=0;}
@@ -1491,14 +1541,14 @@ function measure(P){ // per piece
   return null;
 }
 function piecePrice(P){const m=measure(P),r=ralOf(P);if(!m)return null;
-  const c={cut:m.cut*PRICE.cutPerMm,pier:m.pierces*PRICE.perPierce,mat:dropHost(P)?0:m.kg*(priceKg()||0),bend:(P.bends||[]).length*(PRICE.perBend||0),paint:r?m.m2*PRICE.paintPerM2:0};
-  return {...c,unit:priceKg()==null?null:Math.ceil(c.cut+c.pier+c.mat+c.paint+c.bend),m};}
+  const c={cut:m.cut*PRICE.cutPerMm,pier:m.pierces*PRICE.perPierce,mat:dropHost(P)?0:m.kg*(priceKg()||0),bend:(P.bends||[]).length*(PRICE.perBend||0),eng:engLen(P)/1000*(PRICE.perEng||0),paint:r?m.m2*PRICE.paintPerM2:0};
+  return {...c,unit:priceKg()==null?null:Math.ceil(c.cut+c.pier+c.mat+c.paint+c.bend+c.eng),m};}
 function totals(){let unit=0,kg=0,priced=0,quote=0,geom=0;
   for(const P of S.parts){const pp=piecePrice(P);if(!pp){quote++;continue;}geom++;if(!dropHost(P))kg+=pp.m.kg*P.qty;if(pp.unit==null){quote++;continue;}priced++;unit+=pp.unit*P.qty;}
   // leftover raw material = stock from the nesting minus the parts. It is charged; when the customer leaves it at the shop it is credited.
   const N=S.nest,stockKg=N&&N.count?N.count*stockUnitKg():0,remKg=Math.max(0,stockKg-kg*S.qty),remCost=Math.ceil(remKg*(priceKg()||0));
   const credit=S.remCredit?Math.round(remCost*PRICE.remnantCredit):0;
-  return {unit,total:unit*S.qty+remCost-credit,parts:unit*S.qty,kg,priced,quote,geom,bendOpen:PRICE.perBend==null&&S.parts.some(P=>(P.bends||[]).length),stockKg,remKg,remCost,credit};}
+  return {unit,total:unit*S.qty+remCost-credit,parts:unit*S.qty,kg,priced,quote,geom,bendOpen:PRICE.perBend==null&&S.parts.some(P=>(P.bends||[]).length),engOpen:PRICE.perEng==null&&S.parts.some(P=>(P.eng||[]).length),stockKg,remKg,remCost,credit};}
 
 /* ---------- 3D scene (MW STUDIO assembly-browser look) ---------- */
 const viewer=$('viewer'),labelsEl=$('labels');
@@ -1558,16 +1608,28 @@ function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
       for(const r of T){const v=[f(r,0),f(r,3),f(r,6)].map(z=>Math.abs(z)<1e-5?0:z);if(!(v.some(z=>z>0)&&v.some(z=>z<0))){out.push(r);continue;}
         const pos=[],neg=[];for(let i=0;i<3;i++){const j=(i+1)%3,a=r.slice(3*i,3*i+3),e=r.slice(3*j,3*j+3);if(v[i]>=0)pos.push(a);if(v[i]<=0)neg.push(a);if(v[i]*v[j]<0){const q=v[i]/(v[i]-v[j]),p=a.map((z,h)=>z+(e[h]-z)*q);pos.push(p);neg.push(p);}}
         for(const s of [pos,neg])for(let i=1;i+1<s.length;i++)out.push([...s[0],...s[i],...s[i+1]]);}T=out;}if(T.length>4e5)return null;}
-  const res=new Float32Array(T.length*9);let w=0;
-  for(const r of T){const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;nx/=nl;ny/=nl;
-    const c={x:(r[0]+r[3]+r[6])/3-nx*2e-3,y:(r[1]+r[4]+r[7])/3-ny*2e-3};let pn=at(c);if(pn<0){let best=1e18;rings.forEach((R,i)=>R.forEach(p=>{const e=(p.x-c.x)**2+(p.y-c.y)**2;if(e<best){best=e;pn=i;}}));}
+  const res=new Float32Array(T.length*9),sF=new Float32Array(T.length*9);let w=0;
+  const E0=T.length;if(P.eng&&P.eng.length)T=T.concat(engTris(P,3).map(r=>r.map((v,i)=>i%3===2?t+ENG_UP:v)));const res2=new Float32Array((T.length-E0)*9);let ti=0;
+  for(const r of T){const eng=ti++>=E0;const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;nx/=nl;ny/=nl;
+    const c={x:(r[0]+r[3]+r[6])/3-(eng?0:nx*2e-3),y:(r[1]+r[4]+r[7])/3-(eng?0:ny*2e-3)};let pn=at(c);if(pn<0){let best=1e18;rings.forEach((R,i)=>R.forEach(p=>{const e=(p.x-c.x)**2+(p.y-c.y)**2;if(e<best){best=e;pn=i;}}));}
     const ops=[...(path.get(pn)||[])];for(const b of B)if(!ops.includes(b)&&b.from===pn){const v=((c.x-b.m.x)*b.n[0]+(c.y-b.m.y)*b.n[1])*b.sg,u=(c.x-b.m.x)*b.d[0]+(c.y-b.m.y)*b.d[1];if(v>-b.w/2&&v<=b.w/2&&u>b.u0-1e-3&&u<b.u1+1e-3)ops.push(b);}
     for(let i=0;i<9;i+=3){const fx=r[i],fy=r[i+1];let x=fx,y=fy,z=r[i+2];
       for(let k=ops.length-1;k>=0;k--){const b=ops[k],N=[b.n[0]*b.sg,b.n[1]*b.sg],vf=(fx-b.m.x)*N[0]+(fy-b.m.y)*N[1],q=Math.max(0,Math.min(b.w,vf+b.w/2)),f=b.th*q/b.w;if(f===0)continue;
         const v=(x-b.m.x)*N[0]+(y-b.m.y)*N[1],e=v+b.w/2-q;if(!b.up)z=t-z;const h=br+t-z,nv=-b.w/2+h*Math.sin(f)+e*Math.cos(f);z=br+t-h*Math.cos(f)+e*Math.sin(f);if(!b.up)z=t-z;x+=N[0]*(nv-v);y+=N[1]*(nv-v);}
-      res[w++]=x;res[w++]=y;res[w++]=z;}}
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(res,3));G.rotateX(-Math.PI/2);G.computeVertexNormals();G.computeBoundingBox();const bb=G.boundingBox;G.translate(-bb.min.x,-bb.min.y,0);G.computeBoundingBox();return G;}
+      if(eng){res2[w-E0*9]=x;res2[w-E0*9+1]=y;res2[w-E0*9+2]=z;w+=3;continue;}sF[w]=fx;sF[w+1]=fy;sF[w+2]=r[i+2];res[w++]=x;res[w++]=y;res[w++]=z;}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(res,3));G.rotateX(-Math.PI/2);G.computeVertexNormals();G.computeBoundingBox();const bb=G.boundingBox.clone();G.translate(-bb.min.x,-bb.min.y,0);G.computeBoundingBox();G.setAttribute('src',new THREE.BufferAttribute(sF,3));
+  if(res2.length){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(res2,3));q.rotateX(-Math.PI/2);q.translate(-bb.min.x,-bb.min.y,0);G.userData.eng=q;}return G;}
   catch(e){console.warn('fold',P.id,e);return null;}}
+/* engraved lines: a thin painted strip on the upper face, and a hairline over it so it is seen from far too. Triangles in the flat frame, 0,0 = the corner of the part */
+const ENG_W=.7,ENG_UP=.12;
+function engTris(P,step){const o=[],h=ENG_W/2;for(const e of P.eng||[]){const L=e.closed?[...e.pts,e.pts[0]]:e.pts;for(let i=1;i<L.length;i++){const ax=L[i-1].x-P.b.x0,ay=L[i-1].y-P.b.y0,dx=L[i].x-L[i-1].x,dy=L[i].y-L[i-1].y,l=Math.hypot(dx,dy);if(l<1e-6)continue;const k=step?Math.min(400,Math.ceil(l/step)):1,nx=-dy/l*h,ny=dx/l*h;
+    for(let j=0;j<k;j++){const x0=ax+dx*j/k,y0=ay+dy*j/k,x1=ax+dx*(j+1)/k,y1=ay+dy*(j+1)/k,z=P.t+ENG_UP;o.push([x0-nx,y0-ny,z,x1-nx,y1-ny,z,x1+nx,y1+ny,z],[x0-nx,y0-ny,z,x1+nx,y1+ny,z,x0+nx,y0+ny,z]);}}if(o.length>2e5)break;}return o;}
+function engGeo(P){if(!(P.eng||[]).length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(engTris(P).flat(),3));g.rotateX(-Math.PI/2);return g;}
+const engCol=()=>engWhite()?0xF6F6F2:0x0A0A0A,engMat=()=>new THREE.MeshBasicMaterial({color:engCol(),side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+// every second triangle starts at the two ends of one step along the line
+function engHair(g){const p=g.attributes.position.array,v=[];for(let i=0;i<p.length;i+=18)for(const [a,b] of [[0,15],[3,6]])v.push((p[i+a]+p[i+b])/2,(p[i+a+1]+p[i+b+1])/2,(p[i+a+2]+p[i+b+2])/2);const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));return new THREE.LineSegments(q,new THREE.LineBasicMaterial({color:engCol(),toneMapped:false}));}
+function engObj(P,g){g=g||engGeo(P);if(!g)return null;const o=new THREE.Group();o.add(new THREE.Mesh(g,engMat()),engHair(g));o.userData.eng=true;return o;}
+const addEng=(o,P,g)=>{const e=(P.eng||[]).length?engObj(P,g):null;if(e)o.add(e);return e;};
 // bend lines on top of the flat part (same frame as flatGeo): green up, orange down
 function bendLines(P){const g=new THREE.Group();for(const d of ['up','down']){const v=[];for(const b of P.bends||[])if(b.dir===d)v.push(b.s[0]-P.b.x0,P.t+.4,-(b.s[1]-P.b.y0),b.s[2]-P.b.x0,P.t+.4,-(b.s[3]-P.b.y0));if(!v.length)continue;
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.LineSegments(q,new THREE.LineBasicMaterial({color:d==='up'?0x1E9E57:0xE06A00})));}return g;}
@@ -1591,11 +1653,11 @@ function rebuildScene(){
     const shift=new THREE.Vector3(x-gb.min.x,-gb.min.y,z-gb.min.z),gc=gb.getCenter(new THREE.Vector3()).add(shift),gsize=gb.getSize(new THREE.Vector3()).length();
     for(const L of local){
       const node=new THREE.Group(),mat=partMat(),mesh=new THREE.Mesh(L.g,mat);mesh.castShadow=true;mesh.userData.pid=L.P.id;
-      boxUV(L.g);const own=new THREE.Group();own.add(mesh,new THREE.LineSegments(new THREE.EdgesGeometry(L.g,25),edgeMat));node.add(own);
-      let alt=null;if((L.P.bends||[]).length){alt=new THREE.Group();const fg=boxUV(flatGeo(L.P)),fm=new THREE.Mesh(fg,mat);fm.castShadow=true;fm.userData.pid=L.P.id;alt.add(fm,new THREE.LineSegments(new THREE.EdgesGeometry(fg,25),edgeMat),bendLines(L.P));alt.visible=!L.fold;own.visible=L.fold;node.add(alt);}
+      partUV(L.g,L.P);const own=new THREE.Group();own.add(mesh,new THREE.LineSegments(new THREE.EdgesGeometry(L.g,25),edgeMat));node.add(own);const ev=[addEng(own,L.P,L.fold?L.g.userData.eng:null)];
+      let alt=null;if((L.P.bends||[]).length){alt=new THREE.Group();const fg=partUV(flatGeo(L.P),L.P),fm=new THREE.Mesh(fg,mat);fm.castShadow=true;fm.userData.pid=L.P.id;alt.add(fm,new THREE.LineSegments(new THREE.EdgesGeometry(fg,25),edgeMat),bendLines(L.P));alt.visible=!L.fold;own.visible=L.fold;ev.push(addEng(alt,L.P));node.add(alt);}
       const home=shift.clone(),c=L.g.boundingBox.getCenter(new THREE.Vector3()).add(home);
       let dir=c.clone().sub(gc);if(F.kind!=='step'||local.length<2)dir.set(0,0,0);else{dir.y=Math.max(dir.y,0)+gsize*.02;dir.normalize();}
-      node.position.copy(home);root.add(node);INST.push({P:L.P,node,own,alt,fold:L.fold,mesh,mat,home,ex:dir.multiplyScalar(gsize*.32),cur:new THREE.Vector3()});
+      node.position.copy(home);root.add(node);INST.push({P:L.P,ev:ev.filter(Boolean),node,own,alt,fold:L.fold,mesh,mat,home,ex:dir.multiplyScalar(gsize*.32),cur:new THREE.Vector3()});
     }
   }
   if(!INST.length){box=null;return;}
@@ -1687,11 +1749,13 @@ function oldPaint(s,files){if(s&&s.paint&&!files.some(F=>F.clr!==undefined))for(
 function clrChanged(){S.paint=S.files.some(F=>F.clr);S.dwg=null;applyLook();update();gate();}
 // colour of every instance: bare metal until the paint stage; the selected part glows gold
 function applyLook(){
+  for(const I of INST)if(I.P.kind==='flat'){const a=grainOf(I.P);for(const g of [I.mesh.geometry,I.alt&&I.alt.children[0].geometry])if(g&&g.userData.ga!==a)partUV(g,I.P);}
   const pl=PSTAGES(),ps=pl[Math.min(S.pstage,pl.length-1)]||{};
   for(const I of INST){const m=I.mat,r=ralOf(I.P),painted=r&&(stage!==RENDER||ps.paint);
     const q=look(),kd=painted?'powder':q.tex,x=tiled(kd,1/TILE[kd],1/TILE[kd]);m.map=x.map;m.roughnessMap=m.normalMap=x.rough;if(m.userData.kind!==kd)metalShader(m,kd);
     if(painted){m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness={matte:.8,satin:.48,gloss:.2}[r.finish];m.envMapIntensity=.6;}
     else{m.color.set(q.c).convertSRGBToLinear();m.metalness=q.m;m.roughness=q.r;m.envMapIntensity=q.e||1.15;}
+    for(const e of I.ev||[]){e.visible=!painted;e.children[0].material.color.set(engCol());e.children[1].material.color.set(engCol());}
     m.emissive.set(S.sel===I.P.id&&stage===RENDER?0x6b4a12:0x000000);
     if(I.alt){const f=!I.fold||(stage===RENDER&&(ps.key==='cut'||(S.flat&&S.iso===I.P.id)));I.alt.visible=f;I.own.visible=!f;}
     I.node.visible=(S.iso?I.P.id===S.iso:stage!==RENDER||ps.show(I.P))&&!S.hid.has(I.P.id);m.needsUpdate=true;}
@@ -1736,7 +1800,7 @@ function famIcon(f){const s=f.sizes.find(x=>x.id===f.def)||f.sizes[0],sec=sectio
 const stockQty=q=>INV.stock.filter(i=>i.kind===q.kind&&i.mat===q.mat&&(!i.grade||i.grade===q.grade)&&(q.kind==='prof'?i.fam===q.fam&&i.sid===q.sid:Math.max(i.w,i.h)===Math.max(q.w,q.h)&&Math.min(i.w,i.h)===Math.min(q.w,q.h)&&i.t===q.t)).reduce((a,i)=>a+(i.qty||0),0);
 const curStock=()=>S.job==='prof'?{kind:'prof',mat:S.mat,grade:matGrade(S.mat,S.job)[2],fam:S.prof.fam,sid:S.prof.size}:{kind:'sheet',mat:S.mat,grade:matGrade(S.mat,S.job)[2],w:S.sheet.w,h:S.sheet.h,t:S.sheet.t};
 function shopMats(kind,list){if(!INV.only||!INV.stock.length)return list;const l=list.filter(m=>stockHas({kind,mat:m,fam:kind==='prof'?S.prof.fam:null}));return l.length?l:list;}
-function applyShop(d){if(!d)return;for(const [k,v] of Object.entries((d.prices||{}).perKg||{}))if(v>0&&MM[k])PRICE.perKg[k]=v;const pb=(d.prices||{}).perBend;PRICE.perBend=pb>0||pb===0?pb:null;
+function applyShop(d){if(!d)return;for(const [k,v] of Object.entries((d.prices||{}).perKg||{}))if(v>0&&MM[k])PRICE.perKg[k]=v;const pb=(d.prices||{}).perBend;PRICE.perBend=pb>0||pb===0?pb:null;const pe=(d.prices||{}).perEng;PRICE.perEng=pe>0||pe===0?pe:null;
   INV.bend=d.bend||null;INV.only=!!d.only;INV.stock=(d.stock||[]).filter(i=>MM[i.mat]);
   for(const f of CATALOG){f.extra={};f.mats=[...f.baseMats];for(const i of INV.stock){if(i.kind!=='prof'||i.fam!==f.id)continue;if(!f.mats.includes(i.mat))f.mats.push(i.mat);
       const base=f.baseMats.includes(i.mat)?(i.mat==='al'&&f.lists[1]||f.lists[0]):[];if(base.some(x=>x.id===i.sid)||(f.extra[i.mat]||[]).some(x=>x.id===i.sid))continue;const v=i.dims;if(!v)continue;
@@ -1810,15 +1874,18 @@ const DROPG=new THREE.Group();scene.add(DROPG);
 function setDrop(n){S.nDrop=n;if(n)S.nSel=null;clearGroup(DROPG);const w=$('nDrop');w.hidden=!n;if(!n)return;const H=n.u.P,h=H.flat.holes[n.i],b=bbox(h.pts),P=dropOf(H,n.i),R=MW_CUT.placed(H,n.u.x,n.u.y,n.u.a).R[n.i+1],y=S.sheet.t+Math.max(1,S.nest.W/900);
   const g=new THREE.ShapeGeometry(new THREE.Shape(R.map(p=>new THREE.Vector2(p[0],p[1]))));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xFFC46B,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));m.position.set(n.dx,y,n.dz);DROPG.add(m);
   w.querySelector('span').textContent=P?`${P.id} · ${dropTag(P)} · ${P.qty*S.qty} יח׳`:`החלק שנופל מהפתח ב-${H.id} · ⁦${fmt(Math.max(b.w,b.h))}×${fmt(Math.min(b.w,b.h))}⁩`;$('ndAdd').hidden=!!P;$('ndRm').hidden=!P;$('ndHint').hidden=!!P;}
-function nestJob(){const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0;
-  for(const P of S.parts){if(P.kind!=='flat'||dropHost(P))continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;if(!((w<=UW&&h<=UH)||(h<=UW&&w<=UH))){big.push(P.id);continue;}
-    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.filter((x,i)=>!dropOf(P,i)).map(x=>x.pts.map(f)),qty:q});ps.push(P);}
-  return {q:{W,H,margin:m,gap:g,types},ps,big,n,area};}
-function nestFrom(J,r){const {W,H,gap}=J.q,sheets=r.sheets.map(b=>({used:b.map(([t,x,y,a])=>({t,P:J.ps[t],x,y,a})),util:b.reduce((s,u)=>s+J.ps[u[0]].net,0)/(W*H)}));return {kind:'sheet',W,H,gap,sheets,count:sheets.length,util:J.area/(sheets.length*W*H),big:J.big,n:J.n,manual:!!r.manual,deep:!!r.deep};}
+/* the way the parts lie on the sheet: '' = any turn, 'x' = the long side of every part along the grain of the sheet, 'y' = across it */
+const grainTxt=()=>S.job!=='sheet'||!S.grain?'':S.grain==='x'?'לאורך, עם כיוון ההברשה':'לרוחב, בניצב לכיוון ההברשה';
+const grainAng=P=>S.job==='sheet'&&S.grain?(P.b.w>=P.b.h)===(S.grain==='x')?[0,180]:[90,270]:null;
+function nestJob(){const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0,turn=false;
+  for(const P of S.parts){if(P.kind!=='flat'||dropHost(P))continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;const ang=grainAng(P),A0=w<=UW&&h<=UH,A1=h<=UW&&w<=UH;if(!(A0||A1)||ang&&!(ang[0]?A1:A0)){big.push(P.id);if(A0||A1)turn=true;continue;}
+    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.filter((x,i)=>!dropOf(P,i)).map(x=>x.pts.map(f)),qty:q,...(ang?{ang}:{})});ps.push(P);}
+  return {q:{W,H,margin:m,gap:g,types},ps,big,n,area,turn};}
+function nestFrom(J,r){const {W,H,gap}=J.q,sheets=r.sheets.map(b=>({used:b.map(([t,x,y,a])=>({t,P:J.ps[t],x,y,a})),util:b.reduce((s,u)=>s+J.ps[u[0]].net,0)/(W*H)}));return {kind:'sheet',W,H,gap,sheets,count:sheets.length,util:J.area/(sheets.length*W*H),big:J.big,turn:J.turn,n:J.n,manual:!!r.manual,deep:!!r.deep};}
 function nestDone(){NQ.busy=false;NQ.wait.splice(0).forEach(f=>f());}
 const nestReady=()=>NQ.busy?new Promise(r=>NQ.wait.push(r)):Promise.resolve();
 function nestSheets(){const J=nestJob(),{W,H,gap}=J.q;clearTimeout(NQ.timer);
-  if(!J.n){NQ.key='';nestDone();return {kind:'sheet',W,H,gap,sheets:[],count:0,util:0,big:J.big,n:0};}
+  if(!J.n){NQ.key='';nestDone();return {kind:'sheet',W,H,gap,sheets:[],count:0,util:0,big:J.big,turn:J.turn,n:0};}
   if(J.n>4000){NQ.key='';nestDone();const count=Math.ceil(J.area/(W*H*.75));return {kind:'sheet',W,H,gap,sheets:[],count,util:J.area/(count*W*H),big:J.big,n:J.n,approx:true};}
   const key=JSON.stringify(J.q);if(NQ.cache.has(key)){NQ.key=key;nestDone();return nestFrom(J,NQ.cache.get(key));}
   const r=MW_NEST.solve(J.q,{quick:true});if(NQ.key!==key||!NQ.busy){NQ.key=key;NQ.busy=true;}NQ.timer=setTimeout(()=>nestImprove(J.q,key,r),120);return nestFrom(J,r);}
@@ -1828,7 +1895,7 @@ function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!
   // a few workers look for a tight arrangement at the same time, each on its own way; the best one is taken
   try{for(const w of NQ.ws||[])w.terminate();const K=q.types.reduce((a,t)=>a+t.qty,0)<2?1:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)),ws=NQ.ws=[],got=[];let left=K,fin=false;
     const done=()=>{if(fin)return;fin=true;clearTimeout(stop);for(const w of ws)w.terminate();if(NQ.ws===ws)NQ.ws=[];got.sort((a,b)=>a.score-b.score);if(got.length)end(got[0]);else here();},stop=setTimeout(done,11000);
-    for(let k=0;k<K;k++){const w=new Worker('nest.js?v=4');ws.push(w);w.onmessage=e=>{const r=e.data.r;if(r&&!r.error&&r.sheets)got.push(r);if(!--left)done();};w.onerror=e=>{console.warn('nest worker',e.message);if(!--left)done();};w.postMessage({id,q,ms:K>1?3500:4500,seed:k});}}
+    for(let k=0;k<K;k++){const w=new Worker('nest.js?v=5');ws.push(w);w.onmessage=e=>{const r=e.data.r;if(r&&!r.error&&r.sheets)got.push(r);if(!--left)done();};w.onerror=e=>{console.warn('nest worker',e.message);if(!--left)done();};w.postMessage({id,q,ms:K>1?3500:4500,seed:k});}}
   catch(e){console.warn('nest worker',e);here();}}
 // the arrangement is saved with the order, so the back office sees exactly the sheets the customer saw
 function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
@@ -1852,7 +1919,10 @@ const nestOn=()=>stage===4||(stage===RENDER&&!!S.nv);
 const nestWord=n=>S.job==='prof'?(n===1?'מוט':'מוטות'):(n===1?'פח':'פחים');
 const pct=v=>Math.round(v*100)+'%';
 function nestSummary(){const N=S.nest;if(!N||!N.count)return '';return N.kind==='sheet'?`${N.count} ${N.count===1?'פח':'פחים'} ⁦${N.H}×${N.W}×${fmt(S.sheet.t)}⁩ · ניצול ${pct(N.util)}`:`${N.count} ${N.count===1?'מוט':'מוטות'} ${profNow().label} 6 מ׳ · ניצול ${pct(N.util)}`;}
-function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=S.nest;
+function grainUI(){const w=el('div','grainui'),g=el('div','seg');w.append(el('span','l','כיוון החלקים על הפח'));g.setAttribute('role','group');g.setAttribute('aria-label','כיוון החלקים על הפח');
+  for(const [k,t] of [['','חופשי'],['x','לאורך'],['y','לרוחב']]){const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',(S.grain||'')===k);b.disabled=!!DEEP;b.onclick=()=>{if((S.grain||'')===k)return;S.grain=k;S.dwg=null;if(S.ned)setNedit(false);S.nSel=null;computeNest();rebuildStock(true);update();setStatus();drSoon();};g.append(b);}
+  w.append(g,el('p','hint',S.grain==='x'?'הצלע הארוכה של כל חלק עם כיוון ההברשה של הפח.':S.grain==='y'?'הצלע הארוכה של כל חלק בניצב לכיוון ההברשה של הפח.':'החלקים מסתובבים לניצול הטוב ביותר של הפח. ההברשה תמיד לאורך הפח.'));return w;}
+function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=S.nest;if(S.job==='sheet'&&S.parts.length&&!viewBack)c.append(grainUI());
   if(!N||(!N.count&&!N.big.length)){c.append(el('p','hint','מעלים קובץ, והמערכת מסדרת את החלקים על חומר הגלם.'));return;}
   if(N.count){const h=el('div','nest-big');h.append(el('b',null,`${N.count}`),el('span',null,N.kind==='sheet'?(N.count===1?'פח':'פחים'):(N.count===1?'מוט':'מוטות')));
     const sub=el('div','nest-sub',N.kind==='sheet'?`⁦${N.H}×${N.W}⁩ · ${fmt(S.sheet.t)} מ״מ · ${matLabel()}`:`${profNow().label} · 6 מ׳ · ${matLabel()}`);
@@ -1862,10 +1932,10 @@ function renderNest(){const c=$('nestCard');if(!c)return;c.innerHTML='';const N=
     const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${(N.count*stockUnitKg()).toFixed(1)} ק״ג`));
     c.append(h,sub,bar,kv,kv2,kv3);
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
-    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:S.grain?`כל החלקים ${S.grain==='x'?'לאורך':'לרוחב'} הפח. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
   if(N.kind==='sheet'&&N.count&&!viewBack&&S.parts.some(P=>P.kind==='flat'&&P.flat.holes.some((h,i)=>holeOk(h)&&!dropOf(P,i))))c.append(el('p','hint dhint','💡 לחצו על פתח בתוך חלק בפח כדי להוסיף להזמנה את החלק שנופל ממנו.'));
   gate();
-  if(N.big.length)c.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
+  if(N.big.length)c.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר או פח גדול יותר.':'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
 }
 
 /* stock view: the chosen sheet or 6 m bar, then the nesting on it */
@@ -1890,8 +1960,15 @@ function look(){return S.mat==='steel'&&S.grade==='DC01'?{c:'#A9ADB1',m:.95,r:.4
 const GRAIN={brush:.17,satin:.09,mill:.02,spangle:0,powder:0};
 /* the shared surface shader: direction and roughness come from one picture, wide soft unevenness hides the repeat of the tile,
    and brushed metal smears its reflection across the grain, the way a real sheet does */
-function metalShader(m,kind){const g=GRAIN[kind]||0;m.userData.kind=kind;m.normalScale=new THREE.Vector2(1,1);
+function metalShader(m,kind){const g=GRAIN[kind]||0,lay=!!m.userData.lay;m.userData.kind=kind;m.normalScale=new THREE.Vector2(1,1);
   m.onBeforeCompile=sh=>{
+    // metal lying on the sheet takes its picture from where it lies, so the grain runs on through every part, turned or not
+    if(lay)sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+if(abs(normal.y)>.5){vec4 mwP=vec4(position,1.);
+#ifdef USE_INSTANCING
+mwP=instanceMatrix*mwP;
+#endif
+mwP=modelMatrix*mwP;vUv=(uvTransform*vec3(mwP.z,mwP.x,1.)).xy;}`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 float mwH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float mwN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mwH(i),mwH(i+vec2(1,0)),f.x),mix(mwH(i+vec2(0,1)),mwH(i+vec2(1,1)),f.x),f.y);}`)
@@ -1902,21 +1979,26 @@ float mwU=mwN(vUv*vec2(.83,.37))*.6+mwN(vUv*vec2(2.1,.9)+7.3)*.4-.5;diffuseColor
 {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUv),s1=dFdy(vUv);float dt=s0.x*s1.y-s1.x*s0.y;if(abs(dt)>1e-14){vec3 a=(q0*s1.y-q1*s0.y)*sign(dt),b=(q1*s0.x-q0*s1.x)*sign(dt);a-=normal*dot(a,normal);b-=normal*dot(b,normal);
 float la=length(a),lb=length(b);if(la>0.&&lb>0.){mwB=a/la;normal=normalize(mwB*mapN.x+b/lb*mapN.y+normal*mapN.z);}}}`)
      .replace('#include <lights_fragment_maps>',THREE.ShaderChunk.lights_fragment_maps.replace(/radiance \+= getLightProbeIndirectRadiance\([^;]*geometry\.normal, material[^;]*;/,g?`for(int k=-2;k<=2;k++){float f=float(k),w=k==0?.3:abs(f)<1.5?.22:.13;radiance+=w*getLightProbeIndirectRadiance(geometry.viewDir,normalize(geometry.normal+mwB*f*${g.toFixed(3)}),material.specularRoughness,maxMipLevel);}`:'$&'));};
-  m.customProgramCacheKey=()=>'mw-'+kind;m.needsUpdate=true;return m;}
+  m.customProgramCacheKey=()=>'mw-'+kind+(lay?'-lay':'');m.needsUpdate=true;return m;}
 const TILED={};
 function tiled(kind,ru,rv){const k=kind+ru+'x'+rv;if(!TILED[k]){const q=metalTex(kind),c=t=>{const n=t.clone();n.needsUpdate=true;n.repeat.set(ru,rv);t.users.push(n);return n;};TILED[k]={map:c(q.map),rough:c(q.rough)};}return TILED[k];}
 // texture coordinates in mm by the side each triangle faces, for shapes that come without them
 function boxUV(g){const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const X=Math.abs(n.getX(i)),Y=Math.abs(n.getY(i)),Z=Math.abs(n.getZ(i)),x=p.getX(i),y=p.getY(i),z=p.getZ(i);const [a,b]=Y>=X&&Y>=Z?[z,x]:X>=Z?[y,z]:[y,x];u[2*i]=a;u[2*i+1]=b;}g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g;}
+/* a part on its own shows the grain the way it lies on the sheet: the angle of its first copy there. A bent part takes it from its flat pattern */
+function grainOf(P){const N=S.nest,k=dropHost(P),Q=k?k.P:P;if(P.kind!=='flat')return 0;if(N&&N.kind==='sheet')for(const b of N.sheets||[]){const u=b.used.find(u=>u.P===Q);if(u)return u.a;}const g=grainAng(P);return g?g[0]:0;}
+function partUV(g,P){if(P.kind!=='flat')return boxUV(g);const a=grainOf(P)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),q=g.attributes.src;if(!q){boxUV(g);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++)if(Math.abs(n.getY(i))>.5)u.setXY(i,-s*p.getX(i)+c*p.getZ(i),c*p.getX(i)+s*p.getZ(i));u.needsUpdate=true;}
+  else{const u=new Float32Array(q.count*2);for(let i=0;i<q.count;i++){const x=q.getX(i),z=-q.getY(i),h=q.getZ(i);u[2*i]=-s*x+c*z+h;u[2*i+1]=c*x+s*z+h;}g.setAttribute('uv',new THREE.BufferAttribute(u,2));}
+  g.userData.ga=grainOf(P);return g;}
 // rep: texture repeat; sides of extruded bars carry UVs in mm, boxes 0..1 per face
-function rawMat(op,rep){const q=look(),kd=q.tex,x=tiled(kd,...(rep||[1/TILE[kd],1/TILE[kd]]));
-  const m=metalShader(new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),map:x.map,roughnessMap:x.rough,normalMap:x.rough,metalness:q.m,roughness:q.r,envMapIntensity:q.e||1.15,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),kd);
+function rawMat(op,rep,lay){const q=look(),kd=q.tex,x=tiled(kd,...(rep||[1/TILE[kd],1/TILE[kd]]));
+  const m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).convertSRGBToLinear(),map:x.map,roughnessMap:x.rough,normalMap:x.rough,metalness:q.m,roughness:q.r,envMapIntensity:q.e||1.15,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});m.userData.lay=!!lay;metalShader(m,kd);
   if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
 // freshly cut end face: bright and fine
 function capMat(op){const q=look(),m=new THREE.MeshStandardMaterial({color:new THREE.Color(q.c).offsetHSL(0,0,.12).convertSRGBToLinear(),metalness:.95,roughness:.22,envMapIntensity:1.3,side:THREE.DoubleSide});
   if(op<1){m.transparent=true;m.opacity=op;m.depthWrite=false;}return m;}
 const barMats=op=>[capMat(op),rawMat(op)];
 // a part lying on the sheet: the same metal, a little lighter and cooler, so it reads against the scrap around it
-function cutMat(){const m=rawMat(1),w=S.mat==='brass'||S.mat==='copper';m.color.lerp(new THREE.Color(w?'#FFF1DC':'#A8E6FF').convertSRGBToLinear(),w?.3:S.mat==='steel'?.34:.3);if(!w)m.emissive.set(0x0a1c26);return m;}
+function cutMat(lay){const m=rawMat(1,null,lay),w=S.mat==='brass'||S.mat==='copper';m.color.lerp(new THREE.Color(w?'#FFF1DC':'#A8E6FF').convertSRGBToLinear(),w?.3:S.mat==='steel'?.34:.3);if(!w)m.emissive.set(0x0a1c26);return m;}
 const softEdge=new THREE.LineBasicMaterial({color:0x0A1430,transparent:true,opacity:.18});
 const goldEdge=new THREE.LineBasicMaterial({color:0x0B3A6E,transparent:true,opacity:.85});
 function sectionGeo(sec,L){const sh=new THREE.Shape(sec.outer.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)));sec.holes.forEach(h=>sh.holes.push(new THREE.Path(h.map(q=>new THREE.Vector2(q.x-sec.w/2,q.y)))));
@@ -1959,13 +2041,14 @@ let PICK=[];const ED={undo:[],msg:'',bad:false,drag:null,lay:null,was:false,tok:
 const turnXY=u=>{const o=MW_CUT.pose(u.P,u.a);return [o.ox,o.oy];};
 function sheetParts(list){const by=new Map();for(const u of list){if(!by.has(u.P))by.set(u.P,[]);by.get(u.P).push(u);}
   const y0=Math.max(.5,S.nest.W/1500),m4=new THREE.Matrix4(),ed=[],er=[],off=new Set(nestBad().map(b=>b.u)),bn={up:[],down:[]},p=new THREE.Vector3();let room=1.8e6;
-  for(const [P,us] of by){const g=boxUV(flatGeo(P)),mat=cutMat();const M=new THREE.InstancedMesh(g,mat,us.length);M.castShadow=true;const e=new THREE.EdgesGeometry(g,25),ea=e.attributes.position.array;
+  for(const [P,us] of by){const g=boxUV(flatGeo(P)),mat=cutMat(true);const M=new THREE.InstancedMesh(g,mat,us.length);M.castShadow=true;const e=new THREE.EdgesGeometry(g,25),ea=e.attributes.position.array;
     us.forEach((u,i)=>{const [ox,oy]=turnXY(u);m4.makeRotationY(u.a*Math.PI/180);m4.setPosition(u.x+ox+u.dx,off.has(u)?y0+S.sheet.t+4:y0,-(u.y+oy)+u.dz);M.setMatrixAt(i,m4);M.setColorAt(i,COLD);
       if((room-=ea.length)>0)for(let k=0;k<ea.length;k+=3){p.set(ea[k],ea[k+1],ea[k+2]).applyMatrix4(m4);(off.has(u)?er:ed).push(p.x,p.y,p.z);}
       for(const b of P.bends||[])for(const q of [[b.s[0],b.s[1]],[b.s[2],b.s[3]]]){p.set(q[0]-P.b.x0,P.t+.4,-(q[1]-P.b.y0)).applyMatrix4(m4);bn[b.dir==='up'?'up':'down'].push(p.x,p.y,p.z);}});
-    e.dispose();M.instanceMatrix.needsUpdate=true;M.frustumCulled=false;stockRoot.add(M);PICK.push({o:M,us});}
+    e.dispose();M.instanceMatrix.needsUpdate=true;M.frustumCulled=false;stockRoot.add(M);PICK.push({o:M,us});
+    const eg=engGeo(P);if(eg){const E=new THREE.InstancedMesh(eg,engMat(),us.length),hp=engHair(eg),ha=hp.geometry.attributes.position.array,hv=[];us.forEach((u,i)=>{M.getMatrixAt(i,m4);E.setMatrixAt(i,m4);if(hv.length+ha.length<3e6)for(let k=0;k<ha.length;k+=3){p.set(ha[k],ha[k+1],ha[k+2]).applyMatrix4(m4);hv.push(p.x,p.y,p.z);}});hp.geometry.dispose();hp.geometry=new THREE.BufferGeometry();hp.geometry.setAttribute('position',new THREE.Float32BufferAttribute(hv,3));E.frustumCulled=hp.frustumCulled=false;stockRoot.add(E,hp);}}
   const line=(v,mt)=>{if(!v.length)return;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const l=new THREE.LineSegments(q,mt);l.frustumCulled=false;stockRoot.add(l);};
-  const left=new Map();for(const [P,us] of by)P.flat.holes.forEach((h,i)=>{const Q=dropOf(P,i);if(!Q)return;const g=boxUV(flatGeo(Q));g.translate(Q.b.x0-P.b.x0,0,-(Q.b.y0-P.b.y0));const n=us.filter(()=>{const k=left.has(Q)?left.get(Q):Q.qty*S.qty;left.set(Q,k-1);return k>0;}),M=new THREE.InstancedMesh(g,cutMat(),Math.max(1,n.length));M.count=n.length;
+  const left=new Map();for(const [P,us] of by)P.flat.holes.forEach((h,i)=>{const Q=dropOf(P,i);if(!Q)return;const g=boxUV(flatGeo(Q));g.translate(Q.b.x0-P.b.x0,0,-(Q.b.y0-P.b.y0));const n=us.filter(()=>{const k=left.has(Q)?left.get(Q):Q.qty*S.qty;left.set(Q,k-1);return k>0;}),M=new THREE.InstancedMesh(g,cutMat(true),Math.max(1,n.length));M.count=n.length;
     n.forEach((u,k)=>{const [ox,oy]=turnXY(u);m4.makeRotationY(u.a*Math.PI/180);m4.setPosition(u.x+ox+u.dx,y0*.6,-(u.y+oy)+u.dz);M.setMatrixAt(k,m4);});M.frustumCulled=false;stockRoot.add(M);});
   line(ed,goldEdge);line(er,new THREE.LineBasicMaterial({color:0xFF3B1F}));line(bn.up,new THREE.LineBasicMaterial({color:0x1E9E57}));line(bn.down,new THREE.LineBasicMaterial({color:0xE06A00}));paintPick();}
 function paintPick(){const bad=new Set(nestBad().map(b=>b.u));for(const q of PICK){if(q.us){q.us.forEach((u,i)=>q.o.setColorAt(i,S.nSel&&(S.nSel.u===u||S.nHi&&u.P.fid===S.nHi)?bad.has(u)?REDHOT:HOT:bad.has(u)?RED:COLD));q.o.instanceColor.needsUpdate=true;}else for(const m of [].concat(q.o.material))if(m.emissive)m.emissive.set(S.nSel&&(S.nSel.u===q.u||S.nHi&&q.u.P.fid===S.nHi)?0x7a4a08:0);}}
@@ -1974,15 +2057,15 @@ function stockBoxOf(u){for(const q of PICK){if(q.us&&q.us.includes(u)){const o=M
 // every copy of the parts of one file, marked from its card; the sheet or bar that holds the first one comes to the front
 function hiFile(fid){if(DEEP||stage!==4||S.ned)return;if(S.nHi===fid){S.nHi=null;selStock(null);return;}const N=S.nest,B=N&&(N.sheets||N.bars)||[],of=b=>(b.used||b.cuts).find(u=>u.P.fid===fid);if(S.nIso){S.nIso=false;S.nSel=null;rebuildStock(true);}const cur=S.nestAll?-1:S.nestPage,i=cur>=0&&B[cur]&&of(B[cur])?cur:B.findIndex(of);if(i<0)return;if(!S.nestAll&&i!==S.nestPage){S.nestPage=i;rebuildStock(true);}selStock(of(B[i]),fid);}
 function selStock(u,hi){if(DEEP)return;S.nHi=hi||null;S.nSel=u?{u,P:u.P}:null;S.nIso=false;paintPick();nestUI();}
-function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P):boxUV(flatGeo(P));if(prof)g.userData.keep=true;if(!g.boundingBox)g.computeBoundingBox();if(prof&&!g.attributes.uv)boxUV(g);
-  const m=new THREE.Mesh(g,rawMat(1));m.castShadow=true;stockRoot.add(m,new THREE.LineSegments(new THREE.EdgesGeometry(g,25),edgeMat));if((P.bends||[]).length&&!prof)stockRoot.add(bendLines(P));
+function isoStock(fit){const P=S.nSel.P,prof=S.job==='prof',g=prof?barPartGeo(P):partUV(flatGeo(P),P);if(prof)g.userData.keep=true;if(!g.boundingBox)g.computeBoundingBox();if(prof&&!g.attributes.uv)boxUV(g);
+  const m=new THREE.Mesh(g,rawMat(1));m.castShadow=true;stockRoot.add(m,new THREE.LineSegments(new THREE.EdgesGeometry(g,25),edgeMat));if((P.bends||[]).length&&!prof)stockRoot.add(bendLines(P));if(!prof)addEng(stockRoot,P);
   stockBox=g.boundingBox.clone();const s=stockBox.getSize(new THREE.Vector3());stockDir.set(prof?.45:.12,prof?.6:1,prof?.95:.62);
   if(prof||boxReal(P)){addLabel(stockRoot,fmt(s.x),new THREE.Vector3((stockBox.min.x+stockBox.max.x)/2,stockBox.max.y,stockBox.max.z));addLabel(stockRoot,fmt(s.z),new THREE.Vector3(stockBox.max.x,stockBox.max.y,(stockBox.min.z+stockBox.max.z)/2));}
   addGround(stockRoot,stockBox);if(fit)fitView(null,true);nestUI();setStatus();}
 // bar over the picture: page through the sheets / bars, or see them all; and the bar of the part that was tapped
 function nestUI(){{const id=S.nSel&&stage===4?S.nSel.P.fid:null;for(const c of document.querySelectorAll('#fileList .fcard')){const on=+c.dataset.fid===id;if(on!==c.classList.contains('sel')){c.classList.toggle('sel',on);if(on&&!S.nHi)c.scrollIntoView({block:'nearest'});}}}const n=nestOn()?nestPages():0,all=S.nestAll,pg=$('pgBar');if(S.nSel&&(!n||!S.parts.includes(S.nSel.P))){S.nSel=null;S.nIso=false;}
   pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
-  const ed=S.ned&&n>0,b=$('nSel'),hold=!ed&&!S.nSel&&stage===4&&n>0?nestHold():'';b.hidden=!S.nSel&&!ed&&!hold;const off=ed&&S.nSel&&!ED.msg&&isLoose(S.nSel.u);b.classList.toggle('bad',!!hold||ed&&!!(ED.bad||off));$('nIso').hidden=ed||!S.nSel;$('edAdd').hidden=!ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(hold)b.querySelector('span').textContent=hold;else if(ed)b.querySelector('span').textContent=ED.msg||(off?LOOSE:S.nSel?`${S.nSel.P.id} · גררו להזזה. לסיבוב 360° במקום גררו את הידית הצהובה.`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${partTitle(P)} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
+  const ed=S.ned&&n>0,b=$('nSel'),hold=!ed&&!S.nSel&&stage===4&&n>0?nestHold():'';b.hidden=!S.nSel&&!ed&&!hold;const off=ed&&S.nSel&&!ED.msg&&isLoose(S.nSel.u);b.classList.toggle('bad',!!hold||ed&&!!(ED.bad||off));$('nIso').hidden=ed||!S.nSel;$('edAdd').hidden=!ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(hold)b.querySelector('span').textContent=hold;else if(ed)b.querySelector('span').textContent=ED.msg||(off?LOOSE:S.nSel?`${S.nSel.P.id} · גררו להזזה. ${S.grain?'הכפתורים הופכים אותו חצי סיבוב.':'לסיבוב 360° במקום גררו את הידית הצהובה.'}`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${partTitle(P)} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
   {const w=$('nBend'),P=S.nSel&&S.nSel.P;w.innerHTML='';w.className='bendui';w.hidden=ed||!P||S.nIso||stage!==4||!canBend(P);if(!w.hidden)w.append(...bendUI(P,()=>nestUI()).childNodes);}
   const v=$('bNest'),can=stage===RENDER&&nestPages()>0;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
   $('bExp').hidden=stage!==RENDER||!!S.nv;if(S.job==='sheet')$('bExp').hidden=true;$('pgFlat').hidden=true;$('pgAll').hidden=false;if(stage===RENDER&&!S.nv)partsUI();
@@ -2025,7 +2108,7 @@ function deepNest(){if(DEEP){DEEP.finish();return;}if(!S.nest||!S.nest.count||NQ
     const v=nestFrom(J,L);while(v.sheets.length<n0)v.sheets.push({used:[],util:0});D.view=v;rebuildStock();D.shown=performance.now();D.lag=D.shown-t;
     const win=D.best&&D.best.score<v0-.004;deepSay(`מחפש סידור צפוף יותר… ניסיון ${D.tries=(D.tries||0)+1}${win?' · כבר נמצא טוב יותר':''}`);};
   rebuildStock(true);nestUI();deepSay('מחפש סידור צפוף יותר…');let left=K;const one=r=>{if(r&&!r.error&&r.sheets)got.push(r);if(!--left)D.finish();};
-  try{for(let k=0;k<K;k++){const w=new Worker('nest.js?v=4');D.ws.push(w);w.onmessage=e=>e.data.live?show(e.data.live):one(e.data.r);w.onerror=()=>one(null);w.postMessage({id:round,q:J.q,ms:DEEP_S*1000-600,seed:round*10+k,deep:true,live:true});}
+  try{for(let k=0;k<K;k++){const w=new Worker('nest.js?v=5');D.ws.push(w);w.onmessage=e=>e.data.live?show(e.data.live):one(e.data.r);w.onerror=()=>one(null);w.postMessage({id:round,q:J.q,ms:DEEP_S*1000-600,seed:round*10+k,deep:true,live:true});}
     D.tick=setInterval(()=>{if(--D.left<-3)D.finish();else if(D.left>=0)nestUI();},1000);}
   catch(e){console.warn('nest',e);D.finish();}
   nestUI();}
@@ -2033,7 +2116,7 @@ $('bDeep').addEventListener('click',deepNest);
 const pushUndo=()=>{ED.undo.push({z:snapNest(),q:S.parts.map(p=>p.qty)});if(ED.undo.length>40)ED.undo.shift();};
 // ask the worker for room on sheet i: list = rows already there, avail = how many of each type may come
 function askFill(list,avail){const J=nestJob(),fixed=list.flatMap(([t,x,y,a])=>MW_CUT.placed(J.ps[t],x,y,a).R),here=()=>{try{return MW_NEST.fill(J.q,fixed,avail,900);}catch(e){console.warn('fill',e);return [];}};
-  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=4');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
+  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=5');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
 async function fillSheet(i,sel){if(nestBad().length)return;const Z=snapNest(),tok=++ED.tok,nT=nestJob().q.types.length;if(i>=Z.length-1)return;const avail=Array(nT).fill(0);for(let j=i+1;j<Z.length;j++)for(const r of Z[j])avail[r[0]]++;
   const was=ED.msg,bad=ED.bad;if(!was)sayEd('בודק אם נכנסים עוד חלקים לפח…');ED.fill=tok;const add=await askFill(Z[i],avail);if(ED.fill===tok)ED.fill=0;if(tok!==ED.tok||!S.ned||ED.drag)return;if(!add.length){if(!was)sayEd('');return;}
   Z[i].push(...add);for(const [t] of add)for(let j=Z.length-1;j>i;j--){const k=Z[j].findLastIndex(r=>r[0]===t);if(k>=0){Z[j].splice(k,1);break;}}
@@ -2043,13 +2126,13 @@ async function addCopy(){const s=S.nSel;if(!s)return;const P=s.P,u=s.u,t=u.t,i=S
   pushUndo();P.qty++;for(const q of S.parts)if(q.fid===P.fid)delete q.base;S.dwg=null;Z[i].push(...add);ED.msg=`נוסף ${P.id}. עכשיו ${P.qty*S.qty} יח׳ בהזמנה, והמחיר עודכן.`;ED.bad=false;renderFiles();commitNest(Z,[i,k],true);}
 $('edAdd').addEventListener('click',addCopy);$('ndAdd').addEventListener('click',addDrop);$('ndX').addEventListener('click',()=>setDrop(null));$('ndRm').addEventListener('click',()=>{const n=S.nDrop,P=n&&dropOf(n.u.P,n.i);if(P)removeFile(P.fid);});
 const sayEd=(t,bad)=>{ED.msg=t;ED.bad=!!bad;nestUI();};
-function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),x=u.x+(o.w-n.w)/2,y=u.y+(o.h-n.h)/2,p=closeTo(u.P,x,y,a,placedOf(i,u),isLoose(u)?30:400)||{x,y,no:true};
+function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;const ga=grainAng(u.P);if(ga&&!ga.some(z=>Math.abs(z-a)<.01)){sayEd(`כיוון החלקים נקבע ${S.grain==='x'?'לאורך':'לרוחב'}. לסיבוב לזווית אחרת בוחרים "חופשי".`,true);return;}if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),x=u.x+(o.w-n.w)/2,y=u.y+(o.h-n.h)/2,p=closeTo(u.P,x,y,a,placedOf(i,u),isLoose(u)?30:400)||{x,y,no:true};
   pushUndo();const S2=snapNest(),k=S.nest.sheets[i].used.indexOf(u),row=[u.t,p.x,p.y,a];S2[i][k]=row;putDown(S2,[i,k],row,!p.no);if(!p.no)fillSheet(i,[i,k]);}
 // where the pointer is on the sheets: sheet number and position on it
 function sheetAt(e){const L=ED.lay,r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const v=new THREE.Vector3();if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return null;
   const {W,H}=S.nest,c=Math.max(0,Math.min(L.cols-1,Math.floor((v.x+(L.px-W)/2)/L.px))),w=Math.max(0,Math.floor((v.z+H+(L.pz-H)/2)/L.pz)),i=Math.min(L.n-1,w*L.cols+c),col=i%L.cols,row=Math.floor(i/L.cols);return {i:L.first+i,x:v.x-col*L.px,y:-(v.z-row*L.pz),dx:col*L.px,dz:row*L.pz};}
 function dragShow(){const d=ED.drag,o=MW_CUT.pose(d.u.P,d.a),ok=MW_CUT.free(MW_CUT.placed(d.u.P,d.x,d.y,d.a),d.others(d.i),nestQ());d.node.rotation.y=d.a*Math.PI/180;d.node.position.set(d.x+o.ox+d.dx,Math.max(2,S.nest.W/500),-(d.y+o.oy)+d.dz);d.mat.color.set(ok?'#FFC46B':'#FF6A4D').convertSRGBToLinear();d.ok=ok;}
-function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=boxUV(flatGeo(d.u.P));d.mat=cutMat();d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
+function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=boxUV(flatGeo(d.u.P));d.mat=cutMat(true);d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));addEng(d.node,d.u.P);d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
 function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.on)return;const p=closeTo(d.u.P,d.x,d.y,d.u.a,d.others(d.i),30)||{x:d.x,y:d.y,no:true};
   pushUndo();const Z=snapNest(),k=S.nest.sheets[d.from].used.indexOf(d.u);let sel;const row=[d.u.t,p.x,p.y,d.u.a];if(d.i===d.from){Z[d.i][k]=row;sel=[d.i,k];}else{Z[d.from].splice(k,1);Z[d.i].push(row);sel=[d.i,Z[d.i].length-1];}
   const emptied=!Z[d.from].length&&d.from<d.i?1:0;putDown(Z,sel,row,!p.no,Math.hypot(p.x-d.x,p.y-d.y)>4?`הוצמד למקום הקרוב ששומר על ${S.nest.gap} מ״מ.`:'');if(!p.no)fillSheet(sel[0]-emptied,[sel[0]-emptied,sel[1]]);}
@@ -2062,7 +2145,7 @@ function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.
 /* turning in place: a ring around the chosen part with a knob. The middle of the part stays where it is; it sticks lightly at every 45° */
 const RING=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:96},(_,i)=>new THREE.Vector3(Math.cos(i*Math.PI/48),0,Math.sin(i*Math.PI/48)))),new THREE.LineBasicMaterial({color:0xFFC46B,depthTest:false,transparent:true}));RING.renderOrder=9;RING.visible=false;RING.frustumCulled=false;scene.add(RING);
 const midOf=(P,x,y,a)=>{const o=MW_CUT.pose(P,a),u=P.b.w/2,v=P.b.h/2;return {x:x+o.ox+u*o.c-v*o.s,y:y+o.oy+u*o.s+v*o.c};},atMid=(P,C,a)=>{const q=midOf(P,0,0,a);return {x:C.x-q.x,y:C.y-q.y};};
-function ringNow(){const k=$('rotK'),d=ED.drag,s=S.nSel,on=S.ned&&nestOn()&&s&&!S.nIso&&!(d&&d.on&&!d.rot)&&camera.position.y>controls.target.y;if(!on){if(!k.hidden)k.hidden=true;RING.visible=false;return;}
+function ringNow(){const k=$('rotK'),d=ED.drag,s=S.nSel,on=S.ned&&!S.grain&&nestOn()&&s&&!S.nIso&&!(d&&d.on&&!d.rot)&&camera.position.y>controls.target.y;if(!on){if(!k.hidden)k.hidden=true;RING.visible=false;return;}
   const u=s.u,rot=d&&d.rot,a=rot?d.a:u.a,C=rot?d.C:midOf(u.P,u.x,u.y,u.a),y=S.sheet.t+2,c=v3.set(C.x+u.dx,y,-C.y+u.dz).clone(),w=viewer.clientWidth,h=viewer.clientHeight,px=2*camera.position.distanceTo(c)*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/h,r=Math.max(56,Math.min(Math.min(w,h)*.36,Math.hypot(u.P.b.w,u.P.b.h)/2/px+16))*px,f=(a+90)*Math.PI/180;
   RING.position.copy(c);RING.scale.set(r,1,r);RING.visible=true;const q=v3.set(c.x+r*Math.cos(f),y,c.z-r*Math.sin(f)).project(camera);k.hidden=false;k.style.left=Math.max(22,Math.min(w-22,(q.x+1)/2*w))+'px';k.style.top=Math.max(22,Math.min(h-22,(1-q.y)/2*h))+'px';k.classList.toggle('bad',!!rot&&d.ok===false);k.setAttribute('aria-valuenow',Math.round(a)%360);}
 {const k=$('rotK');k.addEventListener('pointerdown',e=>{if(!S.nSel||ED.drag)return;e.preventDefault();k.setPointerCapture(e.pointerId);const u=S.nSel.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;camGoal=null;ED.tok++;ED.msg='';ED.bad=false;ED.drag={u,from:i,i,rot:true,a:u.a,x:u.x,y:u.y,dx:u.dx,dz:u.dz,C:midOf(u.P,u.x,u.y,u.a),on:false,sx:e.clientX,sy:e.clientY};});
@@ -2073,7 +2156,7 @@ function ringNow(){const k=$('rotK'),d=ED.drag,s=S.nSel,on=S.ned&&nestOn()&&s&&!
     if(Math.abs(a-d.u.a)<1e-6){rebuildStock();S.nSel={u:d.u,P};paintPick();nestUI();return;}const Z=snapNest(),q=S.nest.sheets[d.i].used.indexOf(d.u),row=[d.u.t,p.x,p.y,a];pushUndo();Z[d.i][q]=row;putDown(Z,[d.i,q],row,fit||!!near,near?`החלק זז ⁦${fmt(Math.max(1,Math.round(Math.hypot(near.x-C.x,near.y-C.y))))}⁩ מ״מ כדי לשמור על המרווח.`:'');if(fit||near)fillSheet(d.i,[d.i,q]);};
   k.addEventListener('pointerup',end);k.addEventListener('pointercancel',()=>{if(ED.drag&&ED.drag.rot){const on=ED.drag.on;ED.drag=null;if(on)rebuildStock();nestUI();}});
   k.addEventListener('keydown',e=>{const t={ArrowLeft:1,ArrowUp:1,ArrowRight:-1,ArrowDown:-1}[e.key];if(t&&S.nSel){e.preventDefault();turnSel(S.nSel.u.a+t*(e.shiftKey?15:1));}});}
-$('bEdit').addEventListener('click',()=>setNedit(!S.ned));$('edL').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a+90));$('edR').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a-90));
+$('bEdit').addEventListener('click',()=>setNedit(!S.ned));$('edL').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a+(S.grain?180:90)));$('edR').addEventListener('click',()=>S.nSel&&turnSel(S.nSel.u.a-(S.grain?180:90)));
 $('edA').addEventListener('change',e=>{if(S.nSel&&e.target.value!==''&&isFinite(+e.target.value))turnSel(+e.target.value);});$('edA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 $('edU').addEventListener('click',()=>{const e=ED.undo.pop();if(!e)return;ED.tok++;ED.msg='';ED.bad=false;let q=false;S.parts.forEach((p,i)=>{if(e.q[i]!=null&&p.qty!==e.q[i]){p.qty=e.q[i];q=true;}});if(q){S.dwg=null;renderFiles();}commitNest(e.z,null,ED.undo.length>0||!!ED.was);});
 $('edAuto').addEventListener('click',()=>{pushUndo();ED.msg='';ED.bad=false;commitNest([],null,false);});
@@ -2090,7 +2173,7 @@ function rebuildStock(fit){
   if(nested&&S.nIso&&S.nSel){isoStock(fit);return;}
   if(S.job==='sheet'){
     const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),t=S.sheet.t;
-    const N=DEEP&&DEEP.view||S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{boxUV(box);const m=rawMat(1),e=capMat(1);return [e,e,m,m,e,e];})(),list=[];
+    const N=DEEP&&DEEP.view||S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{boxUV(box);const m=rawMat(1,null,true),e=capMat(1);return [e,e,m,m,e,e];})(),list=[];
     show.forEach((b,i)=>{const dx=(i%cols)*px,dz=Math.floor(i/cols)*pz,sh=new THREE.Mesh(box,ms);sh.position.set(dx+W/2,t/2,dz-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
       if(b)for(const u of b.used){u.dx=dx;u.dz=dz;if(!(ED.drag&&ED.drag.on&&ED.drag.u===u))list.push(u);}if(all)addLabel(stockRoot,`${i+1}`,new THREE.Vector3(dx+W/2,t,dz-H-70));});
     ED.lay={cols,px,pz,n:show.length,first:all?0:S.nestPage,all};if(list.length)sheetParts(list);
@@ -2182,7 +2265,7 @@ $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');
   if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;S.reach=2;}
   S.job=b.dataset.job;if(S.job==='sheet'&&MM[S.mat].sheet.every(g=>g[6])){S.mat='steel';S.grade='';}[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
 /* ---------- drawing editor (cad.js): a new flat part, or a change in a file of the order. Loaded on first use ---------- */
-let cadReady=null;function loadCAD(){if(!cadReady){const g=f=>new Promise((r,j)=>{const x=document.createElement('script');x.src=f;x.onload=r;x.onerror=()=>j(new Error(f));document.head.append(x);});cadReady=g('cadgeo.js?v=1').then(()=>g('cad.js?v=1'));cadReady.catch(()=>{cadReady=null;});}return cadReady;}
+let cadReady=null;function loadCAD(){if(!cadReady){const g=f=>new Promise((r,j)=>{const x=document.createElement('script');x.src=f;x.onload=r;x.onerror=()=>j(new Error(f));document.head.append(x);});cadReady=g('cadgeo.js?v=2').then(()=>g('cad.js?v=2'));cadReady.catch(()=>{cadReady=null;});}return cadReady;}
 const asDXF=(t,n)=>new File([t],n,{type:'application/dxf'});
 // bend lines drawn in the editor are bend lines here too, with nothing more to mark. was = the bends before the change, to keep their angles
 function cadBends(F,was){let l=[];try{l=bendCandidates(F.dxf).cand.filter(c=>c.layer);}catch(e){console.warn(e);}if(!l.length)return true;const old=[...(was||[])],len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);let all=true;
@@ -2190,9 +2273,11 @@ function cadBends(F,was){let l=[];try{l=bendCandidates(F.dxf).cand.filter(c=>c.l
 async function openCAD(o,b){if(b)b.disabled=true;try{await loadCAD();MW_CAD.open({dwg:dwgToDXF,save:FL.save,...o});}catch(e){console.warn('cad',e);alert('העורך לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.');}if(b)b.disabled=false;}
 const cadOrder=(t,n)=>{$('jobSeg').querySelector('[data-job=sheet]').click();busy=busy.then(async()=>{const k=S.files.length;await addFile(asDXF(t,n));if(S.files.length>k)cadBends(S.files[k]);if(stage===3)rebuildStock(true);});};
 $('cadBtn').addEventListener('click',()=>openCAD({doneLabel:'המשך להזמנה',done:cadOrder},$('cadBtn')));
+// the file for the editor: engraved lines go on a layer of their own, so they stay engraved when it comes back
+function engText(F){const E=new Set(F.engr||[]);if(!E.size&&!/engrav|etch|mark|צריבה|חריטה/i.test(F.dxf))return F.dxf;const Q=F.dxf.split(/\r?\n/),o=[];let sec=false,i=-1,own=false,ty='';for(let k=0;k+1<Q.length;k+=2){const c=parseInt(Q[k],10);if(isNaN(c)){o.push(Q[k]);k--;continue;}let v=Q[k+1];const t=v.trim();if(c===0){ty=t;if(t==='ENDSEC')sec=false;if(sec){i++;if(!(own&&/^(VERTEX|SEQEND)$/.test(t)))own=E.has(i);}}else if(c===2&&ty==='SECTION'){sec=t==='ENTITIES';ty='';}else if(c===8&&sec&&ty!=='TEXT'){if(own)v='ENGRAVE';else if(isEngLayer({g:[[8,t]]}))v='CUT';}o.push(Q[k],v);}return o.join('\n');}
 // the changed drawing takes the place of the file, with its quantity and colour
 function editFile(F,b){const ps=S.parts.filter(p=>p.fid===F.fid),bends=ps.flatMap(p=>p.bends||[]).map(z=>({s:z.s,dir:z.dir,ang:z.ang}));
-  openCAD({text:F.dxf,name:F.name,bends,doneLabel:'שמירת השינויים',done(t,n){busy=busy.then(async()=>{const had=S.files.length;await addFile(asDXF(t,n));if(S.files.length<=had)return;const N=S.files.pop(),np=S.parts.filter(p=>p.fid===N.fid),i=S.files.indexOf(F),j=S.parts.findIndex(p=>p.fid===F.fid);
+  openCAD({text:engText(F),name:F.name,bends,doneLabel:'שמירת השינויים',done(t,n){busy=busy.then(async()=>{const had=S.files.length;await addFile(asDXF(t,n));if(S.files.length<=had)return;const N=S.files.pop(),np=S.parts.filter(p=>p.fid===N.fid),i=S.files.indexOf(F),j=S.parts.findIndex(p=>p.fid===F.fid);
     if(i<0){S.files.push(N);return;}N.clr=F.clr;N.mult=1;np.forEach((p,k)=>{p.qty=np.length===ps.length?ps[k].qty:ps.length===1?ps[0].qty:p.qty;});S.parts=S.parts.filter(p=>p.fid!==N.fid&&p.fid!==F.fid);S.parts.splice(Math.max(0,j),0,...np);S.files.splice(i,1,N);S.ack.clear();S.nHi=null;S.nSel=null;S.sel=null;S.dwg=null;S.hid.clear();renumber();if(!cadBends(N,bends)){N.note+=' · בדקו את זוויות הכיפוף';}syncStock();sceneDirty=true;afterParts();});}},b);}
 // Computers: the file picker shows only the job's files (DXF/DWG for sheets, STEP for profiles).
 // Phones: a filter breaks the picker (Android files DXF/DWG as images and opens the photo picker without Downloads;
@@ -2219,6 +2304,7 @@ function PSTAGES(){
   const inked=S.parts.filter(ralOf),solids=S.parts.filter(p=>p.kind==='solid'),bent=S.parts.filter(p=>p.kind==='solid'?p.solid.bent:(p.bends||[]).length),asm=S.files.some(F=>F.kind==='step'&&S.parts.filter(p=>p.fid===F.fid).reduce((s,p)=>s+p.qty,0)>1);
   const n=S.parts.filter(p=>p.kind!=='quote').reduce((s,p)=>s+p.qty,0),srcs=[...new Set(S.files.filter(F=>S.parts.some(p=>p.fid===F.fid&&p.kind!=='quote')).map(F=>KIND_LABEL[F.kind]))].join(' ו-');
   const st=[{key:'cut',name:S.job==='prof'?'חיתוך צינורות':'חיתוך לייזר',desc:`${nParts(n)} מ${matLabel()} – ${S.nest&&S.nest.count?nestSummary():'חיתוך לייזר לפי '+(srcs||'הקבצים')}. החלקים מוצגים מפורקים.`,exp:true,paint:false,show:()=>true}];
+  {const en=S.parts.filter(p=>(p.eng||[]).length);if(en.length)st[0].desc+=` צריבה בצבע ${engName()}: ${en.map(p=>p.id).join(', ')}.`;}
   if(bent.length)st.push({key:'bend',name:'כיפוף',desc:`כיפוף ${bent.map(p=>p.id+(bendText(p)?` (${bendText(p)})`:'')).join(', ')} בעובי ${[...new Set(bent.map(p=>fmt(p.t)))].join('/')} מ״מ.`,exp:true,paint:false,show:()=>true});
   if(asm)st.push({key:'asm',name:'הרכבה וריתוך',desc:'הרכבת החלקים לפי ה-STEP וריתוך. החלקים במקומם הסופי.',exp:false,paint:false,show:()=>true});
   if(inked.length)st.push({key:'paint',name:'צביעה בתנור',desc:`צביעה אלקטרוסטטית בתנור · ${paintTxt()}.`,exp:false,paint:true,show:()=>true});
@@ -2253,7 +2339,7 @@ function sizeRows(P){if(P.kind!=='flat')return [];const o=[],S=MW_DIMS.sides((P.
   const H=P.flat.holes.map(h=>({f:MW_DIMS.sides(h.pts),b:MW_DIMS.box(h.pts)})),c=H.filter(z=>z.f.circle).map(z=>`Ø${fmt(2*z.f.circle[2])}`),q=H.filter(z=>!z.f.circle).map(z=>MW_DIMS.opening(z.f.S,z.b,he,false).what);if(c.length)o.push(['חורים',`⁦${grp(c)}⁩`]);if(q.length)o.push(['פתחים',q.length>4?`${q.length} פתחים, מפורטים בשרטוט`:grp(q)]);return o;}
 function kvRows(P,m){const r=ralOf(P),rows=[['חומר',S.job==='prof'?`${matLabel()} · ${profNow().sl}`:`${matLabel()} · ${fmt(P.t)} מ"מ`],...(boxReal(P)?[['מידות',`⁦${fmt(m.W)} × ${fmt(m.D)} × ${fmt(m.H)}⁩`]]:[]),...sizeRows(P),['כמות',S.qty>1?`${P.qty} למוצר · ${P.qty*S.qty} סה"כ`:`${P.qty} יח׳`],
   ["משקל ליח'",`${m.kg.toFixed(2)} ק"ג`],['חיתוך',`${Math.round(m.cut).toLocaleString('en-US')} מ"מ${m.est?' (משוער)':''}`],['פריצות',m.pierces],...(dropTag(P)?[['מקור',dropTag(P)]]:[]),['צבע',r?ralTxt(r):'ללא']];
-  if((P.bends||[]).length){rows.push(['כיפוף',bendText(P)]);const b=biOf(P);if(b)rows.push(['רדיוס פנימי',`⁦R${fmt(b.I.r)} · K ${b.I.K}⁩`],['פריזמה וסכין',`⁦V${b.I.V} · R${b.I.pr}⁩`],['שחרורים',relSum(P)||'ללא']);}if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
+  if(engTxt(P))rows.push(['צריבה',engTxt(P)]);if((P.bends||[]).length){rows.push(['כיפוף',bendText(P)]);const b=biOf(P);if(b)rows.push(['רדיוס פנימי',`⁦R${fmt(b.I.r)} · K ${b.I.K}⁩`],['פריזמה וסכין',`⁦V${b.I.V} · R${b.I.pr}⁩`],['שחרורים',relSum(P)||'ללא']);}if(P.kind==='solid'&&P.solid.bent)rows.push(['תהליך','חיתוך + כיפוף']);return rows;}
 function renderCard(){const c=$('card');c.innerHTML='';const P=PI(S.sel||S.iso);
   if(!P){c.append(el('p','hint','לחצו על חלק בהדמיה או ברשימה כדי לראות את פרטיו.'));return;}
   c.append(el('h2',null,partTitle(P)),el('div','id',`${S.id||'MW'}-${P.id} · ${KIND_LABEL[fileOf(P).kind]}`));
@@ -2268,13 +2354,13 @@ function showSource(P){const F=fileOf(P),pv=$('preview');pv.innerHTML='';
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 const asciiBase=n=>n.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'part';
 function flatSVG(P){ // flat blank: outline in grey, holes in pink; a solid part shows its top-view edges
-  let segs=[],W,H,outl=[],holes=[],bnd=[];
-  if(P.kind==='flat'){W=P.b.w;H=P.b.h;const f=q=>[q.x-P.b.x0,P.b.y1-q.y];outl.push(P.flat.pts.map(f));P.flat.holes.forEach(h=>holes.push(h.pts.map(f)));(P.bends||[]).forEach(b=>bnd.push([f({x:b.s[0],y:b.s[1]}),f({x:b.s[2],y:b.s[3]})]));}
+  let segs=[],W,H,outl=[],holes=[],bnd=[],en=[];
+  if(P.kind==='flat'){W=P.b.w;H=P.b.h;const f=q=>[q.x-P.b.x0,P.b.y1-q.y];outl.push(P.flat.pts.map(f));P.flat.holes.forEach(h=>holes.push(h.pts.map(f)));(P.bends||[]).forEach(b=>bnd.push([f({x:b.s[0],y:b.s[1]}),f({x:b.s[2],y:b.s[3]})]));(P.eng||[]).forEach(e=>en.push((e.closed?[...e.pts,e.pts[0]]:e.pts).map(f)));}
   else{const g=partGeoFor(P),V=viewSegs(g.edges,'top');W=V.w;H=V.h;segs=V.segs.map(([a,b])=>[[a[0]-V.u0,V.v1-a[1]],[b[0]-V.u0,V.v1-b[1]]]);}
   const pad=Math.max(4,Math.max(W,H)*.01455),vw=W+2*pad,vh=H+2*pad;let dw=276,dh=276*vh/vw;if(dh>120){dh=120;dw=120*vw/vh;}
   const sw=(vw/276).toFixed(3),Pp=pts=>'M'+pts.map(([x,y])=>`${(x+pad).toFixed(2)},${(y+pad).toFixed(2)}`).join(' L')+' Z';
   const body=segs.length?`<path d="${segs.map(([a,b])=>`M${(a[0]+pad).toFixed(2)},${(a[1]+pad).toFixed(2)} L${(b[0]+pad).toFixed(2)},${(b[1]+pad).toFixed(2)}`).join(' ')}" stroke="#C7CDD8"/>`
-    :outl.map(o=>`<path d="${Pp(o)}" stroke="#C7CDD8"/>`).join('')+holes.map(h=>`<path d="${Pp(h)}" stroke="#FF4FA0"/>`).join('')+bnd.map(b=>`<path d="${Pp(b).replace(' Z','')}" stroke="#FFB547" stroke-dasharray="${(vw/60).toFixed(2)} ${(vw/90).toFixed(2)}"/>`).join('');
+    :outl.map(o=>`<path d="${Pp(o)}" stroke="#C7CDD8"/>`).join('')+holes.map(h=>`<path d="${Pp(h)}" stroke="#FF4FA0"/>`).join('')+bnd.map(b=>`<path d="${Pp(b).replace(' Z','')}" stroke="#FFB547" stroke-dasharray="${(vw/60).toFixed(2)} ${(vw/90).toFixed(2)}"/>`).join('')+en.map(b=>`<path d="${Pp(b).replace(' Z','')}" stroke="#B9A7FF"/>`).join('');
   return {svg:`<svg viewBox="0 0 ${vw.toFixed(2)} ${vh.toFixed(2)}" width="${dw.toFixed(0)}" height="${dh.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round"><g stroke-width="${sw}">${body}</g></svg>`,cap:`⁦${fmt(W)} × ${fmt(H)}⁩`};
 }
 const ppEl=$('ppanel');let ppId=null;
@@ -2388,7 +2474,7 @@ function update(){
     $('remHint').textContent=S.remCredit?`השארית נשארת אצלנו, ומקבלים זיכוי של ${Math.round(PRICE.remnantCredit*100)}% ממחירה.`:'השארית נמסרת לכם יחד עם החלקים.';}
   $('unitCell').textContent=money(t.unit);$('totCell').textContent=money(t.total);$('totLabel').textContent='סה״כ לפני מע״מ';
   const est=S.parts.some(P=>{const m=measure(P);return m&&m.est;});
-  $('priceNote').textContent=(est?'חלק מהמחירים חושבו לפי מודל או קריאת שרטוט ויאושרו לפני ייצור. ':'')+(t.quote?`לא כולל ${t.quote} פריטים לבדיקה. `:'')+(t.bendOpen?'המחיר לא כולל כיפוף. נעדכן אותו אחרי בדיקה.':'');
+  $('priceNote').textContent=(est?'חלק מהמחירים חושבו לפי מודל או קריאת שרטוט ויאושרו לפני ייצור. ':'')+(t.quote?`לא כולל ${t.quote} פריטים לבדיקה. `:'')+(t.bendOpen||t.engOpen?`המחיר לא כולל ${[t.bendOpen?'כיפוף':'',t.engOpen?'צריבה':''].filter(Boolean).join(' ו')}. נעדכן אותו אחרי בדיקה.`:'');
   if(stage===6)makeDrawingSoon();if(stage===RENDER){renderCard();if(ppId)openPop(ppId);}
 }
 
@@ -2492,7 +2578,7 @@ const PART_SCALES=[.2,.5,1,1.5,2,2.5,3,4,5,6,7.5,10,12,15,20,25,30,40,50],partSc
 const STD_SCALES=[1,2,5,10,20,25,50,100,200];
 const fitScale=(w,h,bw,bh)=>STD_SCALES.find(n=>w/n<=bw&&h/n<=bh)||200;
 // a part's geometry centred on the origin, resting on y=0 (solids: the first instance)
-function partGeoFor(P,flat){const g=P.kind==='flat'?(!flat&&foldGeo(P)||flatGeo(P)):layDown(meshGeo(P.solid.inst[0]));const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.computeBoundingBox();const edges=new THREE.EdgesGeometry(g,25);edges.userData.sil=silhouettes(g);return {geo:g,edges};}
+function partGeoFor(P,flat){const g=P.kind==='flat'?(!flat&&foldGeo(P)||flatGeo(P)):layDown(meshGeo(P.solid.inst[0]));partUV(g,P);const b=g.boundingBox,mv=[-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2];g.translate(...mv);g.computeBoundingBox();const eng=ralOf(P)?null:g.userData.eng||(P.kind==='flat'?engGeo(P):null);if(eng)eng.translate(...mv);const edges=new THREE.EdgesGeometry(g,25);edges.userData.sil=silhouettes(g);return {geo:g,edges,eng,P};}
 // rounded corners and pipes have no sharp edge along their side: the outline is where the surface turns away from the view
 function silhouettes(g){const p=g.attributes.position.array,ix=g.index?g.index.array:null,n=ix?ix.length:p.length/3,out={top:[],front:[],side:[]},D={top:1,front:2,side:0},E=new Map(),key=i=>`${Math.round(p[3*i]*200)},${Math.round(p[3*i+1]*200)},${Math.round(p[3*i+2]*200)}`;
   const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
@@ -2525,7 +2611,7 @@ function renderShot(G){ // diagonal studio render for the template's render box 
   if(!rRen.mwEnv){try{const e=envFor(rRen);if(ENV_IMG.naturalWidth)rRen.mwEnv=e;sc.environment=e;}catch(_){}}else sc.environment=rRen.mwEnv;
   const l1=new THREE.DirectionalLight(0xffffff,1);l1.position.set(1,2,1.5);sc.add(new THREE.HemisphereLight(0xdfe8ff,0x0b1a3c,.4),l1);
   const r=G.ral,m=rawMat(1);if(r){const x=tiled('powder',1/TILE.powder,1/TILE.powder);m.map=x.map;m.roughnessMap=m.normalMap=x.rough;metalShader(m,'powder');m.color.set(r.hex).convertSRGBToLinear();m.metalness=.02;m.roughness=.5;m.envMapIntensity=.6;}
-  sc.add(new THREE.Mesh(boxUV(G.geo),m));sc.add(new THREE.LineSegments(G.edges,new THREE.LineBasicMaterial({color:0x040A18,transparent:true,opacity:.45})));
+  sc.add(new THREE.Mesh(G.geo,m));if(G.eng)sc.add(engObj(null,G.eng));sc.add(new THREE.LineSegments(G.edges,new THREE.LineBasicMaterial({color:0x040A18,transparent:true,opacity:.45})));
   const b=G.geo.boundingBox,W=b.max.x-b.min.x,D=b.max.z-b.min.z,H=b.max.y,M=Math.max(W,D,H);
   const grid=new THREE.GridHelper(M*3,24,0x3D72AE,0x1F4E85);grid.material.toneMapped=false;grid.geometry.attributes.color.array.forEach((v,i,a)=>{a[i]=Math.pow(v,2.2);});grid.position.y=-.05;sc.add(grid);
   const cam=new THREE.PerspectiveCamera(30,w/h,M/100,M*100),d=M*1.9;cam.position.set(d*.62,d*.6,d*.85);cam.lookAt(0,H*.35,0);
@@ -2553,6 +2639,8 @@ async function buildSheetCanvas(lang,P,page,pages){
   const R1=fl?{x:14,y:54,w:266,h:212}:{x:22,y:116,w:252,h:148},R2=bn?{x:284,y:134,w:122,h:50}:{x:22,y:60,w:150,h:54},R3=bn?{x:284,y:84,w:122,h:50}:{x:190,y:60,w:88,h:54};
   const n=fl?partScale(top.w,top.h,R1.w-48,R1.h-52):fitScale(top.w,top.h,R1.w-20,R1.h-26),nF=fitScale(front.w,front.h,R2.w-30,R2.h-26),nS=fitScale(side.w,side.h,R3.w-30,R3.h-26);
   const tb=drawView(sh,top,n,R1,t(bn?'flat':'top'),{h:!fl,v:!fl});
+  if((P.eng||[]).length){const T=q=>tb.P([q.x-P.b.x0-P.b.w/2,q.y-P.b.y0-P.b.h/2]);for(const e of P.eng){const l=e.closed?[...e.pts,e.pts[0]]:e.pts;for(let i=1;i<l.length;i++)sh.line(...T(l[i-1]),...T(l[i]),'#FF9BD2',.4);}
+    sh.text(lang==='he'?278:16,57,lang==='he'?`צריבה (הקווים הוורודים): ${engTxt(P)}`:`Engraving (pink lines): ${engWhite()?'white':'black'} · ${(engLen(P)/1000).toFixed(1)} m`,{fs:8,bold:true,ha:lang==='he'?'right':'left',va:'center',c:'#FF9BD2'});}
   if(bn){sh.g.save();for(const b of bn){const [x1,y1,x2,y2]=b.s.map((v,i)=>i%2?v-P.b.y0-P.b.h/2:v-P.b.x0-P.b.w/2),p=tb.P([x1,y1]),q=tb.P([x2,y2]),up=b.dir==='up',c=up?'#8EE0B0':'#FFB547';sh.g.setLineDash([3*KPX,1.2*KPX]);sh.line(...p,...q,c,.6);sh.g.setLineDash([]);
       let a=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;if(a>90.01)a-=180;if(a<=-89.99)a+=180;const r=a*Math.PI/180;sh.text((p[0]+q[0])/2-Math.sin(r)*1.2,(p[1]+q[1])/2+Math.cos(r)*1.2,`K${bn.indexOf(b)+1} · ${up?'UP':'DOWN'} ${fmt(b.ang)}°`,{fs:6.5,bold:true,ha:'center',va:'bottom',rot:a,c});}sh.g.restore();GF.geo.dispose();GF.edges.dispose();}
   if(!one){drawView(sh,front,nF,R2,t('front'),{h:!!bn&&realLen(P,front.w),v:front.h/nF>=2&&(!bn||realLen(P,front.h))});
@@ -2564,7 +2652,7 @@ async function buildSheetCanvas(lang,P,page,pages){
   sh.titleBlock({no:`${S.id||''}-${P.id}`,status:t('st'),weight:`${m.kg.toFixed(m.kg<1?2:1)} ${t('kg')}`,product:prod,
     description:`${shapeName(P).slice(0,26)} · ${t('qty')} ${P.qty*S.qty}${r?` · RAL ${r.k}`:''}`,
     material:S.job==='prof'?`${matLabel(he)} · ${profNow().sl}`:`${matLabel(he)} · ${fmt(P.t)} ${t('mm')}`,project:$('cProject').value.trim().slice(0,40),client:dwgClient(he),scale:`${scaleTxt(n)} · ${t('as')}`,date,sheet:he?`${page} מתוך ${pages}`:`${page} OF ${pages}`});
-  G.geo.dispose();G.edges.dispose();
+  G.geo.dispose();G.edges.dispose();if(G.eng)G.eng.dispose();
   return sh.c;
 }
 // above the title block: what the press brake needs – radius, K factor, die, punch and reliefs
@@ -2584,12 +2672,12 @@ async function partPDF(P){S.id=S.id||newOrderId();const jsPDF=await loadJsPDF(),
 let dwgTimer=0,dwgSeq=0;
 function makeDrawingSoon(){clearTimeout(dwgTimer);if(!totals().geom)return;$('dwgLoading').hidden=false;$('dwgDl').disabled=true;dwgTimer=setTimeout(()=>makeDrawing().catch(e=>console.warn('drawing',e)),350);}
 // the customer confirms the sizes on the drawing before sending; another part, bend or thickness asks again
-const dimKey=()=>[S.mat,S.grade].join()+S.parts.filter(p=>p.kind!=='quote').map(p=>[p.id,p.name,p.t,p.cut,p.b?fmt(p.b.w)+'x'+fmt(p.b.h):'',JSON.stringify(p.bends||0),p.bi?p.bi.I.r+'/'+p.bi.I.K:''].join()).join('|');
+const dimKey=()=>[S.mat,S.grade].join()+S.parts.filter(p=>p.kind!=='quote').map(p=>[p.id,p.name,p.t,p.cut,p.b?fmt(p.b.w)+'x'+fmt(p.b.h):'',JSON.stringify(p.bends||0),p.eng?p.eng.length+'/'+Math.round(engLen(p)):'',p.bi?p.bi.I.r+'/'+p.bi.I.K:''].join()).join('|');
 $('okDim').addEventListener('change',e=>{S.okKey=e.target.checked?dimKey():null;e.target.closest('label').removeAttribute('aria-invalid');$('formErr').hidden=true;});
 async function makeDrawing(){
   const parts=S.parts.filter(p=>p.kind!=='quote');if(!parts.length)return null;
   S.id=S.id||newOrderId();
-  const key=[S.lang,S.mat,S.grade,S.qty,S.id,$('cProduct').value,$('cProject').value,JSON.stringify(dwgClient(true)),...parts.map(p=>p.id+p.t+'x'+p.qty+JSON.stringify(ralOf(p))+JSON.stringify(p.bends||0)+(p.bi?p.bi.I.r+'/'+p.bi.I.K+'/'+p.bi.I.V:''))].join('|');
+  const key=[S.lang,S.mat,S.grade,S.qty,S.id,$('cProduct').value,$('cProject').value,JSON.stringify(dwgClient(true)),...parts.map(p=>p.id+p.t+'x'+p.qty+JSON.stringify(ralOf(p))+JSON.stringify(p.bends||0)+(p.eng?'e'+p.eng.length+'/'+engLen(p).toFixed(1):'')+(p.bi?p.bi.I.r+'/'+p.bi.I.K+'/'+p.bi.I.V:''))].join('|');
   if(S.dwg&&S.dwg.key===key)return S.dwg;
   const my=++dwgSeq;$('dwgLoading').hidden=false;
   const jsPDF=await loadJsPDF(),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true}),pages=[];let first=null;
@@ -2698,6 +2786,8 @@ function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),N=S.nest,out=[`*מס
   out.push(`☐ חומר: ${raw} ${kind}${matLabel()} ${size}${prof?', 6 מ׳':' מ״מ'}`);
   for(const P of S.parts){const m=measure(P);out.push(`☐ כמות: ${P.qty*S.qty} יח׳ · ${!m?'לבדיקה לפי השרטוט':prof?`אורך ${fmt(m.len)} מ״מ`:`${L(`${fmt(m.W)}×${fmt(m.D)}`)} מ״מ`} (${P.id})`);}
   for(const P of S.parts)if(bendText(P))out.push(`☐ כיפוף: ${P.id} · ${P.bends.length===1?'כיפוף אחד':P.bends.length+' כיפופים'} · ${bendText(P)}`);
+  for(const P of S.parts)if(engTxt(P))out.push(`☐ צריבה: ${P.id} · ${engTxt(P)}`);
+  if(grainTxt())out.push(`☐ כיוון החלקים על הפח: ${grainTxt()}`);
   for(const P of S.parts)if(dropTag(P))out.push(`⚠️ ${P.id}: ${dropTag(P)}. לא לחתוך בנפרד, לשמור אחרי החיתוך`);
   out.push(`☐ צביעה: ${paintTxt()}`);
   if(t.priced&&t.remKg>.05)out.push(`☐ שארית: ${t.remKg.toFixed(1)} ק״ג ${S.remCredit?'נשארת במפעל':'נמסרת ללקוח'}`);
@@ -2706,15 +2796,15 @@ function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),N=S.nest,out=[`*מס
   if(bad.length)out.push(`⚠️ ${bad.join(', ')}: הרדיוסים בקובץ לא תואמים לפרופיל. לתקן לפני חיתוך`);for(const q of S.checkNotes)out.push(`⚠️ ${q}`);
   const z=t.priced?sums({total:Math.round(t.total)}):null;
   out.push('',`*לקוח:* ${[co,v('cName'),v('cPhone')].filter(Boolean).join(' · ')}`,`*מוצר:* ${v('cProduct')}`);if(v('cProject'))out.push(`*פרויקט:* ${v('cProject')}`);if(v('cNote'))out.push(`*הערות:* ${v('cNote')}`);
-  out.push(`*סה״כ:* ${z?`${money2(z.net)} לפני מע״מ · ${money2(z.due)} כולל${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}${d.type==='ship'?' · לא כולל משלוח':''}`:'לאחר בדיקה'}${t.bendOpen&&z?' · לא כולל כיפוף':''}`,'',sent?(S.dwg?'קובץ לחיתוך ושרטוט במייל.':'הקבצים במייל.'):'הקבצים יצורפו כאן.');
+  out.push(`*סה״כ:* ${z?`${money2(z.net)} לפני מע״מ · ${money2(z.due)} כולל${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}${d.type==='ship'?' · לא כולל משלוח':''}`:'לאחר בדיקה'}${t.bendOpen&&z?' · לא כולל כיפוף':''}${t.engOpen&&z?' · לא כולל צריבה':''}`,'',sent?(S.dwg?'קובץ לחיתוך ושרטוט במייל.':'הקבצים במייל.'):'הקבצים יצורפו כאן.');
   return out.join('\n');}
 function orderText(){
   const t=totals();
-  const lines=S.parts.map(P=>{const pp=piecePrice(P);if(!pp)return `${P.id} · ${partTitle(P)} · ×${P.qty} · לבדיקה`;const m=pp.m;return `${P.id} · ${partTitle(P)} · ${S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · ${fmt(P.t)} מ״מ`} · ×${P.qty} · ${pp.unit==null?'מחיר לאחר בדיקה':money(pp.unit)+' ליח׳'}${bendText(P)?` · כיפוף: ${bendText(P)}`:''}${dropTag(P)?` · ${dropTag(P)}, לא לחתוך בנפרד`:''}`;});
+  const lines=S.parts.map(P=>{const pp=piecePrice(P);if(!pp)return `${P.id} · ${partTitle(P)} · ×${P.qty} · לבדיקה`;const m=pp.m;return `${P.id} · ${partTitle(P)} · ${S.job==='prof'?`L ${fmt(m.len)}`:`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · ${fmt(P.t)} מ״מ`} · ×${P.qty} · ${pp.unit==null?'מחיר לאחר בדיקה':money(pp.unit)+' ליח׳'}${bendText(P)?` · כיפוף: ${bendText(P)}`:''}${engTxt(P)?` · צריבה: ${engTxt(P)}`:''}${dropTag(P)?` · ${dropTag(P)}, לא לחתוך בנפרד`:''}`;});
   return [`הזמנה חדשה ⁦${S.id}⁩`,$('cCompany').value.trim()?`חברה: ${$('cCompany').value.trim()}${$('cTax').value.trim()?` · ח.פ/ע.מ ${$('cTax').value.trim()}`:''}`:$('cTax').value.trim()?`ח.פ/ע.מ: ${$('cTax').value.trim()}`:'',`שם: ${$('cName').value.trim()}`,`סוג לקוח: ${S.cust==='member'?'לקוח רשום':'לקוח מזדמן'}`,`טלפון: ${$('cPhone').value.trim()}`,$('cEmail').value.trim()?`מייל: ${$('cEmail').value.trim()}`:'',
     `מוצר: ${$('cProduct').value.trim()}`,$('cProject').value.trim()?`פרויקט: ${$('cProject').value.trim()}`:'',
     `קבצים: ${S.files.map(F=>F.name).join(', ')}`,'',S.qty>1?`חלקים (למוצר):`:'חלקים:',...lines,'',
-    `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${matLabel()} (⁦${matGrade(S.mat,S.job)[0]} · ${matGrade(S.mat,S.job)[1]}⁩) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',S.qty>1?`כמות מוצרים: ${S.qty}`:'',`צבע: ${paintTxt()}`,
+    `סוג עבודה: ${JOB_NAME[S.job]||''}`,`חומר: ${matLabel()} (⁦${matGrade(S.mat,S.job)[0]} · ${matGrade(S.mat,S.job)[1]}⁩) · ${stockLabel()}`,S.nest&&S.nest.count?`חומר גלם (נסטינג): ${nestSummary()}`:'',grainTxt()?`כיוון החלקים על הפח: ${grainTxt()}`:'',S.qty>1?`כמות מוצרים: ${S.qty}`:'',`צבע: ${paintTxt()}`,
     ...profCheck().filter(o=>o.kind==='radii').map(o=>({o,ids:o.ids.filter(i=>!S.checkNotes.some(n=>n.startsWith(i+':')))})).filter(x=>x.ids.length).map(x=>`שימו לב: ${x.ids.join(', ')} – הרדיוסים בקובץ הלקוח לא תואמים לפרופיל (${MAT_NAME[S.mat]}) והקובץ לא הותאם. לתקן לפני חיתוך`),
     S.checkNotes.length?`לבדיקה מול הלקוח: ${S.checkNotes.join(' | ')}`:'',t.priced?`${S.qty>1?'מחיר למוצר':'מחיר החלקים'}: ${money(t.unit)}`:'',t.priced&&t.remKg>0.05?`שארית חומר גלם: ${t.remKg.toFixed(1)} ק״ג · ${money(t.remCost)} · ${S.remCredit?`השארית נשארת במפעל – זיכוי ${money(t.credit)}`:'השארית נמסרת ללקוח'}`:'',t.priced?`סה״כ: ${money(t.total)} לפני מע״מ${t.quote?` (לא כולל ${t.quote} פריטים לבדיקה)`:''}`:'מחיר: לאחר בדיקת השרטוט',
     t.geom&&$('okDim').checked?'הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.':'',...S.parts.filter(P=>biOf(P)).map(P=>{const I=P.bi.I;return `כיפוף ${P.id}: ⁦${bendText(P).replace(/[⁦⁩]/g,'')} · R${I.r} · K ${I.K} · V${I.V} · סכין R${I.pr}⁩ · שחרורים: ${relSum(P)||'ללא'}`;}),...S.parts.flatMap(P=>bendWarn(P).map(t=>`לבדיקה ${P.id}: ${t}`)),...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
@@ -2758,7 +2848,7 @@ $('orderForm').addEventListener('submit',async e=>{
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){closePop();S.reach=1;UD.id=null;UD.pin=false;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+function reset(){closePop();S.grain='';S.reach=1;UD.id=null;UD.pin=false;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
 
 /* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
    orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
@@ -3065,10 +3155,10 @@ async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().c
 /* ---------- the saved 3D model of an order ----------
    orders/{id}/view/m0… hold the parts as shown when the order was sent (gzip, base64). From it the personal area opens the same 3D view, and
    the drawing is made again when the customer renames the project or the product. */
-const VIEW_KEYS=['job','sheet','prof','mat','grade','paint','ral','finish','lang','qty'];
+const VIEW_KEYS=['grain','job','sheet','prof','mat','grade','paint','ral','finish','lang','qty'];
 const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r);},b64u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function packView(){await nestReady();S.paint=S.files.some(F=>F.clr);const nest=packNest();const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const o={id:P.id,fid:P.fid,name:P.name,kind:P.kind,qty:P.qty,t:P.t,src:P.src,cut:P.cut,pierces:P.pierces,...(dropTag(P)?{drop:dropHost(P).P.id}:{})};
-    if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[],...(P.bi?{bi:P.bi}:{}),saved:1});const q=P.solid;
+    if(P.kind==='flat')return Object.assign(o,{flat:{pts:P.flat.pts,a:P.flat.a,abs:P.flat.abs,holes:P.flat.holes.map(h=>({pts:h.pts,a:h.a,abs:h.abs}))},b:P.b,net:P.net,bends:P.bends||[],...(P.eng?{eng:P.eng}:{}),...(P.bi?{bi:P.bi}:{}),saved:1});const q=P.solid;
     o.solid={V:q.V,A:q.A,t:q.t,cut:q.cut,pierces:q.pierces,dims:q.dims,bent:q.bent,inst:q.inst.map(m=>({v:u8b64(new Uint8Array(new Float32Array(m.vertices).buffer)),i:u8b64(new Uint8Array(new Uint32Array(m.triangles).buffer))}))};return o;});
   if(!parts.length)return [];const js=JSON.stringify({v:1,s:Object.fromEntries(VIEW_KEYS.map(k=>[k,S[k]])),files:S.files.map(F=>({fid:F.fid,kind:F.kind,name:F.name,...(F.clr?{clr:F.clr}:{}),...(F.drop?{drop:F.drop}:{})})),parts,nest});
   const z=typeof CompressionStream==='undefined'?'R'+u8b64(new TextEncoder().encode(js)):u8b64(new Uint8Array(await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())),out=[];
@@ -3081,7 +3171,7 @@ async function loadView(o){if(o._view)return o._view;const c=fbDb().collection('
   return o._view=m;}
 // put a saved order on the stage instead of the open one; the returned function puts everything back
 function swapIn(o,m){const keep=Object.assign({},S),f=['cProduct','cProject'].map(i=>[i,$(i).value]),w=WHO;
-  Object.assign(S,JSON.parse(JSON.stringify(m.s)),{id:o.id,parts:m.parts,files:oldPaint(m.s,m.files),dwg:null,nest:unpackNest(m.nest,m.parts),nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,sel:null,iso:null,hid:new Set(),pstage:0,exp:false});$('cProduct').value=o.product||'';$('cProject').value=o.project||'';WHO=o;sceneDirty=true;
+  Object.assign(S,{grain:''},JSON.parse(JSON.stringify(m.s)),{id:o.id,parts:m.parts,files:oldPaint(m.s,m.files),dwg:null,nest:unpackNest(m.nest,m.parts),nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,sel:null,iso:null,hid:new Set(),pstage:0,exp:false});$('cProduct').value=o.product||'';$('cProject').value=o.project||'';WHO=o;sceneDirty=true;
   return ()=>{Object.assign(S,keep);f.forEach(([i,v])=>$(i).value=v);WHO=w;sceneDirty=true;};}
 async function redrawOrder(o){const m=await loadView(o),back=swapIn(o,m);let d;try{d=await makeDrawing();}finally{back();}
   if(!d)throw new Error('no drawing');const path=`orders/${o.id}/drawing/${Date.now()}_${safeName(d.name)}`;await fbSt().ref(path).put(d.blob,{contentType:'application/pdf'});return {name:d.name,path,auto:true};}
@@ -3095,8 +3185,8 @@ function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=vie
   if(n===1){viewDetails(o,V);viewAddress(o,V);}
   if(n===3){lock('החומר נקבע בהזמנה ולא ניתן לשינוי.');const c=card(matLabel()),g=S.grade&&matGrade(S.mat,S.job);if(g)c.append(el('div','id',`⁦${g[0]} (${g[1]})⁩`));
     if(S.job==='prof'){kv(c,'פרופיל',profNow().label);kv(c,'אורך מוט','6000 מ״מ');}else{kv(c,'מידת פח',`⁦${S.sheet.w}×${S.sheet.h}⁩ מ״מ`);kv(c,'עובי',`${fmt(S.sheet.t)} מ״מ`);}kv(c,'צבע',paintTxt());}
-  if(n===4){lock('הקובץ והנסטינג נקבעו בהזמנה ולא ניתנים לשינוי.');const N=S.nest;for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid);if(!ps.length)continue;const c=card(F.name);for(const P of ps){const m=measure(P);kv(c,`${P.id} · ${P.name.replace(/\s*⁦.*⁩/,'')}`,`${m?`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · `:''}${P.qty*S.qty} יח׳`);if(bendText(P))kv(c,'כיפוף',bendText(P));}}
-    const c=card('נסטינג');if(N&&N.count){kv(c,nestWord(2),N.count);kv(c,'ניצול חומר גלם',pct(N.util));kv(c,'חלקים לחיתוך',N.n);if(N.kind==='sheet')c.append(el('p','hint',`${N.manual&&!N.deep?'סידור ידני':'סידור אוטומטי'} · ${N.gap} מ״מ בין חלקים. אפשר לדפדף בין הפחים וללחוץ על חלק כדי לראות אותו.`));}else c.append(el('p','hint','הסידור על הפח לא נשמר בהזמנה הזו.'));}
+  if(n===4){lock('הקובץ והנסטינג נקבעו בהזמנה ולא ניתנים לשינוי.');const N=S.nest;for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid);if(!ps.length)continue;const c=card(F.name);for(const P of ps){const m=measure(P);kv(c,`${P.id} · ${P.name.replace(/\s*⁦.*⁩/,'')}`,`${m?`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · `:''}${P.qty*S.qty} יח׳`);if(bendText(P))kv(c,'כיפוף',bendText(P));if(engTxt(P))kv(c,'צריבה',engTxt(P));}}
+    const c=card('נסטינג');if(N&&N.count){kv(c,nestWord(2),N.count);kv(c,'ניצול חומר גלם',pct(N.util));kv(c,'חלקים לחיתוך',N.n);kv(c,'כיוון החלקים',grainTxt());if(N.kind==='sheet')c.append(el('p','hint',`${N.manual&&!N.deep?'סידור ידני':'סידור אוטומטי'} · ${N.gap} מ״מ בין חלקים. אפשר לדפדף בין הפחים וללחוץ על חלק כדי לראות אותו.`));}else c.append(el('p','hint','הסידור על הפח לא נשמר בהזמנה הזו.'));}
   if(n===6){const Z=sums(o),c=card('מחיר');if(!Z)kv(c,'סה״כ','לאחר בדיקה',' tot');else{if(Z.disc){kv(c,'מחיר',money2(Z.total));kv(c,'הנחה','−'+money2(Z.disc));}kv(c,'לפני מע״מ',money2(Z.net));kv(c,'מע״מ 18%',money2(Z.vat));kv(c,'סה״כ לתשלום',money2(Z.due),' tot');}kv(c,'תשלום',PAY_NAME[o.payment]||'');kv(c,'סטטוס',STATUS_NAME[o.status]||o.status);
     if(o.delivery)kv(c,'קבלה',o.delivery.type==='ship'?`משלוח: ${o.delivery.address||'לפי המיקום במפה'}`:'איסוף עצמי');c.append(el('p','hint','תשלום, שרטוט וחשבוניות נמצאים בעמוד ההזמנה.'));}
   const b=el('div','btns next'),x=el('button','pri grow','חזרה לעמוד ההזמנה');x.type='button';x.onclick=closeView;b.append(x);V.append(b);}
@@ -3189,7 +3279,7 @@ var DR={key:'',fk:null,on:false,t:0,busy:false,again:false};
 const drDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mw_orders',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((res,rej)=>{const t=d.transaction('draft',mode),q=f(t.objectStore('draft'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{d.close();}};
 const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
-function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,clr:F.clr||null,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
+function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
@@ -3203,7 +3293,7 @@ const unzipJ=async z=>JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.sli
 // what counts as a change worth saving: the order itself, not the step or window that is open
 const udSig=(d=drPack())=>{const {otp,ud,pin,at,stage,view,head,detReturn,detMode,...o}=d;return JSON.stringify(o,udNoLoop);};
 // two drafts with the same files, material and quantities are one draft: the newest stays
-async function udSame(r){const x=r.d?null:await unzipJ(r.z),d=r.d||x.d,s=d.s,i=d.inp||{};return JSON.stringify([s.job,s.mat,s.grade,s.job==='prof'?s.prof:s.sheet,s.qty,oldPaint(s,d.files).map(F=>F.clr||null),d.files.map((F,k)=>[F.name,F.dxf||(r.l?r.l[k].size:x.b[k]==null?0:b64u8(x.b[k]).length),F.marks||null]),d.parts.map(P=>P.qty),i.cProduct,i.cProject,i.cNote,d.man]);}
+async function udSame(r){const x=r.d?null:await unzipJ(r.z),d=r.d||x.d,s=d.s,i=d.inp||{};return JSON.stringify([s.job,s.mat,s.grade,s.job==='prof'?s.prof:s.sheet,s.qty,oldPaint(s,d.files).map(F=>F.clr||null),d.files.map((F,k)=>[F.name,F.dxf||(r.l?r.l[k].size:x.b[k]==null?0:b64u8(x.b[k]).length),F.marks||null,F.engr||null]),s.grain||'',d.parts.map(P=>P.qty),i.cProduct,i.cProject,i.cNote,d.man]);}
 const udOn=()=>!!(ME&&FIREBASE_CONFIG&&S.files.length&&stage>1&&stage<7&&!viewBack&&!MODEL_ID&&!modelOn);
 function udSoon(){if(!udOn()||UD.t)return;UD.t=setTimeout(udSave,Math.max(1500,12000-(Date.now()-UD.last)));}
 async function udCloud(f){const r=fbDb().collection('users').doc(ME.uid),d=await r.get(),l=f(((d.exists&&d.data().drafts)||[]).slice());if(l)await r.set({drafts:l},{merge:true});}
@@ -3238,7 +3328,7 @@ async function drLoad(){let had=false;try{DR.key=sessionStorage.getItem('mw_draf
   if(d&&d.v===1&&stage===1)try{await drBack(d);}catch(e){console.warn('draft not restored',e);}
   DR.on=true;for(const t of ['input','change','click','pointerup'])document.addEventListener(t,drSoon,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){drSave();udSave();}});addEventListener('pagehide',()=>{drSave();udSave();});}
 async function drBack(d){if(d.s.qty>1){for(const P of d.parts){P.qty*=d.s.qty;delete P.base;}d.s.qty=1;}   // drafts from when there was also a number of products
-  if(d.ud){UD.id=d.ud;UD.pin=!!d.pin;UD.sig='';}Object.assign(S,JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
+  if(d.ud){UD.id=d.ud;UD.pin=!!d.pin;UD.sig='';}Object.assign(S,{grain:''},JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
   SHIP.type=d.ship.type;SHIP.pin=d.ship.pin;oldPaint(d.s,d.files);
   if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);syncStock();}
   else if(d.files.length){go(4);for(const F of d.files)await addFile(F.file);const m=new Map();for(const p of d.parts)m.set(p.fid,[...(m.get(p.fid)||[]),p.qty]);d.files.forEach((F,i)=>{const n=S.files[i],q=m.get(F.fid)||[];if(n){n.name=F.name;n.clr=F.clr;}if(n)S.parts.filter(p=>p.fid===n.fid).forEach((p,k)=>{if(q[k])p.qty=q[k];});});}

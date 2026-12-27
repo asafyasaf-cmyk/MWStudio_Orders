@@ -1,6 +1,6 @@
 // MW Studio – production files, shared by the order site (index.html) and the back office (admin.html).
 // DXF in the R12 format, millimetres, true arcs and circles. Layers: CUT = cutting · BEND_UP / BEND_DOWN = bend lines ·
-// SHEET = outline of the raw sheet and INFO = part numbers, both for orientation only, not for cutting.
+// ENGRAVE = marks on the face, not cut · SHEET = outline of the raw sheet and INFO = part numbers, both for orientation only, not for cutting.
 (function (root) {
   const f = n => String(+(+n).toFixed(4));
   // Files are read as short straight steps of 5° at most. Here every run of steps on one circle becomes an arc again.
@@ -27,10 +27,11 @@
     return { v: out };
   }
   function doc(layers) {
-    const e = [], lay = { CUT: 7, BEND_UP: 3, BEND_DOWN: 30, SHEET: 8, INFO: 8 };
+    const e = [], lay = { CUT: 7, BEND_UP: 3, BEND_DOWN: 30, ENGRAVE: 6, SHEET: 8, INFO: 8 };
     return {
       ring(pts, L, pose) { const g = arcs(pts), p = pose || (q => q); if (g.circle) { const c = p({ x: g.circle[0], y: g.circle[1] }); e.push('0', 'CIRCLE', '8', L, '10', f(c.x), '20', f(c.y), '30', '0', '40', f(g.circle[2])); return; }
         e.push('0', 'POLYLINE', '8', L, '66', '1', '10', '0', '20', '0', '30', '0', '70', '1'); for (const q of g.v) { const c = p(q); e.push('0', 'VERTEX', '8', L, '10', f(c.x), '20', f(c.y), '30', '0'); if (q.b) e.push('42', String(+q.b.toFixed(9))); } e.push('0', 'SEQEND', '8', L); },
+      path(pts, L, p) { e.push('0', 'POLYLINE', '8', L, '66', '1', '10', '0', '20', '0', '30', '0', '70', '0'); for (const q of pts) { const c = p(q); e.push('0', 'VERTEX', '8', L, '10', f(c.x), '20', f(c.y), '30', '0'); } e.push('0', 'SEQEND', '8', L); },
       line(a, b, L) { e.push('0', 'LINE', '8', L, '10', f(a.x), '20', f(a.y), '30', '0', '11', f(b.x), '21', f(b.y), '31', '0'); },
       text(x, y, h, t, L, rot) { e.push('0', 'TEXT', '8', L, '10', f(x), '20', f(y), '30', '0', '40', f(h), '1', t, '50', f(rot || 0)); },
       done() { const o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '9', '$MEASUREMENT', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LTYPE', '70', '1', '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0', '0', 'ENDTAB', '0', 'TABLE', '2', 'LAYER', '70', String(layers.length)];
@@ -39,17 +40,18 @@
   }
   function drawPart(D, P, pose) {
     D.ring(P.flat.pts, 'CUT', pose); P.flat.holes.forEach(h => D.ring(h.pts, 'CUT', pose));
+    for (const q of P.eng || []) if (q.closed && q.pts.length > 2) D.ring(q.pts, 'ENGRAVE', pose); else if (q.pts.length === 2) D.line(pose(q.pts[0]), pose(q.pts[1]), 'ENGRAVE'); else D.path(q.pts, 'ENGRAVE', pose);
     for (const b of P.bends || []) { const L = b.dir === 'up' ? 'BEND_UP' : 'BEND_DOWN', a = pose({ x: b.s[0], y: b.s[1] }), c = pose({ x: b.s[2], y: b.s[3] }); D.line(a, c, L); D.text((a.x + c.x) / 2, (a.y + c.y) / 2, Math.max(2, Math.min(P.b.w, P.b.h) / 30), `${b.dir === 'up' ? 'UP' : 'DOWN'} ${b.ang}`, L); }
   }
   // one part, lower-left corner at 0,0
-  function partDXF(P) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN']); drawPart(D, P, q => ({ x: q.x - P.b.x0, y: q.y - P.b.y0 })); return D.done(); }
+  function partDXF(P) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN', ...((P.eng || []).length ? ['ENGRAVE'] : [])]); drawPart(D, P, q => ({ x: q.x - P.b.x0, y: q.y - P.b.y0 })); return D.done(); }
   // turned by a degrees: size of the box around the part and the shift that brings its corner to 0,0
   function pose(P, a) { const r = a * Math.PI / 180, c = Math.round(Math.cos(r) * 1e12) / 1e12, s = Math.round(Math.sin(r) * 1e12) / 1e12; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of P.flat.pts) { const x = p.x - P.b.x0, y = p.y - P.b.y0, u = x * c - y * s, v = x * s + y * c; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; }
     return { c, s, ox: -x0, oy: -y0, w: x1 - x0, h: y1 - y0 }; }
   const move = (P, x, y, a) => { const o = pose(P, a); return p => { const u = p.x - P.b.x0, v = p.y - P.b.y0; return { x: x + o.ox + u * o.c - v * o.s, y: y + o.oy + u * o.s + v * o.c }; }; };
   // nest = the saved arrangement {W,H,s:[[share,[part,x,y,angle]…]…]}
-  function nestDXF(nest, i, parts) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN', 'SHEET', 'INFO']), W = nest.W, H = nest.H; D.ring([{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }], 'SHEET');
+  function nestDXF(nest, i, parts) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN', ...(parts.some(P => (P.eng || []).length) ? ['ENGRAVE'] : []), 'SHEET', 'INFO']), W = nest.W, H = nest.H; D.ring([{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }], 'SHEET');
     for (const [k, x, y, a] of nest.s[i].slice(1)) { const P = parts[k], m = move(P, x, y, a), o = pose(P, a); drawPart(D, P, m); const h = Math.max(4, Math.min(30, Math.min(o.w, o.h) / 6)); D.text(x + o.w / 2 - h, y + o.h / 2 - h / 2, h, P.id, 'INFO'); }
     return D.done(); }
   // identical sheets are one file, cut several times: [{i, list:[sheet numbers]}]
