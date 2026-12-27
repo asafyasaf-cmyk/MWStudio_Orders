@@ -52,7 +52,6 @@ window.MW_EN=[
 ["הזמנה חד־פעמית, בלי הרשמה.","A one-time order, no registration."],
 ["או","or"],
 ["כניסה עם Google","Sign in with Google"],
-["כתבו מספר טלפון נייד ונשלח אליו קוד ב-SMS. בכניסה הראשונה ממלאים פרטים פעם אחת.","Enter a mobile number and we will text it a code. On the first sign-in you fill in your details once."],
 ["טלפון","Phone"],
 ["חזרה","Back"],
 ["כניסה","Sign in"],
@@ -1036,7 +1035,8 @@ window.MW_EN=[
 ["כתבו את המרחק מהפאה, או גררו את הקו. למדידה מפאה אחרת לחצו עליה.","Type the distance from the side, or drag the line. To measure from another side, tap it."],
 ["המרחק גדול מהחלק (עד {0} מ״מ).","The distance is larger than the part (up to {0} mm)."],
 ["קו {0} מ״מ · {1} מ״מ מהפאה המקבילה","Line {0} mm · {1} mm from the parallel side"],
-["קו {0} מ״מ · {1} מ״מ מהפינה הרחוקה","Line {0} mm · {1} mm from the far corner"]
+["קו {0} מ״מ · {1} מ״מ מהפינה הרחוקה","Line {0} mm · {1} mm from the far corner"],
+["כתבו מספר טלפון נייד ונשלח אליו קוד ב-SMS. בכניסה הראשונה ממלאים פרטים פעם אחת. אנחנו שומרים את מועדי הכניסה ואת זמן השימוש באתר.","Enter a mobile number and we will text it a code. On the first sign-in you fill in your details once. We keep sign-in times and time spent on the site."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
