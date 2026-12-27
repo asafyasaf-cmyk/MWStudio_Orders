@@ -98,7 +98,8 @@ function smsCount_(key) {
    Gmail sends about 100 mails a day from a free account and orders go out from the same quota, so visits stop at VISIT_DAILY_LIMIT. */
 const VISIT_MAIL = true;                        // false = no mails about visits
 const VISIT_DAILY_LIMIT = 50;
-const PUSH_DAILY_LIMIT = 200;                   // on the phone there is no mail quota to keep
+const PUSH_DAILY_LIMIT = 100;
+const MAIL_KEEP = 40;                           // mails of the day that notifications never use
 
 function visitMail_(d) {
   if (!VISIT_MAIL) return { ok: true, off: true };
@@ -133,6 +134,10 @@ function visitMail_(d) {
 function push_(title, message, click) {
   const P = PropertiesService.getScriptProperties(), topic = P.getProperty('NTFY_TOPIC'), token = P.getProperty('NTFY_TOKEN');
   if (!topic) return false;
+  // Through ntfy's mail address: web requests from Google's servers to ntfy.sh often hang for a minute or more. The last MAIL_KEEP mails of the day are kept for orders.
+  try {
+    if (MailApp.getRemainingDailyQuota() > MAIL_KEEP) { MailApp.sendEmail('ntfy-' + topic + '@ntfy.sh', title, message + (click ? '\n' + click : ''), { name: 'MW Studio' }); return true; }
+  } catch (err) { console.warn('ntfy mail', String(err)); }
   try {
     const r = UrlFetchApp.fetch('https://ntfy.sh/', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: token ? { Authorization: 'Bearer ' + token } : {},
       payload: JSON.stringify({ topic: topic, title: title, message: message, click: click, tags: ['bust_in_silhouette'], priority: 4 }) });
@@ -152,17 +157,18 @@ function ntfySetup() {
 
 /* Someone chose "לקוח מזדמן" on the website. He is not signed in, so nothing he sends is shown: the text is fixed, only the kind of device is picked from two words.
    At most 5 in ten minutes and GUEST_DAILY_LIMIT a day, and only on the phone (no mails). */
-const GUEST_DAILY_LIMIT = 80;
+const GUEST_DAILY_LIMIT = 40;
 function guestPush_(d) {
-  const lock = LockService.getScriptLock();
+  const now = new Date(), day = Utilities.formatDate(now, 'Asia/Jerusalem', 'yyyyMMdd'), slot = 'guest_' + Math.floor(now.getTime() / 600000), lock = LockService.getScriptLock();
+  let n = 0;
   lock.waitLock(5000);
-  try {
-    const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), now = new Date(), day = Utilities.formatDate(now, 'Asia/Jerusalem', 'yyyyMMdd'), slot = 'guest_' + Math.floor(now.getTime() / 600000);
-    const v = String(P.getProperty('guests') || '').split(':'), n = v[0] === day ? Number(v[1]) : 0, k = Number(C.get(slot) || 0);
+  try {   // only the counting is locked, so a slow notification never holds up an order
+    const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), v = String(P.getProperty('guests') || '').split(':'), k = Number(C.get(slot) || 0);
+    n = v[0] === day ? Number(v[1]) : 0;
     if (n >= GUEST_DAILY_LIMIT || k >= 5) return { ok: false, error: 'rate_limited' };
     P.setProperty('guests', day + ':' + (n + 1)); C.put(slot, String(k + 1), 900);
-    return { ok: push_('לקוח מזדמן באתר', `נכנס עכשיו ${d.dev === 'ph' ? 'מהטלפון' : 'מהמחשב'} · ${Utilities.formatDate(now, 'Asia/Jerusalem', 'HH:mm')}\nלקוח מזדמן מספר ${n + 1} היום`, SITE_URL + 'admin.html') };
   } finally { lock.releaseLock(); }
+  return { ok: push_('לקוח מזדמן באתר', `נכנס עכשיו ${d.dev === 'ph' ? 'מהטלפון' : 'מהמחשב'} · ${Utilities.formatDate(now, 'Asia/Jerusalem', 'HH:mm')}\nלקוח מזדמן מספר ${n + 1} היום`, SITE_URL + 'admin.html') };
 }
 
 // mails about visits: at most VISIT_DAILY_LIMIT a day
