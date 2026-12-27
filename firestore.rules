@@ -12,6 +12,9 @@ service cloud.firestore {
     function shared(d) { return signedIn() && request.auth.token.phone_number in d.sharePhones; }
     function sharedEdit(d) { return shared(d) && d.share[request.auth.token.phone_number].role == 'edit'; }
 
+    // the order itself may still be changed: not paid and the work on it did not begin
+    function editable(d) { return d.status == 'draft' || (d.payment != 'paid' && d.status in ['received', 'review', 'quote']); }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;            // added by hand in the console
@@ -94,7 +97,7 @@ service cloud.firestore {
       // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
       allow update: if isAdmin() || ((mine(resource.data) || sharedEdit(resource.data))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'upd', 'updatedAt'])
         // a new delivery address always raises the alert in the back office; pickup / delivery itself stays as ordered
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['delivery', 'custAlert', 'alertOpen'])
           || (request.resource.data.alertOpen == true && request.resource.data.delivery.type == resource.data.delivery.type
@@ -105,8 +108,19 @@ service cloud.firestore {
       // 'edit' on a project that was not sent yet = may change the order itself, not its owner, his details, the sharing or the status
       allow update: if sharedEdit(resource.data) && resource.data.status == 'draft'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'view', 'delivery', 'job', 'material', 'stock', 'qty', 'total', 'text',
-          'workN', 'workAt', 'workBy', 'workName', 'updatedAt', 'savedAt'])
+          'workN', 'workAt', 'workBy', 'workName', 'upd', 'updatedAt', 'savedAt'])
         && request.resource.data.workBy == request.auth.uid;
+      // the working files are put with the order right after it is sent
+      allow update: if mine(resource.data) && editable(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['workN', 'workAt', 'workBy', 'workName', 'updatedAt'])
+        && request.resource.data.workBy == request.auth.uid;
+      // an order that was sent may be changed until it is paid or goes to work. It then starts again: MW Studio is alerted, the price is checked and the payment link is dropped
+      allow update: if (mine(resource.data) || sharedEdit(resource.data)) && editable(resource.data) && resource.data.status != 'draft'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'view', 'delivery', 'job', 'material', 'stock', 'qty', 'total', 'text',
+          'workN', 'workAt', 'workBy', 'workName', 'upd', 'updatedAt', 'savedAt', 'status', 'payment', 'payUrl', 'custAlert', 'alertOpen', 'drawing'])
+        && request.resource.data.workBy == request.auth.uid
+        && request.resource.data.status == 'received' && request.resource.data.payment == 'unset' && request.resource.data.payUrl == '' && request.resource.data.alertOpen == true
+        && (request.resource.data.drawing == null || (request.resource.data.drawing.auto == true && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+')));
       // after a manager changed the users of the account, its orders get the same list of numbers
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phones', 'updatedAt'])
         && request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(resource.data.acc)).data.managers
@@ -117,16 +131,16 @@ service cloud.firestore {
       match /view/{n} {
         function order() { return get(/databases/$(database)/documents/orders/$(id)).data; }
         allow read: if isAdmin() || mine(order()) || shared(order());
-        allow create: if isAdmin() || mine(order());
-        // the model of a project is replaced each time it is saved, until it is sent
+        allow create: if isAdmin() || mine(order());   // written with the order
+        // the model of a project is replaced each time it is saved, until it can no longer be changed
         allow update, delete: if isAdmin() || (order().uid == request.auth.uid && order().status == 'draft');
-        allow create, update: if sharedEdit(order()) && order().status == 'draft';
+        allow create, update: if (mine(order()) || sharedEdit(order())) && editable(order());
       }
-      // the working files of a project that was not sent yet: its owner and whoever may edit it
+      // the working files of an order: its owner and whoever may edit it
       match /work/{n} {
         function proj() { return get(/databases/$(database)/documents/orders/$(id)).data; }
         allow read: if isAdmin() || mine(proj()) || sharedEdit(proj());
-        allow write: if signedIn() && proj().status == 'draft' && (proj().uid == request.auth.uid || sharedEdit(proj()));
+        allow write: if signedIn() && editable(proj()) && (mine(proj()) || sharedEdit(proj()));
       }
     }
   }

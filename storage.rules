@@ -16,7 +16,7 @@ service firebase.storage {
     // files the customer uploaded
     match /orders/{id}/files/{name} {
       allow read: if isAdmin() || ((owns(id) || shared(id)) && opened(id));
-      allow create: if (isAdmin() || owns(id)) && small();
+      allow create: if (isAdmin() || owns(id) || sharedEdit(id)) && small();
       allow update, delete: if isAdmin();
     }
     // the drawing
