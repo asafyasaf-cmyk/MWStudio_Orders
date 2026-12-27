@@ -690,7 +690,6 @@ window.MW_EN=[
 ["הזמין: {0}","Ordered by: {0}"],
 ["כולל מע״מ","including VAT"],
 ["הקובץ לא זמין","The file is not available"],
-["→ כל הפרויקטים","← All projects"],
 ["הזמנה {0} · {1}","Order {0} · {1}"],
 ["הזמין: {0}{1}","Ordered by: {0}{1}"],
 ["שם הפרויקט","Project name"],
@@ -1344,7 +1343,8 @@ window.MW_EN=[
 ["{0} מ״מ (הקובץ נפרס לפי R{1})","{0} mm (the file was unfolded with R{1})"],
 ["לפי הקובץ: {0}","As in the file: {0}"],
 ["שפת הפריזמה V{0}","Die edge V{0}"],
-["כיפוף:","Bend:"]
+["כיפוף:","Bend:"],
+["כל הפרויקטים","All projects"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
