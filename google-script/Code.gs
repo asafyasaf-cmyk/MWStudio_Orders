@@ -15,6 +15,7 @@ function doPost(e) {
   if (d && d.action === 'read') return json_(readDrawing_(d));
   if (d && d.action === 'share') return json_(shareSms_(d));
   if (d && d.action === 'visit') return json_(visitMail_(d));
+  if (d && d.action === 'guest') return json_(guestPush_(d));
   if (!d || d.website) return json_({ ok: true });                       // hidden field filled = bot
   if (!d.id || !d.name || !d.phone) return json_({ ok: false, error: 'missing_fields' });
   try {
@@ -147,6 +148,21 @@ function ntfySetup() {
   if (!P.getProperty('NTFY_TOPIC')) P.setProperty('NTFY_TOPIC', 'mw' + Utilities.getUuid().replace(/-/g, '').slice(0, 14));
   console.log('channel: ' + P.getProperty('NTFY_TOPIC'));
   console.log('sent: ' + push_('MW Studio', 'בדיקה: ההתראות מאתר ההזמנות מחוברות.', SITE_URL + 'admin.html'));
+}
+
+/* Someone chose "לקוח מזדמן" on the website. He is not signed in, so nothing he sends is shown: the text is fixed, only the kind of device is picked from two words.
+   At most 5 in ten minutes and GUEST_DAILY_LIMIT a day, and only on the phone (no mails). */
+const GUEST_DAILY_LIMIT = 80;
+function guestPush_(d) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), now = new Date(), day = Utilities.formatDate(now, 'Asia/Jerusalem', 'yyyyMMdd'), slot = 'guest_' + Math.floor(now.getTime() / 600000);
+    const v = String(P.getProperty('guests') || '').split(':'), n = v[0] === day ? Number(v[1]) : 0, k = Number(C.get(slot) || 0);
+    if (n >= GUEST_DAILY_LIMIT || k >= 5) return { ok: false, error: 'rate_limited' };
+    P.setProperty('guests', day + ':' + (n + 1)); C.put(slot, String(k + 1), 900);
+    return { ok: push_('לקוח מזדמן באתר', `נכנס עכשיו ${d.dev === 'ph' ? 'מהטלפון' : 'מהמחשב'} · ${Utilities.formatDate(now, 'Asia/Jerusalem', 'HH:mm')}\nלקוח מזדמן מספר ${n + 1} היום`, SITE_URL + 'admin.html') };
+  } finally { lock.releaseLock(); }
 }
 
 // mails about visits: at most VISIT_DAILY_LIMIT a day
