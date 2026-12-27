@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=23"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=24"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1031,7 +1031,8 @@ const FIREBASE_CONFIG=DEMO?{demo:true}:(window.MW_FIREBASE||null);
 const FEAT=Object.assign({sms:true,files:true},DEMO?{}:window.MW_FEATURES||{}),SMS_ON=!!FIREBASE_CONFIG&&FEAT.sms,FILES_ON=!!FIREBASE_CONFIG&&FEAT.files,GOOGLE_ONLY=!!FIREBASE_CONFIG&&!SMS_ON;
 const FB_VER='10.12.2';
 let fbReady=null,fbConfirm=null,fbVerifier=null,otpPhone='',otpTimer=null;
-function toE164(p){let d=digits(p);if(d.startsWith('972'))return '+'+d;if(d.startsWith('0'))d=d.slice(1);return '+972'+d;}
+// 054-…, +972 54…, +972 054…, 00972 54… all give the same number
+function toE164(p){return '+972'+digits(p).replace(/^00(?=972)/,'').replace(/^972/,'').replace(/^0+/,'');}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s);});}
 function loadFirebase(){if(!fbReady)fbReady=(async()=>{const base=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;
     if(DEMO)await loadScript('firebase-demo.js');
@@ -1040,12 +1041,18 @@ function loadFirebase(){if(!fbReady)fbReady=(async()=>{const base=`https://cdn.j
   fbReady.catch(()=>{fbReady=null;});return fbReady;}
 const OTP_ERR={'auth/invalid-phone-number':'מספר הטלפון לא תקין.','auth/too-many-requests':'יותר מדי ניסיונות. נסו שוב מאוחר יותר.','auth/quota-exceeded':'לא ניתן לשלוח הודעות כרגע. נסו שוב מאוחר יותר.',
   'auth/invalid-verification-code':'הקוד לא נכון. בדקו את ההודעה ונסו שוב.','auth/code-expired':'תוקף הקוד פג. שלחו קוד חדש.','auth/captcha-check-failed':'בדיקת האבטחה נכשלה. רעננו את העמוד ונסו שוב.','auth/network-request-failed':'אין חיבור לאינטרנט.'};
-const otpMsg=e=>OTP_ERR[e&&e.code]||'משהו השתבש בשליחת הקוד. נסו שוב.';
+const otpMsg=e=>OTP_ERR[e&&e.code]||`משהו השתבש בשליחת הקוד. נסו שוב.${e&&e.code?` (${String(e.code).replace('auth/','')})`:''}`;
 function resendCountdown(sec){clearInterval(otpTimer);const b=$('otpResend');b.disabled=true;let n=sec;b.textContent=`שליחה מחדש (${n})`;
   otpTimer=setInterval(()=>{n--;if(n<=0){clearInterval(otpTimer);b.disabled=false;b.textContent='שליחה מחדש';}else b.textContent=`שליחה מחדש (${n})`;},1000);}
-async function sendCode(phone){const auth=await loadFirebase();
-  if(!fbVerifier){fbVerifier=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'});}
-  fbConfirm=await auth.signInWithPhoneNumber(toE164(phone),fbVerifier);}
+/* the code goes out from the shop's own SMS service (google-script, action "otp"); if that is not connected or cannot send, Firebase sends it */
+async function shopCode(phone){if(DEMO||!ORDERS_ENDPOINT)return null;const p=toE164(phone),ask=async o=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{return await (await fetch(ORDERS_ENDPOINT,{method:'POST',body:JSON.stringify({...o,phone:p}),signal:c.signal})).json();}finally{clearTimeout(t);}},E=c=>Object.assign(new Error(c),{code:c});
+  let j;try{j=await ask({action:'otp'});}catch(e){console.warn('otp',e);return null;}
+  if(j&&j.error==='too_many')throw E('auth/too-many-requests');if(!j||j.ok!==true||j.id)return null;
+  return {confirm:async code=>{let r;try{r=await ask({action:'otpCheck',code});}catch(_){throw E('auth/network-request-failed');}if(!r.ok)throw E({bad_code:'auth/invalid-verification-code',expired:'auth/code-expired'}[r.error]||'auth/'+r.error);return firebase.auth().signInWithCustomToken(r.token);}};}
+async function sendCode(phone){const auth=await loadFirebase(),own=await shopCode(phone);if(own){fbConfirm=own;return;}
+  // the check cannot be drawn twice in the same element, so each new one gets an element of its own; after a failure the next try starts clean
+  if(!fbVerifier){const x=el('div');$('recaptchaBox').replaceChildren(x);fbVerifier=new firebase.auth.RecaptchaVerifier(x,{size:'invisible'});}
+  try{fbConfirm=await auth.signInWithPhoneNumber(toE164(phone),fbVerifier);}catch(e){resetVerifier();throw e;}}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const k=digits($('lPhone').value),phone=$('lPhone').value.trim();
   if(k.length<9){$('lErr').hidden=false;$('lErr').textContent='כתבו מספר טלפון מלא.';$('lPhone').setAttribute('aria-invalid','true');$('lPhone').focus();return;}
   $('lPhone').removeAttribute('aria-invalid');$('lErr').hidden=true;

@@ -13,6 +13,8 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
   if (d && d.action === 'read') return json_(readDrawing_(d));
+  if (d && d.action === 'otp') return json_(otpSend_(d));
+  if (d && d.action === 'otpCheck') return json_(otpCheck_(d));
   if (d && d.action === 'share') return json_(shareSms_(d));
   if (d && d.action === 'visit') return json_(visitMail_(d));
   if (d && d.action === 'guest') return json_(guestPush_(d));
@@ -90,6 +92,86 @@ function smsCount_(key) {
     P.setProperty(k, String(n + 1)); C.put(key, String(m + 1), 21600);
     return true;
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- sign-in code by SMS (SMS4FREE, https://sms4free.co.il/docs/otp-api.html) ----------
+   Script properties, pasted by hand and never written in this file:
+   SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · SMS4_SENDER = the sender (MWstudio after a package is bought; empty = SMS4_USER)
+   FB_SA = the JSON key of a service account whose only role is Firebase Authentication Admin.
+   The code is made and checked here. A right code gives a sign-in token for the user of that phone number, the same user Firebase's own SMS gives. */
+const OTP_DAILY_LIMIT = 80, OTP_MIN = 10, OTP_TRIES = 5;
+
+function otpSend_(d) {
+  const P = PropertiesService.getScriptProperties(), user = P.getProperty('SMS4_USER'), pass = P.getProperty('SMS4_PASS'), key = P.getProperty('SMS4_KEY'), to = String(d.phone || '');
+  if (!user || !pass || !key || !P.getProperty('FB_SA')) return { ok: false, error: 'not_configured' };
+  if (!/^\+9725\d{8}$/.test(to)) return { ok: false, error: 'bad_phone' };
+  const C = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const k = 'otpn_' + to, day = 'otpd_' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMdd'), all = Number(P.getProperty(day) || 0), n = Number(C.get(k) || 0);
+    if (n >= 4) return { ok: false, error: 'too_many' };
+    if (all >= OTP_DAILY_LIMIT) return { ok: false, error: 'daily_limit' };
+    if (!all) P.getKeys().filter(x => /^otpd_/.test(x)).forEach(x => P.deleteProperty(x));
+    P.setProperty(day, String(all + 1)); C.put(k, String(n + 1), 3600);
+  } finally { lock.releaseLock(); }
+  const code = otpCode_(), r = UrlFetchApp.fetch('https://api.sms4free.co.il/ApiSMS/v2/SendSMS', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ key: key, user: user, pass: pass, sender: P.getProperty('SMS4_SENDER') || user, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MW STUDIO: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
+  let j = {};
+  try { j = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
+  if (!(Number(j.status) > 0)) { console.warn('otp', r.getResponseCode(), j.status, clip_(j.message, 200)); return { ok: false, error: 'sms_failed', status: Number(j.status) || 0 }; }
+  C.put('otp_' + to, JSON.stringify({ h: otpHash_(to, code), t: 0, x: Date.now() + OTP_MIN * 60000 }), OTP_MIN * 60);
+  return { ok: true };
+}
+
+function otpCheck_(d) {
+  const to = String(d.phone || ''), code = String(d.code || ''), C = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  if (!/^\+9725\d{8}$/.test(to) || !/^\d{6}$/.test(code)) return { ok: false, error: 'bad_code' };
+  lock.waitLock(8000);
+  try {
+    const o = JSON.parse(C.get('otp_' + to) || 'null');
+    if (!o || o.x < Date.now()) return { ok: false, error: 'expired' };
+    if (o.h !== otpHash_(to, code)) {
+      o.t++;
+      if (o.t >= OTP_TRIES) C.remove('otp_' + to); else C.put('otp_' + to, JSON.stringify(o), Math.max(1, Math.ceil((o.x - Date.now()) / 1000)));
+      return { ok: false, error: o.t >= OTP_TRIES ? 'expired' : 'bad_code' };
+    }
+    C.remove('otp_' + to);
+  } finally { lock.releaseLock(); }
+  try { return { ok: true, token: fbToken_(fbUid_(to)) }; } catch (err) { console.warn('otp token', String(err).slice(0, 300)); return { ok: false, error: 'token_failed' }; }
+}
+
+// six digits from random UUIDs (Math.random can be guessed)
+function otpCode_() {
+  const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
+  return String(b.slice(0, 6).reduce((n, x) => n * 256 + (x & 255), 0) % 1000000).padStart(6, '0');
+}
+function otpHash_(phone, code) { return Utilities.base64Encode(Utilities.computeHmacSha256Signature(phone + ':' + code, JSON.parse(PropertiesService.getScriptProperties().getProperty('FB_SA')).private_key_id)); }
+function saJwt_(claims) {
+  const A = JSON.parse(PropertiesService.getScriptProperties().getProperty('FB_SA')), now = Math.floor(Date.now() / 1000), b = o => Utilities.base64EncodeWebSafe(JSON.stringify(o), Utilities.Charset.UTF_8).replace(/=+$/, '');
+  const t = b({ alg: 'RS256', typ: 'JWT', kid: A.private_key_id }) + '.' + b(Object.assign({ iss: A.client_email, iat: now, exp: now + 3600 }, claims(A)));
+  return t + '.' + Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(t, A.private_key)).replace(/=+$/, '');
+}
+const fbToken_ = uid => saJwt_(A => ({ sub: A.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', uid: uid }));
+// the Firebase user of a phone number; opened at the first sign-in
+function fbUid_(phone) {
+  const C = CacheService.getScriptCache();
+  let t = C.get('fb_at');
+  if (!t) {
+    const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: saJwt_(() => ({ aud: 'https://oauth2.googleapis.com/token', scope: 'https://www.googleapis.com/auth/identitytoolkit' })) } });
+    if (r.getResponseCode() !== 200) throw new Error('service account ' + r.getContentText());
+    t = JSON.parse(r.getContentText()).access_token; C.put('fb_at', t, 3000);
+  }
+  const call = (p, o) => { const r = UrlFetchApp.fetch(`https://identitytoolkit.googleapis.com/v1/projects/${FB_PROJECT}/${p}`, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t }, payload: JSON.stringify(o) }); if (r.getResponseCode() !== 200) throw new Error(p + ' ' + r.getContentText()); return JSON.parse(r.getContentText()); };
+  const f = call('accounts:lookup', { phoneNumber: [phone] }).users;
+  if (f && f.length) { if (f[0].disabled) throw new Error('disabled'); return f[0].localId; }
+  return call('accounts', { phoneNumber: phone }).localId;
+}
+
+/** Run once from the editor (▶ otpSetupCheck): are the details in place? Sends nothing, shows no secret. */
+function otpSetupCheck() {
+  const P = PropertiesService.getScriptProperties(), miss = ['SMS4_KEY', 'SMS4_USER', 'SMS4_PASS', 'FB_SA'].filter(k => !P.getProperty(k));
+  if (miss.length) { console.log('חסר: ' + miss.join(', ')); return; }
+  try { const A = JSON.parse(P.getProperty('FB_SA')); if (A.project_id !== FB_PROJECT) throw new Error('FB_SA של פרויקט אחר'); saJwt_(() => ({ aud: 'x' })); console.log('הכל במקום. אפשר לנסות כניסה באתר.'); } catch (err) { console.log('FB_SA לא תקין: ' + String(err).slice(0, 120)); }
 }
 
 /* ---------- a customer entered the website ----------

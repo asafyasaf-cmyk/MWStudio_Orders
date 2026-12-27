@@ -291,7 +291,7 @@ window.MW_EN=[
 ["תוקף הקוד פג. שלחו קוד חדש.","The code has expired. Send a new one."],
 ["בדיקת האבטחה נכשלה. רעננו את העמוד ונסו שוב.","The security check failed. Refresh the page and try again."],
 ["אין חיבור לאינטרנט.","No internet connection."],
-["משהו השתבש בשליחת הקוד. נסו שוב.","Something went wrong while sending the code. Please try again."],
+["משהו השתבש בשליחת הקוד. נסו שוב.","Something went wrong sending the code. Try again."],
 ["שליחה מחדש ({0})","Send again ({0})"],
 ["כתבו מספר טלפון מלא.","Enter a full phone number."],
 ["שולח קוד…","Sending a code…"],
@@ -1376,7 +1376,8 @@ window.MW_EN=[
 ["{0}: לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר או פח גדול יותר.","{0}: does not fit the sheet in the chosen direction. Choose another direction or a larger sheet."],
 ["{0} · גררו להזזה. הכפתורים הופכים אותו חצי סיבוב.","{0} · drag to move. The buttons turn it half a turn."],
 ["כיוון החלקים נקבע {0}. לסיבוב לזווית אחרת בוחרים \"חופשי\".","The parts are set {0}. To turn to another angle, choose \"Free\"."],
-["צריבה בצבע {0}: {1}.","Engraving in {0}: {1}."]
+["צריבה בצבע {0}: {1}.","Engraving in {0}: {1}."],
+["משהו השתבש בשליחת הקוד. נסו שוב.{0}","Something went wrong sending the code. Try again.{0}"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
