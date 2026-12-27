@@ -206,9 +206,9 @@ body{font-family:var(--ui)}
 /* header = drawing title strip: title on the right, logo and trade line on the left */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;margin:8px 12px 0;border:1.5px solid rgba(255,255,255,.7);background:rgba(12,48,96,.85);position:relative;z-index:2}
 .top h1{font:700 22px/1.2 var(--ui);margin:0}.top .httl small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-.top .hlogo{display:grid;grid-template-columns:auto auto;align-items:center;gap:6px 12px;flex:none}.top .hlogo .mebtn{grid-row:2;grid-column:1/-1;justify-self:end;min-height:28px;padding:0 10px}.top .hlogo img{height:36px}
+.top .hlogo{display:flex;align-items:center;gap:12px;flex:none}.top .hlogo img{height:36px}
 .top .hlogo span{font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--acc,#A8E6FF);direction:ltr;white-space:nowrap}
-@media(max-width:700px){.top .hlogo span,.top .httl small{display:none}.top h1{font-size:18px}.top .hlogo{grid-template-columns:auto}.top .hlogo img{height:30px;justify-self:end}.top .hlogo .mebtn{position:relative}.top .hlogo .mebtn::after{content:'';position:absolute;inset:-6px}}
+@media(max-width:700px){.top .hlogo span,.top .httl small{display:none}.top h1{font-size:18px}.top .hlogo img{height:30px}}
 /* drawing sheet behind the entry screen */
 .sheetbg{position:fixed;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
 body.minimal .sheetbg{opacity:.2}
@@ -243,6 +243,11 @@ html{background:#164A8A;font-variant-numeric:tabular-nums}
 .gbtn svg{width:20px;height:20px}
 .mebtn{font:600 13px/1 var(--ui);min-height:34px;padding:0 12px;border:1px solid var(--acc,#A8E6FF);background:transparent;color:var(--acc,#A8E6FF);cursor:pointer;white-space:nowrap}
 .mebtn[hidden]{display:none}
+/* the account button hangs under the title strip, on the logo side. What sits there makes room for it only when it is shown */
+.top .mebtn{position:absolute;top:calc(100% + 11px);inset-inline-end:-1.5px;min-height:36px;background:rgba(12,48,96,.6)}
+body:has(#meBtn:not([hidden])) .stages{margin-inline-end:112px}
+body.minimal:has(#meBtn:not([hidden])) .panel{margin-top:58px!important}
+@media(min-width:960px){body:has(#meBtn:not([hidden])) .stages{margin-inline-end:0}body:not(.minimal):has(#meBtn:not([hidden])) .panel{grid-row:3/5;margin-top:4px}}
 .msg.demo{border:1px dashed var(--line2);padding:8px 10px;margin-bottom:10px;font-size:13px;color:var(--ink2)}
 .ptools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ptools button{min-height:44px}
 .pcard{display:grid;gap:4px;width:100%;text-align:start;padding:12px 14px;margin-bottom:8px;border:1px solid rgba(255,255,255,.3);background:var(--wash);color:var(--ink);font:inherit;cursor:pointer}
@@ -916,7 +921,7 @@ function go(n){
   if(n<7&&!viewBack)S.reach=Math.max(S.reach||1,n);
   stage=n;document.body.dataset.stage=n;document.body.classList.toggle('minimal',n<=2);
   for(let i=1;i<=7;i++)$('s'+i).hidden=n!==i;$('portal').hidden=true;
-  for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
+  for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}stSeen(n);
   tabsUI();const stockOn=(n===3||n===4)&&!!S.job,prodOn=n>=5&&S.parts.some(p=>p.kind!=='quote');
   if(n>=5&&sceneDirty)rebuildScene();
   S.nv=false;deepSay('');if(n!==4){deepStop();S.ned=false;S.nSel=null;S.nIso=false;}root.visible=n>=5;stockRoot.visible=stockOn;
@@ -2856,6 +2861,8 @@ async function linkFor(path,label,cls){const a=el('a',cls||'pfile',label);a.targ
    view = looks only; edit = may also change names, details and the delivery address. Only the customer himself shares, sends and deletes */
 /* the drawings are painted on a canvas, which does not wait for a web font by itself */
 const fontsIn=()=>Promise.race([Promise.all([400,600,700].flatMap(w=>['א','A'].map(t=>document.fonts.load(`${w} 20px Heebo`,t)))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+/* on a phone the row of steps is wider than the screen: bring the current step into sight */
+function stSeen(n){const w=$('stages'),b=$('st'+n);requestAnimationFrame(()=>{const p=w.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.width&&w.scrollWidth>w.clientWidth)w.scrollLeft+=(q.left+q.right-p.left-p.right)/2;});}
 const roleOf=o=>o.uid===ME.uid||(ME.phoneNumber&&(o.phones||[]).includes(ME.phoneNumber))?'own':((o.share||{})[ME.phoneNumber]||{}).role==='edit'?'edit':'view';
 const projUrl=o=>`${location.origin}${location.pathname.replace(/index\.html$/,'')}${DEMO?'?demo':''}${o._f?'#files':'#p='+o.id}`;
 const projName=o=>o._f?baseOf(o.name):o.project||o.product||o.id;
@@ -3041,7 +3048,7 @@ async function redrawOrder(o){const m=await loadView(o),back=swapIn(o,m);let d;t
 let viewBack=null;
 /* the order window after sending: the same steps, for looking. The file, the material and the arrangement are locked; names and details can be updated */
 const VNAV={1:'1 · פרטים ושמות',3:'2 · חומר',4:'3 · קובץ ונסטינג',5:'4 · הדמיה',6:'5 · מחיר וסטטוס'};let vTexts=null;
-function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=viewBack.o,V=$('sv');for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':'done';b.disabled=false;b.title='';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
+function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=viewBack.o,V=$('sv');for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':'done';b.disabled=false;b.title='';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}stSeen(n);
   const sheets=n===4&&nestPages()>0;if(sheets!==!!S.nv)setNestView(sheets);$('s5').hidden=n!==5;V.hidden=n===5;V.innerHTML='';V.parentElement.scrollTop=0;
   const si=$('stinfo');si.innerHTML='';si.append(el('b',null,`${o.project||o.product||o.id}: `),document.createTextNode(`הזמנה ⁦${o.id}⁩ · ${STATUS_NAME[o.status]||o.status}`));if(n===5)return;
   const card=t=>{const c=el('div','card');if(t)c.append(el('h2',null,t));V.append(c);return c;},kv=(c,k,v,x)=>{if(v==null||v==='')return;const r=el('div','kv'+(x||''));r.append(el('span',null,k),el('b',null,String(v)));c.append(r);},lock=t=>V.append(el('div','vlock',`🔒 ${t}`));
