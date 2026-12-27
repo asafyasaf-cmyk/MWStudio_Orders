@@ -10,8 +10,9 @@
     if (n < 4) return { v: V };
     const cen = (a, b, c) => { const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)); if (Math.abs(d) < 1e-9) return null; const A = a.x * a.x + a.y * a.y, B = b.x * b.x + b.y * b.y, C = c.x * c.x + c.y * c.y, x = (A * (b.y - c.y) + B * (c.y - a.y) + C * (a.y - b.y)) / d, y = (A * (c.x - b.x) + B * (a.x - c.x) + C * (b.x - a.x)) / d; return { x, y, r: Math.hypot(a.x - x, a.y - y) }; };
     const ang = (c, a, b) => Math.atan2((a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x), (a.x - c.x) * (b.x - c.x) + (a.y - c.y) * (b.y - c.y));
-    const at = i => pts[((i % n) + n) % n], LIM = 7.6 * Math.PI / 180, tol = r => Math.max(.004, r * 2e-5);
-    const step = i => { const c = cen(at(i), at(i + 1), at(i + 2)); if (!c) return null; const s = ang(c, at(i), at(i + 1)), t = ang(c, at(i + 1), at(i + 2)); return Math.abs(s) < LIM && Math.abs(t) < LIM && Math.abs(s - t) < Math.max(2e-3, Math.abs(s) * .06) ? { c, s } : null; };
+    const at = i => pts[((i % n) + n) % n], LIM = 7.6 * Math.PI / 180, tol = r => Math.min(.02, Math.max(.004, r * 2e-5));
+    // points on one straight line are not an arc: the "circle" through them is endless and would swallow the corners that follow
+    const step = i => { const c = cen(at(i), at(i + 1), at(i + 2)); if (!c) return null; const s = ang(c, at(i), at(i + 1)), t = ang(c, at(i + 1), at(i + 2)); return c.r < 1e5 && Math.abs(s) > 2e-4 && Math.abs(s) < LIM && Math.abs(t) < LIM && Math.abs(s - t) < Math.max(2e-3, Math.abs(s) * .06) ? { c, s } : null; };
     const same = (k, i) => { const p = at(i + 1), s = ang(k.c, at(i), p); return Math.abs(Math.hypot(p.x - k.c.x, p.y - k.c.y) - k.c.r) < tol(k.c.r) && Math.abs(s - k.s) < Math.max(2e-3, Math.abs(k.s) * .06); };
     { const k = step(0); if (k && n >= 24) { let all = true; for (let i = 0; i < n && all; i++) all = same(k, i); if (all) return { circle: [k.c.x, k.c.y, k.c.r] }; } }
     let s0 = 0; for (let i = 0; i < n; i++) { const k = step(i - 1); if (!k || !same(k, i - 2)) { s0 = i; break; } } // start at a corner, not inside an arc

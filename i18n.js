@@ -1028,7 +1028,15 @@ window.MW_EN=[
 ["נמצא סידור צפוף יותר: נחסך פח אחד.","Found a tighter layout: one sheet saved."],
 ["נמצא סידור צפוף יותר: נחסכו {0} פחים.","Found a tighter layout: {0} sheets saved."],
 ["מחפש סידור צפוף יותר… ניסיון {0}","Looking for a tighter layout… try {0}"],
-["מחפש סידור צפוף יותר… ניסיון {0} · כבר נמצא טוב יותר","Looking for a tighter layout… try {0} · already found a better one"]
+["מחפש סידור צפוף יותר… ניסיון {0} · כבר נמצא טוב יותר","Looking for a tighter layout… try {0} · already found a better one"],
+["מרחק מפאה מקבילה","Distance from a parallel side"],
+["בין שתי נקודות","Between two points"],
+["מרחק מהפאה המקבילה (מ״מ)","Distance from the parallel side (mm)"],
+["לחצו על הפאה שממנה מודדים. קו הכיפוף יהיה מקביל אליה.","Tap the side to measure from. The bend line will be parallel to it."],
+["כתבו את המרחק מהפאה, או גררו את הקו. למדידה מפאה אחרת לחצו עליה.","Type the distance from the side, or drag the line. To measure from another side, tap it."],
+["המרחק גדול מהחלק (עד {0} מ״מ).","The distance is larger than the part (up to {0} mm)."],
+["קו {0} מ״מ · {1} מ״מ מהפאה המקבילה","Line {0} mm · {1} mm from the parallel side"],
+["קו {0} מ״מ · {1} מ״מ מהפינה הרחוקה","Line {0} mm · {1} mm from the far corner"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
