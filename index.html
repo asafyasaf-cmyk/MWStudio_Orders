@@ -580,7 +580,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
   <div class="btns"><button type="button" class="pri grow" id="lnOk" disabled>הוספת הקו</button><button type="button" id="lnClr" hidden>ניקוי</button><button type="button" id="lnNo">ביטול</button></div></dialog>
 <dialog id="modelDlg" aria-labelledby="mdTitle"><h2 id="mdTitle">הכנת הדמיה</h2><p class="hint" id="mdMsg"></p><div class="fld"><label for="mdFile">קובץ STEP או DXF</label><input type="file" id="mdFile" accept=".step,.stp,.dxf,.dwg" multiple></div>
   <div class="row2" style="margin-top:8px"><div class="fld"><label for="mdMat">חומר</label><select id="mdMat"></select></div><div class="fld"><label for="mdT">עובי פח (רק ל-DXF)</label><input id="mdT" type="number" min="0.5" step="0.1" class="num"></div></div>
-  <div class="btns"><button type="button" class="pri grow" id="mdGo" disabled>בנייה ושמירה</button></div></dialog>
+  <div class="btns"><button type="button" class="pri grow" id="mdGo" disabled>בנייה ושמירה</button><button type="button" id="mdX">סגירה</button></div></dialog>
 <div id="recaptchaBox"></div>
 <div class="pop" id="lightbox" hidden><div class="pbox wide"><img id="lightImg" alt="שרטוט בגודל מלא"><div class="lbz"><button type="button" id="lbOut" aria-label="הקטנה">−</button><button type="button" id="lbIn" aria-label="הגדלה">+</button><button type="button" id="lbX" aria-label="סגירה">✕</button></div><div class="dwgn" id="lbN" hidden><button type="button" id="lbPrev" aria-label="הקודם">‹</button><span id="lbT"></span><button type="button" id="lbNext" aria-label="הבא">›</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -3106,6 +3106,8 @@ if(DWG_LOCK)[$('dwgImg'),$('lightImg')].forEach(i=>{i.draggable=false;i.addEvent
 /* ---------- back office: the 3D model of an order that has none (?model=<order id>, opened from admin.html) ----------
    Orders opened by phone, and orders from before the models were saved. Writing needs an admin account (firestore.rules). */
 const MODEL_ID=new URLSearchParams(location.search).get('model');let modelOn=false;
+// the address keeps no trace of it: a refresh opens the ordinary site. Closing the window also starts the ordinary site (drafts are off while a model is prepared)
+if(MODEL_ID){const u=new URL(location.href);u.searchParams.delete('model');history.replaceState(null,'',u);const out=()=>location.reload();$('mdX').addEventListener('click',out);$('modelDlg').addEventListener('cancel',e=>{e.preventDefault();if(!$('mdGo').disabled||!S.files.length)out();});}
 async function modelMode(){if(modelOn||!MODEL_ID)return;const d=$('modelDlg'),msg=$('mdMsg'),say=(t,bad)=>{msg.textContent=t;msg.className=bad?'msg err':'hint';};if(!ME){d.showModal();say('צריך להתחבר קודם במסך הניהול עם חשבון העסק, ואז לפתוח שוב.',true);$('mdGo').disabled=true;return;}
   modelOn=true;$('mdGo').disabled=false;if(!d.open)d.showModal();const ref=fbDb().collection('orders').doc(MODEL_ID);let o;try{const q=await ref.get();if(!q.exists)throw 0;o=Object.assign({id:MODEL_ID},q.data());}catch(e){say('אין גישה להזמנה הזו.',true);$('mdGo').disabled=true;return;}
   $('mdTitle').textContent=`הכנת הדמיה · ${o.product||''} · ${o.id}`;const files=(o.files||[]).filter(f=>!f.part),cad=files.filter(f=>/\.(step|stp|dxf|dwg)$/i.test(f.name)),fit=cad.filter(f=>/_fitted\.step$/i.test(f.name)),use=fit.length?fit:cad;
