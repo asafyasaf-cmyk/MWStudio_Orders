@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=19"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=4"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=2"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=20"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=4"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=2"></script><script src="cutfiles.js?v=2"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -421,7 +421,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
   <section id="portal" hidden>
     <div class="hero small"><h2>האזור שלי</h2><p class="hint" id="pHello"></p></div>
     <div class="msg demo" id="pDemo" hidden>מצב הדגמה. סטטוס, תשלום וחשבוניות מעדכנים במסך הניהול: admin.html?demo</div>
-    <div class="btns ptools" id="pTools"><button type="button" class="pri grow" id="pNew">+ פרויקט חדש</button><button type="button" id="pProfile">פרטים אישיים</button><button type="button" id="pOut">יציאה</button></div><div class="langrow"><div class="lang" id="pTab" role="group" aria-label="תצוגה"><button type="button" data-p="proj" aria-pressed="true">רשימת פרויקטים</button><button type="button" data-p="files" aria-pressed="false">רשימת קבצים</button></div><div class="lang" role="group" aria-label="שפה"><button type="button" data-l="he" data-keep lang="he">עברית</button><button type="button" data-l="en" data-keep lang="en">English</button></div></div>
+    <div class="langrow"><div class="lang" id="pTab" role="group" aria-label="תצוגה"><button type="button" data-p="proj" aria-pressed="true">רשימת פרויקטים</button><button type="button" data-p="files" aria-pressed="false">רשימת קבצים</button></div><div class="lang" role="group" aria-label="שפה"><button type="button" data-l="he" data-keep lang="he">עברית</button><button type="button" data-l="en" data-keep lang="en">English</button></div></div><div class="btns ptools" id="pTools"><button type="button" class="pri grow" id="pNew">+ פרויקט חדש</button><button type="button" id="pProfile">פרטים אישיים</button><button type="button" id="pOut">יציאה</button></div>
     <button type="button" class="linkbtn" id="pGoogle" hidden>חיבור Google לכניסה מהירה</button>
     <div id="pList"></div>
     <div id="pFiles" hidden></div>
@@ -434,7 +434,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
     <div class="job" id="jobSeg">
       <button type="button" data-job="sheet"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44L32 30L60 40L32 54Z"/><path d="M4 36L32 22L60 32"/><path d="M4 28L32 14L60 24"/></svg><b>חיתוך פחים</b><small>פח &lrm;1000×2000 · 1250×2500 · 1500×3000&lrm;</small><span class="fts" aria-label="קבצים: DXF או DWG"><span class="ft">DXF</span><span class="ft">DWG</span></span></button>
       <button type="button" data-job="prof"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 14h48v8H4zM4 28h48v8H4zM4 42h48v8H4z"/><path d="M52 14l6 4v8l-6-4M52 28l6 4v8l-6-4M52 42l6 4v8l-6-4"/></svg><b>חיתוך פרופילים וצינורות</b><small>קטלוג פרופילים · מוט 6 מטר</small><span class="fts" aria-label="קובץ: STEP"><span class="ft">STEP</span></span></button>
-      <button type="button" id="cadBtn"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h26l12 12v14M10 6v50h22M36 6v12h12"/><path d="M36 50l18-18 6 6-18 18-8 2z"/></svg><b>עריכת/יצירת קובץ</b><small>משרטטים חלק, או פותחים DXF / DWG ומשנים אותו</small></button>
+      <button type="button" id="cadBtn"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h26l12 12v14M10 6v50h22M36 6v12h12"/><path d="M36 50l18-18 6 6-18 18-8 2z"/></svg><b>עריכת/יצירת קובץ</b><small>משרטטים חלק, או פותחים DXF / DWG ועורכים</small></button>
     </div>
     <div class="btns"><button type="button" id="back1" class="backbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה</button></div>
   </section>
@@ -2764,7 +2764,7 @@ async function saveProfile(){const u=ME||(window.firebase&&firebase.auth().curre
 function fillDetails(p){$('cName').value=p.name||'';$('cPhone').value=p.phone||'';$('cEmail').value=p.email||'';for(const k in BIZ)$(BIZ[k]).value=p[k]||'';LOC=p.loc||null;}
 // details form in "profile" mode: name, phone and e-mail only (registration and editing personal details)
 function setDetMode(m){detMode=m;const prof=m==='profile';if(prof)$('bizBox').open=true;$('prodRows').hidden=prof;$('skipDet').hidden=prof;$('skipHint').hidden=prof||!!detReturn;
-  $('toFile').textContent=prof?'שמירה וכניסה לאזור האישי':detReturn?'שמירה וחזרה להזמנה':'המשך';if(FIREBASE_CONFIG)$('saveRow').hidden=true;}
+  $('toFile').textContent=prof?'עדכן':detReturn?'שמירה וחזרה להזמנה':'המשך';if(FIREBASE_CONFIG)$('saveRow').hidden=true;}
 /* a customer with several users: accounts/{id}. phones = the numbers that enter it, members = a name for each number, managers = who may add and
    remove users (set only in the back office), trusted = numbers added in the back office, seen = when each user entered (written by himself only).
    A number that a manager added joins only after its owner agrees, so nobody can pull a stranger into his account. */
@@ -2832,10 +2832,10 @@ const FL={ids:new Set(),col:()=>fbDb().collection('files'),head:()=>({uid:ME.uid
   async drop(id){FL.local(FL.local().filter(x=>x.id!==id));if(FL.ids.has(id))await FL.col().doc(id).delete();FL.ids.delete(id);},
   async leave(r){const sh={...r.share};delete sh[ME.phoneNumber];await FL.col().doc(r.id).update({share:sh,sharePhones:Object.keys(sh)});FL.ids.delete(r.id);}};
 function fileShare(r){const d=$('fshDlg');r._f=true;$('fshBody').replaceChildren(shareCard(r));$('fshT').textContent=`שיתוף: ${baseOf(r.name)}`;d.showModal();d.onclose=()=>renderMine();}
-function pTab(t,id){for(const b of $('pTab').querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===t);$('pList').hidden=t!=='proj';$('pFiles').hidden=t!=='files';if(t==='files')renderMine(id);}
+function pTab(t,id){for(const b of $('pTab').querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===t);$('pList').hidden=t!=='proj';$('pFiles').hidden=t!=='files';$('pNew').textContent=t==='files'?'+ קובץ חדש':'+ פרויקט חדש';if(t==='files')renderMine(id);}
 $('pTab').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)pTab(b.dataset.p);});
 const orderWith=(t,n)=>{reset();S.cust='member';$('cProduct').value='';$('cProject').value='';go(2);cadOrder(t,n);};
-async function renderMine(focus){const L=$('pFiles');L.innerHTML='';const nw=el('button','pri','+ קובץ חדש');nw.type='button';nw.className='linkbtn';nw.onclick=()=>openCAD({doneLabel:'המשך להזמנה',done:orderWith,close:()=>renderMine()},nw);const hd=el('div','grp','הקבצים שלי');L.append(hd,nw);const w=el('p','loading','טוען קבצים…');L.append(w);let l;try{l=await FL.list();}catch(e){w.className='msg err';w.textContent='לא הצלחנו לטעון את הקבצים. נסו לרענן.';return;}if($('pFiles').hidden)return;w.remove();for(const x of L.querySelectorAll('.flc,.card'))x.remove();if(l.length)hd.textContent=`הקבצים שלי · ${l.length}`;
+async function renderMine(focus){const L=$('pFiles');L.innerHTML='';const hd=el('div','grp','הקבצים שלי');L.append(hd);const w=el('p','loading','טוען קבצים…');L.append(w);let l;try{l=await FL.list();}catch(e){w.className='msg err';w.textContent='לא הצלחנו לטעון את הקבצים. נסו לרענן.';return;}if($('pFiles').hidden)return;w.remove();for(const x of L.querySelectorAll('.flc,.card'))x.remove();if(l.length)hd.textContent=`הקבצים שלי · ${l.length}`;
   if(!l.length){const c=el('div','card');c.append(el('h2',null,'עדיין אין קבצים'),el('p','hint','שרטוט שתשמרו בעורך יופיע כאן, ותוכלו לערוך או להזמין אותו שוב.'));if(focus===true)L.append(el('div','msg err','אין קבצים ששותפו עם המספר הזה. נכנסים עם המספר שקיבל את ההודעה.'));L.append(c);return;}
   const mine=l.filter(r=>!r.uid||r.uid===ME.uid),got=l.filter(r=>r.uid&&r.uid!==ME.uid);hd.textContent=`הקבצים שלי · ${mine.length}`;
   for(const r of [...mine,...got]){const role=roleOf({phones:[],...r,uid:r.uid||ME.uid}),nS=(r.sharePhones||[]).length;if(r===got[0])L.append(el('div','grp',`שותפו איתי · ${got.length}`));const c=el('div','pcard flc'),top=el('div','pc-top'),bs=el('div','btns'),B=(t,f,k)=>{const b=el('button',k||null,t);b.type='button';b.onclick=()=>f(b);bs.append(b);return b;};let t=null;const txt=async()=>t||(t=await unzipJ(r.z)),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');top.append(el('b',null,baseOf(r.name)));if(role==='own'&&nS)top.append(chip('',nS===1?'משותף עם אדם אחד':`משותף עם ${nS}`));if(role!=='own')top.append(chip('',role==='edit'?'אפשר לערוך':'צפייה והזמנה'));c.dataset.id=r.id;c.append(svg,top,el('div','pc-sub',[r.w?`⁦${fmt(r.w)}×${fmt(r.h)}⁩ מ״מ`:'',r.n>1?`${r.n} חלקים`:'',fmtDate(new Date(r.at)),role!=='own'?`שותף על ידי ${(r.by||{}).name||fromE164((r.by||{}).phone)||'לקוח'}`:''].filter(Boolean).join(' · ')),bs);L.append(c);
@@ -2990,7 +2990,7 @@ async function openOrder(id){ovKill();const o=pOrders.find(x=>x.id===id);if(!o){
   {const kids=[...D.children],A=el('div','ph'),B=el('div','pm'),C=el('div','ps');for(const x of kids.slice(1))(x===cv||x===c4?B:x===c1||x===c2||x.classList.contains('owin')?A:C).append(x);D.append(A,B,C);if(!B.contains(c4)&&c4.children.length>1)B.append(c4);}
   if(o.view>0)(async()=>{try{await ovOpen(o,vb3,i=>{if(DW&&OV&&i>=0)DW.id(OV.ids[i]);});}catch(e){console.warn('order model',e);if(pCur===o)vb3.replaceChildren(el('p','hint','ההדמיה לא נטענה. נסו לרענן.'));}if(DW&&pCur===o)DW.show(0);})();else if(DW)DW.show(0);
   D.parentElement.scrollTop=0;}
-$('pNew').addEventListener('click',()=>{reset();S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),$('cPhone').value.trim()?'פרויקט חדש: כתבו את שם הפרויקט ואת שם המוצר.':'פרויקט חדש: הוסיפו טלפון, שם פרויקט ושם מוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
+$('pNew').addEventListener('click',()=>{if(!$('pFiles').hidden){openCAD({doneLabel:'המשך להזמנה',done:orderWith,close:()=>renderMine()},$('pNew'));return;}reset();S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),$('cPhone').value.trim()?'פרויקט חדש: כתבו את שם הפרויקט ואת שם המוצר.':'פרויקט חדש: הוסיפו טלפון, שם פרויקט ושם מוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
 $('pProfile').addEventListener('click',()=>{go(1);setDetMode('profile');setDetHead('פרטים אישיים','השינויים נשמרים לחשבון שלכם.');showS1('details');$('cName').focus();});
 $('pOut').addEventListener('click',signOut);
 $('meBtn').addEventListener('click',()=>{if(viewBack){closeView();return;}if(ME)afterAuth(ME);});
