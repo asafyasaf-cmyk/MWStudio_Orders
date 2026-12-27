@@ -45,6 +45,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
       allow read: if isAdmin();
+      // drawings the customer saved in the drawing editor
+      match /files/{id} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.z is string && request.resource.data.z.size() <= 900000;
+        allow read: if isAdmin();
+      }
     }
 
     // orders = the customer's projects
