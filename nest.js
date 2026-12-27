@@ -144,7 +144,9 @@
   const unflip = S => S.map(s => s.map(([t, x, y, a]) => [t, y, x, (360 - a) % 360]));
   function solve(q, opt) {
     const t0 = now(), end = t0 + (opt.ms || 0); let best = null, runs = 0;
-    const take = (S, how) => { if (!S) return; runs++; const v = score(q, S); if (!best || v < best.score - 1e-9) best = { sheets: S, score: v, how }; };
+    let told = 0; const take = (S, how) => { if (!S) return; runs++; const v = score(q, S), up = !best || v < best.score - 1e-9; if (up) best = { sheets: S, score: v, how };
+      // the page shows the search while it runs: now and then the layout just tried, and every new best one
+      if (opt.tell && (up || now() - told > 380)) { told = now(); opt.tell({ sheets: S, score: v, up, runs }); } };
     const O = orders(q); take(rects(q, O[0], 0), 'rect');
     if (opt.quick || !best) return best;
     for (const rule of [0, 3, 4, 1, 2]) for (const o of O) { if (now() > t0 + opt.ms * .3) break; take(rects(q, o, rule), 'rect' + rule); }
@@ -157,7 +159,7 @@
     // It runs on a coarse grid; what comes close to the best is laid out again on the fine one
     seed = 7 + (opt.seed || 0) * 7919; let cur = null; const rough = small ? 2 : 3, pickSub = (T, Q) => { const A = angles(Q, true), z = rnd(); if (z < .25) return null; if (z < .45) return new Set(A.slice(0, 4)); const b = Math.floor(rnd() * A.length / 4) * 4; if (z < .75) { const a = A[b + Math.floor(rnd() * 2)]; return new Set([a, A[b + (A.indexOf(a) - b + 2) % 4]]); } return new Set(A.slice(b, b + 4)); };
     const fresh = () => { const k = rnd() < .5 ? 0 : 1; return { k, o: [...O[Math.floor(rnd() * O.length)]], rule: { edge: rnd() < .7 ? 1 : 0, sub: q.types.map((T, t) => pickSub(T, qs[k].types[t])) } }; };
-    for (let n = 0; now() < end && n < 4000; n++) {
+    for (let n = 0; now() < end && n < (opt.deep ? 1e6 : 4000); n++) {
       let c = fresh(); if (cur && rnd() < .7) { c = { k: cur.k, o: [...cur.o], rule: { edge: cur.rule.edge, sub: [...cur.rule.sub] } }; for (let i = 0; i < 1 + rnd() * 2; i++) { const a = Math.floor(rnd() * nT), b = Math.floor(rnd() * nT); if (nT > 1 && rnd() < .55) [c.o[a], c.o[b]] = [c.o[b], c.o[a]]; else c.rule.sub[a] = pickSub(q.types[a], qs[c.k].types[a]); } if (rnd() < .1) c.rule.edge = 1 - c.rule.edge; }
       const v = run(c.k, rough, c.o, c.rule, true); if (v == null) continue; if (!cur || v <= cur.v) cur = { ...c, v };
       if (small && v < best.score + .035) run(c.k, 1, c.o, c.rule, true);
@@ -176,6 +178,6 @@
       while (left[t] > 0 && now() < end) { let best = null; for (const f of F) { if (f.p < 0) continue; f.p = f.M.indexOf(0, f.p); if (f.p < 0) continue; const x = Math.floor(f.p / f.ny), y = f.p % f.ny, v = x + f.s.w / r; if (!best || v < best.v - 1e-6 || (Math.abs(v - best.v) < 1e-6 && y < best.y)) best = { f, x, y, v }; }
         if (!best) break; const z = { k: t + '_' + best.f.s.a, s: best.f.s, x: best.x, y: best.y }; placed.push(z); out.push([t, m + z.x * r, m + z.y * r, best.f.s.a]); left[t]--; for (const f of F) if (f.p >= 0) forbid(f, pair(z, t, f.s), z.x, z.y); } }
     return out; }
-  root.MW_NEST = { solve, fill };
-  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = e.data.fill ? fill(e.data.q, e.data.fill, e.data.avail, e.data.ms) : solve(e.data.q, { ms: e.data.ms, seed: e.data.seed }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
+  root.MW_NEST = { solve, fill, score };
+  if (typeof document === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { let r = null; try { r = e.data.fill ? fill(e.data.q, e.data.fill, e.data.avail, e.data.ms) : solve(e.data.q, { ms: e.data.ms, seed: e.data.seed, deep: e.data.deep, tell: e.data.live ? live => root.postMessage({ id: e.data.id, live }) : null }); } catch (err) { r = { error: String(err) }; } root.postMessage({ id: e.data.id, r }); };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1019,7 +1019,16 @@ window.MW_EN=[
 ["חזרה לשלב החומר לשינוי הפרופיל","Back to the material step to change the profile"],
 ["{0}: הקובץ לא תואם לפרופיל שנבחר. שנו את העובי בשלב החומר, או התאימו את הקובץ לפרופיל.","{0}: the file does not match the chosen profile. Change the thickness in the material step, or fit the file to the profile."],
 ["{0}: הקובץ לא תואם לפרופיל שנבחר. שנו את הפרופיל בשלב החומר, או העלו קובץ מתאים.","{0}: the file does not match the chosen profile. Change the profile in the material step, or upload a matching file."],
-["מחיר החלקים","Price of the parts"]
+["מחיר החלקים","Price of the parts"],
+["עצירה · {0}","Stop · {0}"],
+["הסידור הקודם","Previous layout"],
+["חיפשנו עוד סידורים, והסידור הזה הוא הצפוף ביותר שמצאנו. אפשר לנסות שוב, או לסדר ביד ב\"הזזת חלקים\".","We tried more layouts and this is the tightest we found. You can try again, or arrange by hand with \"Move parts\"."],
+["החלקים סודרו מחדש, וכולם במקום.","The parts were arranged again and all are in place."],
+["נמצא סידור צפוף יותר: השארית השלמה בפח גדולה יותר.","Found a tighter layout: the whole leftover piece is bigger."],
+["נמצא סידור צפוף יותר: נחסך פח אחד.","Found a tighter layout: one sheet saved."],
+["נמצא סידור צפוף יותר: נחסכו {0} פחים.","Found a tighter layout: {0} sheets saved."],
+["מחפש סידור צפוף יותר… ניסיון {0}","Looking for a tighter layout… try {0}"],
+["מחפש סידור צפוף יותר… ניסיון {0} · כבר נמצא טוב יותר","Looking for a tighter layout… try {0} · already found a better one"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
