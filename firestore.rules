@@ -45,12 +45,25 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
       allow read: if isAdmin();
-      // drawings the customer saved in the drawing editor
-      match /files/{id} {
-        allow read, delete: if signedIn() && request.auth.uid == uid;
-        allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.z is string && request.resource.data.z.size() <= 900000;
-        allow read: if isAdmin();
-      }
+    }
+
+    // drawings the customer saved in the drawing editor. Shared by phone number like a project, up to 20 numbers
+    match /files/{id} {
+      function packed() { return request.resource.data.z is string && request.resource.data.z.size() <= 900000; }
+      function shares() { return request.resource.data.sharePhones is list && request.resource.data.sharePhones.size() <= 20
+        && request.resource.data.share.keys().toSet() == request.resource.data.sharePhones.toSet(); }
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid) || shared(resource.data);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && packed() && shares();
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && packed() && shares();
+      // 'edit' = may change the drawing and its name, not who sees it
+      allow update: if sharedEdit(resource.data) && packed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'z', 'w', 'h', 'n', 'at']);
+      // whoever it was shared with may take himself off the list
+      allow update: if shared(resource.data) && shares()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share', 'sharePhones'])
+        && request.resource.data.sharePhones.toSet() == resource.data.sharePhones.removeAll([request.auth.token.phone_number]).toSet()
+        && request.resource.data.share.diff(resource.data.share).affectedKeys().hasOnly([request.auth.token.phone_number]);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // orders = the customer's projects
