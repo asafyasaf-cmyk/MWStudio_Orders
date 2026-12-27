@@ -15,6 +15,14 @@ service cloud.firestore {
     // the order itself may still be changed: not paid and the work on it did not begin
     function editable(d) { return d.status == 'draft' || (d.payment != 'paid' && d.status in ['received', 'review', 'quote']); }
 
+    // the history of an order: one entry may be added at a time, nothing in it is changed
+    function logOk() { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['log'])
+      || (request.resource.data.log.size() == resource.data.get('log', []).size() + 1 && request.resource.data.log.size() <= 200 && request.resource.data.log.hasAll(resource.data.get('log', []))); }
+    // the owner hands his own document to another account of his (a phone account that joins a Google account)
+    function handsOver() { return signedIn() && resource.data.uid == request.auth.uid && request.auth.token.phone_number != null
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'updatedAt'])
+      && request.resource.data.uid is string && request.resource.data.uid.size() >= 6 && request.resource.data.uid.size() <= 128; }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;            // added by hand in the console
@@ -58,6 +66,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid) || shared(resource.data);
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid && packed() && shares();
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && packed() && shares();
+      allow update: if handsOver();
       // 'edit' = may change the drawing and its name, not who sees it
       allow update: if sharedEdit(resource.data) && packed()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'z', 'w', 'h', 'n', 'at']);
@@ -89,15 +98,16 @@ service cloud.firestore {
       function myDraft(d) { return signedIn() && d.uid == request.auth.uid && d.status == 'draft'; }
       allow update: if myDraft(resource.data) && fresh();
       allow delete: if myDraft(resource.data);
+      allow update: if handsOver();
       // sharing: the customer himself chooses who sees the project, up to 20 numbers
       allow update: if mine(resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share', 'sharePhones', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share', 'sharePhones', 'upd', 'log', 'updatedAt']) && logOk()
         && request.resource.data.sharePhones is list && request.resource.data.sharePhones.size() <= 20
         && request.resource.data.share.keys().toSet() == request.resource.data.sharePhones.toSet();
       // the customer may only change names and contact / business details, and rename files; everything else is MW Studio's.
       // A drawing the site made itself is made again with the new names; one uploaded by MW Studio cannot be replaced.
       allow update: if isAdmin() || ((mine(resource.data) || sharedEdit(resource.data))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'upd', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'name', 'email', 'client', 'files', 'drawing', 'delivery', 'custAlert', 'alertOpen', 'upd', 'log', 'updatedAt']) && logOk()
         // a new delivery address always raises the alert in the back office; pickup / delivery itself stays as ordered
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['delivery', 'custAlert', 'alertOpen'])
           || (request.resource.data.alertOpen == true && request.resource.data.delivery.type == resource.data.delivery.type
@@ -108,7 +118,7 @@ service cloud.firestore {
       // 'edit' on a project that was not sent yet = may change the order itself, not its owner, his details, the sharing or the status
       allow update: if sharedEdit(resource.data) && resource.data.status == 'draft'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'view', 'delivery', 'job', 'material', 'stock', 'qty', 'total', 'text',
-          'workN', 'workAt', 'workBy', 'workName', 'upd', 'updatedAt', 'savedAt'])
+          'workN', 'workAt', 'workBy', 'workName', 'upd', 'log', 'updatedAt', 'savedAt']) && logOk()
         && request.resource.data.workBy == request.auth.uid;
       // the working files are put with the order right after it is sent
       allow update: if mine(resource.data) && editable(resource.data)
@@ -117,9 +127,9 @@ service cloud.firestore {
       // an order that was sent may be changed until it is paid or goes to work. It then starts again: MW Studio is alerted, the price is checked and the payment link is dropped
       allow update: if (mine(resource.data) || sharedEdit(resource.data)) && editable(resource.data) && resource.data.status != 'draft'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'view', 'delivery', 'job', 'material', 'stock', 'qty', 'total', 'text',
-          'workN', 'workAt', 'workBy', 'workName', 'upd', 'updatedAt', 'savedAt', 'status', 'payment', 'payUrl', 'custAlert', 'alertOpen', 'drawing'])
+          'workN', 'workAt', 'workBy', 'workName', 'upd', 'log', 'updatedAt', 'savedAt', 'status', 'payment', 'payUrl', 'custAlert', 'alertOpen', 'drawing'])
         && request.resource.data.workBy == request.auth.uid
-        && request.resource.data.status == 'received' && request.resource.data.payment == 'unset' && request.resource.data.payUrl == '' && request.resource.data.alertOpen == true
+        && request.resource.data.status == 'received' && request.resource.data.payment == 'unset' && request.resource.data.payUrl == '' && request.resource.data.alertOpen == true && logOk()
         && (request.resource.data.drawing == null || (request.resource.data.drawing.auto == true && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+')));
       // after a manager changed the users of the account, its orders get the same list of numbers
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phones', 'updatedAt'])

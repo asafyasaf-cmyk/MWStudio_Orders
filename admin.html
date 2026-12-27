@@ -248,7 +248,10 @@ let pdfReady=null;async function drawingPages(file,oref){if(!pdfReady){const b='
     let q=.8,d;do{d=c.toDataURL('image/jpeg',q);q-=.12;}while(d.length>950000&&q>.2);await oref.collection('view').doc('p'+i).set({d});}
   return n;}
 const ref=o=>firebase.firestore().collection('orders').doc(o.id);
-async function patch(o,data,msg){try{await ref(o).update(Object.assign({},data,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));Object.assign(o,data);if(msg)msg.textContent='נשמר ✓';render();}
+// what the shop changed also goes into the history that the customer sees
+const LOGK={status:v=>`סטטוס: ${STN[v]||v}`,payment:v=>`תשלום: ${PAYN[v]||v}`,total:v=>`מחיר לפני מע״מ: ${v==null||v===''?'לאחר בדיקה':money(v)}`};
+function shopLog(o,data){const t=Object.keys(LOGK).filter(k=>k in data&&data[k]!==o[k]).map(k=>LOGK[k](data[k]));if(!t.length||(o.log||[]).length>=190)return {};const e={at:Date.now(),uid:'shop',name:'MWstudio',t};o.log=[...(o.log||[]),e];return {log:firebase.firestore.FieldValue.arrayUnion(e)};}
+async function patch(o,data,msg){try{await ref(o).update(Object.assign({},data,shopLog(o,data),{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));Object.assign(o,data);if(msg)msg.textContent='נשמר ✓';render();}
   catch(e){console.warn(e);if(msg){msg.textContent='השמירה נכשלה: '+(e.code||e.message);msg.className='msgline err';}}}
 async function link(path,label){const a=el('a',null,label);a.target='_blank';a.rel='noopener';try{a.href=await firebase.storage().ref(path).getDownloadURL();}catch(e){const s=el('span',null,label+' (לא זמין)');return s;}return a;}
 /* production files of an order: every part on its own (DXF for sheets, STEP for tubes and profiles) and the sheets as the customer arranged them.
@@ -340,7 +343,7 @@ function newId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${
 function newReset(){['nPhone','nName','nEmail','nProduct','nProject','nTotal','nDesc','nNote'].forEach(i=>$(i).value='');$('nStatus').value='received';$('nPay').value='unset';$('nFiles').value='';$('nDwg').value='';
   $('nFilesL').textContent='+ קבצים (חובה STEP / DXF להדמיה)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
 $('newBtn').onclick=async()=>{newReset();$('newCard').hidden=false;$('nPhone').focus();
-  if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data()));}catch(e){console.warn(e);users=[];}}if(!accounts){try{await custData();}catch(e){console.warn(e);}}};
+  if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data())).filter(u=>!u.movedTo);}catch(e){console.warn(e);users=[];}}if(!accounts){try{await custData();}catch(e){console.warn(e);}}};
 if(!FILES_ON)$('nFiles').closest('.g2').hidden=true;
 $('nCancel').onclick=()=>{$('newCard').hidden=true;};
 $('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (חובה STEP / DXF להדמיה)';};
@@ -370,7 +373,7 @@ $('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
    them to all of his orders. Customers who signed up by themselves are listed too, and become an account when saved here. */
 const e164=p=>{let k=dig(p);if(k.startsWith('972'))return '+'+k;if(k.startsWith('0'))k=k.slice(1);return k?'+972'+k:'';},local=p=>String(p||'').startsWith('+972')?'0'+p.slice(4):p,CF=[['company','שם חברה / עסק'],['taxId','ח.פ / ע.מ'],['address','רחוב ומספר'],['city','עיר / יישוב'],['zip','מיקוד'],['billEmail','מייל לחשבוניות']];
 const nO=n=>n===1?'הזמנה אחת':`${n} הזמנות`;let accounts=null;
-async function custData(){const db=firebase.firestore(),[a,u]=await Promise.all([db.collection('accounts').get(),db.collection('users').get()]);accounts=a.docs.map(d=>Object.assign({id:d.id},d.data()));users=u.docs.map(d=>Object.assign({uid:d.id},d.data()));}
+async function custData(){const db=firebase.firestore(),[a,u]=await Promise.all([db.collection('accounts').get(),db.collection('users').get()]);accounts=a.docs.map(d=>Object.assign({id:d.id},d.data()));users=u.docs.map(d=>Object.assign({uid:d.id},d.data())).filter(u=>!u.movedTo);}
 async function loadCust(){const L=$('cuList');if(!accounts)L.textContent='טוען…';try{await custData();renderCust();}catch(e){console.warn(e);L.innerHTML='';L.append(el('p','err','הטעינה נכשלה: '+(e.code||e.message)+(/permission/.test(e.code||'')?'. צריך לפרסם את ההרשאות החדשות ב-Firebase.':'')));}}
 const accOf=p=>accounts&&accounts.find(a=>(a.phones||[]).includes(p));
 // every number an order belongs to by itself: the one written in it, and the one of the user who sent it

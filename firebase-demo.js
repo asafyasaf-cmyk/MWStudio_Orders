@@ -40,7 +40,7 @@
     onAuthStateChanged(f){subs.push(f);setTimeout(()=>f(user),0);return ()=>{};},
     async signInWithCredential(c){return (await this.signInWithPhoneNumber(c.phone)).confirm(c.code);},
     async signInWithPhoneNumber(phone){await wait(400);if(!/^\+9725\d{8}$|^\+972[2-9]\d{7,8}$/.test(phone))throw err('auth/invalid-phone-number');
-      return {verificationId:'demo:'+phone,confirm:async code=>{await wait(300);if(code!=='123456')throw err('auth/invalid-verification-code');const u={uid:'demo-'+phone.replace(/\D/g,''),phoneNumber:phone,displayName:null,email:null};setUser(u);return {user:u};}};},
+      return {verificationId:'demo:'+phone,confirm:async code=>{await wait(300);if(code!=='123456')throw err('auth/invalid-verification-code');const u=load('mwdemo_phones',{})[phone]||{uid:'demo-'+phone.replace(/\D/g,''),phoneNumber:phone,displayName:null,email:null};setUser(u);return {user:u};}};},
     async signInWithPopup(){await wait(300);const u=load('mwdemo_google',null)||{uid:'demo-google',phoneNumber:null,displayName:'לקוח לדוגמה',email:'demo.customer@example.com'};setUser(u);return {user:u};},
     async signInWithRedirect(p){return this.signInWithPopup(p);},async getRedirectResult(){return null;},
     async signOut(){setUser(null);}};
@@ -49,6 +49,10 @@
   auth.PhoneAuthProvider=function(){};auth.PhoneAuthProvider.credential=(id,code)=>({phone:id.slice(5),code});
   auth.GoogleAuthProvider=function(){this.setCustomParameters=()=>{};};
   window.firebase={apps:[],initializeApp(){this.apps.push({});return this.apps[0];},auth,firestore:fs,storage:st,demo:true};
+  // a Google user proves a phone number (index.html linkCode): a number that has an account of its own moves to him
+  const phones=()=>load('mwdemo_phones',{});
+  window.firebase.__link=async phone=>{await wait(300);const G=user;return {confirm:async code=>{await wait(200);if(code!=='123456')throw err('auth/invalid-verification-code');const X='demo-'+phone.replace(/\D/g,''),d=db(),has=!!(d.users||{})[X]||Object.values(d.orders||{}).some(o=>o.uid===X);
+    const done=()=>{const n={...G,phoneNumber:phone},m=phones();m[phone]=n;save('mwdemo_phones',m);localStorage.setItem('mwdemo_google',JSON.stringify(n));setUser(n);return {user:user};};if(!has)return {G:G.uid,res:done()};setUser({uid:X,phoneNumber:phone,displayName:null,email:null});return {G:G.uid,old:true,move:async()=>done()};}};};
   // everyone is an admin in the demo
   const all=db();all.admins=all.admins||{};save(K,all);
   window.firebase.__isDemoAdmin=true;

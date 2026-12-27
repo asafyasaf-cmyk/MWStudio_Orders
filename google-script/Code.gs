@@ -15,6 +15,8 @@ function doPost(e) {
   if (d && d.action === 'read') return json_(readDrawing_(d));
   if (d && d.action === 'otp') return json_(otpSend_(d));
   if (d && d.action === 'otpCheck') return json_(otpCheck_(d));
+  if (d && d.action === 'link') return json_(linkPhone_(d));
+  if (d && d.action === 'move') return json_(movePhone_(d));
   if (d && d.action === 'share') return json_(shareSms_(d));
   if (d && d.action === 'visit') return json_(visitMail_(d));
   if (d && d.action === 'guest') return json_(guestPush_(d));
@@ -70,8 +72,8 @@ function shareSms_(d) {
   const own = (f.uid && f.uid.stringValue === me.sub) || (me.phone_number && list(f.phones).indexOf(me.phone_number) >= 0);
   if (!own || list(f.sharePhones).indexOf(to) < 0) return { ok: false, error: 'not_allowed' };
   if (!smsCount_(id + to)) return { ok: false, error: 'rate_limited' };
-  const s = k => clip_(f[k] && f[k].stringValue, 40).replace(/[\r\n]+/g, ' '), by = clip_(f.by && f.by.mapValue && f.by.mapValue.fields.name && f.by.mapValue.fields.name.stringValue, 30) || s('name') || 'MW STUDIO';
-  const text = `${by} שיתף איתך את הפרויקט "${s('project') || s('product') || id}" ב-MW STUDIO:\n${SITE_URL}#p=${id}\nנכנסים עם המספר הזה וקוד שמגיע ב-SMS.`;
+  const s = k => clip_(f[k] && f[k].stringValue, 40).replace(/[\r\n]+/g, ' '), by = clip_(f.by && f.by.mapValue && f.by.mapValue.fields.name && f.by.mapValue.fields.name.stringValue, 30) || s('name') || 'MWstudio';
+  const text = `${by} שיתף איתך את הפרויקט "${s('project') || s('product') || id}" ב-MWstudio:\n${SITE_URL}#p=${id}\nנכנסים עם המספר הזה וקוד שמגיע ב-SMS.`;
   const r = UrlFetchApp.fetch('https://019sms.co.il/api', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token },
     payload: JSON.stringify({ sms: { user: { username: user }, source: P.getProperty('SMS_SOURCE') || 'MWstudio', destinations: { phone: [{ $: { id: id }, _: '0' + to.slice(4) }] }, message: text } }) });
   let j = {};
@@ -115,7 +117,7 @@ function otpSend_(d) {
     P.setProperty(day, String(all + 1)); C.put(k, String(n + 1), 3600);
   } finally { lock.releaseLock(); }
   const code = otpCode_(), r = UrlFetchApp.fetch('https://api.sms4free.co.il/ApiSMS/v2/SendSMS', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ key: key, user: user, pass: pass, sender: P.getProperty('SMS4_SENDER') || user, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MW STUDIO: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
+    payload: JSON.stringify({ key: key, user: user, pass: pass, sender: P.getProperty('SMS4_SENDER') || user, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MWstudio: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
   let j = {};
   try { j = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
   if (!(Number(j.status) > 0)) { console.warn('otp', r.getResponseCode(), j.status, clip_(j.message, 200)); return { ok: false, error: 'sms_failed', status: Number(j.status) || 0 }; }
@@ -123,21 +125,68 @@ function otpSend_(d) {
   return { ok: true };
 }
 
-function otpCheck_(d) {
+// null = the code is right (and is used up now), otherwise what is wrong
+function otpBad_(d) {
   const to = String(d.phone || ''), code = String(d.code || ''), C = CacheService.getScriptCache(), lock = LockService.getScriptLock();
-  if (!/^\+9725\d{8}$/.test(to) || !/^\d{6}$/.test(code)) return { ok: false, error: 'bad_code' };
+  if (!/^\+9725\d{8}$/.test(to) || !/^\d{6}$/.test(code)) return 'bad_code';
   lock.waitLock(8000);
   try {
     const o = JSON.parse(C.get('otp_' + to) || 'null');
-    if (!o || o.x < Date.now()) return { ok: false, error: 'expired' };
+    if (!o || o.x < Date.now()) return 'expired';
     if (o.h !== otpHash_(to, code)) {
       o.t++;
       if (o.t >= OTP_TRIES) C.remove('otp_' + to); else C.put('otp_' + to, JSON.stringify(o), Math.max(1, Math.ceil((o.x - Date.now()) / 1000)));
-      return { ok: false, error: o.t >= OTP_TRIES ? 'expired' : 'bad_code' };
+      return o.t >= OTP_TRIES ? 'expired' : 'bad_code';
     }
     C.remove('otp_' + to);
   } finally { lock.releaseLock(); }
-  try { return { ok: true, token: fbToken_(fbUid_(to)) }; } catch (err) { console.warn('otp token', String(err).slice(0, 300)); return { ok: false, error: 'token_failed' }; }
+  return null;
+}
+function otpCheck_(d) {
+  const bad = otpBad_(d);
+  if (bad) return { ok: false, error: bad };
+  try { return { ok: true, token: fbToken_(fbUid_(String(d.phone))) }; } catch (err) { console.warn('otp token', String(err).slice(0, 300)); return { ok: false, error: 'token_failed' }; }
+}
+
+/* a customer who signed in with Google proves a phone number. "link": the number is free, it is added to his account; or it has an account of its own,
+   and then a sign-in token for that account is given, so the site can hand its projects over. "move": called from that account, brings the number to the Google account.
+   The caller is known by his own Firebase token, which Firestore checks. */
+function whoIs_(jwt) {
+  const t = String(jwt || '');
+  if (t.split('.').length !== 3) return '';
+  let sub = '';
+  try { sub = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(t.split('.')[1])).getDataAsString()).sub; } catch (err) { return ''; }
+  if (!/^[\w-]{6,128}$/.test(sub || '')) return '';
+  const c = UrlFetchApp.fetch(`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/users/${sub}`, { headers: { Authorization: 'Bearer ' + t }, muteHttpExceptions: true }).getResponseCode();
+  return c === 200 || c === 404 ? sub : '';
+}
+const user_ = q => (fbCall_('accounts:lookup', q).users || [])[0] || null;
+const google_ = u => ((u && u.providerUserInfo) || []).filter(p => p.providerId === 'google.com')[0];
+function linkPhone_(d) {
+  const G = whoIs_(d.token);
+  if (!G) return { ok: false, error: 'not_allowed' };
+  const bad = otpBad_(d);
+  if (bad) return { ok: false, error: bad };
+  try {
+    const phone = String(d.phone), g = user_({ localId: [G] }), x = user_({ phoneNumber: [phone] });
+    if (!g || !google_(g)) return { ok: false, error: 'not_allowed' };
+    if (g.phoneNumber) return g.phoneNumber === phone ? { ok: true, token: fbToken_(G) } : { ok: false, error: 'has_phone' };
+    if (!x) { fbCall_('accounts:update', { localId: G, phoneNumber: phone }); return { ok: true, token: fbToken_(G) }; }
+    if (x.disabled) return { ok: false, error: 'not_allowed' };
+    if (google_(x)) return { ok: false, error: 'other_google' };
+    CacheService.getScriptCache().put('mv_' + x.localId, JSON.stringify({ to: G, phone: phone }), 900);
+    return { ok: true, other: true, token: fbToken_(x.localId) };
+  } catch (err) { console.warn('link', String(err).slice(0, 300)); return { ok: false, error: 'link_failed' }; }
+}
+function movePhone_(d) {
+  const X = whoIs_(d.token), C = CacheService.getScriptCache(), o = X && JSON.parse(C.get('mv_' + X) || 'null');
+  if (!o) return { ok: false, error: 'not_allowed' };
+  try {
+    fbCall_('accounts:update', { localId: X, deleteProvider: ['phone'] });
+    try { fbCall_('accounts:update', { localId: o.to, phoneNumber: o.phone }); } catch (err) { fbCall_('accounts:update', { localId: X, phoneNumber: o.phone }); throw err; }
+    C.remove('mv_' + X);
+    return { ok: true, token: fbToken_(o.to) };
+  } catch (err) { console.warn('move', String(err).slice(0, 300)); return { ok: false, error: 'link_failed' }; }
 }
 
 // six digits from random UUIDs (Math.random can be guessed)
@@ -153,7 +202,7 @@ function saJwt_(claims) {
 }
 const fbToken_ = uid => saJwt_(A => ({ sub: A.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', uid: uid }));
 // the Firebase user of a phone number; opened at the first sign-in
-function fbUid_(phone) {
+function fbCall_(p, o) {
   const C = CacheService.getScriptCache();
   let t = C.get('fb_at');
   if (!t) {
@@ -161,10 +210,14 @@ function fbUid_(phone) {
     if (r.getResponseCode() !== 200) throw new Error('service account ' + r.getContentText());
     t = JSON.parse(r.getContentText()).access_token; C.put('fb_at', t, 3000);
   }
-  const call = (p, o) => { const r = UrlFetchApp.fetch(`https://identitytoolkit.googleapis.com/v1/projects/${FB_PROJECT}/${p}`, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t }, payload: JSON.stringify(o) }); if (r.getResponseCode() !== 200) throw new Error(p + ' ' + r.getContentText()); return JSON.parse(r.getContentText()); };
-  const f = call('accounts:lookup', { phoneNumber: [phone] }).users;
+  const r = UrlFetchApp.fetch(`https://identitytoolkit.googleapis.com/v1/projects/${FB_PROJECT}/${p}`, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t }, payload: JSON.stringify(o) });
+  if (r.getResponseCode() !== 200) throw new Error(p + ' ' + r.getContentText());
+  return JSON.parse(r.getContentText());
+}
+function fbUid_(phone) {
+  const f = fbCall_('accounts:lookup', { phoneNumber: [phone] }).users;
   if (f && f.length) { if (f[0].disabled) throw new Error('disabled'); return f[0].localId; }
-  return call('accounts', { phoneNumber: phone }).localId;
+  return fbCall_('accounts', { phoneNumber: phone }).localId;
 }
 
 /** Run once from the editor (▶ otpSetupCheck): are the details in place? Sends nothing, shows no secret. */
