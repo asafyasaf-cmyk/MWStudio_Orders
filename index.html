@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=24"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=25"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -977,7 +977,7 @@ if(n===6){$('okDimRow').hidden=!totals().geom;$('okDimRow').lastElementChild.tex
   if(n===3){renderCatalog();rebuildStock(true);}
   if(n===4){setupUpload();renderFiles();renderPartsTable();computeNest();rebuildStock(true);}
   if(n===RENDER){partStart();setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
-  if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=detailsOk()?'שליחה להצעת מחיר':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
+  if(n===6){$('detMissing').hidden=detailsOk();$('sendBtn').textContent=SHED?'שמירת השינויים בפרויקט':detailsOk()?'שליחה להצעת מחיר':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
   if(n===RENDER&&document.body.classList.contains('vfold'))viewFold(false); // the 3D step opens with the model in view
   nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());drSoon();
   $('s'+n).parentElement.scrollTop=0;
@@ -2819,6 +2819,7 @@ function orderText(){
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const err=$('formErr');err.hidden=true;
+  if(SHED){projSave($('sendBtn'));return;}
   if(!detailsOk()){openDetails(6);checkDetails();const bad=DETAILS.find(([id,ok])=>!ok($(id).value));if(bad)$(bad[0]).focus();return;}
   $('okDimRow').hidden=!totals().geom;if(totals().geom&&!($('okDim').checked&&S.okKey===dimKey())){$('okDim').checked=false;err.hidden=false;err.textContent='לפני השליחה יש לבדוק את המידות בשרטוט ולסמן אישור.';$('okDimRow').setAttribute('aria-invalid','true');$('okDimRow').scrollIntoView({block:'center'});return;}
   if(SHIP.type==='ship'&&$('dAddr').value.trim().length<4&&!SHIP.pin){err.hidden=false;err.textContent='למשלוח צריך כתובת או סימון במפה.';$('dAddr').focus();return;}
@@ -2855,7 +2856,7 @@ $('orderForm').addEventListener('submit',async e=>{
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){closePop();S.grain='';S.reach=1;UD.id=null;UD.pin=false;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+function reset(){SHED=null;WB=null;closePop();S.grain='';S.reach=1;UD.id=null;UD.pin=false;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
 
 /* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
    orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
@@ -2895,7 +2896,7 @@ setInterval(()=>{const n=Date.now(),g=Math.min(20,Math.round((n-USE.t)/1000));US
 $('gGuest').addEventListener('click',()=>{if(DEMO||ME||!ORDERS_ENDPOINT)return;try{const k='mw_guest_at';if(Date.now()-(+localStorage.getItem(k)||0)<18e5)return;localStorage.setItem(k,Date.now());}catch(_){}
   fetch(ORDERS_ENDPOINT,{method:'POST',keepalive:true,body:JSON.stringify({action:'guest',dev:matchMedia('(pointer:coarse)').matches?'ph':'pc'})}).catch(e=>console.warn('guest',e));});
 document.addEventListener('visibilitychange',()=>{USE.t=Date.now();if(document.hidden)useSave();else if(USE.uid&&ME&&Date.now()-USE.touch>18e5){USE.touch=Date.now();useSave(true);}});addEventListener('pagehide',()=>useSave());
-async function saveProfile(){const u=ME||(window.firebase&&firebase.auth().currentUser);if(!u)return;
+async function saveProfile(){if(SHED)return;const u=ME||(window.firebase&&firebase.auth().currentUser);if(!u)return;
   await fbDb().collection('users').doc(u.uid).set({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),
     ...Object.fromEntries(Object.entries(bizNow()).filter(([,v])=>v||detMode==='profile')),updatedAt:FV().serverTimestamp()},{merge:true});}
 function fillDetails(p){$('cName').value=p.name||'';$('cPhone').value=p.phone||'';$('cEmail').value=p.email||'';for(const k in BIZ)$(BIZ[k]).value=p[k]||'';LOC=p.loc||null;}
@@ -2956,7 +2957,7 @@ function sums(o){if(o.total==null||o.total==='')return null;const t=Number(o.tot
 const money2=n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const linkOk=o=>{const s=sums(o);return !!(o.payUrl&&/^https:\/\//.test(o.payUrl)&&s&&s.due>0&&(o.payAmt==null||Math.abs(o.payAmt-s.due)<.005));};
 /* the personal area screen */
-function showPortal(openId){if(!openId&&PEND){openId=PEND;PEND=null;}go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
+function showPortal(openId){if(SHED)reset();if(!openId&&PEND){openId=PEND;PEND=null;}go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
   $('pHello').textContent=`שלום ${$('cName').value.trim()}`.trim();$('pDemo').hidden=!DEMO;pBack();{const f=openId==='files';if(f)pTab('files',true);loadOrders().then(()=>{if(openId&&!f)openOrder(openId);});}if(!openId&&ME&&!askJoin())askGoogle();}
 /* the customer's own drawings: files/{id}, packed DXF, uid = its owner. Shared like a project: share = {phone: {name, role, at}} and sharePhones;
    view = open, order and keep a copy; edit = may also change it. Saved from the drawing editor. Without a sign-in they wait on this device and move to
@@ -3010,10 +3011,10 @@ async function smsShare(o,p){try{const u=firebase.auth().currentUser,t=u&&u.getI
 function sendRow(o,p){const w=el('div','shsend'),T=shareText(o),ph=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),a=(t,h,c)=>{const x=el('a',c||'',t);x.href=h;x.target='_blank';x.rel='noopener';w.append(x);return x;};
   if(ph)a('שליחה ב-SMS',`sms:${p}${/iPhone|iPad/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(T)}`,'pri').target='_self';a('שליחה בוואטסאפ',`https://wa.me/${digits(p)}?text=${encodeURIComponent(T)}`,ph?'':'pri');
   const c=el('button',null,'העתקת הקישור');c.type='button';c.onclick=async()=>{try{await navigator.clipboard.writeText(projUrl(o));c.textContent='הועתק ✓';}catch(_){prompt('הקישור',projUrl(o));}setTimeout(()=>{c.textContent='העתקת הקישור';},2500);};w.append(c);return w;}
-function shareCard(o){const F=!!o._f,wa=p=>`https://wa.me/${digits(p)}?text=${encodeURIComponent(shareText(o))}`,R=()=>[new Option(F?'צפייה והזמנה':'צפייה בלבד','view'),new Option(F?'צפייה ועריכה':'צפייה ועדכון','edit')],role=roleOf(o),c=el('div','card shc');c.id='pShare';if(F)c.classList.remove('card');else c.append(el('div','grp','שיתוף והרשאות'));
-  if(role!=='own'){const b=o.by||{};c.append(el('p','hint',`הפרויקט שותף איתכם על ידי ${orderBy(o)||b.name||'בעל הפרויקט'}. ההרשאה שלכם: ${role==='edit'?'צפייה ועדכון פרטים':'צפייה בלבד'}.`));return c;}
+function shareCard(o){const F=!!o._f,wa=p=>`https://wa.me/${digits(p)}?text=${encodeURIComponent(shareText(o))}`,R=()=>[new Option(F?'צפייה והזמנה':'צפייה בלבד','view'),new Option('צפייה ועריכה','edit')],role=roleOf(o),c=el('div','card shc');c.id='pShare';if(F)c.classList.remove('card');else c.append(el('div','grp','שיתוף והרשאות'));
+  if(role!=='own'){const b=o.by||{};c.append(el('p','hint',`הפרויקט שותף איתכם על ידי ${orderBy(o)||b.name||'בעל הפרויקט'}. ההרשאה שלכם: ${role==='edit'?'צפייה ועריכה':'צפייה בלבד'}.`));return c;}
   const L=el('div'),msg=el('p','hint'),snd=el('div');msg.setAttribute('role','status');
-  const save=async sh=>{const ph=Object.keys(sh);try{await fbDb().collection(F?'files':'orders').doc(o.id).update({share:sh,sharePhones:ph,...(F?{}:{updatedAt:FV().serverTimestamp()})});o.share=sh;o.sharePhones=ph;draw();return true;}catch(e){console.warn('share',e);msg.className='msg err';msg.textContent='השיתוף לא נשמר. נסו שוב.';return false;}};
+  const save=async sh=>{const ph=Object.keys(sh);try{await fbDb().collection(F?'files':'orders').doc(o.id).update({share:sh,sharePhones:ph,...(F?{}:{updatedAt:FV().serverTimestamp()})});o.share=sh;o.sharePhones=ph;draw();if(!F)wkEnsure(o);return true;}catch(e){console.warn('share',e);msg.className='msg err';msg.textContent='השיתוף לא נשמר. נסו שוב.';return false;}};
   const draw=()=>{L.innerHTML='';const E=Object.entries(o.share||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));if(!E.length)L.append(el('p','hint',F?'הקובץ עוד לא שותף עם אף אחד.':'הפרויקט עוד לא שותף עם אף אחד.'));
     for(const [p,v] of E){const x=el('div','tm shr'),n=el('div'),s=el('select'),k=el('button',null,F?'הודעת וואטסאפ':'שליחת קישור'),d=el('button',null,'הסרה');n.append(el('b',null,v.name||fromE164(p)),el('div','hint',`⁦${fromE164(p)}⁩`));s.append(...R());s.value=v.role==='edit'?'edit':'view';s.setAttribute('aria-label',`הרשאה של ${v.name||fromE164(p)}`);k.type=d.type='button';
       s.onchange=async()=>{s.disabled=true;const ok=await save({...o.share,[p]:{...v,role:s.value}});if(ok){msg.className='hint';msg.textContent='ההרשאה עודכנה ✓';}else{s.value=v.role;s.disabled=false;}};k.onclick=()=>F?told(p,v.name,window.open(wa(p),'_blank')):send(p,v.name);
@@ -3024,10 +3025,23 @@ function shareCard(o){const F=!!o._f,wa=p=>`https://wa.me/${digits(p)}?text=${en
   const f=el('form','shf'),a=el('input'),b=el('input'),q=el('select'),g=el('button','pri',F?'שיתוף ושליחת וואטסאפ':'הוספה ושליחת קישור');f.noValidate=true;a.placeholder='שם';a.setAttribute('aria-label','שם');b.placeholder='טלפון נייד';b.type='tel';b.inputMode='tel';b.id='shTel';b.setAttribute('aria-label','טלפון נייד');q.append(...R());q.setAttribute('aria-label','הרשאה');g.type='submit';f.append(a,b,q,g);
   f.onsubmit=async e=>{e.preventDefault();const p=toE164(b.value),n=a.value.trim(),bad=t=>{msg.className='msg err';msg.textContent=t;};if(!/^\+9725\d{8}$/.test(p))return bad('צריך מספר נייד ישראלי בן 10 ספרות.');if(p===ME.phoneNumber||(o.phones||[]).includes(p))return bad(F?'זה המספר שלכם.':'המספר הזה כבר רואה את הפרויקט.');if((o.share||{})[p])return bad('כבר שיתפתם עם המספר הזה.');if(Object.keys(o.share||{}).length>=20)return bad('אפשר לשתף עם עד 20 אנשים.');
     g.disabled=true;const w=F?window.open('','_blank'):null;if(await save({...(o.share||{}),[p]:{name:n,role:q.value,at:Date.now()}})){a.value=b.value='';if(F){if(w)w.location.replace(wa(p));told(p,n,w);}else await send(p,n);}else if(w)w.close();g.disabled=false;};
-  draw();c.append(L,f,msg,snd,el('p','hint',F?'הקובץ משותף לפי מספר הטלפון. מי ששותף מקבל הודעת וואטסאפ, נכנס עם המספר שלו ומוצא את הקובץ ברשימת הקבצים. הוא יכול לפתוח אותו, להזמין לפיו ולשמור עותק. רק מי שקיבל "צפייה ועריכה" משנה את הקובץ שלכם.':'מי שמשתפים איתו נכנס עם המספר שלו ורואה את כל הפרויקט, כולל המחיר והשרטוטים. הורדת קבצים נפתחת רק אחרי התשלום.'));return c;}
+  draw();c.append(L,f,msg,snd,el('p','hint',F?'הקובץ משותף לפי מספר הטלפון. מי ששותף מקבל הודעת וואטסאפ, נכנס עם המספר שלו ומוצא את הקובץ ברשימת הקבצים. הוא יכול לפתוח אותו, להזמין לפיו ולשמור עותק. רק מי שקיבל "צפייה ועריכה" משנה את הקובץ שלכם.':'מי שמשתפים איתו נכנס עם המספר שלו ורואה את כל הפרויקט, כולל המחיר והשרטוטים. עם "צפייה ועריכה" הוא יכול גם לשנות את ההזמנה עד שתשלחו אותה. הורדת קבצים נפתחת רק אחרי התשלום.'));return c;}
 /* a project before it is sent: saved with its model and price, can be shared, and goes on from the draft it was made of */
-async function projOpen(o,step,btn){const t=btn.textContent;btn.disabled=true;btn.textContent='פותח…';try{const r=(await udList()).find(r=>r.id===o.draftId);if(!r)throw new Error('no draft');await udOpen(r);S.id=o.id;S.reach=6;go(step);tabsUI();}
-  catch(e){console.warn('project',e);btn.disabled=false;btn.textContent=t;btn.closest('.card').append(el('p','msg err','הקבצים של הפרויקט שמורים רק במכשיר שבו הוא הוקם. המשיכו משם.'));}}
+/* so that whoever got "view and edit" can change the order itself, the working files of a project are kept with it too: orders/{id}/work/w0… = the same
+   pack as a draft, without the personal details of its owner. workN = parts, workAt / workBy / workName = the last save.
+   SHED = the project of somebody else that is open for editing; WB = the save the open work was made from, so a newer save is not run over unnoticed */
+let SHED=null,WB=null,shSig='';
+const wkKeep=['cProduct','cProject','cNote','dAddr','dNote'];
+async function wkPack(r){let x;if(r&&r.z)x=await unzipJ(r.z);else{const d=r?JSON.parse(JSON.stringify(r.d,udNoLoop)):drPack(),l=r?r.l:S.files.map(F=>F.file),b=[];let n=0;for(let i=0;i<l.length;i++){const dx=d.files[i].kind==='dxf';n+=dx?0:l[i].size;if(n>1.4e7)throw new Error('work too large');b.push(dx?null:u8b64(new Uint8Array(await l[i].arrayBuffer())));}x={d,b};}
+  const d=x.d;for(const k of ['otp','ud','pin','shed','wb'])delete d[k];d.inp=Object.fromEntries(Object.entries(d.inp||{}).filter(([k])=>wkKeep.includes(k)));return zipJ({d,b:x.b});}
+async function wkSave(id,r){const z=await wkPack(r),at=Date.now(),R=fbDb().collection('orders').doc(id),n=Math.ceil(z.length/7e5);for(let i=0;i<n;i++)await R.collection('work').doc('w'+i).set({at,z:z.slice(i*7e5,(i+1)*7e5)});return {workN:n,workAt:at,workBy:ME.uid,workName:$('cName').value.trim()};}
+async function wkLoad(o){const C=fbDb().collection('orders').doc(o.id).collection('work'),l=await Promise.all(Array.from({length:o.workN},(_,i)=>C.doc('w'+i).get()));if(l.some(d=>!d.exists||d.data().at!==o.workAt))throw new Error('work missing');return l.map(d=>d.data().z).join('');}
+// a project shared for editing before this was kept with it: added from the owner's own draft, when he opens it
+async function wkEnsure(o){if(o.status!=='draft'||o.workN||roleOf(o)!=='own'||!Object.values(o.share||{}).some(v=>v.role==='edit'))return;o.workN=-1;try{const r=(await udList()).find(r=>r.id===o.draftId);if(!r)throw new Error('no draft');const w=await wkSave(o.id,r);await fbDb().collection('orders').doc(o.id).update({...w,updatedAt:FV().serverTimestamp()});Object.assign(o,w);}catch(e){o.workN=0;console.warn('work',e);}}
+async function projOpen(o,step,btn){const t=btn.textContent;btn.disabled=true;btn.textContent='פותח…';const own=roleOf(o)==='own';
+  try{const f=await fbDb().collection('orders').doc(o.id).get();if(f.exists)Object.assign(o,f.data(),{_view:null});if(o.status!=='draft')throw new Error('sent');let r=own?(await udList()).find(r=>r.id===o.draftId):null;const W=o.workN>0&&(!r||o.workBy!==ME.uid&&o.workAt>r.at);
+    if(!r&&!W)throw new Error('no draft');if(W)r={id:o.draftId,p:1,step:6,z:await wkLoad(o)};await udOpen(r);WB={id:o.id,at:o.workAt||0};if(!own){SHED={id:o.id,by:orderBy(o)};UD.id=null;UD.pin=false;}S.id=o.id;S.reach=6;go(step);tabsUI();if(SHED)shSig=udSig();}
+  catch(e){console.warn('project',e);btn.disabled=false;btn.textContent=t;const c=btn.closest('.card'),old=c.querySelector('.msg.err');if(old)old.remove();c.append(el('p','msg err',e.message==='sent'?'הפרויקט כבר נשלח, ולכן אי אפשר לערוך אותו. רעננו את הדף.':own?'הקבצים של הפרויקט שמורים רק במכשיר שבו הוא הוקם. המשיכו משם.':`הקבצים של הפרויקט עוד לא זמינים לעריכה. בקשו מ-${orderBy(o)||'בעל הפרויקט'} לפתוח את הפרויקט פעם אחת באזור האישי, ונסו שוב.`));}}
 async function projSave(btn){const t=btn.textContent;if(!ME||!S.parts.length)return;const h=fileHold()||nestHold()||profHold();if(h)return;btn.disabled=true;btn.textContent='שומר…';
   try{UD.pin=true;UD.sig='';await udSave();S.id=S.id||newOrderId();await saveOrderCloud(true);btn.disabled=false;btn.textContent=t;showPortal(S.id);}catch(e){console.warn('project',e);btn.disabled=false;btn.textContent='לא נשמר. נסו שוב';setTimeout(()=>{btn.textContent=t;},4000);}}
 for(const b of document.querySelectorAll('.projsave'))b.addEventListener('click',()=>projSave(b));
@@ -3080,7 +3094,9 @@ async function openOrder(id){ovKill();const o=pOrders.find(x=>x.id===id);if(!o){
   // status
   const c2=el('div','card');c2.append(el('div','grp','סטטוס'));
   if(dr){c2.append(el('p',null,'הפרויקט שמור ועוד לא נשלח. אפשר לשתף אותו, לעדכן אותו, ולשלוח להצעת מחיר כשהוא מוכן.'));if(own){const w=el('div','btns'),a=el('button','pri grow','שליחה להצעת מחיר'),b=el('button',null,'עריכה'),x=el('button',null,'מחיקה');a.type=b.type=x.type='button';a.onclick=()=>projOpen(o,6,a);b.onclick=()=>projOpen(o,4,b);
-      x.onclick=async()=>{if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='למחוק?';setTimeout(()=>{x.dataset.sure='';x.textContent='מחיקה';},4000);return;}x.disabled=true;try{const R=fbDb().collection('orders').doc(o.id);for(let i=0;i<(o.view||0);i++)await R.collection('view').doc('m'+i).delete();await R.delete();await udDrop(o.draftId);showPortal();}catch(e){console.warn('delete',e);x.disabled=false;x.textContent='לא נמחק';}};w.append(a,b,x);c2.append(w);}}
+      x.onclick=async()=>{if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='למחוק?';setTimeout(()=>{x.dataset.sure='';x.textContent='מחיקה';},4000);return;}x.disabled=true;try{const R=fbDb().collection('orders').doc(o.id);for(let i=0;i<(o.view||0);i++)await R.collection('view').doc('m'+i).delete();for(let i=0;i<(o.workN||0);i++)await R.collection('work').doc('w'+i).delete();await R.delete();await udDrop(o.draftId);showPortal();}catch(e){console.warn('delete',e);x.disabled=false;x.textContent='לא נמחק';}};w.append(a,b,x);c2.append(w);}
+    else if(can1){const w=el('div','btns'),b=el('button','pri grow','עריכת ההזמנה');b.type='button';b.onclick=()=>projOpen(o,4,b);w.append(b);c2.append(w,el('p','hint',`אפשר לשנות קבצים, כמויות, חומר ונסטינג, ובסוף לשמור. את ההזמנה שולח/ת ${orderBy(o)||'בעל הפרויקט'}.`));}
+    if(o.workBy&&o.workBy!==ME.uid&&o.workName)c2.append(el('p','hint',`עודכן לאחרונה על ידי ${o.workName} · ${fmtDate(new Date(o.workAt))}`));wkEnsure(o);}
   else if(o.status==='canceled')c2.append(chip('st-canceled','ההזמנה בוטלה'));
   else{const tl=el('ol','ptl'),cur=ORDER_STEPS.findIndex(s=>s[0]===o.status);ORDER_STEPS.forEach(([k,n],i)=>{tl.append(el('li',i<cur?'done':i===cur?'cur':'',k==='ready'&&o.delivery&&o.delivery.type==='ship'?'מוכן למשלוח':n));});c2.append(tl);}
   if(o.adminNote){const n=el('div','msg pnote');n.append(el('b',null,'הודעה מ-MW Studio: '),document.createTextNode(o.adminNote));c2.append(n);}
@@ -3130,7 +3146,7 @@ async function openOrder(id){ovKill();const o=pOrders.find(x=>x.id===id);if(!o){
 $('pNew').addEventListener('click',()=>{if(!$('pFiles').hidden){openCAD({doneLabel:'המשך להזמנה',done:orderWith,close:()=>renderMine()},$('pNew'));return;}reset();S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead(`שלום ${$('cName').value.trim()}`.trim(),$('cPhone').value.trim()?'פרויקט חדש: כתבו את שם הפרויקט ואת שם המוצר.':'פרויקט חדש: הוסיפו טלפון, שם פרויקט ושם מוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
 $('pProfile').addEventListener('click',()=>{go(1);setDetMode('profile');setDetHead('פרטים אישיים','השינויים נשמרים לחשבון שלכם.');showS1('details');$('cName').focus();});
 $('pOut').addEventListener('click',signOut);
-$('meBtn').addEventListener('click',()=>{if(viewBack){closeView();return;}if(ME)afterAuth(ME);});
+$('meBtn').addEventListener('click',()=>{if(viewBack){closeView();return;}if(SHED&&udSig()!==shSig&&!confirm('יש שינויים שלא נשמרו בפרויקט. לצאת בלי לשמור?'))return;if(ME)afterAuth(ME);});
 $('toPortal').addEventListener('click',()=>{if(ME)afterAuth(ME);});
 
 /* guest (or anyone not signed in): verify the phone by SMS before the order is sent; then it is saved to the account */
@@ -3139,7 +3155,9 @@ async function startVerify(){const phone=$('cPhone').value.trim(),btn=$('sendBtn
   catch(err){console.warn('sms',err);$('formErr').hidden=false;$('formErr').textContent=otpMsg(err);resetVerifier();}
   finally{btn.disabled=false;btn.textContent=detailsOk()?'שליחה להצעת מחיר':'מילוי פרטים ושליחה';}}
 function resetVerifier(){if(fbVerifier){try{fbVerifier.clear();}catch(_){}fbVerifier=null;$('recaptchaBox').innerHTML='';}}
-async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().currentUser;if(!u)throw new Error('no user');if(!ACC)await loadAcc(u);S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);let was=null;try{const d=await ref.get();if(d.exists&&d.data().status==='draft')was=d.data();}catch(_){}
+async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().currentUser;if(!u)throw new Error('no user');if(!ACC)await loadAcc(u);S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);let was=null;try{const d=await ref.get();if(d.exists&&d.data().status==='draft')was=d.data();else if(SHED)throw new Error('sent');}catch(e){if(SHED)throw e;}
+  if(draft&&was&&was.workAt&&was.workBy!==u.uid&&was.workAt!==(WB&&WB.id===S.id?WB.at:0)&&!confirm(`${was.workName||'מישהו אחר'} שמר/ה שינויים בפרויקט בזמן שערכתם. לשמור את הגרסה שלכם במקומם?`))throw new Error('newer');
+  if(SHED)return shSave(ref,was,t);
   let dw=null;if(!draft&&FILES_ON&&t.geom){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
   if(dw)dw.auto=true;const g=matGrade(S.mat,S.job);let view=[];try{view=await packView();}catch(e){console.warn('view',e);}
   // a project that was saved before: its model is replaced while it is still open for changes
@@ -3148,6 +3166,7 @@ async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().c
     customer:S.cust==='member'?'לקוח רשום':'לקוח מזדמן (טלפון אומת)',job:JOB_NAME[S.job]||'',material:matLabel(),stock:nestSummary()||stockLabel(),qty:S.qty,
     total:t.priced?Math.round(t.total):null,text:orderText(),status:draft?'draft':'received',payment:'unset',payUrl:'',adminNote:'',invoices:[],files:[],drawing:dw,createdAt:draft&&was&&was.createdAt||FV().serverTimestamp(),updatedAt:FV().serverTimestamp(),savedAt:Date.now()});
   if(!was)try{await saveView(ref,view);}catch(e){console.warn('view not saved',e);}
+  if(draft)try{const w=await wkSave(S.id);await ref.update({...w,updatedAt:FV().serverTimestamp()});WB={id:S.id,at:w.workAt};}catch(e){console.warn('work not saved',e);}
   if(draft){try{await saveProfile();}catch(e){console.warn('profile',e);}return true;}
   const files=[];if(FILES_ON)for(const F of S.files){const path=`orders/${S.id}/files/${Date.now()}_${safeName(F.name)}`;
     try{await st.ref(path).put(F.file,{contentType:F.file.type||'application/octet-stream'});files.push({name:F.name,label:F.name,path,size:F.file.size,by:'customer',at:Date.now()});}catch(e){console.warn('upload',e);}}
@@ -3159,6 +3178,11 @@ async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().c
   if(dw){try{await st.ref(dw.path).put(S.dwg.blob,{contentType:'application/pdf'});}catch(e){console.warn('drawing upload',e);}}
   try{await saveProfile();}catch(e){console.warn('profile',e);}
   return true;}
+// somebody the project was shared with saves it: the order itself changes; its owner, his details, the sharing and the sending stay
+async function shSave(ref,was,t){const view=await packView(),ids=['cName','cPhone','cEmail',...Object.values(BIZ)],mine=ids.map(i=>$(i).value),loc=LOC;let text;
+  try{fillDetails({...(was.client||{}),name:was.name,phone:was.phone,email:was.email});text=orderText();}finally{ids.forEach((i,k)=>{$(i).value=mine[k];});LOC=loc;}
+  await saveView(ref,view);const w=await wkSave(ref.id||S.id);
+  await ref.update({view:view.length,product:$('cProduct').value.trim(),project:$('cProject').value.trim(),delivery:deliveryNow(),job:JOB_NAME[S.job]||'',material:matLabel(),stock:nestSummary()||stockLabel(),qty:S.qty,total:t.priced?Math.round(t.total):null,text,...w,updatedAt:FV().serverTimestamp(),savedAt:Date.now()});return true;}
 /* ---------- the saved 3D model of an order ----------
    orders/{id}/view/m0… hold the parts as shown when the order was sent (gzip, base64). From it the personal area opens the same 3D view, and
    the drawing is made again when the customer renames the project or the product. */
@@ -3288,7 +3312,7 @@ const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((re
 const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
 function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
-  return {v:1,at:Date.now(),ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
+  return {v:1,at:Date.now(),shed:SHED,wb:WB,ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
     man:S.nest&&S.nest.manual?snapNest():null,deep:!!(S.nest&&S.nest.deep),otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
 /* ---------- drafts in the personal area: a signed-in customer who uploaded files and left finds the order there and goes on from the same step.
@@ -3298,10 +3322,10 @@ const udNoLoop=(k,v)=>k==='parent'?undefined:v;
 const zipJ=async o=>{const u=new TextEncoder().encode(JSON.stringify(o,udNoLoop));return typeof CompressionStream==='undefined'?'R'+u8b64(u):u8b64(new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));};
 const unzipJ=async z=>JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.slice(1))):await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 // what counts as a change worth saving: the order itself, not the step or window that is open
-const udSig=(d=drPack())=>{const {otp,ud,pin,at,stage,view,head,detReturn,detMode,...o}=d;return JSON.stringify(o,udNoLoop);};
+const udSig=(d=drPack())=>{const {otp,ud,shed,wb,pin,at,stage,view,head,detReturn,detMode,...o}=d;return JSON.stringify(o,udNoLoop);};
 // two drafts with the same files, material and quantities are one draft: the newest stays
 async function udSame(r){const x=r.d?null:await unzipJ(r.z),d=r.d||x.d,s=d.s,i=d.inp||{};return JSON.stringify([s.job,s.mat,s.grade,s.job==='prof'?s.prof:s.sheet,s.qty,oldPaint(s,d.files).map(F=>F.clr||null),d.files.map((F,k)=>[F.name,F.dxf||(r.l?r.l[k].size:x.b[k]==null?0:b64u8(x.b[k]).length),F.marks||null,F.engr||null]),s.grain||'',d.parts.map(P=>P.qty),i.cProduct,i.cProject,i.cNote,d.man]);}
-const udOn=()=>!!(ME&&FIREBASE_CONFIG&&S.files.length&&stage>1&&stage<7&&!viewBack&&!MODEL_ID&&!modelOn);
+const udOn=()=>!!(ME&&!SHED&&FIREBASE_CONFIG&&S.files.length&&stage>1&&stage<7&&!viewBack&&!MODEL_ID&&!modelOn);
 function udSoon(){if(!udOn()||UD.t)return;UD.t=setTimeout(udSave,Math.max(1500,12000-(Date.now()-UD.last)));}
 async function udCloud(f){const r=fbDb().collection('users').doc(ME.uid),d=await r.get(),l=f(((d.exists&&d.data().drafts)||[]).slice());if(l)await r.set({drafts:l},{merge:true});}
 async function udSave(){clearTimeout(UD.t);UD.t=0;if(!udOn()||UD.busy)return;UD.busy=true;UD.last=Date.now();
@@ -3335,7 +3359,7 @@ async function drLoad(){let had=false;try{DR.key=sessionStorage.getItem('mw_draf
   if(d&&d.v===1&&stage===1)try{await drBack(d);}catch(e){console.warn('draft not restored',e);}
   DR.on=true;for(const t of ['input','change','click','pointerup'])document.addEventListener(t,drSoon,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){drSave();udSave();}});addEventListener('pagehide',()=>{drSave();udSave();});}
 async function drBack(d){if(d.s.qty>1){for(const P of d.parts){P.qty*=d.s.qty;delete P.base;}d.s.qty=1;}   // drafts from when there was also a number of products
-  if(d.ud){UD.id=d.ud;UD.pin=!!d.pin;UD.sig='';}Object.assign(S,{grain:''},JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
+  SHED=d.shed||null;WB=d.wb||null;if(d.ud&&!SHED){UD.id=d.ud;UD.pin=!!d.pin;UD.sig='';}Object.assign(S,{grain:''},JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
   SHIP.type=d.ship.type;SHIP.pin=d.ship.pin;oldPaint(d.s,d.files);
   if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);syncStock();}
   else if(d.files.length){go(4);for(const F of d.files)await addFile(F.file);const m=new Map();for(const p of d.parts)m.set(p.fid,[...(m.get(p.fid)||[]),p.qty]);d.files.forEach((F,i)=>{const n=S.files[i],q=m.get(F.fid)||[];if(n){n.name=F.name;n.clr=F.clr;}if(n)S.parts.filter(p=>p.fid===n.fid).forEach((p,k)=>{if(q[k])p.qty=q[k];});});}

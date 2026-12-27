@@ -102,6 +102,11 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['drawing'])
           || (resource.data.drawing.auto == true && request.resource.data.drawing.auto == true
             && request.resource.data.drawing.path.matches('orders/' + id + '/drawing/[^/]+'))));
+      // 'edit' on a project that was not sent yet = may change the order itself, not its owner, his details, the sharing or the status
+      allow update: if sharedEdit(resource.data) && resource.data.status == 'draft'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['project', 'product', 'view', 'delivery', 'job', 'material', 'stock', 'qty', 'total', 'text',
+          'workN', 'workAt', 'workBy', 'workName', 'updatedAt', 'savedAt'])
+        && request.resource.data.workBy == request.auth.uid;
       // after a manager changed the users of the account, its orders get the same list of numbers
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phones', 'updatedAt'])
         && request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(resource.data.acc)).data.managers
@@ -115,6 +120,13 @@ service cloud.firestore {
         allow create: if isAdmin() || mine(order());
         // the model of a project is replaced each time it is saved, until it is sent
         allow update, delete: if isAdmin() || (order().uid == request.auth.uid && order().status == 'draft');
+        allow create, update: if sharedEdit(order()) && order().status == 'draft';
+      }
+      // the working files of a project that was not sent yet: its owner and whoever may edit it
+      match /work/{n} {
+        function proj() { return get(/databases/$(database)/documents/orders/$(id)).data; }
+        allow read: if isAdmin() || mine(proj()) || sharedEdit(proj());
+        allow write: if signedIn() && proj().status == 'draft' && (proj().uid == request.auth.uid || sharedEdit(proj()));
       }
     }
   }

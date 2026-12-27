@@ -1377,7 +1377,14 @@ window.MW_EN=[
 ["{0} · גררו להזזה. הכפתורים הופכים אותו חצי סיבוב.","{0} · drag to move. The buttons turn it half a turn."],
 ["כיוון החלקים נקבע {0}. לסיבוב לזווית אחרת בוחרים \"חופשי\".","The parts are set {0}. To turn to another angle, choose \"Free\"."],
 ["צריבה בצבע {0}: {1}.","Engraving in {0}: {1}."],
-["משהו השתבש בשליחת הקוד. נסו שוב.{0}","Something went wrong sending the code. Try again.{0}"]
+["משהו השתבש בשליחת הקוד. נסו שוב.{0}","Something went wrong sending the code. Try again.{0}"],
+["עריכת ההזמנה","Edit the order"],
+["שמירת השינויים בפרויקט","Save the changes to the project"],
+["אפשר לשנות קבצים, כמויות, חומר ונסטינג, ובסוף לשמור. את ההזמנה שולח/ת {0}.","You can change files, quantities, material and nesting, and save at the end. The order is sent by {0}."],
+["עודכן לאחרונה על ידי {0} · {1}","Last updated by {0} · {1}"],
+["יש שינויים שלא נשמרו בפרויקט. לצאת בלי לשמור?","There are changes that were not saved to the project. Leave without saving?"],
+["{0} שמר/ה שינויים בפרויקט בזמן שערכתם. לשמור את הגרסה שלכם במקומם?","{0} saved changes to the project while you were editing. Save your version instead?"],
+["הפרויקט כבר נשלח, ולכן אי אפשר לערוך אותו. רעננו את הדף.","The project was already sent, so it cannot be edited. Refresh the page."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
