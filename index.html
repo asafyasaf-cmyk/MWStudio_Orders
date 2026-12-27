@@ -174,7 +174,6 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 .job svg{grid-row:1/3;width:76px;height:57px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linejoin:round}
 .job b{font-size:16.5px;align-self:end}.job small{color:var(--mute);font-size:12.5px;align-self:start}
 .job button:hover,.job button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-wash)}
-.job .soon{cursor:not-allowed;border-style:dashed}.job .soon>*{opacity:.6}.job .soon:hover{border-color:rgba(255,255,255,.3)!important;background:var(--wash)!important}
 .job button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pills.thick button{min-width:46px;font-family:var(--mono)}
 #sizeSel{width:100%}select.dd#matSel{direction:rtl;text-align:right;font-family:inherit;text-overflow:ellipsis}
@@ -428,7 +427,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
     <div class="job" id="jobSeg">
       <button type="button" data-job="sheet"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44L32 30L60 40L32 54Z"/><path d="M4 36L32 22L60 32"/><path d="M4 28L32 14L60 24"/></svg><b>חיתוך פחים</b><small>פח &lrm;1000×2000 · 1250×2500 · 1500×3000&lrm;</small><span class="fts" aria-label="קבצים: DXF או DWG"><span class="ft">DXF</span><span class="ft">DWG</span></span></button>
       <button type="button" data-job="prof"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 14h48v8H4zM4 28h48v8H4zM4 42h48v8H4z"/><path d="M52 14l6 4v8l-6-4M52 28l6 4v8l-6-4M52 42l6 4v8l-6-4"/></svg><b>חיתוך פרופילים וצינורות</b><small>קטלוג פרופילים · מוט 6 מטר</small><span class="fts" aria-label="קובץ: STEP"><span class="ft">STEP</span></span></button>
-      <button type="button" class="soon" disabled><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h26l12 12v14M10 6v50h22M36 6v12h12"/><path d="M36 50l18-18 6 6-18 18-8 2z"/></svg><b>עריכת/יצירת קובץ</b><small>(בקרוב)</small></button>
+      <button type="button" id="cadBtn"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h26l12 12v14M10 6v50h22M36 6v12h12"/><path d="M36 50l18-18 6 6-18 18-8 2z"/></svg><b>עריכת/יצירת קובץ</b><small>משרטטים חלק, או פותחים DXF / DWG ומשנים אותו</small></button>
     </div>
     <div class="btns"><button type="button" id="back1" class="backbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה</button></div>
   </section>
@@ -1264,7 +1263,7 @@ function renderFiles(){
     // quantity of the file and its removal, side by side
     const a=el('div','frow fact'),rm=el('button','frm','הסרה');rm.type='button';rm.onclick=()=>removeFile(F.fid);
     if(ps.length){a.append(el('span','fl',one?'כמות':'כמות סטים'),one?stepper(ps[0].qty,`כמות ${F.name}`,n=>{ps[0].qty=n;S.dwg=null;qtyChanged();}):stepper(F.mult||1,`כמות סטים ${F.name}`,n=>{for(const P of ps){if(!P.base)P.base=P.qty/(F.mult||1);P.qty=Math.max(1,Math.round(P.base*n));}F.mult=n;S.dwg=null;for(const [P,st] of rows)st.querySelector('input').value=P.qty;qtyChanged();}));}
-    a.append(rm);c.append(a);
+    if(F.dxf&&S.job==='sheet'&&!F.drop){const ed=el('button','frm fed','עריכה');ed.type='button';ed.setAttribute('aria-label',`עריכת השרטוט ${F.name}`);ed.onclick=()=>editFile(F,ed);a.append(ed);}a.append(rm);c.append(a);
     if(ps.length){const k=el('div','chks'),[l,pn]=clrUI(F);if(one&&canBend(ps[0])){const u=bendUI(ps[0]);k.append(u.firstChild,l);c.append(k,u,pn);}else{k.append(l);c.append(k,pn);}}
     if(F.broken){const b=el('button','bendb need','סימון קווי כיפוף');b.type='button';b.onclick=()=>openBends(F);c.append(b);}
     if(F.ai){const x=el('div','aibox');x.innerHTML='<b>קראנו את השרטוט:</b> ';x.append(F.ai.reply||'');if((F.ai.assumptions||[]).length){const ul=el('ul');F.ai.assumptions.slice(0,5).forEach(z=>ul.append(el('li',null,z)));x.append(ul);}
@@ -2134,6 +2133,18 @@ $('wallSel').addEventListener('change',e=>{if(e.target.value==='__custom'){$('ou
 $('jobSeg').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;
   if(S.job&&S.job!==b.dataset.job&&S.files.length){S.files=[];S.parts=[];S.dwg=null;S.sel=null;S.hid.clear();sceneDirty=true;S.reach=2;}
   S.job=b.dataset.job;if(S.job==='sheet'&&MM[S.mat].sheet.every(g=>g[6])){S.mat='steel';S.grade='';}[...$('jobSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));stockRoot.userData.fitted=false;syncStock();computeNest();go(3);});
+/* ---------- drawing editor (cad.js): a new flat part, or a change in a file of the order. Loaded on first use ---------- */
+let cadReady=null;function loadCAD(){if(!cadReady){const g=f=>new Promise((r,j)=>{const x=document.createElement('script');x.src=f;x.onload=r;x.onerror=()=>j(new Error(f));document.head.append(x);});cadReady=g('cadgeo.js?v=1').then(()=>g('cad.js?v=1'));cadReady.catch(()=>{cadReady=null;});}return cadReady;}
+const asDXF=(t,n)=>new File([t],n,{type:'application/dxf'});
+// bend lines drawn in the editor are bend lines here too, with nothing more to mark. was = the bends before the change, to keep their angles
+function cadBends(F,was){let l=[];try{l=bendCandidates(F.dxf).cand.filter(c=>c.layer);}catch(e){console.warn(e);}if(!l.length)return true;const old=[...(was||[])],len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]);let all=true;
+  F.marks=l.map(c=>{const dir=c.dir||'up',i=old.findIndex(z=>z.dir===dir&&Math.abs(len(z.s)-len(c.s))<.5),ang=i<0?90:old.splice(i,1)[0].ang||90;return {ei:c.ei,dir,ang};});if(old.some(z=>z.ang&&Math.abs(z.ang-90)>.01))all=false;reparse(F);return all;}
+async function openCAD(o,b){if(b)b.disabled=true;try{await loadCAD();MW_CAD.open({dwg:dwgToDXF,...o});}catch(e){console.warn('cad',e);alert('העורך לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.');}if(b)b.disabled=false;}
+$('cadBtn').addEventListener('click',()=>openCAD({doneLabel:'המשך להזמנה',done(t,n){$('jobSeg').querySelector('[data-job=sheet]').click();busy=busy.then(async()=>{const k=S.files.length;await addFile(asDXF(t,n));if(S.files.length>k)cadBends(S.files[k]);if(stage===3)rebuildStock(true);});}},$('cadBtn')));
+// the changed drawing takes the place of the file, with its quantity and colour
+function editFile(F,b){const ps=S.parts.filter(p=>p.fid===F.fid),bends=ps.flatMap(p=>p.bends||[]).map(z=>({s:z.s,dir:z.dir,ang:z.ang}));
+  openCAD({text:F.dxf,name:F.name,bends,doneLabel:'שמירת השינויים',done(t,n){busy=busy.then(async()=>{const had=S.files.length;await addFile(asDXF(t,n));if(S.files.length<=had)return;const N=S.files.pop(),np=S.parts.filter(p=>p.fid===N.fid),i=S.files.indexOf(F),j=S.parts.findIndex(p=>p.fid===F.fid);
+    if(i<0){S.files.push(N);return;}N.clr=F.clr;N.mult=1;np.forEach((p,k)=>{p.qty=np.length===ps.length?ps[k].qty:ps.length===1?ps[0].qty:p.qty;});S.parts=S.parts.filter(p=>p.fid!==N.fid&&p.fid!==F.fid);S.parts.splice(Math.max(0,j),0,...np);S.files.splice(i,1,N);S.ack.clear();S.nHi=null;S.nSel=null;S.sel=null;S.dwg=null;S.hid.clear();renumber();if(!cadBends(N,bends)){N.note+=' · בדקו את זוויות הכיפוף';}syncStock();sceneDirty=true;afterParts();});}},b);}
 // Computers: the file picker shows only the job's files (DXF/DWG for sheets, STEP for profiles).
 // Phones: a filter breaks the picker (Android files DXF/DWG as images and opens the photo picker without Downloads;
 // iPhone greys out file types it does not know), so phones see all files and any other file is refused with a message.
