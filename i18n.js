@@ -1384,7 +1384,8 @@ window.MW_EN=[
 ["עודכן לאחרונה על ידי {0} · {1}","Last updated by {0} · {1}"],
 ["יש שינויים שלא נשמרו בפרויקט. לצאת בלי לשמור?","There are changes that were not saved to the project. Leave without saving?"],
 ["{0} שמר/ה שינויים בפרויקט בזמן שערכתם. לשמור את הגרסה שלכם במקומם?","{0} saved changes to the project while you were editing. Save your version instead?"],
-["הפרויקט כבר נשלח, ולכן אי אפשר לערוך אותו. רעננו את הדף.","The project was already sent, so it cannot be edited. Refresh the page."]
+["הפרויקט כבר נשלח, ולכן אי אפשר לערוך אותו. רעננו את הדף.","The project was already sent, so it cannot be edited. Refresh the page."],
+["נראה שיש בקובץ כיתוב. בלי סימון \"צריבה\" האותיות ייחתכו דרך הפח, והאמצע של אותיות סגורות ייפול.","This file seems to contain lettering. Unless \"Engraving\" is ticked, the letters are cut through the sheet and the middle of closed letters falls out."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */

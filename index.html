@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=25"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=26"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -858,8 +858,10 @@ const RENDER=5;let sceneDirty=true;
 let fidSeq=0;
 const r1=v=>Math.round(v*10)/10;
 function renumber(){S.parts.forEach((p,i)=>p.id='P'+String(i+1).padStart(2,'0'));}
+// the middle of a letter (O, ס, ם) that lies loose inside a cut-out: scrap that falls out, never a part to order
+const isCrumb=p=>{if(!(p&&p.d>0))return false;const b=bbox(p.pts);return Math.max(b.w,b.h)<=10;};
 function flatPartsFromDXF(text,fid,src,thick,nameHint,marks,engr){
-  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys()),engr),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2});
+  const mk=marks&&marks.length?new Map(marks.map(b=>[b.ei,b])):null,d=analyse(text,mk&&new Set(mk.keys()),engr),groups=new Map(),lines=d.bends.concat((marks||[]).filter(m=>m.g).map(m=>({ei:m.ei,s:m.s}))),mid=q=>({x:(q.s[0]+q.s[2])/2,y:(q.s[1]+q.s[3])/2}),crumbs=d.parts.filter(isCrumb).length;if(crumbs)d.parts=d.parts.filter(p=>!isCrumb(p));
   // an engraved line belongs to the smallest part around it
   const engOf=new Map();for(const e of d.engr){const m=e.pts[e.pts.length>>1],n=e.pts.length===2?{x:(e.pts[0].x+e.pts[1].x)/2,y:(e.pts[0].y+e.pts[1].y)/2}:m,p=d.parts.findLast(p=>inside(n,p.pts));if(p)engOf.set(p,[...(engOf.get(p)||[]),{pts:e.pts,closed:!!e.closed}]);}
   for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0),eng=engOf.get(p)||[];
@@ -870,7 +872,7 @@ function flatPartsFromDXF(text,fid,src,thick,nameHint,marks,engr){
     groups.set(key,{fid,src,kind:'flat',qty:1,n0:1,...(eng.length?{eng}:{}),t:thick||3,tAuto:thick||null,flat:p,b,net,bends,eis:[...eis],eis0:eis,wantBend:want,
       name:`${nameHint||(p.holes.length?'פלטה':'פח')} ⁦${fmt(W)}×${fmt(D)}⁩`,
       cut:plen(p.pts,true)+p.holes.reduce((s,h)=>s+plen(h.pts,true),0),pierces:1+p.holes.length});}
-  return {parts:[...groups.values()],open:d.openCount,bends:d.bends.length,box:[d.W,d.H]};
+  return {parts:[...groups.values()],crumbs,open:d.openCount,bends:d.bends.length,box:[d.W,d.H]};
 }
 
 /* ---------- STEP (OpenCascade via replicad, loaded on the first STEP) ---------- */
@@ -1113,7 +1115,7 @@ async function addFile(f){
   try{
     if(k==='dxf'||k==='dwg'){const txt=straight(k==='dwg'?await dwgToDXF(f):await f.text());if(k==='dwg')F.conv=txt;F.dxf=txt;let r;{const b=[...bendsOf(F).values()];if(b.length&&b.every(o=>o.sure&&o.dir))F.marks=b.map(markOf);const en=parseDXF(txt).ents.map((e,i)=>isEngLayer(e)&&!isBendLayer(e)&&/LINE|CIRCLE|ARC|ELLIPSE/.test(e.type)?i:-1).filter(i=>i>=0);if(en.length)F.engr=en;}
       try{try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks,F.engr);}catch(e){if(!F.engr)throw e;F.engr=null;r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks);}}catch(e){F.marks=null;if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
-      parts=r.parts;F.open=r.open;if(f.dropQty)for(const p of parts)p.qty=f.dropQty;
+      parts=r.parts;F.open=r.open;F.crumbs=r.crumbs||0;if(f.dropQty)for(const p of parts)p.qty=f.dropQty;
       F.note=F.broken?'לא נמצא קו מתאר סגור. אם יש בקובץ קווי כיפוף, סמנו אותם.':`${(n=>n===1?'חלק אחד':n+' חלקים')(parts.reduce((s,p)=>s+p.qty,0))}${r.open?` · ${r.open} קווים פתוחים`:''}`;}
     else if(k==='step'){parts=await solidPartsFromSTEP(f,F.fid);F.note=`${parts.reduce((s,p)=>s+p.qty,0)} חלקים · ${parts.length} סוגים`;if(parts.length===1&&parts[0].qty===1)F.note='חלק אחד';}
     else if(ORDERS_ENDPOINT){try{const r=await readDrawing(f,k);F.ai=r.ai;F.aiDxf=r.dxf;
@@ -1311,6 +1313,7 @@ const engTxt=P=>(P.eng||[]).length?`${engName()} · ${lenTxt(engLen(P))}`:'';
 function engUI(F){const l=el('label','chk'),k=el('input'),o=[],n=(F.engr||[]).length;k.type='checkbox';k.checked=!!F.engr;l.append(k,document.createTextNode('צריבה'));
   k.onchange=()=>{if(k.checked){F.engr=[];renderFiles();openEng(F);}else{const had=n>0;F.engr=null;if(had)reparse(F);else renderFiles();}};
   if(F.engr){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי צריבה · ${n}`:'בחירת קווי צריבה');b.type='button';b.onclick=()=>openEng(F);o.push(b);const L=S.parts.filter(p=>p.fid===F.fid).reduce((a,P)=>a+engLen(P),0);if(n)o.push(el('p','hint',`צריבה בצבע ${engName()} · ${lenTxt(L)}`));if(n&&F.clr)o.push(el('p','bwarn','הצבע מהתנור מכסה את הצריבה. בחרו צריבה או צביעה.'));}
+  else if(F.crumbs)o.push(el('p','bwarn','נראה שיש בקובץ כיתוב. בלי סימון "צריבה" האותיות ייחתכו דרך הפח, והאמצע של אותיות סגורות ייפול.'));
   return [l,...o];}
 function clrUI(F){const l=el('label','chk'),k=el('input'),p=el('div','clrp');k.type='checkbox';k.checked=!!F.clr;l.append(k,document.createTextNode('צביעה בתנור (RAL)'));p.hidden=!F.clr;
   const draw=()=>{p.innerHTML='';if(!F.clr)return;const n=String(F.clr.ral).replace(/\D/g,''),r=RAL[n],sw=el('button','swatch'),i=el('input','num'),fan=el('button','ralfan','מניפת צבעים'),f=el('select'),nm=el('div','ral-name'+(r?'':' bad'),r?r[1]:'מספר RAL לא מוכר'),one=el('div','ral-line');
@@ -1338,7 +1341,7 @@ function renderFiles(){
 }
 // the file is read again with the marked bend lines taken out of the cut
 function reparse(F){const old=S.parts.filter(p=>p.fid===F.fid),at=Math.max(0,S.parts.findIndex(p=>p.fid===F.fid)),r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks,F.engr),sel=stage===RENDER&&ppId?S.parts.findIndex(p=>p.id===ppId):-1;
-  if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>{p.wantBend=p.bends.length>0;const o=old.find(o=>o.n0===p.n0&&Math.abs(o.b.x0-p.b.x0)+Math.abs(o.b.y0-p.b.y0)+Math.abs(o.b.w-p.b.w)+Math.abs(o.b.h-p.b.h)<.2);if(o)p.qty=o.qty;});F.open=r.open;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
+  if(old.length===r.parts.length)r.parts.forEach((p,i)=>{p.qty=old[i].qty;p.wantBend=p.bends.length>0||(F.marks?!!old[i].wantBend&&!(old[i].bends||[]).length:!!old[i].wantBend);});else r.parts.forEach(p=>{p.wantBend=p.bends.length>0;const o=old.find(o=>o.n0===p.n0&&Math.abs(o.b.x0-p.b.x0)+Math.abs(o.b.y0-p.b.y0)+Math.abs(o.b.w-p.b.w)+Math.abs(o.b.h-p.b.h)<.2);if(o)p.qty=o.qty;});F.open=r.open;F.crumbs=r.crumbs||0;S.parts=S.parts.filter(p=>p.fid!==F.fid);S.parts.splice(at,0,...r.parts);F.broken=false;const n=r.parts.reduce((s,p)=>s+p.qty,0);
   F.note=`${n===1?'חלק אחד':n+' חלקים'}${r.open?` · ${r.open} קווים פתוחים`:''}`;renumber();syncStock();S.sel=null;S.dwg=null;sceneDirty=true;rebuildStock();update();afterParts();
   if(stage===RENDER){const P=S.parts[sel],one=!!S.iso;S.iso=null;rebuildScene();partStart();if(P)S.iso=one||shownParts().length===1?P.id:null;lastIso=S.iso||lastIso;setPStage(PSTAGES().length-1);renderBom();renderCard();nestUI();if(P)openPop(P.id);else closePop();fitView(null,true);}}
 /* ---------- marking the bend lines: tap a line, choose Up or Down and the angle ---------- */
@@ -3310,7 +3313,7 @@ var DR={key:'',fk:null,on:false,t:0,busy:false,again:false};
 const drDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mw_orders',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((res,rej)=>{const t=d.transaction('draft',mode),q=f(t.objectStore('draft'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{d.close();}};
 const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
-function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
+function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,crumbs:F.crumbs,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),shed:SHED,wb:WB,ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
@@ -3361,7 +3364,10 @@ async function drLoad(){let had=false;try{DR.key=sessionStorage.getItem('mw_draf
 async function drBack(d){if(d.s.qty>1){for(const P of d.parts){P.qty*=d.s.qty;delete P.base;}d.s.qty=1;}   // drafts from when there was also a number of products
   SHED=d.shed||null;WB=d.wb||null;if(d.ud&&!SHED){UD.id=d.ud;UD.pin=!!d.pin;UD.sig='';}Object.assign(S,{grain:''},JSON.parse(JSON.stringify(d.s)));S.cust=d.cust;for(const i in d.inp)if($(i))$(i).value=d.inp[i];S.checkNotes=d.notes||[];S.ack=new Set(d.ack||[]);
   SHIP.type=d.ship.type;SHIP.pin=d.ship.pin;oldPaint(d.s,d.files);
-  if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);syncStock();}
+  if(S.job!=='prof'){S.files=d.files;S.parts=d.parts;fidSeq=Math.max(fidSeq,d.fid);
+    // orders kept from before the middles of letters were left out
+    const cr=S.parts.filter(P=>P.kind==='flat'&&isCrumb(P.flat));if(cr.length){d.man=null;S.parts=S.parts.filter(P=>!cr.includes(P));for(const F of S.files){const c=cr.filter(P=>P.fid===F.fid);if(!c.length)continue;F.crumbs=c.length;const n=S.parts.filter(P=>P.fid===F.fid).reduce((a,P)=>a+P.qty,0);F.note=n===1?'חלק אחד':n+' חלקים';}renumber();}
+    syncStock();}
   else if(d.files.length){go(4);for(const F of d.files)await addFile(F.file);const m=new Map();for(const p of d.parts)m.set(p.fid,[...(m.get(p.fid)||[]),p.qty]);d.files.forEach((F,i)=>{const n=S.files[i],q=m.get(F.fid)||[];if(n){n.name=F.name;n.clr=F.clr;}if(n)S.parts.filter(p=>p.fid===n.fid).forEach((p,k)=>{if(q[k])p.qty=q[k];});});}
   sceneDirty=true;clrChanged();
   if(d.stage===1){setDetMode('order');detReturn=d.detReturn;let v=d.view;
