@@ -1582,7 +1582,11 @@ window.MW_EN=[
 ["סיבוב (R)","Turn (R)"],
 ["הסרה (Delete)","Remove (Delete)"],
 ["כל ההרכבה (F)","Whole assembly (F)"],
-["לוחצים על חלק ובוחרים כלי בשורה למעלה. ב\"התאמת חלקים\" בוחרים דופן בכל חלק, והם נצמדים. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. המנעול שליד כל חלק מקבע אותו לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. With \"Match parts\" you choose a wall on each part and they join. Drag the part and it snaps when the holes, tabs or edges match. The lock beside each part fixes it to the parts it touches, and they move together. Dragging the background turns the view."]
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. ב\"התאמת חלקים\" בוחרים דופן בכל חלק, והם נצמדים. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. המנעול שליד כל חלק מקבע אותו לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. With \"Match parts\" you choose a wall on each part and they join. Drag the part and it snaps when the holes, tabs or edges match. The lock beside each part fixes it to the parts it touches, and they move together. Dragging the background turns the view."],
+["רשת (G)","Grid (G)"],
+["משבצת {0} מ״מ","{0} mm squares"],
+["נעול לחלקים שהוא נוגע בהם","Locked to the parts it touches"],
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. ב\"התאמת חלקים\" בוחרים דופן בכל חלק, והם נצמדים. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. \"נעילה\" מקבעת את החלק לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. With \"Match parts\" you choose a wall on each part and they join. Drag the part and it snaps when the holes, tabs or edges match. \"Lock\" fixes the part to the parts it touches, and they move together. Dragging the background turns the view."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
