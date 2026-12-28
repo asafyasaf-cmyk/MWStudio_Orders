@@ -1198,7 +1198,7 @@ window.MW_EN=[
 ["מרחק לרוחב","Spacing across"],
 ["שורות","Rows"],
 ["מרחק לגובה","Spacing up"],
-["שכפול","Duplicate"],
+["שכפול","Copy"],
 ["בדקו את מספר העותקים.","Check the number of copies."],
 ["כתבו מרחק בין העותקים.","Enter the distance between the copies."],
 ["שכפול במעגל","Circle pattern"],
@@ -1503,7 +1503,25 @@ window.MW_EN=[
 ["אפשר עד 60 חלקים בהרכבה.","Up to 60 parts in an assembly."],
 ["לשמור את ההרכבה?","Save the assembly?"],
 ["שיניתם את ההרכבה ועוד לא שמרתם.","You changed the assembly and have not saved it yet."],
-["המשך הרכבה","Keep assembling"]
+["המשך הרכבה","Keep assembling"],
+["הרכבה אוטומטית · דרך אחרת","Automatic assembly · another way"],
+["מחפש דרך אחרת…","Looking for another way…"],
+["דרך {0} ✓ לחיצה נוספת מציעה דרך אחרת.","Way {0} ✓ Another tap offers another way."],
+["כל {0} החלקים הורכבו ✓ לא מה שהתכוונתם? לחצו שוב לדרך אחרת.","All {0} parts are assembled ✓ Not what you meant? Tap again for another way."],
+["לא נמצאה דרך אחרת. אפשר לשנות חלק ביד או ב\"התאמה אוטומטית\" שלו.","No other way was found. You can change a part by hand or with its \"Automatic fit\"."],
+["אין עוד דרכים. חזרנו לדרך {0} מתוך {1}.","No more ways. Back to way {0} of {1}."],
+["{0}{1} מתוך {2} חלקים הורכבו. ל-{3} לא נמצא מקום ברור: מקמו ביד או ב\"שתי לחיצות\".","{0}{1} of {2} parts are assembled. No clear place was found for {3}: place it by hand or with \"Two taps\"."],
+["דרך {0}: ","Way {0}: "],
+["לא נמצא מקום מתאים. נסו \"שתי לחיצות\".","No matching place was found. Try \"Two taps\"."],
+["שתי לחיצות","Two taps"],
+["היפוך","Flip"],
+["כל ההרכבה","Whole assembly"],
+["צעד במ״מ","Step in mm"],
+["בחרו קודם חלק: לחצו עליו בהדמיה.","First choose a part: tap it in the view."],
+["הוסיפו קודם חלק להרכבה.","First add a part to the assembly."],
+["צריך עוד חלק אחד לפחות.","At least one more part is needed."],
+["צריך לפחות שני חלקים בהרכבה.","At least two parts are needed."],
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. Drag the part and it snaps when the holes, tabs or edges match. Dragging the background turns the view."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */

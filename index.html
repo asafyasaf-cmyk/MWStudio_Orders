@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=28"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=29"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -3103,7 +3103,7 @@ for(const b of document.querySelectorAll('.projsave'))b.addEventListener('click'
 const asmN=()=>(S.asm||[]).filter(x=>S.parts.some(P=>P.id===x.id)).length;
 function asmUI(){const b=$('asmBtn'),n=asmN(),ps=S.parts.filter(P=>P.kind!=='quote').length;b.hidden=!ps||modelOn||(!!viewBack&&!n);b.textContent=n?`חלון הרכבה · ${n===1?'חלק אחד':`${n} חלקים`}`:'חלון הרכבה';}
 const asmSvg=P=>{if(P.kind!=='flat')return '';const b=P.b,d=p=>'M'+p.map(q=>`${(q.x-b.x0).toFixed(1)} ${(b.y1-q.y).toFixed(1)}`).join('L')+'Z',m=Math.max(b.w,b.h)*.05;return `<svg viewBox="${-m} ${-m} ${b.w+2*m} ${b.h+2*m}" aria-hidden="true"><path d="${[P.flat.pts,...P.flat.holes.map(h=>h.pts)].map(d).join('')}" fill="#A8E6FF" fill-rule="evenodd"/></svg>`;};
-async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!window.MWAsm)await loadScript('asm.js?v=1');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
+async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!THREE.TransformControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js').catch(e=>console.warn('grips',e));if(!window.MWAsm)await loadScript('asm.js?v=1');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
     const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const I=INST.find(I=>I.P===P),g=partGeoFor(P);return {id:P.id,name:partTitle(P),qty:P.qty*S.qty,geo:g.geo,eng:g.eng?()=>engObj(P,g.eng.clone()):null,svg:asmSvg(P),mat:()=>{if(!I)return partMat();const m=I.mat.clone();m.onBeforeCompile=I.mat.onBeforeCompile;m.customProgramCacheKey=I.mat.customProgramCacheKey;return m;}};});
     window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:asmUI});}
   catch(e){console.warn('assembly',e);}b.disabled=false;}
