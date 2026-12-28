@@ -101,8 +101,8 @@ function smsCount_(key) {
    SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · the sender = SMS4_FROM below
    FB_SA = the JSON key of a service account whose only role is Firebase Authentication Admin.
    The code is made and checked here. A right code gives a sign-in token for the user of that phone number, the same user Firebase's own SMS gives. */
-// the shop's virtual number (SMS4FREE, replies come to mwstudio66@gmail.com); if it is refused, the name. Never the owner's own phone
-const SMS4_FROM = ['0535352574', 'MWstudio'];
+// what the customer sees as the sender: the name. Only if the service refuses it, the shop's virtual number, so that nobody is locked out. Never the owner's own phone
+const SMS4_FROM = ['MWstudio', '0535352574'];
 const OTP_DAILY_LIMIT = 80, OTP_MIN = 10, OTP_TRIES = 5;
 
 function otpSend_(d) {

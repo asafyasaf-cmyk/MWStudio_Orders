@@ -1610,7 +1610,9 @@ window.MW_EN=[
 ["לא נמצא תיקון אוטומטי. מקמו ביד או ב\"התאמת חלקים\".","No automatic correction was found. Place it by hand or with \"Match parts\"."],
 ["כל החלקים יושבים במקום: נוגעים, לא נכנסים אחד בשני, והחורים נפגשים.","All the parts sit in place: they touch, do not run into each other, and the holes meet."],
 ["בודק שכל חלק יושב במקום, שואל על מה שלא מסתדר ומתקן","Checks that every part sits in place, asks about what does not fit and corrects it"],
-["קוביית מבט","View cube"]
+["קוביית מבט","View cube"],
+["כמה {0} בהרכבה","How many {0} in the assembly"],
+["בקרוב","Coming soon"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
