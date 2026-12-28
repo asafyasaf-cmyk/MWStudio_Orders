@@ -98,9 +98,11 @@ function smsCount_(key) {
 
 /* ---------- sign-in code by SMS (SMS4FREE, https://sms4free.co.il/docs/otp-api.html) ----------
    Script properties, pasted by hand and never written in this file:
-   SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · SMS4_SENDER = the sender's name (empty = MWstudio)
+   SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · the sender = SMS4_FROM below
    FB_SA = the JSON key of a service account whose only role is Firebase Authentication Admin.
    The code is made and checked here. A right code gives a sign-in token for the user of that phone number, the same user Firebase's own SMS gives. */
+// the shop's virtual number (SMS4FREE, replies come to mwstudio66@gmail.com); if it is refused, the name. Never the owner's own phone
+const SMS4_FROM = ['0535352574', 'MWstudio'];
 const OTP_DAILY_LIMIT = 80, OTP_MIN = 10, OTP_TRIES = 5;
 
 function otpSend_(d) {
@@ -121,12 +123,11 @@ function otpSend_(d) {
       payload: JSON.stringify({ key: key, user: user, pass: pass, sender: sender, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MWstudio: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
     let o = {};
     try { o = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
-    if (!(Number(o.status) > 0)) console.warn('otp', sender === user ? 'number' : sender, r.getResponseCode(), o.status, clip_(o.message, 200));
+    if (!(Number(o.status) > 0)) console.warn('otp', sender, r.getResponseCode(), o.status, clip_(o.message, 200));
     return o;
   };
-  // the message comes from the name. SMS4FREE lets the sender be changed only once a package is active: until then it refuses, and the account's own number is used
-  let j = send(P.getProperty('SMS4_SENDER') || 'MWstudio');
-  if (!(Number(j.status) > 0)) j = send(user);
+  let j = {};
+  for (const s of SMS4_FROM) { j = send(s); if (Number(j.status) > 0) break; }
   if (!(Number(j.status) > 0)) { return { ok: false, error: 'sms_failed', status: Number(j.status) || 0 }; }
   C.put('otp_' + to, JSON.stringify({ h: otpHash_(to, code), t: 0, x: Date.now() + OTP_MIN * 60000 }), OTP_MIN * 60);
   return { ok: true };
