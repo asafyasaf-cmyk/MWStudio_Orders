@@ -229,7 +229,7 @@ window.MW_EN=[
 ["לבן תנועה","Traffic white"],
 ["לא נמצא אזור ENTITIES בקובץ","No ENTITIES section was found in the file"],
 ["חלק אחד","One part"],
-["חלקים","parts"],
+["חלקים","Parts"],
 ["לא נמצאו קווים בקובץ. ייתכן שהשרטוט שמור בתוך בלוק (INSERT). יש לפרק אותו (Explode) ולשמור שוב.","No lines were found in the file. The drawing may be saved inside a block (INSERT). Explode it and save again."],
 ["לא נמצא קו מתאר סגור. בדקו שקו החוץ של החלק סגור ושאין רווחים בין הקווים.","No closed outline was found. Check that the outside line of the part is closed and that there are no gaps between lines."],
 ["צינור מרובע","Square tube"],
@@ -1586,7 +1586,12 @@ window.MW_EN=[
 ["רשת (G)","Grid (G)"],
 ["משבצת {0} מ״מ","{0} mm squares"],
 ["נעול לחלקים שהוא נוגע בהם","Locked to the parts it touches"],
-["לוחצים על חלק ובוחרים כלי בשורה למעלה. ב\"התאמת חלקים\" בוחרים דופן בכל חלק, והם נצמדים. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. \"נעילה\" מקבעת את החלק לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. With \"Match parts\" you choose a wall on each part and they join. Drag the part and it snaps when the holes, tabs or edges match. \"Lock\" fixes the part to the parts it touches, and they move together. Dragging the background turns the view."]
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. ב\"התאמת חלקים\" בוחרים דופן בכל חלק, והם נצמדים. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. \"נעילה\" מקבעת את החלק לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. With \"Match parts\" you choose a wall on each part and they join. Drag the part and it snaps when the holes, tabs or edges match. \"Lock\" fixes the part to the parts it touches, and they move together. Dragging the background turns the view."],
+["נצמד ל-{0} חורים","Snapped to {0} holes"],
+["נצמד לחור","Snapped to a hole"],
+["נצמד ל-{0} חורים ✓","Snapped to {0} holes ✓"],
+["נצמד לחור ✓","Snapped to a hole ✓"],
+["לפי חורים","By holes"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */

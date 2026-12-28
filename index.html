@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="i18n.js?v=32"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="i18n.js?v=33"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -151,6 +151,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 .isobar.nsel.bad span{color:#FFB08A}.isobar.nsel span{white-space:normal;line-height:1.25}
 @media(max-width:700px){.tb:has(.edt:not([hidden])){gap:3px;padding:3px}.tb .edt{gap:3px}.tb .edt button,.tb #bEdit{padding:2px 6px}.tb .edt .ic{min-width:36px}.tb .edt input{width:42px}.edt label{font-size:0;gap:0}}
 .vcube{position:absolute;top:50px;inset-inline-end:4px;width:100px;height:100px;z-index:2;cursor:grab;touch-action:none;border-radius:12px;-webkit-tap-highlight-color:transparent}.vcube:active{cursor:grabbing}.vcube[hidden],.pgbar[hidden]{display:none}.vcube:focus-visible{outline:2px solid var(--gold)}
+.pvseg{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:flex;padding:0}.pvseg[hidden]{display:none}.pvseg button{min-height:36px;padding:0 18px;border:0;background:none;color:var(--ink2);font:600 14px var(--ui);cursor:pointer;white-space:nowrap}.pvseg button+button{border-inline-start:1px solid rgba(255,255,255,.28)}.pvseg button:hover{background:rgba(168,230,255,.14)}.pvseg button[aria-pressed=true]{background:rgba(168,230,255,.24);color:#fff;box-shadow:inset 0 -3px #A8E6FF}.pvseg button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.pvseg button[hidden]{display:none}@media(max-width:700px){.fig:has(.pvseg:not([hidden])) .status{display:none}.pvseg{left:auto;transform:none;inset-inline-start:8px}.pvseg button{padding:0 14px}}
 .pgbar{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px;font-size:13px;z-index:3;white-space:nowrap;max-width:calc(100% - 16px)}
 .pgbar span{padding:0 6px;color:var(--ink)}.pgbar button{min-height:36px;min-width:40px;border:1px solid var(--line2);border-radius:6px;background:var(--wash);color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:0 8px}.pgbar #pgAll,.pgbar #pgFlat,#pgRel{font-size:13px;font-weight:600}.pgbar [hidden]{display:none}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--gold)}
 @media(max-width:700px){.vcube{width:84px;height:84px;top:48px;inset-inline-end:2px}.isobar.nsel{inset-inline-end:92px;padding-inline-end:4px}.isobar.nsel button{padding:0 10px}.pgbar{bottom:52px}body[data-stage='4'] .fig,body[data-stage='5'] .fig{min-height:48vh}}
@@ -359,6 +360,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
   <div class="isobar glass nsel" id="nSel" hidden><span></span><button type="button" id="edAdd" hidden>+ עוד חלק</button><button type="button" id="nIso">בידוד</button><button type="button" class="x" id="nX" aria-label="ביטול הבחירה">✕</button><div id="nBend" hidden></div></div>
   <div class="isobar glass nsel" id="nDrop" hidden><span></span><button type="button" id="ndAdd">+ הוספה להזמנה</button><button type="button" id="ndRm">הסרה</button><button type="button" class="x" id="ndX" aria-label="ביטול הבחירה">✕</button><p class="hint" id="ndHint">בלי תוספת חיתוך וחומר. המידות קטנות מהפתח ברוחב קו הלייזר.</p></div>
   <div class="hidn deepm glass" id="deepMsg" role="status" hidden><span></span><button type="button" hidden>הסידור הקודם</button></div><div class="hidn glass" id="hidN" hidden><span></span><button type="button" id="hidShow">הצגה</button></div>
+  <div class="pvseg glass" id="pvSeg" role="group" aria-label="תצוגה" hidden><button type="button" id="pvP" aria-pressed="true">חלקים</button><button type="button" id="pvA" aria-pressed="false">הרכבה</button><button type="button" id="pvE" hidden>עריכה</button></div>
   <div class="mice" id="mice"><span title="קליק שמאלי: חלון החלק">L</span><span title="גרירה שמאלית: סיבוב">⟲</span><span title="גרירה ימנית: הזזה">✥</span><span title="גלגלת: זום">⇕</span><span title="קליק ימני: תפריט · התקרבות, הסתרה, בידוד">R</span></div>
   <div class="tb glass" id="tb"><button type="button" id="bExp">פירוק</button><button type="button" id="bEdit" hidden>הזזת חלקים</button><button type="button" id="bDeep" hidden>נסטינג</button><button type="button" id="bNest" hidden></button><button type="button" id="origBtn" hidden>השרטוט המקורי</button><span>זום</span><input id="zm" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="זום"><span class="edt" id="edt" hidden><button type="button" class="ic" id="edL" aria-label="סיבוב 90° שמאלה" title="סיבוב 90° שמאלה">⟲</button><button type="button" class="ic" id="edR" aria-label="סיבוב 90° ימינה" title="סיבוב 90° ימינה">⟳</button><label>זווית<input id="edA" type="number" step="1" min="-360" max="360" inputmode="numeric" aria-label="זווית החלק במעלות"></label><button type="button" id="edU">ביטול</button><button type="button" id="edAuto">אוטומטי</button></span></div>
 </div>
@@ -986,7 +988,7 @@ if(n===6){$('okDimRow').hidden=!totals().geom;$('okDimRow').lastElementChild.tex
   if(n===RENDER){asmUI();partStart();setPStage(PSTAGES().length-1);renderBom();renderCard();requestAnimationFrame(()=>fitView(null,true));}
   if(n===6){$('detMissing').hidden=!!SHED||detailsOk();$('updNote').hidden=!(SHED&&SHED.sent);$('sendBtn').textContent=SHED?SHED.sent?'שליחת ההזמנה המעודכנת':'שמירת השינויים בפרויקט':detailsOk()?'שליחה להצעת מחיר':'מילוי פרטים ושליחה';$('sumWho').textContent=[$('cName').value.trim(),$('cPhone').value.trim()].filter(Boolean).join(' · ');$('sumWhat').textContent=[$('cProduct').value.trim(),$('cProject').value.trim()].filter(Boolean).join(' · ');update();shipUI();makeDrawingSoon();requestAnimationFrame(()=>fitView());}
   if(n===RENDER&&document.body.classList.contains('vfold'))viewFold(false); // the 3D step opens with the model in view
-  nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());drSoon();
+  avStep(n===6);nestUI();stinfo();setStatus();requestAnimationFrame(()=>resize());drSoon();
   $('s'+n).parentElement.scrollTop=0;
 }
 function stinfo(){const si=$('stinfo');si.innerHTML='';const bb=document.createElement('b');
@@ -1674,7 +1676,20 @@ function meshGeo(m){const g=new THREE.BufferGeometry();g.setAttribute('position'
 // a part on its own lies on its widest side with its length across; an assembly keeps the way it was drawn
 function layDown(g){const d=()=>g.boundingBox.getSize(new THREE.Vector3());g.computeBoundingBox();let s=d();if(s.y>s.x&&s.y>=s.z)g.rotateZ(-Math.PI/2);else if(s.z>s.x)g.rotateY(Math.PI/2);g.computeBoundingBox();s=d();if(s.y>s.z+.01)g.rotateX(-Math.PI/2);g.computeBoundingBox();return g;}
 function partMat(){return new THREE.MeshStandardMaterial({color:0xC9CDD3,metalness:.9,roughness:.3,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,emissive:0x000000});}
-function rebuildScene(){
+// the grid, the shadow and the sun follow what stands on the floor
+function floorTo(b){const c=b.getCenter(new THREE.Vector3()),M=Math.max(b.max.x-b.min.x,b.max.z-b.min.z,b.max.y),R=M*1.6;for(const [o,y] of [[ground,-.05],[shadowPlane,-.02]]){o.geometry.dispose();o.geometry=new THREE.PlaneGeometry(R*2,R*2);o.position.set(c.x,y,c.z);}
+  gridMat.uniforms.uSt.value=M>2000?100:M>800?50:M>200?10:5;gridMat.uniforms.uR.value=R;
+  sun.position.set(c.x-.45*M*2,.9*M*2,c.z+.55*M*2);sun.target.position.copy(c);const sc=sun.shadow.camera;sc.left=sc.bottom=-M;sc.right=sc.top=M;sc.near=M*.1;sc.far=M*6;sc.updateProjectionMatrix();}
+/* price and send: the same picture shows the parts, or the assembly the customer put together (S.asm) */
+let AV=null,avWant=false,avOn=false;
+function avClear(){if(!AV)return;root.remove(AV.g);AV.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.userData.own)o.material.dispose();});AV=null;if(box&&ground)floorTo(box);}
+function avBuild(){avClear();const g=new THREE.Group(),G=new Map(),me=[],b=new THREE.Box3();for(const x of S.asm||[]){const P=PI(x.id),I=P&&INST.find(I=>I.P===P);if(!I)continue;if(!G.has(x.id)){const q=partGeoFor(P);G.set(x.id,q);}const q=G.get(x.id),n=new THREE.Group(),m=new THREE.Mesh(q.geo,I.mat);m.castShadow=true;m.userData.pid=x.id;n.add(m,new THREE.LineSegments(q.edges,edgeMat));if(q.eng){const e=engObj(P,q.eng.clone());e.traverse(o=>{o.userData.own=true;});n.add(e);}n.matrix.fromArray(x.m);n.matrixAutoUpdate=false;n.userData.id=x.id;g.add(n);me.push(m);b.union(q.geo.boundingBox.clone().applyMatrix4(n.matrix));}
+  if(!me.length)return false;g.position.y=-b.min.y;b.translate(g.position);root.add(g);AV={g,me,box:b};floorTo(b);return true;}
+function avSet(on,still){if(on&&S.iso)exitIso(true);if(on)on=avBuild();else avClear();applyLook();avUI();if(!still)fitView(null,true);}
+function avUI(){const n=asmN(),on=avOn&&!modelOn&&S.parts.some(P=>P.kind!=='quote')&&(n>0||!viewBack);$('pvSeg').hidden=!on||S.nv;$('pvP').setAttribute('aria-pressed',!AV);$('pvA').setAttribute('aria-pressed',!!AV);$('pvE').hidden=!AV||!!viewBack;}
+// entering or leaving the step
+function avStep(on){avOn=on;if(on&&avWant&&asmN())avSet(true,true);else if(AV)avSet(false,true);else avUI();}
+function rebuildScene(){avClear();
   for(const I of INST){I.node.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==edgeMat)o.material.dispose();});root.remove(I.node);}
   INST=[];labels=labels.filter(l=>{if(l.g===root){l.el.remove();return false;}return true;});sceneDirty=false;[ground,shadowPlane,dimLines].forEach(o=>o&&root.remove(o));
   // one group per file: STEP keeps its assembly positions, DXF and photo parts are laid out side by side; groups stand in a row
@@ -1699,11 +1714,9 @@ function rebuildScene(){
   }
   if(!INST.length){box=null;return;}
   box=new THREE.Box3();INST.forEach(I=>box.union(I.mesh.geometry.boundingBox.clone().translate(I.home)));
-  const W=box.max.x-box.min.x,D=box.max.z-box.min.z,H=box.max.y,M=Math.max(W,D,H),R=M*1.6,c=box.getCenter(new THREE.Vector3());
-  ground=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),gridMat);ground.rotation.x=-Math.PI/2;ground.renderOrder=-3;ground.position.set(c.x,-.05,c.z);root.add(ground);
-  gridMat.uniforms.uSt.value=M>2000?100:M>800?50:M>200?10:5;gridMat.uniforms.uR.value=R;
-  shadowPlane=new THREE.Mesh(new THREE.PlaneGeometry(R*2,R*2),shadowMat);shadowPlane.rotation.x=-Math.PI/2;shadowPlane.renderOrder=-2;shadowPlane.position.set(c.x,-.02,c.z);shadowPlane.receiveShadow=true;root.add(shadowPlane);
-  sun.position.set(c.x-.45*M*2,.9*M*2,c.z+.55*M*2);sun.target.position.copy(c);const sc=sun.shadow.camera;sc.left=sc.bottom=-M;sc.right=sc.top=M;sc.near=M*.1;sc.far=M*6;sc.updateProjectionMatrix();
+  const W=box.max.x-box.min.x,D=box.max.z-box.min.z,H=box.max.y,M=Math.max(W,D,H),c=box.getCenter(new THREE.Vector3());
+  ground=new THREE.Mesh(new THREE.BufferGeometry(),gridMat);ground.rotation.x=-Math.PI/2;ground.renderOrder=-3;root.add(ground);
+  shadowPlane=new THREE.Mesh(new THREE.BufferGeometry(),shadowMat);shadowPlane.rotation.x=-Math.PI/2;shadowPlane.renderOrder=-2;shadowPlane.receiveShadow=true;root.add(shadowPlane);floorTo(box);
   const off=M*.06,tk=off*.25,v=[],Lp=(a,b2)=>v.push(...a,...b2),y=.02,zf=box.max.z+off,xr=box.max.x+off,tx=box.min.x-off*.6;
   Lp([box.min.x,y,box.max.z],[box.min.x,y,zf+tk]);Lp([box.max.x,y,box.max.z],[box.max.x,y,zf+tk]);Lp([box.min.x,y,zf],[box.max.x,y,zf]);
   Lp([box.max.x,y,box.min.z],[xr+tk,y,box.min.z]);Lp([box.max.x,y,box.max.z],[xr+tk,y,box.max.z]);Lp([xr,y,box.min.z],[xr,y,box.max.z]);
@@ -1714,12 +1727,12 @@ function rebuildScene(){
   applyLook();
 }
 // box of the visible parts at their home positions, plus their exploded positions when asked
-function viewBox(test,withExp){const b=new THREE.Box3();
+function viewBox(test,withExp){if(AV)return AV.box;const b=new THREE.Box3();
   INST.filter(I=>(S.iso?I.P.id===S.iso:I.node.visible)&&(!test||test(I))).forEach(I=>{const g=(I.alt&&I.alt.visible?I.alt.children[0]:I.mesh).geometry.boundingBox;b.union(g.clone().translate(I.home));if(withExp)b.union(g.clone().translate(I.home).translate(I.ex));});
   return b.isEmpty()?box:b;}
 function fitDist(b,aspect){const r=b.getSize(new THREE.Vector3()).length()/2,v=THREE.MathUtils.degToRad(camera.fov)/2,h=Math.atan(Math.tan(v)*(aspect||camera.aspect));return r/Math.sin(Math.min(v,h))*1.08;}
 let camGoal=null;
-function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(st&&S.ned&&S.nestAll?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
+function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(AV&&!st?1.35:st&&S.ned&&S.nestAll?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
   const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=(st||stage===RENDER)&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&(Math.abs(dir.y)<.99||S.flat))c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
@@ -1796,6 +1809,7 @@ function applyLook(){
     m.emissive.set(S.sel===I.P.id&&stage===RENDER?0x6b4a12:0x000000);
     if(I.alt){const f=!I.fold||(stage===RENDER&&(ps.key==='cut'||(S.flat&&S.iso===I.P.id)));I.alt.visible=f;I.own.visible=!f;}
     I.node.visible=(S.iso?I.P.id===S.iso:stage!==RENDER||ps.show(I.P))&&!S.hid.has(I.P.id);m.needsUpdate=true;}
+  if(AV){for(const I of INST)I.node.visible=false;for(const n of AV.g.children)n.visible=!S.hid.has(n.userData.id);}
   hidNote();}
 // a note over the model while something is hidden, with a button that brings it back
 function hidNote(){for(const id of [...S.hid])if(!PI(id))S.hid.delete(id);const L=S.iso?(S.hid.has(S.iso)?[S.iso]:[]):[...S.hid],w=$('hidN'),on=L.length>0&&!nestOn()&&stage>=RENDER&&stage<7;w.hidden=!on;if(on)w.querySelector('span').textContent=L.length===1?`${L[0]} מוסתר`:`${L.length} חלקים מוסתרים`;}
@@ -2202,7 +2216,7 @@ const inParts=()=>stage===RENDER&&!S.nv;
 $('pgPrev').addEventListener('click',()=>inParts()?partGo(-1):nestGo(-1));$('pgNext').addEventListener('click',()=>inParts()?partGo(1):nestGo(1));
 $('pgAll').addEventListener('click',()=>{if(inParts()){closePop();if(S.iso)exitIso();else enterIso(PI(lastIso)?lastIso:shownParts()[0].id);return;}S.nestAll=!S.nestAll;nestGo(0);});
 $('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>{selStock(null);zoomTo(null);});
-function setNestView(on){if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
+function setNestView(on){$('pvSeg').hidden=on||!avOn;if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
 $('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
   clearGroup(stockRoot);if(!S.job){stockBox=null;return;}
@@ -2447,12 +2461,12 @@ document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ctxEl.hidden)hideCtx();else if(!ppEl.hidden)closePop();else if(S.iso&&shownParts().length>1)exitIso();else if(S.nIso)$('nIso').click();else if(S.ned)setNedit(false);else if(S.nSel){selStock(null);if(!S.ned)zoomTo(null);}else if(S.sel){select(null);if(stage===RENDER)zoomTo(null);}});
 {const ray=new THREE.Raycaster();let down=null,hitI=null;
   const pick=(e)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
-    const hit=ray.intersectObjects(INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];hitI=hit?INST.find(I=>I.mesh===hit.object||(I.alt&&I.alt.children[0]===hit.object)):null;return hit?hit.object.userData.pid:null;};
+    const hit=ray.intersectObjects(AV?AV.me.filter(m=>m.parent.visible):INST.filter(I=>I.node.visible).map(I=>I.alt&&I.alt.visible?I.alt.children[0]:I.mesh),false)[0];hitI=hit?INST.find(I=>I.mesh===hit.object||(I.alt&&I.alt.children[0]===hit.object)):null;return hit?hit.object.userData.pid:null;};
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
   renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,e.button];});
   renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5,btn=down[2];down=null;if(moved)return;if(nestOn()){if(btn===0&&!S.nIso&&nestPages()){const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const u=pickStock(ray),had=S.nSel,dr=!u&&!S.ned&&stage===4?holeAt(e):null;setDrop(null);if(!S.ned||!u)selStock(u);if(dr){setDrop(dr);return;}if(!S.ned){if(u)zoomTo(stockBoxOf(u));else if(had)zoomTo(null);}}return;}
     if(stage<5||!INST.length)return;
-    const id=pick(e);if(btn===2&&stage===RENDER){openCtx(e.clientX,e.clientY,id);return;}
+    const id=pick(e);if(btn===2&&stage===RENDER&&!AV){openCtx(e.clientX,e.clientY,id);return;}
     if(btn!==0)return;if(id){if(stage===RENDER)select(id);openPop(id);if(stage===RENDER&&!S.iso&&hitI)zoomTo(instBox([hitI]));}else if(stage===RENDER){const had=S.sel;select(null);closePop();if(had&&!S.iso)zoomTo(null);}});}
 
 
@@ -3105,9 +3119,10 @@ function asmUI(){const b=$('asmBtn'),n=asmN(),ps=S.parts.filter(P=>P.kind!=='quo
 const asmSvg=P=>{if(P.kind!=='flat')return '';const b=P.b,d=p=>'M'+p.map(q=>`${(q.x-b.x0).toFixed(1)} ${(b.y1-q.y).toFixed(1)}`).join('L')+'Z',m=Math.max(b.w,b.h)*.05;return `<svg viewBox="${-m} ${-m} ${b.w+2*m} ${b.h+2*m}" aria-hidden="true"><path d="${[P.flat.pts,...P.flat.holes.map(h=>h.pts)].map(d).join('')}" fill="#A8E6FF" fill-rule="evenodd"/></svg>`;};
 async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!THREE.TransformControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js').catch(e=>console.warn('grips',e));if(!window.MWAsm)await loadScript('asm.js?v=1');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
     const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const I=INST.find(I=>I.P===P),g=partGeoFor(P);return {id:P.id,name:partTitle(P),qty:P.qty*S.qty,geo:g.geo,eng:g.eng?()=>engObj(P,g.eng.clone()):null,svg:asmSvg(P),mat:()=>{if(!I)return partMat();const m=I.mat.clone();m.onBeforeCompile=I.mat.onBeforeCompile;m.customProgramCacheKey=I.mat.customProgramCacheKey;return m;}};});
-    window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:asmUI});}
+    window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:()=>{asmUI();if(!avOn)return;if(!asmN())avWant=false;avSet(avWant);}});}
   catch(e){console.warn('assembly',e);}b.disabled=false;}
 $('asmBtn').addEventListener('click',asmOpen);
+$('pvP').addEventListener('click',()=>{avWant=false;avSet(false);});$('pvA').addEventListener('click',()=>{if(AV)return;avWant=true;if(asmN())avSet(true);else asmOpen();});$('pvE').addEventListener('click',asmOpen);
 /* the ordered parts inside the order page: a small 3D window with its own picture. One finger turns it sideways and the page still scrolls;
    enlarged, it takes the whole screen and moves freely. The parts and the drawings below page together */
 let OV=null;
@@ -3292,7 +3307,7 @@ let viewBack=null;
 /* the order window after sending: the same steps, for looking. The file, the material and the arrangement are locked; names and details can be updated */
 const VNAV={1:'1 · פרטים ושמות',3:'2 · חומר',4:'3 · קובץ ונסטינג',5:'4 · הדמיה',6:'5 · מחיר וסטטוס'};let vTexts=null;
 function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=viewBack.o,V=$('sv');for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':'done';b.disabled=false;b.title='';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}stSeen(n);
-  const sheets=n===4&&nestPages()>0;if(sheets!==!!S.nv)setNestView(sheets);$('s5').hidden=n!==5;V.hidden=n===5;if(n===5)asmUI();V.innerHTML='';V.parentElement.scrollTop=0;
+  const sheets=n===4&&nestPages()>0;if(sheets!==!!S.nv)setNestView(sheets);$('s5').hidden=n!==5;V.hidden=n===5;if(n===5)asmUI();{const h=!!AV;avStep(n===6);if(h!==!!AV)fitView(null,true);}V.innerHTML='';V.parentElement.scrollTop=0;
   const si=$('stinfo');si.innerHTML='';si.append(el('b',null,`${o.project||o.product||o.id}: `),document.createTextNode(`הזמנה ⁦${o.id}⁩ · ${STATUS_NAME[o.status]||o.status}`));if(n===5)return;
   const card=t=>{const c=el('div','card');if(t)c.append(el('h2',null,t));V.append(c);return c;},kv=(c,k,v,x)=>{if(v==null||v==='')return;const r=el('div','kv'+(x||''));r.append(el('span',null,k),el('b',null,String(v)));c.append(r);},lock=t=>V.append(el('div','vlock',`🔒 ${t}`));
   const lk=canEdit(o)?'תצוגה בלבד. לשינוי לוחצים "עריכת ההזמנה" בעמוד ההזמנה.':'';
@@ -3329,7 +3344,7 @@ async function openView(o,btn,at){btn.disabled=true;const was=btn.textContent;bt
   try{const m=await loadView(o);ovKill();viewBack=swapIn(o,m);viewBack.id=o.id;viewBack.o=o;pCur=null;document.body.classList.add('viewing','vnav');vTexts=vTexts||[1,2,3,4,5,6,7].map(i=>$('st'+i).textContent);{const nm=o.status!=='draft'&&roleOf(o)!=='view';$('st1').hidden=!nm;let k=nm?0:-1;for(const i in VNAV)$('st'+i).textContent=VNAV[i].replace(/^\d/,d=>+d+k);}go(RENDER);viewGo(at||5);}
   catch(e){console.warn('view',e);btn.after(el('p','hint','ההדמיה לא נטענה. נסו לרענן.'));}
   btn.disabled=false;btn.textContent=was;}
-function closeView(){if(!viewBack)return;if(modelOn){location.href='admin.html'+(DEMO?'?demo':'');return;}const id=viewBack.id;closePop();$('sv').hidden=true;$('sv').innerHTML='';$('st1').hidden=false;if(vTexts)vTexts.forEach((t,i)=>$('st'+(i+1)).textContent=t);if(S.nv)setNestView(false);viewBack();viewBack=null;document.body.classList.remove('viewing','vnav');showPortal(id);}
+function closeView(){if(!viewBack)return;avStep(false);if(modelOn){location.href='admin.html'+(DEMO?'?demo':'');return;}const id=viewBack.id;closePop();$('sv').hidden=true;$('sv').innerHTML='';$('st1').hidden=false;if(vTexts)vTexts.forEach((t,i)=>$('st'+(i+1)).textContent=t);if(S.nv)setNestView(false);viewBack();viewBack=null;document.body.classList.remove('viewing','vnav');showPortal(id);}
 $('viewClose').addEventListener('click',closeView);
 // back from the payment page: show the new payment state without a manual refresh
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!pCur||$('portal').hidden||$('pDetail').hidden||$('portal').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
