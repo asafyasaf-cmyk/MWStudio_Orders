@@ -1892,7 +1892,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261228120607';
+const BUILD='261228120743';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
@@ -3121,7 +3121,7 @@ for(const b of document.querySelectorAll('.projsave'))b.addEventListener('click'
 const asmN=()=>(S.asm||[]).filter(x=>S.parts.some(P=>P.id===x.id)).length;
 function asmUI(){const b=$('asmBtn'),n=asmN(),ps=S.parts.filter(P=>P.kind!=='quote').length;b.hidden=!ps||modelOn||(!!viewBack&&!n);b.textContent=n?`חלון הרכבה · ${n===1?'חלק אחד':`${n} חלקים`}`:'חלון הרכבה';}
 const asmSvg=P=>{if(P.kind!=='flat')return '';const b=P.b,d=p=>'M'+p.map(q=>`${(q.x-b.x0).toFixed(1)} ${(b.y1-q.y).toFixed(1)}`).join('L')+'Z',m=Math.max(b.w,b.h)*.05;return `<svg viewBox="${-m} ${-m} ${b.w+2*m} ${b.h+2*m}" aria-hidden="true"><path d="${[P.flat.pts,...P.flat.holes.map(h=>h.pts)].map(d).join('')}" fill="#A8E6FF" fill-rule="evenodd"/></svg>`;};
-async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!THREE.TransformControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js').catch(e=>console.warn('grips',e));if(!window.MWAsm)await loadScript('asm.js?v=1');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
+async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!THREE.TransformControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js').catch(e=>console.warn('grips',e));if(!window.MWAsm)await loadScript('asm.js?v=2');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
     const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const I=INST.find(I=>I.P===P),g=partGeoFor(P);return {id:P.id,name:partTitle(P),qty:P.qty*S.qty,geo:g.geo,eng:g.eng?()=>engObj(P,g.eng.clone()):null,svg:asmSvg(P),mat:()=>{if(!I)return partMat();const m=I.mat.clone();m.onBeforeCompile=I.mat.onBeforeCompile;m.customProgramCacheKey=I.mat.customProgramCacheKey;return m;}};});
     window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:()=>{asmUI();if(!avOn)return;if(!asmN())avWant=false;avSet(avWant);}});}
   catch(e){console.warn('assembly',e);}b.disabled=false;}
