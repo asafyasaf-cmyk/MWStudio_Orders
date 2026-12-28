@@ -1591,7 +1591,26 @@ window.MW_EN=[
 ["נצמד לחור","Snapped to a hole"],
 ["נצמד ל-{0} חורים ✓","Snapped to {0} holes ✓"],
 ["נצמד לחור ✓","Snapped to a hole ✓"],
-["לפי חורים","By holes"]
+["לפי חורים","By holes"],
+["{0} ו-{1}: רק {2} מתוך {3} חורים נפגשים.","{0} and {1}: only {2} of {3} holes meet."],
+["{0} לא יושב מדויק. המקום המתאים במרחק {1} מ״מ.","{0} does not sit exactly. The right place is {1} mm away."],
+["להפריד ביניהם?","Separate them?"],
+["ליישר את החורים?","Line up the holes?"],
+["להצמיד אותו למקום המתאים?","Snap it to the right place?"],
+["ליישר אותו למקום?","Set it in place?"],
+["כן, לתקן","Yes, correct it"],
+["להשאיר ככה","Leave it"],
+["לתקן הכול ({0})","Correct all ({0})"],
+["הבדיקה הסתיימה. דבר אחד נשאר כמו שהוא.","The check is done. One thing was left as it is."],
+["הבדיקה הסתיימה. {0} דברים נשארו כמו שהם.","The check is done. {0} things were left as they are."],
+["כל החלקים יושבים במקום ✓","All the parts sit in place ✓"],
+["כל החלקים יושבים במקום. יש הערה על קוטר חורים.","All the parts sit in place. There is a note about hole sizes."],
+["בודק את כל החלקים…","Checking all the parts…"],
+["תוקן ✓","Corrected ✓"],
+["לא נמצא תיקון אוטומטי. מקמו ביד או ב\"התאמת חלקים\".","No automatic correction was found. Place it by hand or with \"Match parts\"."],
+["כל החלקים יושבים במקום: נוגעים, לא נכנסים אחד בשני, והחורים נפגשים.","All the parts sit in place: they touch, do not run into each other, and the holes meet."],
+["בודק שכל חלק יושב במקום, שואל על מה שלא מסתדר ומתקן","Checks that every part sits in place, asks about what does not fit and corrects it"],
+["קוביית מבט","View cube"]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
