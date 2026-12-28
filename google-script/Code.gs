@@ -98,7 +98,7 @@ function smsCount_(key) {
 
 /* ---------- sign-in code by SMS (SMS4FREE, https://sms4free.co.il/docs/otp-api.html) ----------
    Script properties, pasted by hand and never written in this file:
-   SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · SMS4_SENDER = the sender (MWstudio after a package is bought; empty = SMS4_USER)
+   SMS4_KEY, SMS4_USER, SMS4_PASS = the SMS4FREE account · SMS4_SENDER = the sender's name (empty = MWstudio)
    FB_SA = the JSON key of a service account whose only role is Firebase Authentication Admin.
    The code is made and checked here. A right code gives a sign-in token for the user of that phone number, the same user Firebase's own SMS gives. */
 const OTP_DAILY_LIMIT = 80, OTP_MIN = 10, OTP_TRIES = 5;
@@ -116,11 +116,18 @@ function otpSend_(d) {
     if (!all) P.getKeys().filter(x => /^otpd_/.test(x)).forEach(x => P.deleteProperty(x));
     P.setProperty(day, String(all + 1)); C.put(k, String(n + 1), 3600);
   } finally { lock.releaseLock(); }
-  const code = otpCode_(), r = UrlFetchApp.fetch('https://api.sms4free.co.il/ApiSMS/v2/SendSMS', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ key: key, user: user, pass: pass, sender: P.getProperty('SMS4_SENDER') || user, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MWstudio: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
-  let j = {};
-  try { j = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
-  if (!(Number(j.status) > 0)) { console.warn('otp', r.getResponseCode(), j.status, clip_(j.message, 200)); return { ok: false, error: 'sms_failed', status: Number(j.status) || 0 }; }
+  const code = otpCode_(), send = sender => {
+    const r = UrlFetchApp.fetch('https://api.sms4free.co.il/ApiSMS/v2/SendSMS', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ key: key, user: user, pass: pass, sender: sender, recipient: '0' + to.slice(4), msg: `קוד הכניסה שלך ל-MWstudio: ${code}\n\n@orders.mwstudio.ai #${code}` }) });
+    let o = {};
+    try { o = JSON.parse(r.getContentText() || '{}'); } catch (err) { /* keep empty */ }
+    if (!(Number(o.status) > 0)) console.warn('otp', sender === user ? 'number' : sender, r.getResponseCode(), o.status, clip_(o.message, 200));
+    return o;
+  };
+  // the message comes from the name. SMS4FREE lets the sender be changed only once a package is active: until then it refuses, and the account's own number is used
+  let j = send(P.getProperty('SMS4_SENDER') || 'MWstudio');
+  if (!(Number(j.status) > 0)) j = send(user);
+  if (!(Number(j.status) > 0)) { return { ok: false, error: 'sms_failed', status: Number(j.status) || 0 }; }
   C.put('otp_' + to, JSON.stringify({ h: otpHash_(to, code), t: 0, x: Date.now() + OTP_MIN * 60000 }), OTP_MIN * 60);
   return { ok: true };
 }
