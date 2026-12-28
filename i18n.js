@@ -1521,7 +1521,22 @@ window.MW_EN=[
 ["הוסיפו קודם חלק להרכבה.","First add a part to the assembly."],
 ["צריך עוד חלק אחד לפחות.","At least one more part is needed."],
 ["צריך לפחות שני חלקים בהרכבה.","At least two parts are needed."],
-["לוחצים על חלק ובוחרים כלי בשורה למעלה. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. Drag the part and it snaps when the holes, tabs or edges match. Dragging the background turns the view."]
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. Drag the part and it snaps when the holes, tabs or edges match. Dragging the background turns the view."],
+["אחורה","Back"],
+["קדימה","Forward"],
+["נעילה","Lock"],
+["פתיחת מנעול","Unlock"],
+["{0} פתוח.","{0} is unlocked."],
+["{0} נעול ל-{1} ✓ הם זזים יחד.","{0} is locked to {1} ✓ They move together."],
+["{0} נעול במקום ✓ הוא לא נוגע בחלק אחר.","{0} is locked in place ✓ It does not touch another part."],
+["החלקים נצמדו למקום הקרוב ביותר לאיך שהנחתם ✓ לחיצה נוספת מציעה דרך אחרת.","The parts snapped to the place nearest to how you laid them ✓ Tap again for another way."],
+["כל החלקים נעולים. פתחו מנעול של חלק כדי להתאים אותו.","All the parts are locked. Unlock a part to fit it."],
+["החלק נעול. פתחו את המנעול כדי להתאים אותו.","The part is locked. Unlock it to fit it."],
+["הונח צמוד למשטח הקרוב ✓ לחיצה נוספת מציעה מקום אחר.","Laid flat on the nearest face ✓ Tap again for another place."],
+["מנעול {0}","Lock {0}"],
+["נעול. לחיצה פותחת","Locked. Tap to unlock"],
+["פתוח. לחיצה נועלת את החיבור","Unlocked. Tap to lock the connection"],
+["לוחצים על חלק ובוחרים כלי בשורה למעלה. גוררים את החלק, והוא נצמד לבד כשהחורים, הלשוניות או הצלעות מתאימים. המנעול שליד כל חלק מקבע אותו לחלקים שהוא נוגע בהם, והם זזים יחד. גרירה ברקע מסובבת את התצוגה.","Tap a part and choose a tool in the row above. Drag the part and it snaps when the holes, tabs or edges match. The lock beside each part fixes it to the parts it touches, and they move together. Dragging the background turns the view."]
 ];
 /* Language of the site. The page is written in Hebrew; in English every text that reaches the screen is looked up in MW_EN and replaced, and the
    Hebrew is remembered, so switching back needs no reload. What is saved with an order stays in Hebrew, for the back office. */
