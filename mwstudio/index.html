@@ -22,7 +22,7 @@
 <script>
 /* MWstudio on the order site. Closed to customers: only an administrator (a document in admins/ in Firestore, the same as admin.html) gets the workspace;
    everyone else sees "soon". To open it to everyone set OPEN to true (and the button on the order site: CAD_ON in ../index.html). */
-const OPEN=false,V='2',FB='https://cdn.jsdelivr.net/npm/firebase@10.12.2/',N='https://cdn.jsdelivr.net/npm/',$=i=>document.getElementById(i);
+const OPEN=false,V='3',FB='https://cdn.jsdelivr.net/npm/firebase@10.12.2/',N='https://cdn.jsdelivr.net/npm/',$=i=>document.getElementById(i);
 window.MW_OCC={'replicad_single.js':N+'replicad-opencascadejs@1.1.0/dist/replicad_single.js','replicad_single.wasm':N+'replicad-opencascadejs@1.1.0/dist/replicad_single.wasm','replicad.js':N+'replicad@1.1.0/+esm'};
 document.querySelector('#gate svg').innerHTML=$('mark').innerHTML;
 const load=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;if(/^https/.test(src))s.crossOrigin='anonymous';s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s);});
@@ -30,7 +30,7 @@ let on=false;
 async function start(){if(on)return;on=true;$('gMsg').textContent='טוען…';$('gHome').hidden=$('gIn').hidden=true;
   // the app can be installed only by whoever may enter it
   for(const [k,v] of [['manifest','app.webmanifest'],['apple-touch-icon','icons/icon-192.png']]){const l=document.createElement('link');l.rel=k;l.href=v;document.head.append(l);}
-  try{for(const s of ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',N+'three@0.128.0/examples/js/controls/OrbitControls.js',N+'three@0.128.0/examples/js/controls/TransformControls.js','../clipper.js','../bend.js?v='+V,'../materials.js?v='+V,...['smgeo','stepgeo','profiles','cadgeo','cad','asm','studio','app','shell'].map(f=>f+'.js?v='+V)])await load(s);}
+  try{for(const s of ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',N+'three@0.128.0/examples/js/controls/OrbitControls.js',N+'three@0.128.0/examples/js/controls/TransformControls.js','../clipper.js','../bend.js?v='+V,'../materials.js?v='+V,...['smgeo','stepgeo','profiles','cadgeo','cad','asm','studio','scene','app','shell'].map(f=>f+'.js?v='+V)])await load(s);}
   catch(e){console.warn(e);on=false;$('gMsg').textContent='הטעינה נכשלה. בדקו את החיבור ורעננו.';}}
 function soon(){if(on)return;$('gMsg').textContent='בקרוב: פתיחה, יצירה ועריכה של קובצי DXF ו-STEP';$('gHome').hidden=false;$('gIn').hidden=false;}
 async function gate(){if(OPEN)return start();if(!window.MW_FIREBASE)return soon();
