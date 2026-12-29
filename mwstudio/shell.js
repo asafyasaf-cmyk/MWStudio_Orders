@@ -14,5 +14,5 @@ if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.fil
 /* Back: closes what is open, one step at a time; from the start screen it leaves */
 const guard=()=>history.pushState({mw:1},'');guard();let out=false;
 addEventListener('popstate',async()=>{if(out)return;const A=await app(),ask3=document.querySelector('.mwask'),as=document.querySelector('#asmDlg'),cad=document.querySelector('.cad'),st=document.querySelector('.st');
-  if(ask3)ask3.dispatchEvent(new Event('cancel',{cancelable:true}));else if(as)as.dispatchEvent(new Event('cancel',{cancelable:true}));else if(cad)cad.querySelector('.k-ct .k-ib').click();else if(st&&!st.classList.contains('home'))await A.home();else if(document.querySelector('.w-bk'))A.go();else{out=true;history.back();return;}guard();});
+  if(ask3)ask3.dispatchEvent(new Event('cancel',{cancelable:true}));else if(as)as.dispatchEvent(new Event('cancel',{cancelable:true}));else if(cad)cad.querySelector('.k-x').click();else if(st&&!st.classList.contains('home'))await A.home();else if(document.querySelector('.w-bk'))A.go();else{out=true;history.back();return;}guard();});
 })();
