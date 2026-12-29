@@ -5,6 +5,9 @@ const B=document.body,mk=(h)=>{const t=document.createElement('template');t.inne
 /* ---------- header: logo, steps, details and my area ---------- */
 const top=document.querySelector('.top'),nav=$('stages'),logo=top.querySelector('img'),side=mk('<div class="tside"></div>');
 window.MW_LOGO=logo.src;logo.classList.add('tlogo');top.prepend(logo);logo.after(nav);nav.after(side);side.append($('meBtn'));
+// the whole system over the whole screen (not on an iPhone, which has no such thing for a site)
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){const f=mk('<button type="button" class="fsb" id="fsBtn"></button>'),D=document,on=()=>D.fullscreenElement||D.webkitFullscreenElement,up=()=>{const t=on()?'יציאה ממסך מלא':'מסך מלא';f.textContent=t;f.classList.toggle('on',!!on());};
+  f.onclick=()=>{const e=D.documentElement;try{const p=on()?(D.exitFullscreen||D.webkitExitFullscreen).call(D):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(p&&p.catch)p.catch(()=>{});}catch(_){}};for(const n of ['fullscreenchange','webkitfullscreenchange'])D.addEventListener(n,up);up();side.prepend(f);}
 const SHORT={'קובץ ונסטינג':'קובץ','מחיר ושליחה':'מחיר','מחיר וסטטוס':'מחיר','פרטי פרויקט':'פרטים','פרטים ושמות':'פרטים','File and nesting':'File','Price and send':'Price','Type of cutting':'Cutting','Project details':'Details','Details and names':'Details','Price and status':'Price'};
 const ATT=(e,k,v)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v);};
 function steps(){const v=B.classList.contains('viewing'),s=+B.dataset.stage||0;
