@@ -56,6 +56,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
       allow read: if isAdmin();
+      // MW Studio may open a draft of a customer and save it back; nothing else in his document
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drafts']);
     }
 
     // drawings the customer saved in the drawing editor. Shared by phone number like a project, up to 20 numbers
@@ -75,6 +77,9 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['share', 'sharePhones'])
         && request.resource.data.sharePhones.toSet() == resource.data.sharePhones.removeAll([request.auth.token.phone_number]).toSet()
         && request.resource.data.share.diff(resource.data.share).affectedKeys().hasOnly([request.auth.token.phone_number]);
+      // MW Studio may correct a drawing of a customer or put a copy next to it; whose it is does not change
+      allow create: if isAdmin() && packed();
+      allow update: if isAdmin() && packed() && request.resource.data.uid == resource.data.uid;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
@@ -150,6 +155,7 @@ service cloud.firestore {
       match /work/{n} {
         function proj() { return get(/databases/$(database)/documents/orders/$(id)).data; }
         allow read: if isAdmin() || mine(proj()) || sharedEdit(proj());
+        allow write: if isAdmin();
         allow write: if signedIn() && editable(proj()) && (mine(proj()) || sharedEdit(proj()));
       }
     }
