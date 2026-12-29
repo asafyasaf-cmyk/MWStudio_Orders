@@ -58,7 +58,7 @@
     return [...free, ...rest];
   }
   function partDims(sh, map, P, n, T, bends) {
-    const he = sh.lang === 'he', G = P.flat, b0 = P.b, cx = b0.x0 + b0.w / 2, cy = b0.y0 + b0.h / 2, M = p => map([p[0] - cx, p[1] - cy]);
+    const he = sh.lang === 'he', G = P.flat0 || P.flat, b0 = P.b, cx = b0.x0 + b0.w / 2, cy = b0.y0 + b0.h / 2, M = p => map([p[0] - cx, p[1] - cy]);
     const DIM = '#FFD48A', SOFT = '#C9A765', RAD = '#8FC1FF', HC = ['#8FE3FF', '#9BE8B4', '#FFA98A', '#D9B8FF', '#FFE27A'], FS = 8, hh = fs => fs * .3528 * .5 + .35, tw = (s, fs) => { sh.g.font = sh.font(fs || FS, true); return sh.g.measureText(s).width / 8; };
     const O = sides(G.pts), OS = O.S || [], open = [], circ = []; for (const h of G.holes) { const f = sides(h.pts); (f.circle ? circ : open).push({ h, f, b: box(h.pts) }); }
     const art = pattern(open, circ, he), inArt = new Set(art.map(z => z.h)), curvy = art.length > 0 || OS.length > 40;

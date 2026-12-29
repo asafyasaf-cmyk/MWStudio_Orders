@@ -70,19 +70,23 @@
     for (let a = 0; a < out.length; a++) for (let c = a + 1; c < out.length; c++) { const A = out[a], C = out[c]; if (A.i === C.i || A.mate || C.mate || A.state !== 'need' || C.state !== 'need') continue; const x = A.d[0] * C.d[1] - A.d[1] * C.d[0]; if (Math.abs(x) < .3 || Math.hypot(A.at[0] - C.at[0], A.at[1] - C.at[1]) > A.z + C.z + 2 * t) continue;
       const k = ((C.at[0] - A.at[0]) * C.d[1] - (C.at[1] - A.at[1]) * C.d[0]) / x; A.mate = C; C.mate = A; A.cross = C.cross = [A.at[0] + A.d[0] * k, A.at[1] + A.d[1] * k]; C.second = true; }
     return out; }
-  // what is cut at one end: kind none | rect | round | circle, width and depth
-  function relOf(E, I, t) { const m = least(I, t), r = E.rel; if (E.mate) { const w = up1(2 * Math.SQRT2 * Math.max(E.z, E.mate.z)), k = r && r.k !== 'auto' ? r.k : 'circle'; return { k: k === 'round' ? 'circle' : k, w: r && r.w > 0 ? r.w : w, d: 0, auto: !r, min: { w, d: 0 }, corner: true }; }
+  // what is cut at one end: kind none | circle (round) | round (oblong) | rect (square) | vee, width and depth.
+  // A V tapers to a point, so its mouth is twice as wide as the smallest slot; rect and vee have sharp corners where a crack can start
+  function relOf(E, I, t) { const m = least(I, t), r = E.rel; if (E.mate) { const w = up1(2 * Math.SQRT2 * Math.max(E.z, E.mate.z)), k = r && r.k !== 'auto' ? r.k : 'circle'; return { k: k === 'round' || k === 'vee' ? 'circle' : k, w: r && r.w > 0 ? r.w : w, d: 0, auto: !r, min: { w, d: 0 }, corner: true }; }
     const k = r && r.k !== 'auto' ? r.k : E.state === 'need' ? 'rect' : 'none';
+    // round: one number, its diameter. An order from before that kept a width and a depth cuts the same circle
+    if (k === 'circle') { const edge = E.state === 'free', D = up1(edge ? 2 * (E.z + t / 2) : Math.max(m.w, 2 * m.d)), v = r ? Math.max(r.w > 0 ? r.w : 0, r.d > 0 ? 2 * r.d : 0) : 0, w = v || D; return { k, w, d: w / 2, auto: !r, min: { w: D, d: D / 2 }, edge }; }
     // an open edge needs nothing. A customer who still asks for one gets a notch in the edge itself, which also takes away the bulge at the end of the bend
-    if (E.state === 'free') { const f = { w: up1(Math.max(1, t / 2)), d: up1(E.z + t / 2) }; return { k, w: r && r.w > 0 ? r.w : f.w, d: r && r.d > 0 ? r.d : f.d, auto: !r, min: f, edge: true }; }
+    if (E.state === 'free') { const f = { w: up1(Math.max(1, k === 'vee' ? t : t / 2)), d: up1(E.z + t / 2) }; return { k, w: r && r.w > 0 ? r.w : f.w, d: r && r.d > 0 ? r.d : f.d, auto: !r, min: f, edge: true }; }
     // no thin strip is left standing beside the relief: when little is left it is taken too
     if (E.wide > m.w && E.wide - m.w < Math.max(t, 1.5)) m.w = up1(E.wide + .05);
+    if (k === 'vee') m.w = Math.max(m.w, up1(2 * Math.max(1, t)));
     return { k, w: r && r.w > 0 ? r.w : m.w, d: r && r.d > 0 ? r.d : m.d, auto: !r, min: m }; }
   function shape(E, q) { const [dx, dy] = E.d, [nx, ny] = E.n, at = (o, u, v) => ({ x: o[0] + dx * u + nx * v, y: o[1] + dy * u + ny * v }), arc = (o, u, v, r, a0, a1, N) => { const p = []; for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; p.push(at(o, u + r * Math.cos(a), v + r * Math.sin(a))); } return p; };
     if (q.corner) { const h = q.w / 2; return q.k === 'circle' ? arc(E.cross, 0, 0, h, 0, 2 * Math.PI * 71 / 72, 71) : [at(E.cross, -h, -h), at(E.cross, h, -h), at(E.cross, h, h), at(E.cross, -h, h)]; }
     if (q.k === 'circle') return arc(E.at, 0, 0, q.edge ? q.d : Math.max(q.w / 2, q.d), 0, 2 * Math.PI * 71 / 72, 71);
-    if (q.edge) { const D = q.d, w = q.w, out = 1 + D, c = Math.min(w, D); return q.k === 'round' ? [at(E.at, out, -D), ...arc(E.at, -w + c, -D + c, c, 1.5 * Math.PI, Math.PI, 16), ...arc(E.at, -w + c, D - c, c, Math.PI, .5 * Math.PI, 16), at(E.at, out, D)] : [at(E.at, -w, -D), at(E.at, out, -D), at(E.at, out, D), at(E.at, -w, D)]; }
-    const w = q.w, A = E.side[0] ? q.d : .02, B = E.side[1] ? q.d : .02; if (q.k !== 'round') return [at(E.at, 0, -B), at(E.at, w, -B), at(E.at, w, A), at(E.at, 0, A)];
+    if (q.edge) { const D = q.d, w = q.w, out = 1 + D, c = Math.min(w, D); if (q.k === 'vee') return [at(E.at, 0, -D), at(E.at, out, -D), at(E.at, out, D), at(E.at, 0, D), at(E.at, -w, 0)]; return q.k === 'round' ? [at(E.at, out, -D), ...arc(E.at, -w + c, -D + c, c, 1.5 * Math.PI, Math.PI, 16), ...arc(E.at, -w + c, D - c, c, Math.PI, .5 * Math.PI, 16), at(E.at, out, D)] : [at(E.at, -w, -D), at(E.at, out, -D), at(E.at, out, D), at(E.at, -w, D)]; }
+    const w = q.w, A = E.side[0] ? q.d : .02, B = E.side[1] ? q.d : .02; if (q.k === 'vee') return [at(E.at, 0, -.02), ...(E.side[1] ? [at(E.at, w / 2, -B)] : []), at(E.at, w, -.02), at(E.at, w, .02), ...(E.side[0] ? [at(E.at, w / 2, A)] : []), at(E.at, 0, .02)]; if (q.k !== 'round') return [at(E.at, 0, -B), at(E.at, w, -B), at(E.at, w, A), at(E.at, 0, A)];
     const c = w / 2; return [...(E.side[1] && B > c ? arc(E.at, c, -B + c, c, Math.PI, 2 * Math.PI, 24) : [at(E.at, 0, -B), at(E.at, w, -B)]), ...(E.side[0] && A > c ? arc(E.at, c, A - c, c, 0, Math.PI, 24) : [at(E.at, w, A), at(E.at, 0, A)])]; }
   const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return s / 2; }, plen = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + Math.hypot(b.x - a.x, b.y - a.y); }, 0);
   // the flat part with the reliefs cut out of it. null when a relief would cut the part in two
