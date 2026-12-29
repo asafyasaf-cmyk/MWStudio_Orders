@@ -24,7 +24,7 @@ const box=mk(`<section class="v3s" id="v3" aria-label="דוגמת החומר ב�
 <div class="qb" id="v3q"><div><i data-f="front">חזית</i><i data-f="back">אחור</i><i data-f="right">ימין</i><i data-f="left">שמאל</i><i data-f="top">על</i></div></div><svg id="v3t" hidden aria-hidden="true"></svg><i class="mf" hidden><img data-k="1" src="assets/ui/spangle.webp" alt=""></i></section>`);
 document.querySelector('aside.panel').before(box);
 let load=null;const bad=()=>B.classList.add('nov3');
-function lib(){return load=load||new Promise(r=>{const x=document.createElement('script');x.src='sample.js?v=1';x.onload=()=>r(!!window.V3);x.onerror=()=>r(false);document.head.append(x);});}
+function lib(){return load=load||new Promise(r=>{const x=document.createElement('script');x.src='sample.js?v=2';x.onload=()=>r(!!window.V3);x.onerror=()=>r(false);document.head.append(x);});}
 const MI={steel:0,galv:1,ss:2,ss316:3,ss430:3,al:4,brass:6,copper:7};
 let last='';
 function sample(){const s=B.dataset.stage,on=!B.classList.contains('viewing')&&!B.classList.contains('nov3')&&(s==='2'||s==='3');B.classList.toggle('v3on',on);if(!on){last='';return;}

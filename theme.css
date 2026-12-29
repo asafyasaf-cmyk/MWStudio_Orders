@@ -1,10 +1,10 @@
 /* MW STUDIO order site: the look (2026-12-29). Loaded after the styles in index.html, which hold the layout of the windows and dialogs.
    One blue field with one grid behind every step; the panel, the header and the 3D view lie on it without frames of their own. */
 :root{--ink:#F6FAFE;--ink2:#E1ECF8;--mute:#C9DDF1;--line:rgba(214,234,255,.16);--line2:rgba(214,234,255,.3);--wash:rgba(150,204,248,.08);--gold:#CDE8FF;--gold-ink:#0B2F5A;--gold-wash:rgba(150,204,248,.16);
- --btn:rgba(255,255,255,.2);--btn-ink:#fff;--panel:rgba(12,48,94,.72);--solid:#0F3A6E;--sunk:#0C3360;--deep:#0A2C55;--g1:rgba(214,234,255,.105);--g2:rgba(214,234,255,.05);--gx:37%;--pw:400px}
-html[dir=ltr]{--gx:63%}
+ --btn:rgba(255,255,255,.2);--btn-ink:#fff;--panel:rgba(12,48,94,.72);--solid:#0F3A6E;--sunk:#0C3360;--deep:#0A2C55;--g1:rgba(214,234,255,.105);--g2:rgba(214,234,255,.05);--gx:37%;--pw:400px;--dd:to left;--dk:linear-gradient(transparent,transparent)}
+html[dir=ltr]{--gx:63%;--dd:to right}
 html,body{background:#0B2E59}
-body{font-size:15px;font-weight:400;background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(48vw 66vh at var(--gx) 47%,#2A64A6 0,#1A4F8A 40%,transparent 88%),linear-gradient(#0E3768,#09294F)!important;background-attachment:fixed!important}
+body{font-size:15px;font-weight:400;background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,var(--dk),radial-gradient(48vw 66vh at var(--gx) 47%,#2A64A6 0,#1A4F8A 40%,transparent 88%),linear-gradient(#0E3768,#09294F)!important;background-attachment:fixed!important}
 body[data-stage="1"],body[data-stage="p"]{--gx:50%}
 .sheetbg{display:none}
 /* small, even corners; round only where a thing is round */
@@ -189,15 +189,17 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
 #upBar{background:rgba(24,84,150,.9);font-weight:400}#upBar button{font-weight:500}
 
 /* ========== computer ========== */
-@media(min-width:960px){
+@media(min-width:960px),(min-width:700px) and (hover:hover) and (pointer:fine){
  body:not(.minimal),body.minimal[data-stage="2"]{display:grid;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ /* the side with the buttons is a little darker, and fades softly into the light around the 3D view */
+ body:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"],[data-stage="6"],[data-stage="7"]){--dk:linear-gradient(var(--dd),rgba(4,17,38,.46) 0,rgba(4,17,38,.42) calc(var(--pw) - 60px),rgba(4,17,38,.16) calc(var(--pw) + 70px),transparent calc(var(--pw) + 210px))}
  .top{grid-column:1/-1;grid-row:1}.stinfo{grid-column:2;grid-row:2;text-align:center}.fig,body.viewing .fig{grid-column:2;grid-row:3;margin:0}
  body:not(.minimal) .panel,body.minimal[data-stage="2"] .panel{grid-column:1;grid-row:2/4;position:relative;z-index:2;width:auto;max-width:none;min-height:0;max-height:none;align-self:stretch;margin:0!important;padding:14px 28px 32px 14px;overflow:auto}
  html[dir=ltr] body:not(.minimal) .panel,html[dir=ltr] body.minimal[data-stage="2"] .panel{padding:14px 14px 32px 28px}
  body[data-stage="2"] #s2:not([hidden]){display:block}body[data-stage="2"] #jobSeg{max-height:none;grid-auto-rows:auto}body[data-stage="2"] #jobSeg button[data-job]{padding:18px 20px}body[data-stage="2"] #jobSeg b{font-size:20px}body[data-stage="2"] #jobSeg #cadBtn{padding:16px 20px;column-gap:18px;grid-template-columns:auto 1fr}body[data-stage="2"] #jobSeg #cadBtn b{font-size:23px}body[data-stage="2"] #jobSeg small{font-size:14px}
  .v3s{position:fixed;inset:76px 0 0;z-index:1}.top{position:relative;z-index:5}
- .v3s canvas{-webkit-mask-image:linear-gradient(270deg,transparent 372px,#000 460px);mask-image:linear-gradient(270deg,transparent 372px,#000 460px)}html[dir=ltr] .v3s canvas{-webkit-mask-image:linear-gradient(90deg,transparent 372px,#000 460px);mask-image:linear-gradient(90deg,transparent 372px,#000 460px)}
- .hu{left:calc(50% - 200px);transform:translateX(-50%)}html[dir=ltr] .hu{left:calc(50% + 200px)}.hu [data-v=flat],.hu [data-v=thk]{width:auto;padding:0 12px;grid-auto-flow:column;gap:8px}.hu [data-v=flat] small,.hu [data-v=thk] small{display:block}
+ .v3s canvas{-webkit-mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}html[dir=ltr] .v3s canvas{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}
+ .hu{left:calc(50% - var(--pw)/2);transform:translateX(-50%)}html[dir=ltr] .hu{left:calc(50% + var(--pw)/2)}.hu [data-v=flat],.hu [data-v=thk]{width:auto;padding:0 12px;grid-auto-flow:column;gap:8px}.hu [data-v=flat] small,.hu [data-v=thk] small{display:block}
  .qb{top:16px;left:38px;transform:scale(.86);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:38px;transform-origin:100% 0}
  /* continue and back float over the view */
  body:not(.minimal) .btns.next,body[data-stage="2"] .btns.next{position:fixed;z-index:6;bottom:26px;inset-inline-end:28px;margin:0;width:max-content;flex-direction:row;background:none}
@@ -212,12 +214,25 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  body.minimal[data-stage="1"] .panel{width:min(500px,calc(100% - 32px));margin:auto!important;padding:8px 10px 40px;max-height:calc(100dvh - 76px);overflow:auto;flex:none}
  body[data-stage="p"].minimal .panel{padding:4px 28px 28px;margin:0!important;width:100%}#portal:not(.one)>*{max-width:1080px!important;margin-inline:auto}#portal:not(.one)>#pGoogle{display:block;width:100%;text-align:start}
 }
-@media(min-width:960px) and (max-width:1240px){:root{--pw:360px}.stages button::after{font-size:14px!important}.top .stages{margin:0 12px!important}.stages button,.stages button.cur,.stages button.done,.stages button.lock{padding:0 5px;gap:6px}#s3 select.dd{font-size:18px}#s3 #matSel{font-size:17px}#upTitle{font-size:21px!important}.stages button+button,.stages button+button.cur,.stages button+button.done,.stages button+button.lock{padding-inline-start:20px}.status{display:none}}
-@media(min-width:960px) and (max-height:780px){.top{height:64px}.top img.tlogo{height:44px}.v3s{inset:64px 0 0}#jobSeg button[data-job]{min-height:112px;padding:12px 18px!important;gap:4px}#cadBtn .mwi{width:56px;height:56px}#gate .hero img{height:96px;margin-bottom:6px}#gate .hero h2{font-size:36px}#gate .hero .hint{margin-bottom:10px}#s3 #matSel{min-height:52px}.famgrid button{min-height:62px}#stockCard .kv,#stockCard .id{padding:7px 0}.ddrow{margin-top:12px}}
+@media(min-width:960px) and (max-width:1240px),(min-width:700px) and (hover:hover) and (pointer:fine) and (max-width:1240px){:root{--pw:360px}.stages button::after{font-size:14px!important}.top .stages{margin:0 12px!important}.stages button,.stages button.cur,.stages button.done,.stages button.lock{padding:0 5px;gap:6px}#s3 select.dd{font-size:18px}#s3 #matSel{font-size:17px}#upTitle{font-size:21px!important}.stages button+button,.stages button+button.cur,.stages button+button.done,.stages button+button.lock{padding-inline-start:20px}.status{display:none}}
+@media(min-width:960px) and (max-height:780px),(min-width:700px) and (hover:hover) and (pointer:fine) and (max-height:780px){.top{height:64px}.top img.tlogo{height:44px}.v3s{inset:64px 0 0}#jobSeg button[data-job]{min-height:112px;padding:12px 18px!important;gap:4px}#cadBtn .mwi{width:56px;height:56px}#gate .hero img{height:96px;margin-bottom:6px}#gate .hero h2{font-size:36px}#gate .hero .hint{margin-bottom:10px}#s3 #matSel{min-height:52px}.famgrid button{min-height:62px}#stockCard .kv,#stockCard .id{padding:7px 0}.ddrow{margin-top:12px}}
+
+/* a narrow window on a computer (a browser pane beside the chat, half a screen): the same layout, a little tighter */
+@media(min-width:700px) and (max-width:959px) and (hover:hover) and (pointer:fine){
+ :root{--pw:330px}.top{padding:0 18px}.top .stages{margin:0 10px!important;justify-content:space-between}
+ .stages button,.stages button.cur,.stages button.done,.stages button.lock,.stages button+button,.stages button+button.cur,.stages button+button.done,.stages button+button.lock{flex:1 1 0;flex-direction:column;justify-content:center;gap:5px;padding:0}
+ .stages button+button,.stages button+button.cur,.stages button+button.done,.stages button+button.lock{background-position:calc(100% + 4px) 12px;background-size:8px 12px}html[dir=ltr] .stages button+button{background-position:-4px 12px!important}
+ .stages button::after{content:attr(data-s)}.tside button{padding:0 2px!important}
+ body:not(.minimal) .panel,body.minimal[data-stage="2"] .panel{padding-inline:18px 10px!important}
+ .btns.next{gap:6px!important;inset-inline-end:18px!important}body:not(.minimal) .btns.next button,body[data-stage="2"] .btns.next button,#detailsForm:has(#prodRows:not([hidden])) .btns.next button{height:48px;font-size:16px;padding:0 14px}body:not(.minimal) .btns.next .pri,body[data-stage="2"] .btns.next .pri{min-width:0;padding:0 18px}
+ #jobSeg button[data-job]{min-height:116px}.tb #zm{width:90px}.fcard{padding:12px 10px 8px}.fhd{gap:6px}.fic{width:30px}.fqt{gap:0}.fqt .stepper button{width:28px}.fqt .stepper input{width:34px}.fmn summary{width:22px}.fcard .chks{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}.fcard .chks .chk{gap:6px;padding:0 4px}.ddrow{gap:14px}#s3 select.dd{font-size:16px;padding-inline-end:22px}.qb{left:18px}html[dir=ltr] .qb{right:18px}.mice{display:none}
+}
+@media(min-width:700px) and (max-width:860px) and (hover:hover) and (pointer:fine){:root{--pw:300px}#upTitle{font-size:18px!important}#s4>.card:first-child .btns label{padding:6px 10px;font-size:15px}.hu :is([data-v=fit],[data-v=top],[data-v=edge]){display:none}.qb{transform:scale(.66)}.btns.next .pri::after{display:none}.btns.next .projsave svg{display:none}body:not(.minimal) .btns.next button{padding:0 9px!important;font-size:15px!important}}
 
 /* ========== phone and tablet ========== */
-@media(max-width:959px){
- body{background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(100vw 36vh at 50% 36%,#2A64A6 0,#1A4F8A 42%,transparent 92%),linear-gradient(#0E3768,#09294F)!important}
+@media(max-width:699px),(max-width:959px) and (hover:none),(max-width:959px) and (pointer:coarse){
+ body{background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,var(--dk),radial-gradient(100vw 36vh at 50% 36%,#2A64A6 0,#1A4F8A 42%,transparent 92%),linear-gradient(#0E3768,#09294F)!important}
+ body:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"],[data-stage="6"],[data-stage="7"]){--dk:linear-gradient(transparent 38%,rgba(4,17,38,.2) 52%,rgba(4,17,38,.42) 68%);--deep:#07203F}
  .top{display:grid;grid-template-columns:auto 1fr;height:auto;padding:0 20px}.top img.tlogo{height:40px;margin:7px 0 5px}
  .tside{gap:16px;margin:4px 0;justify-self:end}.tside button,.top .mebtn{min-height:44px;padding:0 2px;font-size:13px;gap:2px}
  .top .stages{grid-column:1/-1;order:3;justify-content:space-between;margin:0 -10px!important;padding:0 0 6px}
@@ -231,7 +246,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .vgrip{min-height:30px;margin:0;border:0!important;background:none!important;color:var(--mute);font-weight:400}.vgrip b{color:#fff}
  .panel{margin:0;padding:8px 20px 0}
  body[data-stage="2"] .panel,body[data-stage="3"] .panel,body[data-stage="2"].minimal .panel{flex:0 1 auto;max-height:64dvh;overflow:auto;padding-top:4px}body.nov3[data-stage="3"] .panel{flex:1 1 0}
- .btns.next{margin:10px -20px 0;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:0;background:linear-gradient(rgba(9,41,79,0),#0A2C55 14px)}
+ .btns.next{margin:10px -20px 0;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:0;background:linear-gradient(rgba(7,32,63,0),var(--deep) 14px)}
  .btns.next button{height:52px}.btns.next .pri{flex:1;min-width:0;font-size:18px;padding:0 14px}
  .btns.next>button:first-child:not(.pri){flex-direction:column;gap:2px;width:58px;padding:0;font-size:13px;line-height:1.1}.btns.next>button:first-child:not(.pri)::before{margin:0}.btns.next .projsave{font-size:14px;padding:0 12px;white-space:normal;line-height:1.15;max-width:120px}
  .btns.next:has(.projsave:not([hidden])) .pri::after{display:none}.btns.next:has(.projsave:not([hidden])) .pri{font-size:16px;padding:0 8px;white-space:normal;line-height:1.15}
@@ -239,7 +254,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  body[data-stage="4"]:not(.vsize) .fig{flex:1 1 0;min-height:32dvh}body[data-stage="4"]:not(.vfold) .panel{flex:0 1 auto;max-height:58dvh}
  .ppanel{border-radius:10px 10px 0 0!important;background:rgba(15,58,110,.97)}
  body.minimal[data-stage="1"] .panel{padding:0 20px;overflow:auto;display:flex;flex-direction:column}body[data-stage="1"] #s1{margin:auto 0;width:100%;max-width:520px;align-self:center}#gate .hero img{height:112px}#gate .hero h2{font-size:38px}
- #s1 .btns.next{background:linear-gradient(rgba(9,41,79,0),#0A2C55 14px)}#loginForm .btns.next,#otpForm .btns.next{background:none!important}.ptools{flex-wrap:nowrap}.ptools button{padding:6px 12px!important;white-space:nowrap}
+ #s1 .btns.next{background:linear-gradient(rgba(7,32,63,0),var(--deep) 14px)}#loginForm .btns.next,#otpForm .btns.next{background:none!important}.ptools{flex-wrap:nowrap}.ptools button{padding:6px 12px!important;white-space:nowrap}
  #s2 .hero{display:none}#jobSeg{grid-template-columns:1fr 1fr}#jobSeg button[data-job]{aspect-ratio:1;min-height:0;max-height:180px;width:100%;padding:14px;gap:6px}#jobSeg button[data-job] b{font-size:19px}.jd{font-size:14px}.jf{font-size:13px}#cadBtn{grid-column:1/-1;margin:0;padding:10px 14px;justify-content:center;grid-template-columns:auto auto}#cadBtn .mwi{width:50px;height:50px;border-radius:11px!important}#cadBtn b{font-size:21px}
  #s3 #matSel{min-height:50px;font-size:18px}.mim{width:46px;height:36px;bottom:7px}#s3 .mim:not([hidden])+#matSel{padding-inline-start:58px}#s3 select.dd{min-height:42px;font-size:18px}.ddrow{margin-top:10px}#s3 .fld{gap:2px}
  #famSeg,#profCat>.grp{display:none}.famsel{display:flex!important;margin-top:10px}
@@ -248,5 +263,5 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  #s4 .drop{min-height:0;padding:16px;gap:5px;margin-bottom:8px}.drop img{height:36px}.drop b{font-size:16px}.drop small{font-size:13px}
  body[data-stage="7"] .panel{padding-bottom:24px}body[data-stage="p"] .panel{padding:8px 20px 24px}
 }
-@media(max-width:959px) and (max-height:700px){.top img.tlogo{height:34px;margin:4px 0 2px}.stages button{min-height:42px!important;gap:3px!important}#jobSeg button[data-job]{aspect-ratio:auto;height:128px;padding:10px 12px}#jobSeg button[data-job] b{font-size:17px}#cadBtn{padding:5px 12px}#cadBtn .mwi{width:40px;height:40px}.v3s{min-height:120px}.btns.next{margin-top:4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.btns.next button{height:46px}.hu button{height:40px}.hu svg{width:18px}#s3 #matSel{min-height:42px}#gate .hero img{height:84px}#gate .hero h2{font-size:32px}#gate .hero .hint{margin-bottom:8px}}
-@media(min-width:600px) and (max-width:959px){#jobSeg button[data-job]{aspect-ratio:auto;min-height:150px}#jobSeg,#s3,#s4,#s5,#s6,#s7{max-width:640px;margin-inline:auto}}
+@media(max-width:699px) and (max-height:700px),(max-width:959px) and (hover:none) and (max-height:700px),(max-width:959px) and (pointer:coarse) and (max-height:700px){.top img.tlogo{height:34px;margin:4px 0 2px}.stages button{min-height:42px!important;gap:3px!important}#jobSeg button[data-job]{aspect-ratio:auto;height:128px;padding:10px 12px}#jobSeg button[data-job] b{font-size:17px}#cadBtn{padding:5px 12px}#cadBtn .mwi{width:40px;height:40px}.v3s{min-height:120px}.btns.next{margin-top:4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.btns.next button{height:46px}.hu button{height:40px}.hu svg{width:18px}#s3 #matSel{min-height:42px}#gate .hero img{height:84px}#gate .hero h2{font-size:32px}#gate .hero .hint{margin-bottom:8px}}
+@media(max-width:699px) and (min-width:600px),(max-width:959px) and (hover:none) and (min-width:600px),(max-width:959px) and (pointer:coarse) and (min-width:600px){#jobSeg button[data-job]{aspect-ratio:auto;min-height:150px}#jobSeg,#s3,#s4,#s5,#s6,#s7{max-width:640px;margin-inline:auto}}
