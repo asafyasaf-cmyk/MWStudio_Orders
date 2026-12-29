@@ -51,3 +51,16 @@ new MutationObserver(stageNow).observe(B,{attributes:true,attributeFilter:['data
 document.addEventListener('mwlang',steps);
 stageNow();
 })();
+
+/* the light blue field with the grid lies only behind the 3D view (theme.css, "the field") */
+(()=>{const R=document.documentElement,q=s=>document.querySelector(s);let raf=0;
+  const set=o=>{for(const k in o)o[k]==null?R.style.removeProperty('--'+k):R.style.setProperty('--'+k,typeof o[k]==='number'?Math.round(o[k])+'px':o[k]);};
+  const go=()=>{raf=0;const v=[q('.v3s'),q('#viewer')].find(e=>{if(!e||document.body.matches('[data-stage="1"],[data-stage="p"]')||document.body.classList.contains('minimal')&&e.id==='viewer')return false;const b=e.getBoundingClientRect();return b.width>40&&b.height>60;});
+    if(!v||innerWidth<700){set({bx:null,by:null,bw:null,bh:null});return;}
+    const b=v.getBoundingClientRect(),W=innerWidth,wide=getComputedStyle(document.body).display==='grid',pn=q('.panel'),p=wide&&pn?pn.getBoundingClientRect():null;let l=b.left,r=b.right;
+    if(p){if(p.left>W/2)r=Math.min(r,p.left);else l=Math.max(l,p.right);}
+    // wider than the view, so it is still light at the edges of the model; toward the buttons it ends a little after they begin
+    const w=r-l,h=b.height,ex=wide?.28*w:.46*w,near=wide?150:ex,R=p&&p.left>W/2;
+    set({bx:l-(p&&!R?near:ex),bw:w+(p?near+ex:2*ex),by:b.top-h*(wide?.23:.33),bh:h*(wide?1.42:1.72)});};
+  const on=()=>{if(!raf)raf=requestAnimationFrame(go);};
+  const o=new ResizeObserver(on);for(const e of [q('.v3s'),q('#viewer'),q('.panel'),document.body])if(e)o.observe(e);new MutationObserver(on).observe(document.body,{attributes:true,attributeFilter:['class','data-stage','style']});new MutationObserver(on).observe(R,{attributes:true,attributeFilter:['dir']});addEventListener('resize',on);on();})();

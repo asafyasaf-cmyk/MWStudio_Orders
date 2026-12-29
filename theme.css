@@ -1,11 +1,9 @@
 /* MW STUDIO order site: the look (2026-12-29). Loaded after the styles in index.html, which hold the layout of the windows and dialogs.
    One blue field with one grid behind every step; the panel, the header and the 3D view lie on it without frames of their own. */
 :root{--ink:#F6FAFE;--ink2:#E1ECF8;--mute:#C9DDF1;--line:rgba(214,234,255,.16);--line2:rgba(214,234,255,.3);--wash:rgba(150,204,248,.08);--gold:#CDE8FF;--gold-ink:#0B2F5A;--gold-wash:rgba(150,204,248,.16);
- --btn:rgba(255,255,255,.2);--btn-ink:#fff;--panel:rgba(12,48,94,.72);--solid:#0F3A6E;--sunk:#0C3360;--deep:#0A2C55;--g1:rgba(214,234,255,.105);--g2:rgba(214,234,255,.05);--gx:37%;--pw:400px;--dd:to left;--dk:linear-gradient(transparent,transparent)}
-html[dir=ltr]{--gx:63%;--dd:to right}
-html,body{background:#0B2E59}
-body{font-size:15px;font-weight:400;background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,var(--dk),radial-gradient(48vw 66vh at var(--gx) 47%,#2A64A6 0,#1A4F8A 40%,transparent 88%),linear-gradient(#0E3768,#09294F)!important;background-attachment:fixed!important}
-body[data-stage="1"],body[data-stage="p"]{--gx:50%}
+ --btn:rgba(255,255,255,.2);--btn-ink:#fff;--panel:rgba(12,48,94,.72);--solid:#0F3A6E;--sunk:#0C3360;--deep:#0B2C57;--g1:rgba(214,234,255,.105);--g2:rgba(214,234,255,.05);--pw:400px}
+html{background:var(--deep)!important}
+body{font-size:15px;font-weight:400;background:none!important}
 .sheetbg{display:none}
 /* small, even corners; round only where a thing is round */
 button,select,input:not([type=range]),textarea,.card,.btns a,.btns label,.glass,.ppanel,dialog,.pbox,.drop,.chip,.pick,.plock,.pwarn,.warnbox,.okd,.msg.demo,.status-line,.udc,.vlock,.biz,.aibox,.thumb,.ovp,.pcard,.payb,.addf,.ctx,.ptl li,.nest-bar,.nest-bar i,#upBar,.fmts span,.shplus,.swatch{border-radius:5px!important}
@@ -123,7 +121,7 @@ html[dir=ltr] .btns.next>button:first-child:not(.pri)::before{transform:none}htm
 .hu [data-v=flat]{display:none}body[data-stage="2"] .cf .hu [data-v=flat]{display:grid}.hu [data-v=thk]{display:none}body[data-stage="3"] .hu [data-v=thk]{display:grid}
 .hu [data-v=flat] svg,.hu [data-v=thk] svg{grid-area:auto}
 .qb{--q:62px;position:absolute;width:var(--q);height:var(--q);perspective:420px;direction:ltr}.qb div,.qb i{position:absolute;inset:0;transform-style:preserve-3d}
-.qb i{display:grid;place-items:center;font:500 15px var(--ui);color:#EAF5FF;background:rgba(120,178,232,.34);border:1px solid rgba(214,238,255,.6);cursor:pointer;backface-visibility:hidden;user-select:none}.qb i:hover{background:rgba(168,230,255,.6)}
+.qb i{display:grid;place-items:center;font:700 21px var(--ui);color:#fff;text-shadow:0 1px 5px rgba(6,28,62,.8);border-radius:9px;background:linear-gradient(150deg,rgba(120,176,228,.9),rgba(52,104,166,.86));box-shadow:inset 0 0 0 1.5px rgba(226,243,255,.8),inset 0 0 12px rgba(200,232,255,.35);cursor:pointer;backface-visibility:hidden;user-select:none}.qb [data-f=top]{background:linear-gradient(150deg,rgba(186,222,250,.94),rgba(128,184,234,.9))}.qb :is([data-f=left],[data-f=right]){background:linear-gradient(150deg,rgba(78,134,194,.9),rgba(34,80,138,.88))}.qb i:hover{background:rgba(255,190,92,.92)}
 .qb [data-f=front]{transform:translateZ(calc(var(--q)/2))}.qb [data-f=back]{transform:rotateY(180deg) translateZ(calc(var(--q)/2))}.qb [data-f=right]{transform:rotateY(90deg) translateZ(calc(var(--q)/2))}.qb [data-f=left]{transform:rotateY(-90deg) translateZ(calc(var(--q)/2))}.qb [data-f=top]{transform:rotateX(90deg) translateZ(calc(var(--q)/2))}
 
 /* ---------- step 1 ---------- */
@@ -177,7 +175,7 @@ html[dir=ltr] .btns.next>button:first-child:not(.pri)::before{transform:none}htm
 .thumb{border:1px solid var(--line2)}#s6 #dwgBox{margin-top:26px}.dwgn button{background:none;border:0}
 #s7 .card{border:0;background:none;padding:0}#s7 .card h2{font-size:30px;font-weight:300;margin-bottom:10px}.done-no{font-weight:400;font-size:28px;color:#fff}.status-line{background:rgba(5,28,58,.3);font-size:14px}
 .pcard{border-color:var(--line2);transition:background .15s,border-color .15s}.pcard:hover{background:rgba(150,204,248,.16);border-color:rgba(242,249,255,.7)}.pc-top b{font-weight:500}.pc-sub{font-size:14px}.chip{font-weight:400;font-size:14px;padding:4px 11px;border-color:color-mix(in srgb,currentColor 55%,transparent)}.chip.st-draft{background:rgba(255,196,107,.16);color:#FFDCA3;border-color:rgba(255,196,107,.6)}
-.ptl li{font-size:14px;padding:8px 6px}.ptl li.cur{background:rgba(150,204,248,.22);border-color:#F2F9FF;font-weight:500}.onum{font-size:22px;font-weight:400}.ovp{background:radial-gradient(circle at 50% 42%,#2A64A6,#0E3768)}.ovbig,.ovnav button,.histb,.fren,.addf,.clrall,.ralfan{font-weight:400!important;border-color:var(--line2)!important;color:#EAF4FD!important;background:rgba(150,204,248,.08)!important}.ovnav [aria-pressed=true]{border-color:#F2F9FF!important;background:rgba(150,204,248,.22)!important}
+.ptl li{font-size:14px;padding:8px 6px}.ptl li.cur{background:rgba(150,204,248,.22);border-color:#F2F9FF;font-weight:500}.onum{font-size:22px;font-weight:400}.ovp{background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(circle at 50% 45%,#2A64A6,#164680 90%)}.ovbig,.ovnav button,.histb,.fren,.addf,.clrall,.ralfan{font-weight:400!important;border-color:var(--line2)!important;color:#EAF4FD!important;background:rgba(150,204,248,.08)!important}.ovnav [aria-pressed=true]{border-color:#F2F9FF!important;background:rgba(150,204,248,.22)!important}
 .msg.demo{border-color:rgba(214,234,255,.3);color:var(--mute)}
 
 /* ---------- windows ---------- */
@@ -192,8 +190,6 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
 /* ========== computer ========== */
 @media(min-width:960px),(min-width:700px) and (hover:hover) and (pointer:fine){
  body:not(.minimal),body.minimal[data-stage="2"]{display:grid;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
- /* the side with the buttons is a little darker, and fades softly into the light around the 3D view */
- body:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"],[data-stage="6"],[data-stage="7"]){--dk:linear-gradient(var(--dd),rgba(4,17,38,.46) 0,rgba(4,17,38,.42) calc(var(--pw) - 60px),rgba(4,17,38,.16) calc(var(--pw) + 70px),transparent calc(var(--pw) + 210px))}
  .top{grid-column:1/-1;grid-row:1}.stinfo{grid-column:2;grid-row:2;text-align:center}.fig,body.viewing .fig{grid-column:2;grid-row:3;margin:0}
  body:not(.minimal) .panel,body.minimal[data-stage="2"] .panel{grid-column:1;grid-row:2/4;position:relative;z-index:2;width:auto;max-width:none;min-height:0;max-height:none;align-self:stretch;margin:0!important;padding:14px 28px 32px 14px;overflow:auto}
  html[dir=ltr] body:not(.minimal) .panel,html[dir=ltr] body.minimal[data-stage="2"] .panel{padding:14px 14px 32px 28px}
@@ -201,7 +197,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .v3s{position:fixed;inset:76px 0 0;z-index:1}.top{position:relative;z-index:5}
  .v3s canvas{-webkit-mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}html[dir=ltr] .v3s canvas{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}
  .hu{left:calc(50% - var(--pw)/2);transform:translateX(-50%)}html[dir=ltr] .hu{left:calc(50% + var(--pw)/2)}.hu [data-v=flat],.hu [data-v=thk]{width:auto;padding:0 12px;grid-auto-flow:column;gap:8px}.hu [data-v=flat] small,.hu [data-v=thk] small{display:block}
- .qb{top:16px;left:38px;transform:scale(.86);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:38px;transform-origin:100% 0}
+ .qb{top:16px;left:38px;transform:scale(.8);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:38px;transform-origin:100% 0}
  /* continue and back float over the view */
  body:not(.minimal) .btns.next,body[data-stage="2"] .btns.next{position:fixed;z-index:6;bottom:26px;inset-inline-end:28px;margin:0;width:max-content;flex-direction:row;background:none}
  body:not(.minimal) .btns.next button,body[data-stage="2"] .btns.next button{height:52px;flex:none;font-size:17px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}body:not(.minimal) .btns.next .pri,body[data-stage="2"] .btns.next .pri{min-width:240px;padding:0 24px}
@@ -232,8 +228,6 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
 
 /* ========== phone and tablet ========== */
 @media(max-width:699px),(max-width:959px) and (hover:none),(max-width:959px) and (pointer:coarse){
- body{background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,var(--dk),radial-gradient(100vw 36vh at 50% 36%,#2A64A6 0,#1A4F8A 42%,transparent 92%),linear-gradient(#0E3768,#09294F)!important}
- body:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"],[data-stage="6"],[data-stage="7"]){--dk:linear-gradient(transparent 38%,rgba(4,17,38,.2) 52%,rgba(4,17,38,.42) 68%);--deep:#07203F}
  .top{display:grid;grid-template-columns:auto 1fr;height:auto;padding:0 20px}.top img.tlogo{height:40px;margin:7px 0 5px}
  .tside{gap:16px;margin:4px 0;justify-self:end}.tside button,.top .mebtn{min-height:44px;padding:0 2px;font-size:13px;gap:2px}
  .top .stages{grid-column:1/-1;order:3;justify-content:space-between;margin:0 -10px!important;padding:0 0 6px}
@@ -243,11 +237,11 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .stinfo{padding:0 20px 4px;font-size:13px}
  .fig,body .fig{margin:0;flex:1.25 1 0}.v3s{flex:1 1 0;min-height:150px}
  .hu{top:6px;right:16px}html[dir=ltr] .hu{right:auto;left:16px}.hu button{width:70px;height:48px;align-content:center;gap:2px}.hu small,.hu [data-v=flat] small{display:block;font-size:13px;line-height:1.1}.hu svg{width:21px}.hu :is([data-v=fit],[data-v=iso],[data-v=top],[data-v=edge]){display:none}
- .qb{top:10px;left:20px;transform:scale(.62);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:20px;transform-origin:100% 0}.d3{font-size:15px;padding:0 5px}
+ .qb{top:10px;left:22px;transform:scale(.52);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:20px;transform-origin:100% 0}.d3{font-size:15px;padding:0 5px}
  .vgrip{min-height:30px;margin:0;border:0!important;background:none!important;color:var(--mute);font-weight:400}.vgrip b{color:#fff}
  .panel{margin:0;padding:8px 20px 0}
  body[data-stage="2"] .panel,body[data-stage="3"] .panel,body[data-stage="2"].minimal .panel{flex:0 1 auto;max-height:64dvh;overflow:auto;padding-top:4px}body.nov3[data-stage="3"] .panel{flex:1 1 0}
- .btns.next{margin:10px -20px 0;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:0;background:linear-gradient(rgba(7,32,63,0),var(--deep) 14px)}
+ .btns.next{margin:10px -20px 0;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:0;background:linear-gradient(rgba(11,44,87,0),var(--deep) 14px)}
  .btns.next button{height:52px}.btns.next .pri{flex:1;min-width:0;font-size:18px;padding:0 14px}
  .btns.next>button:first-child:not(.pri){flex-direction:column;gap:2px;width:58px;padding:0;font-size:13px;line-height:1.1}.btns.next>button:first-child:not(.pri)::before{margin:0}.btns.next .projsave{font-size:14px;padding:0 12px;white-space:normal;line-height:1.15;max-width:120px}
  .btns.next:has(.projsave:not([hidden])) .pri::after{display:none}.btns.next:has(.projsave:not([hidden])) .pri{font-size:16px;padding:0 8px;white-space:normal;line-height:1.15}
@@ -255,7 +249,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  body[data-stage="4"]:not(.vsize) .fig{flex:1 1 0;min-height:32dvh}body[data-stage="4"]:not(.vfold) .panel{flex:0 1 auto;max-height:58dvh}
  .ppanel{border-radius:10px 10px 0 0!important;background:rgba(15,58,110,.97)}
  body.minimal[data-stage="1"] .panel{padding:0 20px;overflow:auto;display:flex;flex-direction:column}body[data-stage="1"] #s1{margin:auto 0;width:100%;max-width:520px;align-self:center}#gate .hero img{height:112px}#gate .hero h2{font-size:38px}
- #s1 .btns.next{background:linear-gradient(rgba(7,32,63,0),var(--deep) 14px)}#loginForm .btns.next,#otpForm .btns.next{background:none!important}.ptools{flex-wrap:nowrap}.ptools button{padding:6px 12px!important;white-space:nowrap}
+ #s1 .btns.next{background:linear-gradient(rgba(11,44,87,0),var(--deep) 14px)}#loginForm .btns.next,#otpForm .btns.next{background:none!important}.ptools{flex-wrap:nowrap}.ptools button{padding:6px 12px!important;white-space:nowrap}
  #s2 .hero{display:none}#jobSeg{grid-template-columns:1fr 1fr}#jobSeg button[data-job]{aspect-ratio:1;min-height:0;max-height:180px;width:100%;padding:14px;gap:6px}#jobSeg button[data-job] b{font-size:19px}.jd{font-size:14px}.jf{font-size:13px}#cadBtn{grid-column:1/-1;margin:0;padding:10px 14px;justify-content:center;grid-template-columns:auto auto}#cadBtn .mwi{width:50px;height:50px;border-radius:11px!important}#cadBtn b{font-size:21px}
  #s3 #matSel{min-height:50px;font-size:18px}.mim{width:46px;height:36px;bottom:7px}#s3 .mim:not([hidden])+#matSel{padding-inline-start:58px}#s3 select.dd{min-height:42px;font-size:18px}.ddrow{margin-top:10px}#s3 .fld{gap:2px}
  #famSeg,#profCat>.grp{display:none}.famsel{display:flex!important;margin-top:10px}
@@ -277,3 +271,14 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
 .pehh{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}.pehh b{font-weight:500;font-size:16px}.pehh button,.peh>button{min-height:40px;padding:0 14px;border:1px solid var(--line2);background:var(--wash);color:#F2F8FE;border-radius:5px;cursor:pointer}.peh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:end}.peh .chk{grid-column:1/4;align-self:center}
 @media(max-width:699px){.pe2{grid-template-columns:1fr}.peh{grid-template-columns:1fr 1fr}.peh .chk{grid-column:1/-1}.peh>button{grid-column:1/-1}.tside .fsb{font-size:0!important}}
 @media(max-width:699px){.isobar.nsel .bendui{grid-template-columns:repeat(3,auto)!important;justify-content:space-between}.isobar.nsel .bendui>.chk{grid-column:auto!important;gap:7px}.isobar.nsel .bendui>.bendb{grid-column:1/-1!important}.isobar.nsel .bendui>:is(.clrp,.bwarn){display:none!important}}
+
+/* the order card opened from the back office */
+.admnote{grid-column:1/-1;margin:0 0 14px;color:#CFE0F7;font-size:14px;line-height:1.5}#pDetail>.allp+.admnote{margin-top:10px}
+
+/* ---------- the field ---------- plain dark blue wherever there is text and buttons; the light blue with the grid lies behind the 3D view as a wide round glow
+   that melts into the dark, without an edge anywhere. theme.js (field) measures the view: --bx --by --bw --bh = the box of the glow. A page without a view is lit softly from its top */
+body::before{content:"";position:fixed;z-index:-1;pointer-events:none;left:var(--bx,-25vw);top:var(--by,-58vh);width:var(--bw,150vw);height:var(--bh,116vh);
+ background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(closest-side,#2A64A6 0,#23599A 45%,#1A4F8A 100%);
+ -webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%)}
+/* a phone: one and the same background on every page, whatever is on it */
+@media(max-width:699px){body::before{left:-46vw;top:-4vh;width:192vw;height:80vh}.pm .ovp{background:none}}

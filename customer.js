@@ -2,7 +2,7 @@
    Uses $, el, tsD, fdate, money, sums, STN, PAYN, LIVE, ordersOf, accOf, editCust, e164, local, nO of admin.html and stTime, stKey, stMon, stN of stats.js.
    Opening and changing is done by the order site itself (index.html?adm=…), which saves back to the customer. */
 const CU = { key: '', want: '', n: 0, tab: 'proj' };
-const cuEditable = o => o.status === 'draft' || (o.payment !== 'paid' && ['received', 'review', 'quote'].includes(o.status));
+const cuEditable = o => o.status === 'draft' || (o.status !== 'canceled' && o.workN > 0);
 const cuDay = v => { const d = tsD(v); return d ? d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : ''; };
 const cuGo = adm => { location.href = `index.html?${DEMO ? 'demo&' : ''}adm=${adm}&ret=${CU.key}`; };
 function closeCust() { CU.key = ''; CU.n++; $('cuCard').hidden = true; $('cuCard').innerHTML = ''; $('cuEd').innerHTML = ''; for (const i of ['cuTop', 'cuHint', 'cuList']) $(i).hidden = false; if (/^#c=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
@@ -31,6 +31,7 @@ async function openCust(r) {
   // head
   const hd = el('div', 'cuhd'), nm = el('div'), ac = el('div', 'al-b'); nm.append(el('h2', null, r.name), el('p', 'hint', [r.sub, ...r.phones.map(p => `\u2066${local(p)}\u2069`), src.email].filter(Boolean).join(' · ')));
   if (r.phones[0]) { const a = el('a', 'btn', 'וואטסאפ'); a.href = `https://wa.me/${r.phones[0].slice(1)}`; a.target = '_blank'; a.rel = 'noopener'; ac.append(a); }
+  ac.append(B('+ פרויקט חדש', () => newProj({ name: r.name, phone: r.phones[0] ? local(r.phones[0]) : '', email: src.email, user: U[0] || (r.a ? { ...cl } : r.u) }, CU.key), 'pri'));
   ac.append(B('עריכת פרטים', () => { editCust(r); $('cuEd').scrollIntoView({ block: 'start' }); })); hd.append(nm, ac); W.append(B('כל הלקוחות', closeCust, 'back'), hd);
   // what matters at a glance
   const T = el('div', 'sttiles'), tile = (v, t, s) => T.append(stTile(v, t, s));
@@ -43,7 +44,7 @@ async function openCust(r) {
   const none = t => box.append(el('p', 'hint', t));
   const DR = { proj() {
       if (!O.length) none('ללקוח הזה אין עדיין פרויקטים.');
-      for (const o of O) { const z = sums(o), bs = []; if (cuEditable(o)) bs.push(B('פתיחה ועריכה', () => cuGo('o:' + o.id), 'pri')); if (o.view > 0) bs.push(B('צפייה בהדמיה', () => cuGo('v:' + o.id)));
+      for (const o of O) { const z = sums(o), bs = []; if (cuEditable(o)) bs.push(B('פתיחה ועריכה', () => cuGo('o:' + o.id), 'pri')); bs.push(B('כרטיס ההזמנה', () => cuGo('p:' + o.id)));
         if (o.status !== 'draft') bs.push(B('ניהול ההזמנה', () => { openId = o.id; if (!orders.some(q => q.id === o.id)) orders.push(o); for (const i of ['q', 'fSt', 'fPay']) $(i).value = ''; $('q').value = o.id; showTab('app'); render(); scrollTo(0, 0); }));
         row(o.project || o.product || 'ללא שם', [o.project ? o.product : '', o.id, cuDay(o.createdAt), o.material, z ? `${money(z.net)} לפני מע״מ` : ''].filter(Boolean).join(' · '), [el('span', 'chip st-' + o.status, STN[o.status] || o.status), ...(o.status === 'draft' || o.payment === 'unset' ? [] : [el('span', 'chip pay-' + o.payment, PAYN[o.payment])])], ...bs); } },
     draft() {

@@ -66,7 +66,7 @@ a{color:var(--acc)}
 #stat .sum .c{align-items:center}@media(min-width:900px){.stgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#stat .o>button.sum{grid-template-columns:1fr}#stat .sum .c{justify-content:flex-start}.stbar{grid-template-columns:1fr 1fr}.stbar input{grid-column:1/-1}.stbar select:nth-of-type(1){grid-column:1/-1}.tabs button{padding:0 12px;flex:1}}
 </style>
-<link rel="stylesheet" href="admin-theme.css?v=1">
+<link rel="stylesheet" href="admin-theme.css?v=4">
 </head>
 <body>
 <header class="top"><img src="assets/logo-white.png" alt="MW STUDIO"><h1>ניהול הזמנות</h1><nav class="tabs" id="tabs" hidden><button type="button" data-tab="app" aria-pressed="true">הזמנות</button><button type="button" data-tab="cust" aria-pressed="false">לקוחות</button><button type="button" data-tab="inv" aria-pressed="false">מלאי ומחירים</button><button type="button" data-tab="stat" aria-pressed="false">נתונים וסטטיסטיקות</button></nav><button type="button" id="out" hidden>יציאה</button></header>
@@ -105,13 +105,13 @@ a{color:var(--acc)}
   </section>
   <section id="app" hidden>
     <div class="todo" id="todo" role="group" aria-label="מה מחכה לטיפול"></div>
-    <div class="bar"><button type="button" class="pri" id="newBtn">+ הזמנה חדשה</button><input id="q" type="search" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
+    <div class="bar"><button type="button" class="pri" id="newBtn">+ פרויקט חדש</button><input id="q" type="search" placeholder="חיפוש: שם, טלפון, מספר הזמנה, פרויקט" aria-label="חיפוש">
       <button type="button" id="fTog" aria-expanded="false" aria-controls="fBox">סינון</button><button type="button" id="reload">רענון</button></div>
     <div class="fbox" id="fBox" hidden>
       <select id="fSt" aria-label="סטטוס"><option value="">כל הסטטוסים</option></select>
       <select id="fPay" aria-label="תשלום"><option value="">כל התשלומים</option></select></div>
     <div class="card" id="newCard" hidden>
-      <h2>הזמנה חדשה</h2>
+      <h2>פרויקט חדש ללקוח</h2>
       <div class="g3">
         <div><label class="l" for="nPhone">טלפון</label><input id="nPhone" type="tel" inputmode="tel"></div>
         <div><label class="l" for="nName">שם הלקוח</label><input id="nName"></div>
@@ -122,25 +122,15 @@ a{color:var(--acc)}
         <div><label class="l" for="nProduct">שם המוצר</label><input id="nProduct"></div>
         <div><label class="l" for="nProject">שם הפרויקט</label><input id="nProject"></div>
       </div>
-      <div class="g3" style="margin-top:10px">
-        <div><label class="l" for="nTotal">סכום (₪, לפני מע״מ)</label><input id="nTotal" type="number" inputmode="decimal"></div>
-        <div><label class="l" for="nStatus">סטטוס</label><select id="nStatus"></select></div>
-        <div><label class="l" for="nPay">תשלום</label><select id="nPay"></select></div>
-      </div>
-      <div style="margin-top:10px"><label class="l" for="nDesc">פירוט ההזמנה (חומר, עובי, כמויות…)</label><textarea id="nDesc" rows="3"></textarea></div>
-      <div style="margin-top:10px"><label class="l" for="nNote">הודעה ללקוח (מופיעה באזור האישי)</label><input id="nNote"></div>
-      <div class="g2" style="margin-top:10px">
-        <label class="up"><input type="file" id="nFiles" multiple><span id="nFilesL">+ קבצים (חובה STEP / DXF להדמיה)</span></label>
-        <label class="up"><input type="file" id="nDwg" accept="application/pdf,.pdf"><span id="nDwgL">+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)</span></label>
-      </div>
+      <p class="hint" style="margin:10px 0 0">בשלב הבא מעלים קבצים, בוחרים חומר, כיפוף וגימור, רואים הדמיה ומחיר, ושומרים. מחיר סופי, סטטוס, תשלום וחשבוניות קובעים אחר כך בכרטיס ההזמנה כאן.</p>
       <p class="msgline err" id="nErr"></p>
-      <div style="display:flex;gap:8px"><button type="button" class="pri" id="nSave">שמירת ההזמנה</button><button type="button" id="nCancel">ביטול</button></div>
+      <div style="display:flex;gap:8px"><button type="button" class="pri" id="nSave">המשך לבניית הפרויקט</button><button type="button" id="nCancel">ביטול</button></div>
     </div>
     <p class="hint" id="count"></p>
     <div id="list"></div>
   </section>
 </main>
-<script src="stats.js?v=2"></script><script src="customer.js?v=1"></script>
+<script src="ordend.js?v=1"></script><script src="stats.js?v=2"></script><script src="customer.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
@@ -151,8 +141,8 @@ const money=n=>n==null||n===''?'—':'₪'+Math.round(n).toLocaleString('he-IL')
 const tsD=v=>v&&v.toDate?v.toDate():v?new Date(v):null;
 const fdate=v=>{const d=tsD(v);return d?d.toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';};
 const safe=n=>String(n).replace(/[\/\\#?\[\]*]/g,'_').slice(-120);
-let orders=[],openId=null;
-$('fSt').append(new Option('לפני שליחה','draft'));STEPS.forEach(([k,n])=>{$('fSt').append(new Option(n,k));$('nStatus').append(new Option(n,k));});PAY.forEach(([k,n])=>{$('fPay').append(new Option(n,k));$('nPay').append(new Option(n,k));});
+let orders=[],openId=null,oWant='';
+$('fSt').append(new Option('לפני שליחה','draft'));STEPS.forEach(([k,n])=>{$('fSt').append(new Option(n,k));});PAY.forEach(([k,n])=>{$('fPay').append(new Option(n,k));});
 function load(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s);});}
 async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;return;}
   if(DEMO)await load('firebase-demo.js');else{const b=`https://cdn.jsdelivr.net/npm/firebase@${FB_VER}/`;await load(b+'firebase-app-compat.js');await Promise.all(['auth','firestore','storage'].map(m=>load(b+`firebase-${m}-compat.js`)));}
@@ -161,7 +151,7 @@ async function boot(){$('demo').hidden=!DEMO;if(!CFG){$('noCfg').hidden=false;re
     if(!u){$('login').hidden=false;return;}
     let ok=DEMO;if(!ok){try{ok=(await firebase.firestore().collection('admins').doc(u.uid).get()).exists;}catch(e){ok=false;}}
     if(!ok){$('uid').textContent=u.uid;$('noAdmin').hidden=false;return;}
-    $('tabs').hidden=false;{const x=/^#u=([\w-]+)$/.exec(location.hash);if(x){ST.open=x[1];ST.go=true;}const c=/^#c=([\w-]+)$/.exec(location.hash);if(c)CU.want=c[1];showTab(x?'stat':c?'cust':'app');}loadOrders();loadShop();});}
+    $('tabs').hidden=false;{const x=/^#u=([\w-]+)$/.exec(location.hash);if(x){ST.open=x[1];ST.go=true;}const c=/^#c=([\w-]+)$/.exec(location.hash);if(c)CU.want=c[1];const w=/^#o=([\w-]+)$/.exec(location.hash);if(w)oWant=w[1];showTab(x?'stat':c?'cust':'app');}loadOrders();loadShop();});}
 $('gIn').onclick=async()=>{$('lErr').hidden=true;try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p);}
   catch(e){if(e&&e.code==='auth/popup-blocked'){await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());return;}if(e&&e.code!=='auth/popup-closed-by-user'){$('lErr').hidden=false;$('lErr').textContent='הכניסה נכשלה: '+(e.code||e.message);}}};
 $('out').onclick=()=>firebase.auth().signOut();
@@ -214,7 +204,10 @@ function drawBend(){const w=$('bList');w.innerHTML='';const l=[...shop.bend.list
   for(const q of l){const r=el('div','irow'),n=el('div'),x=el('button',null,'הסרה');n.append(el('b',null,`${MW_MAT[q.m].he}${q.g?' '+q.g:''} · ${q.t} מ״מ`),el('span','hint',` V${q.V} · רדיוס ${q.r} · K ${q.k} · ניכוי ${q.bd} · ${q.at||''}`));x.type='button';x.onclick=async()=>{const keep=shop.bend.list;shop.bend.list=keep.filter(z=>z!==q);if(await saveShop($('bMsg'),'הוסר ✓'))drawBend();else shop.bend.list=keep;};r.append(n,x);w.append(r);}
   const d=$('bDies');d.innerHTML='';for(const v of MW_BEND.V){const b=el('button',null,'V'+v),on=shop.bend.dies.includes(v);b.type='button';b.setAttribute('aria-pressed',on);if(on)b.className='pri';b.onclick=async()=>{const keep=shop.bend.dies;shop.bend.dies=on?keep.filter(z=>z!==v):[...keep,v].sort((a,c)=>a-c);if(!await saveShop($('bMsg'),'נשמר ✓'))shop.bend.dies=keep;drawBend();};d.append(b);}bCalc();}
 async function loadOrders(){$('list').innerHTML='';$('list').append(el('p','hint','טוען…'));
-  try{const q=await firebase.firestore().collection('orders').orderBy('createdAt','desc').limit(300).get();orders=q.docs.map(d=>Object.assign({id:d.id},d.data()));render();showAlerts();if(CU.key&&accounts){const r=custRows().find(r=>custKey(r)===CU.key);if(r)openCust(r);}}
+  try{const q=await firebase.firestore().collection('orders').orderBy('createdAt','desc').limit(300).get();orders=q.docs.map(d=>Object.assign({id:d.id},d.data()));
+    // back from the order card: the same order is open
+    if(oWant){const id=oWant;oWant='';history.replaceState(null,'',location.pathname+location.search);if(!orders.some(o=>o.id===id)){const d=await firebase.firestore().collection('orders').doc(id).get();if(d.exists)orders.push(Object.assign({id},d.data()));}openId=id;render();const x=document.querySelector('.o .ed');if(x)x.parentElement.scrollIntoView({block:'start'});}
+    else render();showAlerts();if(CU.key&&accounts){const r=custRows().find(r=>custKey(r)===CU.key);if(r)openCust(r);}}
   catch(e){console.warn(e);$('list').innerHTML='';$('list').append(el('p','err','הטעינה נכשלה: '+(e.code||e.message)));}}
 /* a customer changed the address of a sent order: a window pops up here, also while the page is just open (checked every minute) */
 const TITLE=document.title;
@@ -291,7 +284,7 @@ function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצי�
   return c;}
 function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   // every order needs a 3D model
-  {const m=el('div',o.view>0?'mdl':'mdl miss'),a=el('a',null,o.view>0?'בנייה מחדש של ההדמיה':'הכנת הדמיה');a.href=`index.html?${DEMO?'demo&':''}model=${encodeURIComponent(o.id)}`;m.append(el('b',null,o.view>0?'הדמיה ✓':'חסרה הדמיה – חובה בכל הזמנה'),a);E.append(m);}
+  {const m=el('div',o.view>0?'mdl':'mdl miss'),a=el('a',null,o.view>0?'בנייה מחדש של ההדמיה':'הכנת הדמיה');a.href=`index.html?${DEMO?'demo&':''}model=${encodeURIComponent(o.id)}`;const p=el('a','btn pri ocard','כרטיס ההזמנה · צפייה ועריכה');p.href=`index.html?${DEMO?'demo&':''}adm=p:${encodeURIComponent(o.id)}`;p.title='הדף שהלקוח רואה באזור האישי';m.append(p,el('b',null,o.view>0?'הדמיה ✓':'חסרה הדמיה – חובה בכל הזמנה'),a);E.append(m);}
   E.append(production(o));
   // status + payment
   const g=el('div','g2');
@@ -342,40 +335,28 @@ function editor(o){const E=el('div','ed'),msg=el('div','msgline ok');
   if(ph){const wa=el('a',null,'וואטסאפ ללקוח');wa.target='_blank';wa.rel='noopener';wa.href=`https://wa.me/${ph}?text=${encodeURIComponent(`שלום ${o.name||''}, עדכון על הזמנה ${o.id}${o.project?` (${o.project})`:''}: ${STN[o.status]||''} · ${PAYN[o.payment]||''}${S&&o.payment==='required'?`\nסה״כ לתשלום: ${money2(S.due)} כולל מע״מ`:''}${o.payment==='required'&&linkOk(o)?`\nלתשלום באשראי: ${o.payUrl}`:''}${o.status==='ready'&&o.delivery&&o.delivery.type==='pickup'?'\n\n*איסוף בתיאום מראש בלבד*\nהגולן 61, מושב גבעת כ״ח\nניווט ב-Waze: https://waze.com/ul?ll=32.033438,34.93668&navigate=yes':''}`)}`;ct.append(wa,document.createTextNode(' · '));}
   if(o.email){const m=el('a',null,o.email);m.href='mailto:'+o.email;ct.append(m,document.createTextNode(' · '));}ct.append(document.createTextNode(o.customer||''));E.append(ct);
   if(o.text){const d=el('details');d.append(el('summary',null,'פירוט ההזמנה'),el('pre',null,o.text));E.append(d);}
+  const nd=el('div','files');nd.append(el('label','l','ביטול ומחיקה'),MWEnd.box(o,k=>{if(k==='deleted'){orders=orders.filter(x=>x!==o);openId=null;}if(accounts)loadCust();render();}));E.append(nd);
   // two sides on a computer: what was ordered, and the price and payment. On a phone the price comes first
-  {const A=el('div','eda'),B=el('div','edb'),mine=new Set([g,g2,pl,nt,ic]);for(const x of [...E.children].slice(1))(mine.has(x)||x.classList.contains('sumbox')?B:A).append(x);B.prepend(msg);E.classList.add('two');E.append(B,A);}return E;}
+  {const A=el('div','eda'),B=el('div','edb'),mine=new Set([g,g2,pl,nt,ic,nd]);for(const x of [...E.children].slice(1))(mine.has(x)||x.classList.contains('sumbox')?B:A).append(x);B.prepend(msg);E.classList.add('two');E.append(B,A);}return E;}
 /* ---------- new order (by phone / in person). A registered customer with this phone sees it in the personal area ---------- */
 const dig=v=>String(v||'').replace(/\D/g,'').replace(/^972/,'0');
 let users=null,nUser=null;
 function newId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;}
-function newReset(){['nPhone','nName','nEmail','nProduct','nProject','nTotal','nDesc','nNote'].forEach(i=>$(i).value='');$('nStatus').value='received';$('nPay').value='unset';$('nFiles').value='';$('nDwg').value='';
-  $('nFilesL').textContent='+ קבצים (חובה STEP / DXF להדמיה)';$('nDwgL').textContent='+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
+function newReset(){['nPhone','nName','nEmail','nProduct','nProject'].forEach(i=>$(i).value='');$('nWho').textContent='';$('nErr').textContent='';nUser=null;}
 $('newBtn').onclick=async()=>{newReset();$('newCard').hidden=false;$('nPhone').focus();
   if(!users){try{const q=await firebase.firestore().collection('users').get();users=q.docs.map(d=>Object.assign({uid:d.id},d.data())).filter(u=>!u.movedTo);}catch(e){console.warn(e);users=[];}}if(!accounts){try{await custData();}catch(e){console.warn(e);}}};
-if(!FILES_ON)$('nFiles').closest('.g2').hidden=true;
 $('nCancel').onclick=()=>{$('newCard').hidden=true;};
-$('nFiles').onchange=()=>{const n=$('nFiles').files.length;$('nFilesL').textContent=n?`${n} קבצים נבחרו`:'+ קבצים (חובה STEP / DXF להדמיה)';};
-$('nDwg').onchange=()=>{const f=$('nDwg').files[0];$('nDwgL').textContent=f?f.name:'+ שרטוט (PDF, נפתח ללקוח אחרי תשלום)';};
 $('nPhone').addEventListener('input',()=>{const k=dig($('nPhone').value);nUser=k.length>=9&&users?users.find(u=>dig(u.phone)===k)||null:null;const nA=k.length>=9&&accOf(e164(k));if(nA&&!nUser)nUser={uid:null,name:nA.name,email:nA.email,...(nA.client||{})};
-  if(nUser){if(!$('nName').value)$('nName').value=nUser.name||'';if(!$('nEmail').value)$('nEmail').value=nUser.email||'';$('nWho').className='who ok';$('nWho').textContent=`לקוח רשום: ${nUser.name||''} – ההזמנה תופיע גם באזור האישי שלו.`;}
-  else{$('nWho').className='who hint';$('nWho').textContent=k.length>=9?'הטלפון עוד לא רשום באתר. ההזמנה תופיע ללקוח כשייכנס עם המספר הזה.':'';}});
-$('nSave').onclick=async()=>{const err=$('nErr');err.textContent='';
-  const name=$('nName').value.trim(),phone=$('nPhone').value.trim(),product=$('nProduct').value.trim();
-  if(name.length<2||dig(phone).length<9||product.length<2){err.textContent='צריך שם, טלפון ושם מוצר.';return;}
-  if(![...$('nFiles').files].some(f=>/\.(step|stp|dxf|dwg)$/i.test(f.name))){err.textContent='כל הזמנה חייבת הדמיה: צרפו קובץ STEP, DXF או DWG.';return;}
-  const b=$('nSave');b.disabled=true;b.textContent='שומר…';
-  try{const id=newId(),db=firebase.firestore(),st=firebase.storage(),FV=firebase.firestore.FieldValue,ref=db.collection('orders').doc(id);
-    const total=$('nTotal').value===''?null:Number($('nTotal').value),desc=$('nDesc').value.trim(),project=$('nProject').value.trim(),email=$('nEmail').value.trim();
-    const text=[`הזמנה ${id} (נפתחה במסך הניהול)`,`שם: ${name}`,`טלפון: ${phone}`,email?`מייל: ${email}`:'',`מוצר: ${product}`,project?`פרויקט: ${project}`:'',desc?`\n${desc}`:'',total!=null?`\nסה״כ: ${money(total)} לפני מע״מ`:''].filter(Boolean).join('\n');
-    const oa=accOf(e164(phone));await ref.set({id,phones:oa?oa.phones:/^\+9725\d{8}$/.test(e164(phone))?[e164(phone)]:[],...(oa?{acc:oa.id}:{}),by:{name:'MW Studio (מסך הניהול)',phone:''},uid:nUser?nUser.uid:null,name,phone,email,product,project,client:nUser?Object.fromEntries(['company','taxId','address','city','zip','phone2','billEmail'].map(k=>[k,nUser[k]||''])):{},customer:nUser?'לקוח רשום (הזמנה ידנית)':'הזמנה ידנית',job:'',material:'',stock:'',qty:1,total,text,
-      status:$('nStatus').value,payment:$('nPay').value,payUrl:'',adminNote:$('nNote').value.trim(),invoices:[],files:[],drawing:null,createdAt:FV.serverTimestamp(),updatedAt:FV.serverTimestamp()});
-    const files=[];for(const f of $('nFiles').files){const path=`orders/${id}/files/${Date.now()}_${safe(f.name)}`;await st.ref(path).put(f,{contentType:f.type||'application/octet-stream'});files.push({name:f.name,label:f.name,path,size:f.size,by:'admin',at:Date.now()});}
-    const upd={};if(files.length)upd.files=files;
-    const d=$('nDwg').files[0];if(d){const path=`orders/${id}/drawing/${Date.now()}_${safe(d.name)}`;await st.ref(path).put(d,{contentType:'application/pdf'});let prev=0;try{prev=await drawingPages(d,ref);}catch(e){console.warn('preview',e);}upd.drawing={name:d.name,path,prev};}
-    if(Object.keys(upd).length)await ref.update(upd);
-    $('newCard').hidden=true;openId=id;await loadOrders();}
-  catch(e){console.warn(e);err.textContent='השמירה נכשלה: '+(e.code||e.message);}
-  b.disabled=false;b.textContent='שמירת ההזמנה';};
+  if(nUser){if(!$('nName').value)$('nName').value=nUser.name||'';if(!$('nEmail').value)$('nEmail').value=nUser.email||'';$('nWho').className='who ok';$('nWho').textContent=`לקוח רשום: ${nUser.name||''} – הפרויקט יופיע גם באזור האישי שלו.`;}
+  else{$('nWho').className='who hint';$('nWho').textContent=k.length>=9?'הטלפון עוד לא רשום באתר. הפרויקט יופיע ללקוח כשייכנס עם המספר הזה.':'';}});
+// the project itself is built on the order site (index.html?adm=n:…), with the same steps the customer has; the customer's details go along
+function newProj(c,ret){const id=newId(),oa=accOf(e164(c.phone)),p=e164(c.phone),F=['company','taxId','address','city','zip','phone2','billEmail'],src=c.user||{};
+  sessionStorage.setItem('mw_admnew',JSON.stringify({id,uid:src.uid||null,acc:oa?oa.id:'',phones:oa?oa.phones:/^\+9725\d{8}$/.test(p)?[p]:[],name:c.name,phone:c.phone,email:c.email||'',product:c.product||'',project:c.project||'',client:Object.fromEntries(F.map(k=>[k,src[k]||(oa&&(oa.client||{})[k])||'']))}));
+  location.href=`index.html?${DEMO?'demo&':''}adm=n:${id}${ret?'&ret='+ret:''}`;}
+$('nSave').onclick=async()=>{const err=$('nErr'),v=i=>$(i).value.trim();err.textContent='';
+  if(v('nName').length<2||dig(v('nPhone')).length<9||v('nProduct').length<2){err.textContent='צריך שם, טלפון ושם מוצר.';return;}
+  const b=$('nSave');b.disabled=true;try{if(!accounts)await custData();$('nPhone').dispatchEvent(new Event('input'));newProj({name:v('nName'),phone:v('nPhone'),email:v('nEmail'),product:v('nProduct'),project:v('nProject'),user:nUser});}
+  catch(e){console.warn(e);err.textContent='פרטי הלקוחות לא נטענו. בדקו את החיבור ונסו שוב.';}b.disabled=false;};
 /* ---------- customers: accounts/{id} = one customer with one or more phone numbers ----------
    Access goes by the number that was checked by SMS: each order carries the numbers (phones) that may open it, and saving a customer writes
    them to all of his orders. Customers who signed up by themselves are listed too, and become an account when saved here. */

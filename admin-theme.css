@@ -1,9 +1,10 @@
 /* MW STUDIO back office: the look of the order site (theme.css) on the management screen. Loaded after the styles in admin.html, which hold the older layout. */
 :root{--ink:#F6FAFE;--ink2:#E1ECF8;--mute:#C9DDF1;--acc:#CDE8FF;--line:rgba(214,234,255,.16);--line2:rgba(214,234,255,.3);--wash:rgba(150,204,248,.08);--box:rgba(12,48,94,.5);--g1:rgba(214,234,255,.105);--g2:rgba(214,234,255,.05);
  --cv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1.500 1.500L7 7l5.500-5.500' fill='none' stroke='%23DCEAF8' stroke-width='1.500'/%3E%3C/svg%3E")}
-html{background:#0B2E59}
+html{background:#0B2C57!important}
 body{font-size:15px;line-height:1.5;background:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(60vw 70vh at 50% 40%,#22599A 0,#184B85 42%,transparent 90%),linear-gradient(#0E3768,#09294F)}
+/* plain dark blue where the lists and buttons are; the light blue with the grid is a soft glow from the top that melts into it */
+body::before{content:"";position:fixed;z-index:-1;pointer-events:none;left:-25vw;top:-58vh;width:150vw;height:116vh;background:linear-gradient(var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(90deg,var(--g1) 1px,transparent 1px) 50% 0/120px 120px,linear-gradient(var(--g2) 1px,transparent 1px) 50% 0/24px 24px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 50% 0/24px 24px,radial-gradient(closest-side,#2A64A6 0,#23599A 45%,#1A4F8A 100%);-webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%)}
 button,select,input:not([type=range]),textarea,.card,dialog,.chip,.up,.o,.prod,.mdl,.sumbox,.sttile,.stsec,.demo,.uid,.prow a.btn{border-radius:5px}
 input[type=checkbox]{border-radius:4px}
 :is(button,select,input,summary,a,label):focus-visible{outline:2px solid #CDEFFF;outline-offset:2px}
@@ -90,3 +91,8 @@ button.back{padding:0;min-height:36px;border:0;background:none!important;color:#
  .o>button.sum,.o>button.sum:hover:not(:disabled){grid-template-columns:minmax(0,1fr);padding:13px 14px}.sum .c{justify-content:flex-start}.sum .c>b{margin-inline-start:auto;min-width:0}
  .ed,.card{padding:14px}.g3{grid-template-columns:1fr}.seg{width:100%}.prow{flex-wrap:wrap}.prow>div{flex-basis:60%}.stbar button{grid-column:auto}.sttiles{grid-template-columns:1fr 1fr}.sttile{padding:11px 12px}.sttile b{font-size:24px}#login{margin-top:6vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* into the order card of the customer */
+.mdl a.ocard{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0;border:1px solid rgba(255,255,255,.5);border-radius:5px;background:rgba(255,255,255,.2);color:#fff;font-weight:500;text-decoration:none}.mdl a.ocard:hover{background:rgba(255,255,255,.3)}@media(max-width:600px){.mdl a.ocard{flex:1 1 100%;justify-content:center}}
+/* a phone: one and the same background on every page, whatever is on it */
+@media(max-width:699px){body::before{left:-46vw;top:-4vh;width:192vw;height:80vh}}
