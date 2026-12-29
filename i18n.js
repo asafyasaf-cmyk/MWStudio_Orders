@@ -890,7 +890,7 @@ window.MW_EN=[
 ["מקביל לצלע","Parallel to a side"],
 ["ישר לצלע","Square to the side"],
 ["סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. {0} מ״מ בין חלקים ו-{1} מ״מ משולי הפח.","Arranged by the shape of the part, turned to any angle that suits its sides. {0} mm between parts and {1} mm from the sheet edges."],
-["לחצו על השרטוט להגדלה. כל צלע, חור ופתח מופיעים עם המידה שלהם.","Press the drawing to enlarge it. Every side, hole and opening is shown with its size."],
+["לחצו על השרטוט להגדלה. מופיעות בו המידות שצריך כדי לבדוק את החלק.","Press the drawing to enlarge it. It shows the sizes needed to check the part."],
 ["בדקתי את המידות בשרטוט ואני מאשר/ת לייצר לפיהן","I have checked the sizes on the drawing and approve production to them"],
 ["לפני השליחה יש לבדוק את המידות בשרטוט ולסמן אישור.","Before sending, check the sizes on the drawing and tick the approval."],
 ["שרטוט עם מידות","Drawing with sizes"],

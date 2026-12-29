@@ -46,12 +46,26 @@
      - every side has its length; opposite equal sides are written once, and small equal sides once with their number
      - holes of one size share one colour and one label ("8× Ø8.2"); where a hole sits is measured to the lines closest to it, and holes that sit alike are measured once
      - openings have their sides written inside them, and the two narrowest strips of metal around them
+     - a decorative pattern (a lattice, an ornament, lettering) is not measured shape by shape: it is cut as it is in the file, so it gets one line that says so.
+       The sides of the part, its whole size and its real holes are what has to be checked
      There is no table. Sides too small to see at this scale are not written, and a line at the bottom says so. */
+  // the openings that are ornament: many free shapes, or so many different small ones that nobody would check them one by one
+  function pattern(open, circ, he) {
+    const plain = z => { const q = opening(z.f.S, z.b, he, false); return q.slot || q.rect; }, free = open.filter(z => !plain(z)); if (free.length < 13) return [];
+    const kin = l => { const m = new Map(); for (const z of l) { const k = z.f.circle ? 'c' + f1(2 * z.f.circle[2]) : `${f1(Math.max(z.b.w, z.b.h))}|${f1(Math.min(z.b.w, z.b.h))}`; if (!m.has(k)) m.set(k, []); m.get(k).push(z); } return [...m.values()]; };
+    // round holes, slots and rectangles stay measured when they are few of a kind; the many that fill the pattern belong to it
+    const rest = [kin(circ), kin(open.filter(plain))].flatMap(g => { const few = g.filter(l => l.length <= 24); return few.length > 5 ? g.flat() : g.filter(l => l.length > 24).flat(); });
+    return [...free, ...rest];
+  }
   function partDims(sh, map, P, n, T, bends) {
     const he = sh.lang === 'he', G = P.flat, b0 = P.b, cx = b0.x0 + b0.w / 2, cy = b0.y0 + b0.h / 2, M = p => map([p[0] - cx, p[1] - cy]);
     const DIM = '#FFD48A', SOFT = '#C9A765', RAD = '#8FC1FF', HC = ['#8FE3FF', '#9BE8B4', '#FFA98A', '#D9B8FF', '#FFE27A'], FS = 8, hh = fs => fs * .3528 * .5 + .35, tw = (s, fs) => { sh.g.font = sh.font(fs || FS, true); return sh.g.measureText(s).width / 8; };
-    const rings = [G.pts, ...G.holes.map(h => h.pts)], solid = (x, y) => inRing(x, y, G.pts) && !G.holes.some(h => inRing(x, y, h.pts)), geo = [], lines = [], texts = [];
+    const O = sides(G.pts), OS = O.S || [], open = [], circ = []; for (const h of G.holes) { const f = sides(h.pts); (f.circle ? circ : open).push({ h, f, b: box(h.pts) }); }
+    const art = pattern(open, circ, he), inArt = new Set(art.map(z => z.h)), curvy = art.length > 0 || OS.length > 40;
+    if (art.length) { const keep = z => !inArt.has(z.h); open.splice(0, open.length, ...open.filter(keep)); circ.splice(0, circ.length, ...circ.filter(keep)); }
+    const rings = [G.pts, ...G.holes.filter(h => !inArt.has(h)).map(h => h.pts)], solid = (x, y) => inRing(x, y, G.pts) && !G.holes.some(h => inRing(x, y, h.pts)), geo = [], lines = [], texts = [];
     for (const R of rings) for (let i = 0; i < R.length; i++) { const p = M([R[i].x, R[i].y]), q = M([R[(i + 1) % R.length].x, R[(i + 1) % R.length].y]); geo.push([...p, ...q]); }
+    for (const z of art) { const b = z.b; geo.push([...M([b.x0, b.y0]), ...M([b.x1, b.y1])], [...M([b.x0, b.y1]), ...M([b.x1, b.y0])]); } // enough to keep the texts off the pattern
     (bends || []).forEach((z, i) => { const p = M(z.s.slice(0, 2)), q = M(z.s.slice(2)); geo.push([...p, ...q]); let a = Math.atan2(q[1] - p[1], q[0] - p[0]); if (a > Math.PI / 2 + .001) a -= Math.PI; if (a <= -Math.PI / 2 + .001) a += Math.PI; texts.push({ x: (p[0] + q[0]) / 2 - Math.sin(a) * 2.4, y: (p[1] + q[1]) / 2 + Math.cos(a) * 2.4, a, w: tw(`K${i + 1} · DOWN ${f1(z.ang)}°`, 6.5) / 2, h: 1.7 }); });
     const lim = T, out = B => corners(B).some(([x, y]) => x < lim.x0 || x > lim.x1 || y < lim.y0 || y > lim.y1), outL = l => Math.min(l[0], l[2]) < lim.x0 || Math.max(l[0], l[2]) > lim.x1 || Math.min(l[1], l[3]) < lim.y0 || Math.max(l[1], l[3]) > lim.y1;
     const cost = (B, ls) => { let c = 0; const F = { ...B, w: B.w + .5, h: B.h + .4 }; if (out(B)) c += 900; for (const t of texts) if (meet(F, t)) c += 400; for (const s of geo) if (cuts(F, s)) { c += 60; if (c > 1500) return c; } for (const s of lines) if (cuts(F, s)) c += 60; for (const l of ls || []) { if (outL(l)) c += 900; for (const t of texts) if (cuts(t, l)) c += 160; for (const s of geo) if (segHit(l, s)) c += 7; for (const s of lines) if (segHit(l, s)) c += 6; } return c; };
@@ -68,7 +82,8 @@
       if (!o.both && (o.plain || !best || best.c > 60) && L >= 2 * w * .8) for (const off of [1.2 + h, 2.8 + h]) for (const sl of [0, -.18, .18]) { const B = { x: mid[0] + nn[0] * off + t[0] * L * sl, y: mid[1] + nn[1] * off + t[1] * L * sl, a, w, h }, c = cost(B) + off + (sl ? 2 : 0) + (o.plain ? 0 : 18); if (!best || c < best.c) best = { c, B }; }
       if (!best || best.c > (o.max || 110)) return false; if (best.ls) { const [d, e1, e2] = best.ls; for (const l of [e1, e2]) sh.line(...l, SOFT, .22); arrows(d); lines.push(d, e1, e2); } word(best.B, txt, DIM); return true; }
 
-    const O = sides(G.pts), OS = O.S || [], open = [], circ = []; for (const h of G.holes) { const f = sides(h.pts); (f.circle ? circ : open).push({ h, f, b: box(h.pts) }); }
+    // the whole width under the part, the whole height to its left
+    function whole(a, b, L) { const p = M(a), q = M(b), up = Math.abs(p[0] - q[0]) < Math.abs(p[1] - q[1]), w = tw(f1(L)) / 2, h = hh(FS); let best = null; for (const off of [7, 12.5, 18, 23.5]) { const v = up ? [-off, 0] : [0, -off], P1 = [p[0] + v[0], p[1] + v[1]], Q1 = [q[0] + v[0], q[1] + v[1]], ls = [[...P1, ...Q1], [...p, ...P1], [...q, ...Q1]], B = up ? { x: P1[0] - h - .5, y: (p[1] + q[1]) / 2, a: Math.PI / 2, w, h } : { x: (p[0] + q[0]) / 2, y: P1[1] - h - .5, a: 0, w, h }, c = cost(B, [ls[0]]) + off; if (!best || c < best.c) best = { c, B, ls }; } for (const l of best.ls.slice(1)) sh.line(...l, SOFT, .22); arrows(best.ls[0]); lines.push(...best.ls); word(best.B, f1(L), DIM); }
     const dirOf = s => ((Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]) * 180 / Math.PI) % 180 + 180) % 180, near = (a, b) => { const d = Math.abs(a - b) % 180; return Math.min(d, 180 - d) < .6; };
     const R1 = new Map(), addR = r => { if (r < .8) return; const k = f1(r); R1.set(k, (R1.get(k) || 0) + 1); }, rSpot = new Map(); for (const S of [OS, ...open.map(z => z.f.S)]) for (const s of S) if (s.r && !(Math.abs(Math.abs(s.w) - Math.PI) < .03 && s.slot)) { const k = f1(s.r); if (!rSpot.has(k)) rSpot.set(k, []); rSpot.get(k).push(s); }
     let hidden = 0, some = false;
@@ -81,6 +96,7 @@
     for (const s of li.filter(s => s.L / n >= 7.05).sort((a, b) => b.L - a.L)) { const tw2 = done.find(d => Math.abs(d.L - s.L) < .06 && near(dirOf(d), dirOf(s))); if (tw2) continue; done.push(s); s.mine = true; }
     // the inner dimension lines belong to the short sides, so these are placed first
     const placed = done.slice().sort((a, b) => a.L - b.L); for (const s of placed) if (!beside(s)) { const m = M([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]); note(m[0], m[1], f1(s.L), { out: true }); }
+    if (curvy && !O.circle) for (const [a, b, L] of [[[b0.x0, b0.y0], [b0.x1, b0.y0], b0.w], [[b0.x0, b0.y0], [b0.x0, b0.y1], b0.h]]) if (!done.some(s => Math.abs(s.L - L) < .06 && near(dirOf(s), dirOf({ a, b })))) whole(a, b, L);
     // ---- openings: sides inside
     for (const l of same.values()) { const z = l[0], S = z.f.S; if (!z.big || z.slot || !z.f.S) { later.push(l); continue; }
       for (const z of l.slice(0, 1)) { const L2 = z.rect ? (() => { const v = z.f.S.filter(s => !s.r), r = (z.f.S.find(s => s.r) || { r: 0 }).r; return [v[0], v[1]].map(s => { const u = [(s.b[0] - s.a[0]) / s.L * r, (s.b[1] - s.a[1]) / s.L * r]; return { a: [s.a[0] - u[0], s.a[1] - u[1]], b: [s.b[0] + u[0], s.b[1] + u[1]], L: s.L + 2 * r }; }); })() : S.filter(s => !s.r); for (const s of L2) { if (s.L / n < 5) { hidden = Math.max(hidden, s.L); continue; } if (!beside(s, { plain: true, max: 130 })) { const m = M([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]); note(m[0], m[1], f1(s.L)); } } if (l.length > 1) { const c = M(z.c); word({ x: c[0], y: c[1], a: 0, w: tw(`×${l.length}`) / 2, h: hh(FS) }, `×${l.length}`, DIM); } } }
@@ -118,7 +134,8 @@
     // ---- small sides and radii, each value once
     for (const [k, l] of tiny) { let ok = false; for (const s of l) { const m = M([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]); if (note(m[0], m[1], k + (l.length > 1 ? ` ×${l.length}` : ''), { out: true, fs: 7, far: [4, 6, 8.5, 11], max: 40 })) { ok = true; break; } } if (!ok) hidden = Math.max(hidden, +k); }
     for (const [k, l] of rSpot) { if (+k < .8) continue; const t = `R${k}${l.length > 1 ? ` ×${l.length}` : ''}`; for (const mx of [40, 200]) { let ok = false; for (const s of l) { const m = M(s.mid); if (note(m[0], m[1], t, { c: RAD, fs: 7.5, far: [4, 6, 8.5, 11, 14], max: mx })) { ok = true; break; } } if (ok) break; } }
-    const say = []; if (hidden >= .95) say.push(he ? `צלעות עד \u2066${f1(Math.ceil(hidden))}\u2069 מ"מ` : `sides up to ${f1(Math.ceil(hidden))} mm`); if (some) say.push(he ? 'מיקום של חלק מהחורים' : 'the place of some holes');
+    const say = []; if (art.length) { const t = he ? `דוגמה: ${art.length} פתחים, נחתכת בדיוק לפי הקובץ` : `Pattern: ${art.length} openings, cut exactly as in the file`; sh.text(he ? lim.x1 : lim.x0, lim.y0 + (hidden >= .95 || some ? 5.5 : 1.5), t, { fs: 8, c: DIM, ha: he ? 'right' : 'left', va: 'center' }); }
+    if (hidden >= .95) say.push(he ? `צלעות עד \u2066${f1(Math.ceil(hidden))}\u2069 מ"מ` : `sides up to ${f1(Math.ceil(hidden))} mm`); if (some) say.push(he ? 'מיקום של חלק מהחורים' : 'the place of some holes');
     if (say.length) sh.text(he ? lim.x1 : lim.x0, lim.y0 + 1.5, he ? `לא נכתבו, כדי שהשרטוט יהיה קריא: ${say.join(', ')}. החיתוך הוא בדיוק לפי הקובץ.` : `Not written, to keep the drawing clear: ${say.join(', ')}. Cutting follows the file exactly.`, { fs: 6.5, c: RAD, ha: he ? 'right' : 'left', va: 'center' });
     return { groups: groups.length, spots, hidden };
   }

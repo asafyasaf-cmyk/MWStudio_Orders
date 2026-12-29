@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=36"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=5"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=37"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=6"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=3"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -519,7 +519,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
       <div class="grp">שרטוט לאישור</div>
       <div class="pills" id="langSeg" role="group" aria-label="שפת השרטוט"><button type="button" data-lang="he" aria-pressed="true">עברית</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
       <p class="loading" id="dwgLoading" style="margin-top:8px"><span class="spin"></span><span id="dwgLoadingT">מכין שרטוט…</span></p>
-      <div class="dwgw"><img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden></div><p class="hint" id="dwgTip">לחצו על השרטוט להגדלה. כל צלע, חור ופתח מופיעים עם המידה שלהם.</p><div class="dwgn" id="dwgN" hidden><button type="button" id="dwgPrev" aria-label="הקודם">‹</button><span id="dwgT" aria-live="polite"></span><button type="button" id="dwgNext" aria-label="הבא">›</button></div>
+      <div class="dwgw"><img class="thumb" id="dwgImg" alt="שרטוט החלק" hidden></div><p class="hint" id="dwgTip">לחצו על השרטוט להגדלה. מופיעות בו המידות שצריך כדי לבדוק את החלק.</p><div class="dwgn" id="dwgN" hidden><button type="button" id="dwgPrev" aria-label="הקודם">‹</button><span id="dwgT" aria-live="polite"></span><button type="button" id="dwgNext" aria-label="הבא">›</button></div>
       <div class="msg" id="dwgPages"></div>
       <div class="btns"><button type="button" id="dwgDl" disabled>הורדת השרטוט (PDF)</button></div>
       <div class="plock" id="dwgLock" hidden><i>🔒</i><span>זה שרטוט לאישור בלבד. רואים אותו גם באזור האישי, ושם הוא נפתח להורדה אחרי התשלום.</span></div>
@@ -1774,13 +1774,17 @@ $('origBtn').addEventListener('click',e=>{const pv=$('preview');pv.hidden=!pv.hi
 function resize(){const r=viewer.getBoundingClientRect();if(!r.width||r.height<8)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(viewer);
 const v3=new THREE.Vector3();
+/* A dense part is heavy to draw, so a view that nobody touches and in which nothing moves is drawn twice a second and not sixty times */
+const LIVE={t:0,last:0,key:''};for(const k of ['pointermove','pointerdown','pointerup','wheel','keydown','keyup','input','change','click','resize','touchmove','mwlang'])addEventListener(k,()=>{LIVE.t=performance.now();},{capture:true,passive:true});
+function liveFrame(){const now=performance.now(),e=camera.matrixWorldInverse.elements,k=[...camera.position.toArray(),...controls.target.toArray(),camera.zoom,camera.aspect,viewer.clientWidth,viewer.clientHeight,stockRoot.children.length,INST.length,root.children.length,stage].join();let mv=!!camGoal||k!==LIVE.key;LIVE.key=k;if(!mv){const t=S.exp&&!S.iso?1:0;for(const I of INST)if(Math.abs(I.cur.x-I.ex.x*t)+Math.abs(I.cur.y-I.ex.y*t)+Math.abs(I.cur.z-I.ex.z*t)>.05){mv=true;break;}}
+  if(mv)LIVE.t=now;if(now-LIVE.t>1500&&now-LIVE.last<500)return false;LIVE.last=now;return true;}
 (function loop(){requestAnimationFrame(loop);if(viewer.clientHeight<8)return;if(!INST.length&&!stockRoot.children.length)return;
   // explode: every instance eases toward its target offset
   if(camGoal){const a=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)),b=new THREE.Spherical().setFromVector3(v3.copy(camGoal.p).sub(camGoal.t)),q=.15;let d=b.theta-a.theta;d-=Math.round(d/(2*Math.PI))*2*Math.PI;
     controls.target.lerp(camGoal.t,q);a.theta+=d*q;a.phi+=(b.phi-a.phi)*q;a.radius+=(b.radius-a.radius)*q;a.makeSafe();camera.position.setFromSpherical(a).add(controls.target);if(camera.position.distanceTo(camGoal.p)<baseDist*.002){camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);camGoal=null;}}
   const k=S.exp&&!S.iso?1:0;for(const I of INST){const t=I.ex.clone().multiplyScalar(k);I.cur.lerp(t,REDUCED?1:.22);I.node.position.copy(I.home).add(I.cur);}
   if(dimLines)dimLines.visible=showDims&&stage<RENDER&&!S.exp;
-  controls.update();ringNow();renderer.render(scene,camera);drawCube();
+  controls.update();ringNow();if(!liveFrame())return;renderer.render(scene,camera);drawCube();
   const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(l.g===root&&(S.exp||stage===RENDER))?'hidden':'visible';}})();
 /* ---------- view cube: turns with the model; drag it to orbit, tap a side, an edge or a corner to look from there ---------- */
 const cubeEl=$('vcube'),cubeSc=new THREE.Scene(),cubeCam=new THREE.OrthographicCamera(-1.02,1.02,1.02,-1.02,.1,10),cubeZ=[];let cubeHot=null,cubeFaces=null;
@@ -1905,7 +1909,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261229122029';
+const BUILD='261229124322';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
