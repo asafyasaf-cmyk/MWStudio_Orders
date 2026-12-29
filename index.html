@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=38"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=4"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=39"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=4"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -969,7 +969,7 @@ let stage=1;
 const okParts=()=>S.parts.length>0&&!fileHold()&&!nestHold()&&!profHold()&&!(S.nest&&S.nest.big&&S.nest.big.length);
 function tabsUI(){if(viewBack)return;{const ex=WB&&stage<7;$('meBtn').textContent=ex?innerWidth<700?'יציאה':'יציאה מהעריכה':'האזור שלי';$('meBtn').title=ex?'יציאה מהעריכה':'';}for(let i=1;i<=7;i++){const b=$('st'+i),on=i===stage||(stage<7&&i<7&&i<=(S.reach||1));b.disabled=!on;b.classList.toggle('lock',!on);if(on&&i>stage&&stage<7)b.classList.add('done');b.title=on?'':'השלב ייפתח אחרי "המשך" בשלב הקודם';}}
 function go(n){
-  if(n<7&&!viewBack)S.reach=Math.max(S.reach||1,n);
+  if(n>1)UD.want=0;if(n<7&&!viewBack)S.reach=Math.max(S.reach||1,n);
   stage=n;document.body.dataset.stage=n;document.body.classList.toggle('minimal',n<=2);
   for(let i=1;i<=7;i++)$('s'+i).hidden=n!==i;$('portal').hidden=true;
   for(let i=1;i<=7;i++){const b=$('st'+i);b.className=i===n?'cur':i<n&&n<7?'done':'';if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}stSeen(n);
@@ -1028,7 +1028,7 @@ function setDetHead(title,sub){$('detTitle').textContent=title;$('detSub').textC
 $('gGuest').addEventListener('click',()=>{S.cust='guest';setDetHead('פרטי פרויקט','הזמנה חד־פעמית, בלי הרשמה.');showS1('details');$('cProduct').focus();});
 $('gMember').addEventListener('click',()=>{if(ME){afterAuth(ME);return;}if(GOOGLE_ONLY){$('gGoogle').click();return;}const c=custDB()[custLast()];$('lPhone').value=c?c.phone:'';$('lErr').hidden=true;showS1('login');$('lPhone').focus();});
 $('lBack').addEventListener('click',()=>showS1('gate'));
-$('toGate').addEventListener('click',()=>{S.cust=null;checkDetailsClear();showS1('gate');});
+$('toGate').addEventListener('click',()=>{if(detMode!=='profile'&&(S.files.length||S.reach>2)&&ordDirty()){leaveOrder();return;}S.cust=null;checkDetailsClear();showS1('gate');});
 // after the phone is known (and verified when Firebase is set up): fill the details from this device, or register once
 function loginDone(phone){const k=digits(phone);S.cust='member';const c=custDB()[k];
   if(c){$('cName').value=c.name||'';$('cPhone').value=c.phone||phone;$('cEmail').value=c.email||'';setDetHead('פרטי פרויקט','הפרטים שלכם מולאו. נשאר לכתוב את שם המוצר.');showS1('details');$('cProduct').focus();}
@@ -1474,7 +1474,7 @@ function lnFitKeep(){const g=BE.ln;if(g.drag<0&&Math.abs(g.v.k/g.k0-1)<.02)lnFit
 /* ---------- choosing the engraved lines: tap a line (with the ones joined to it), drag a box with the mouse, or take a whole group ---------- */
 let EG=null;
 // leaving something that was changed: 'save', 'drop', or null = stay
-function askLeave(t,p,s,d,c){const D=$('askDlg');$('akT').textContent=t;$('akP').textContent=p;$('akS').textContent=s;$('akD').textContent=d;$('akC').textContent=c;return new Promise(res=>{let v=null;$('akS').onclick=()=>{v='save';D.close();};$('akD').onclick=()=>{v='drop';D.close();};$('akC').onclick=()=>D.close();D.onclose=()=>res(v);D.showModal();});}
+function askLeave(t,p,s,d,c){const D=$('askDlg');$('akT').textContent=t;$('akP').textContent=p;$('akS').textContent=s;$('akD').textContent=d;{const x=c==='ביטול',k=$('akC');k.toggleAttribute('data-keep',x);k.textContent=x&&MW_LANG.get()==='en'?'Cancel':c;}return new Promise(res=>{let v=null;$('akS').onclick=()=>{v='save';D.close();};$('akD').onclick=()=>{v='drop';D.close();};$('akC').onclick=()=>D.close();D.onclose=()=>res(v);D.showModal();});}
 function openEng(F){let q;try{const {ents,scale}=parseDXF(F.dxf),mk=new Set((F.marks||[]).map(m=>m.ei)),r=entitiesToPaths(ents,mk);q={P:r.paths.map(p=>({ei:p.ei,closed:p.closed,pts:p.pts.map(z=>({x:z.x*scale,y:z.y*scale}))})),B:r.bends.map(b=>b.s.map(v=>v*scale)),txt:ents.some(e=>/^M?TEXT$|^INSERT$/.test(e.type)&&!isBendLayer(e))};
     let O=[];try{O=analyse(F.dxf,mk,F.engr).parts.filter(p=>!p.d);}catch(_){}q.O=O;}catch(e){console.warn(e);return;}
   const seg=(z,R)=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((z.x-a.x)*dx+(z.y-a.y)*dy)/l)):0;if(Math.hypot(a.x+dx*t-z.x,a.y+dy*t-z.y)<.03)return true;}return false;};
@@ -1909,9 +1909,9 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261229125430';
+const BUILD='261229132337';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
-async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
+async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;BYE=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
 const REL_NAME={none:'ללא שחרור',rect:'מרובע',round:'מוארך',circle:'עגול',vee:'V'};
 const relText=(k,w,d,corner)=>k==='none'?'ללא':`${REL_NAME[k]} ⁦${corner||k==='circle'?`Ø${fmt(corner?w:Math.max(w,2*d))}`:`${fmt(w)}×${fmt(d)}`}⁩`.replace(corner&&k==='rect'?'Ø':'\u0000',corner&&k==='rect'?'□':'');
@@ -2928,7 +2928,7 @@ $('orderForm').addEventListener('submit',async e=>{
 });
 $('newOrder').addEventListener('click',reset);
 // a new order keeps the customer's details and starts again from them
-function reset(){SHED=null;WB=null;closePop();S.grain='';S.asm=null;S.reach=1;UD.id=null;UD.pin=false;UD.sig='';clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
+function reset(){SHED=null;WB=null;closePop();S.grain='';S.asm=null;S.reach=1;UD.id=null;UD.pin=false;UD.sig='';UD.base='';UD.orig=null;clearTimeout(UD.t);UD.t=0;S.checkNotes=[];S.ack.clear();cloudSt=null;S.files=[];S.parts=[];S.nest=null;S.nestPage=0;S.nestAll=false;S.nSel=null;S.nIso=false;S.ned=false;NQ.cache.clear();S.dwg=null;S.id=null;S.sel=null;S.iso=null;S.hid.clear();$('cNote').value='';resetShip();setQty(1);renderFiles();sceneDirty=true;rebuildScene();go(1);}
 
 /* ---------- personal area (Firebase: Auth + Firestore + Storage) ----------
    orders/{id}: the customer's projects with status, payment, files, drawing and invoices; users/{uid}: saved details.
@@ -3029,7 +3029,7 @@ function sums(o){if(o.total==null||o.total==='')return null;const t=Number(o.tot
 const money2=n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const linkOk=o=>{const s=sums(o);return !!(o.payUrl&&/^https:\/\//.test(o.payUrl)&&s&&s.due>0&&(o.payAmt==null||Math.abs(o.payAmt-s.due)<.005));};
 /* the personal area screen */
-function showPortal(openId){if(SHED)reset();if(!openId&&PEND){openId=PEND;PEND=null;}go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
+function showPortal(openId){if(UD.want){const at=UD.want;UD.want=0;keepOrder(at).then(()=>{reset();showPortal(openId);},e=>{console.warn('keep',e);go(at);leaveOrder(true);});return;}if(SHED)reset();if(!openId&&PEND){openId=PEND;PEND=null;}go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
   $('pHello').textContent=`שלום ${$('cName').value.trim()}`.trim();$('pDemo').hidden=!DEMO;pBack();{const f=openId==='files';if(f)pTab('files',true);loadOrders().then(()=>{if(openId&&!f)openOrder(openId);});}if(!openId&&ME&&!askJoin())askGoogle();}
 /* the customer's own drawings: files/{id}, packed DXF, uid = its owner. Shared like a project: share = {phone: {name, role, at}} and sharePhones;
    view = open, order and keep a copy; edit = may also change it. Saved from the drawing editor. Without a sign-in they wait on this device and move to
@@ -3107,7 +3107,7 @@ let SHED=null,WB=null,shSig='';
 // open for editing until it is paid or the work on it began
 const canEdit=o=>o.status==='draft'||o.payment!=='paid'&&['received','review','quote'].includes(o.status),editing=()=>!!WB&&!viewBack&&!modelOn&&stage<7&&$('portal').hidden&&S.id===WB.id;
 // what counts as a change of the project: not the defaults that are filled in on the way through the steps
-const edSig=()=>{const o=JSON.parse(udSig()),q=o.s;delete q.reach;if(q.sheet&&!q.sheet.cs)delete q.sheet.cs;q.grade=(matGrade(S.mat,S.job)||[])[0]||'';return JSON.stringify(o);};
+const edSig=()=>{const o=JSON.parse(udSig()),q=o.s;delete q.reach;delete q.id;for(const f of o.files||[])delete f.open;if(q.sheet&&!q.sheet.cs)delete q.sheet.cs;q.grade=(matGrade(S.mat,S.job)||[])[0]||'';return JSON.stringify(o);};
 const updBy=()=>({uid:ME.uid,name:$('cName').value.trim()||(ME.phoneNumber?fromE164(ME.phoneNumber):''),at:Date.now()}),fmtWhen=v=>{const d=tsDate(v);return d?`${fmtDate(d)} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`:'';};
 const whenTxt=v=>{const d=tsDate(v);return d&&!isNaN(d)?`${fmtDate(d)} בשעה ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`:'';};
 // name and time each in a frame of its own, so that an English name does not turn the order of the line around
@@ -3250,10 +3250,36 @@ async function openOrder(id){ovKill();const o=pOrders.find(x=>x.id===id);if(!o){
 $('pNew').addEventListener('click',()=>{if(!$('pFiles').hidden){openCAD({doneLabel:'המשך להזמנה',done:orderWith,close:()=>renderMine()},$('pNew'));return;}reset();S.cust='member';detReturn=0;$('cProduct').value='';$('cProject').value='';go(1);setDetMode('order');setDetHead('פרטי פרויקט',$('cPhone').value.trim()?'פרויקט חדש: כתבו את שם הפרויקט ואת שם המוצר.':'פרויקט חדש: הוסיפו טלפון, שם פרויקט ושם מוצר.');showS1('details');($('cPhone').value.trim()?$('cProduct'):$('cPhone')).focus();});
 $('pProfile').addEventListener('click',()=>{go(1);setDetMode('profile');setDetHead('פרטים אישיים','השינויים נשמרים לחשבון שלכם.');showS1('details');$('cName').focus();});
 $('pOut').addEventListener('click',signOut);
-$('meBtn').addEventListener('click',async()=>{if(viewBack){closeView();return;}if(!ME)return;if(!editing()){afterAuth(ME);return;}const id=WB.id,sent=SHED&&SHED.sent;
-  if(edSig()!==shSig){const a=await askLeave('לשמור את השינויים?',sent?'שיניתם את ההזמנה ועוד לא שלחתם את העדכון.':'שיניתם את הפרויקט ועוד לא שמרתם.',sent?'מעבר לשליחת העדכון':'שמירה ויציאה','יציאה בלי לשמור','המשך עריכה');if(!a)return;if(a==='save'){if(sent)go(6);else if(fileHold()||nestHold()||profHold())go(4);else projSave($('meBtn'));return;}}
-  reset();showPortal(id);});
-window.addEventListener('beforeunload',e=>{if(editing()&&edSig()!==shSig){e.preventDefault();e.returnValue='';}});
+$('meBtn').addEventListener('click',()=>{if(viewBack){closeView();return;}if(!ME)return;if(inOrder())leaveOrder();else afterAuth(ME);});
+/* leaving an order, from the button, from the phone's Back or by closing the window: what was not saved is saved, dropped, or the customer stays.
+   Until then the order is kept on its own as before, so a page that was thrown out of memory still comes back */
+const typed=()=>!!($('cProduct').value.trim()||$('cProject').value.trim()),inOrder=()=>!viewBack&&!MODEL_ID&&!modelOn&&stage<7&&$('portal').hidden&&(stage>1||detMode!=='profile'&&$('gate').hidden);
+function ordDirty(){if(!inOrder())return false;if(editing())return edSig()!==shSig;if(!S.files.length&&(S.reach||1)<3&&!typed())return false;return !UD.base||edSig()!==UD.base;}
+const nap=t=>new Promise(r=>setTimeout(r,t)),udIdle=async()=>{for(let i=0;UD.busy&&i<100;i++)await nap(100);};
+async function keepOrder(at){await udIdle();UD.pin=true;UD.sig='';UD.kept=false;await Promise.race([udSave(at),nap(9000)]);if(!UD.kept)throw new Error('not kept');}
+// without saving: a new order leaves no draft, a draft that was opened goes back to what it was when it was opened
+async function dropOrder(){clearTimeout(UD.t);UD.t=0;const id=UD.id,r=UD.orig;if(!ME||!id)return;await udIdle();if(!r){await Promise.race([udDrop(id),nap(6000)]);return;}
+  const rec=Object.fromEntries(['id','p','at','step','job','name','n','files'].filter(k=>r[k]!=null).map(k=>[k,r[k]])),k=`u:${ME.uid}:${id}`,z=r.d?r.cz:r.z;
+  try{await drDo('readwrite',o=>r.d?o.put({...rec,uid:ME.uid,d:r.d,l:r.l},k):o.delete(k));}catch(e){console.warn('draft back',e);}
+  try{await Promise.race([udCloud(a=>{const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1,...(z?[{...rec,z}]:[]));else if(z)a.unshift({...rec,z});return a;}),nap(6000)]);}catch(e){console.warn('draft back',e);}}
+// true = the order was left
+async function leaveOrder(bad){
+  if(editing()){const id=WB.id,sent=SHED&&SHED.sent;if(edSig()!==shSig){const a=await askLeave('לשמור את השינויים?',sent?'שיניתם את ההזמנה ועוד לא שלחתם את העדכון.':'שיניתם את הפרויקט ועוד לא שמרתם.',sent?'מעבר לשליחת העדכון':'שמירת השינויים','יציאה בלי לשמור','ביטול');if(!a)return false;if(a==='save'){if(sent)go(6);else if(fileHold()||nestHold()||profHold())go(4);else{projSave($('meBtn'));return true;}return false;}}
+    reset();showPortal(id);return true;}
+  while(bad||ordDirty()){const old=!!UD.base,at=stage,a=await askLeave(old?'לשמור את השינויים?':'לשמור את ההזמנה?',bad?'השמירה לא הצליחה. בדקו את החיבור ונסו שוב.':ME?old?'שיניתם את ההזמנה ועוד לא שמרתם.':'ההזמנה תישמר באזור האישי, ותוכלו להמשיך מאותו שלב.':'כדי לשמור נכנסים לאזור האישי. ההזמנה תחכה לכם שם.',old?'שמירת השינויים':'שמירה ויציאה','יציאה בלי לשמור','ביטול');bad=false;
+    if(!a)return false;
+    if(a==='save'&&!ME){detReturn=0;S.cust=null;go(1);UD.want=at;$('gMember').click();return true;}
+    const b=$('meBtn'),t=b.textContent;b.disabled=true;if(a==='save')b.textContent='שומר…';
+    try{if(a==='save')await keepOrder(at);else await dropOrder();b.disabled=false;b.textContent=t;break;}catch(e){console.warn('keep',e);b.disabled=false;b.textContent=t;bad=true;}}
+  detReturn=0;reset();if(ME)afterAuth(ME);else{S.cust=null;$('cProduct').value=$('cProject').value='';go(1);showS1('gate');}return true;}
+// the phone's Back: one step is put in the history while an order is open, so Back asks instead of closing the site
+let BK=!!(history.state&&history.state.mwo),BYE=false;
+function bkArm(){if(BK||MODEL_ID||modelOn||!(viewBack||inOrder()&&(stage>1||typed()||S.files.length)))return;try{history.pushState({mwo:1},'');BK=true;}catch(_){}}
+document.addEventListener('click',()=>setTimeout(bkArm,0));
+addEventListener('popstate',async()=>{if(!BK||(history.state&&history.state.mwo))return;BK=false;const l=document.querySelectorAll('dialog[open]'),d=l[l.length-1];
+  if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();bkArm();return;}
+  if(viewBack){closeView();return;}if(inOrder()){if(!await leaveOrder())bkArm();return;}history.back();});
+window.addEventListener('beforeunload',e=>{if(!BYE&&ordDirty()){e.preventDefault();e.returnValue='';}});
 $('toPortal').addEventListener('click',()=>{if(ME)afterAuth(ME);});
 
 /* guest (or anyone not signed in): verify the phone by SMS before the order is sent; then it is saved to the account */
@@ -3440,7 +3466,7 @@ function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.
     man:S.nest&&S.nest.manual?snapNest():null,deep:!!(S.nest&&S.nest.deep),otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
 /* ---------- drafts in the personal area: a signed-in customer who uploaded files and left finds the order there and goes on from the same step.
    Kept on this device (IndexedDB, files included) and, when it is not too big, in users/{uid}.drafts, so it opens on another phone or computer too ---------- */
-const UD={gone:new Set(),pin:false,id:null,t:0,last:0,sig:'',busy:false},UD_MAX=5,UD_Z=250000,UD_ALL=800000;
+const UD={gone:new Set(),want:0,kept:false,base:'',orig:null,pin:false,id:null,t:0,last:0,sig:'',busy:false},UD_MAX=5,UD_Z=250000,UD_ALL=800000;
 const udNoLoop=(k,v)=>k==='parent'?undefined:v;
 const zipJ=async o=>{const u=new TextEncoder().encode(JSON.stringify(o,udNoLoop));return typeof CompressionStream==='undefined'?'R'+u8b64(u):u8b64(new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));};
 const unzipJ=async z=>JSON.parse(z[0]==='R'?new TextDecoder().decode(b64u8(z.slice(1))):await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
@@ -3452,24 +3478,24 @@ async function udSame(r){const x=r.d?null:await unzipJ(r.z),d=r.d||x.d,s=d.s,i=d
 const udOn=()=>!!(ME&&!SHED&&(!WB||WB.go)&&FIREBASE_CONFIG&&S.files.length&&stage>1&&stage<7&&!viewBack&&!MODEL_ID&&!modelOn);
 function udSoon(){if(!udOn()||UD.t)return;UD.t=setTimeout(udSave,Math.max(1500,12000-(Date.now()-UD.last)));}
 async function udCloud(f){const r=fbDb().collection('users').doc(ME.uid),d=await r.get(),l=f(((d.exists&&d.data().drafts)||[]).slice());if(l)await r.set({drafts:l},{merge:true});}
-async function udSave(){clearTimeout(UD.t);UD.t=0;if(!udOn()||UD.busy)return;UD.busy=true;UD.last=Date.now();
-  try{const d=drPack();delete d.otp;delete d.ud;const sig=udSig(d);if(sig!==UD.sig){UD.id=UD.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const id=UD.id,uid=ME.uid;
-      const rec={id,...(UD.pin?{p:1}:{}),at:Date.now(),step:S.reach||stage,job:S.job,name:($('cProject').value.trim()||$('cProduct').value.trim()||S.files[0].name).slice(0,60),n:S.parts.reduce((a,P)=>a+(P.qty||1),0),files:S.files.length},l=S.files.map(F=>F.file);
-      try{await drDo('readwrite',o=>o.put({...rec,uid,d,l},`u:${uid}:${id}`));}catch(e){console.warn('draft on device',e);}
+async function udSave(at){clearTimeout(UD.t);UD.t=0;if(!(at?ME&&!viewBack&&!MODEL_ID:udOn())||UD.busy)return;UD.busy=true;UD.last=Date.now();
+  try{const d=drPack();delete d.otp;delete d.ud;if(at)d.stage=at;const sig=udSig(d);if(sig!==UD.sig){UD.id=UD.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const id=UD.id,uid=ME.uid;
+      const rec={id,...(UD.pin?{p:1}:{}),at:Date.now(),step:S.reach||stage,job:S.job,name:($('cProject').value.trim()||$('cProduct').value.trim()||(S.files[0]||{name:'הזמנה חדשה'}).name).slice(0,60),n:S.parts.reduce((a,P)=>a+(P.qty||1),0),files:S.files.length},l=S.files.map(F=>F.file);
+      try{await drDo('readwrite',o=>o.put({...rec,uid,d,l},`u:${uid}:${id}`));if(at)UD.kept=true;}catch(e){console.warn('draft on device',e);}
       const b=[];let size=0;for(let i=0;i<l.length;i++){const F=S.files[i];size+=F.kind==='dxf'?0:l[i].size;if(size>UD_Z*2)break;b.push(F.kind==='dxf'?null:u8b64(new Uint8Array(await l[i].arrayBuffer())));}
       const z=b.length===l.length?await zipJ({d,b}):'';
-      await udCloud(a=>{a=a.filter(x=>x.id!==id);if(z&&z.length<=UD_Z)a.unshift({...rec,z});const over=()=>a.filter(x=>!x.p).length>UD_MAX||a.reduce((q,x)=>q+x.z.length,0)>UD_ALL;while(a.length>1&&over()){let i=a.length-1;while(i>0&&a[i].p)i--;a.splice(i||a.length-1,1);}return a;});UD.sig=sig;if(UD.gone.has(id))await udDrop(id);}}
+      await udCloud(a=>{a=a.filter(x=>x.id!==id);if(z&&z.length<=UD_Z)a.unshift({...rec,z});const over=()=>a.filter(x=>!x.p).length>UD_MAX||a.reduce((q,x)=>q+x.z.length,0)>UD_ALL;while(a.length>1&&over()){let i=a.length-1;while(i>0&&a[i].p)i--;a.splice(i||a.length-1,1);}return a;});if(at&&z&&z.length<=UD_Z)UD.kept=true;UD.sig=sig;if(UD.gone.has(id))await udDrop(id);}}
   catch(e){console.warn('draft',e);}UD.busy=false;}
 async function udList(){const m=new Map(),pre=`u:${ME.uid}:`;try{const all=await drDo('readonly',o=>o.getAll(IDBKeyRange.bound(pre,pre+'\uffff')));for(const r of all||[])m.set(r.id,{...r,here:true});}catch(e){console.warn('drafts',e);}
-  try{const d=await fbDb().collection('users').doc(ME.uid).get();for(const r of (d.exists&&d.data().drafts)||[]){const h=m.get(r.id);if(!h||h.at<r.at)m.set(r.id,r);else h.cloud=true;}}catch(e){console.warn('drafts',e);}
+  try{const d=await fbDb().collection('users').doc(ME.uid).get();for(const r of (d.exists&&d.data().drafts)||[]){const h=m.get(r.id);if(!h||h.at<r.at)m.set(r.id,r);else{h.cloud=true;h.cz=r.z;}}}catch(e){console.warn('drafts',e);}
   const all=[...m.values()].sort((a,b)=>b.at-a.at),seen=new Set(),out=[];for(const r of all){let k='';if(all.length>1)try{k=await udSame(r);}catch(e){console.warn('drafts',e);}if(k&&seen.has(k)&&r.id!==UD.id){await udDrop(r.id);continue;}if(k)seen.add(k);out.push(r);}
   return out;}
 async function udDrop(id){if(!id||!ME)return;UD.gone.add(id);try{await drDo('readwrite',o=>o.delete(`u:${ME.uid}:${id}`));}catch(e){}try{await udCloud(a=>a.some(x=>x.id===id)?a.filter(x=>x.id!==id):null);}catch(e){console.warn('draft',e);}}
-async function udOpen(r){let d=r.d,l=r.l;if(!l){const x=await unzipJ(r.z);d=x.d;l=d.files.map((F,i)=>new File([x.b[i]==null?F.dxf:b64u8(x.b[i])],F.name));}
-  reset();UD.pin=!!r.p;UD.id=d.ud=r.id;d.files.forEach((F,i)=>F.file=l[i]);d.cust='member';UD.busy=true;try{await drBack(d);S.reach=Math.max(S.reach||1,r.step||1);tabsUI();UD.sig=udSig();}finally{UD.busy=false;}}
+async function udOpen(r){let O=null;try{O=structuredClone(r);}catch(e){console.warn('draft copy',e);}let d=r.d,l=r.l;if(!l){const x=await unzipJ(r.z);d=x.d;l=d.files.map((F,i)=>new File([x.b[i]==null?F.dxf:b64u8(x.b[i])],F.name));}
+  reset();UD.pin=!!r.p;UD.id=d.ud=r.id;d.files.forEach((F,i)=>F.file=l[i]);d.cust='member';UD.busy=true;try{await drBack(d);S.reach=Math.max(S.reach||1,r.step||1);tabsUI();UD.sig=udSig();UD.base=edSig();UD.orig=O;}finally{UD.busy=false;}}
 async function renderDrafts(){const L=$('pList'),old=L.querySelector('.udbox');if(old)old.remove();const used=new Set(pOrders.filter(o=>o.status==='draft').map(o=>o.draftId)),list=(await udList()).filter(r=>!used.has(r.id));if(!list.length||$('portal').hidden)return;const box=el('div','udbox');box.append(el('div','grp',`טיוטות · ${list.length}`));
   for(const r of list){const c=el('div','card udc'),t=el('div','pc-top'),bs=el('div','btns');t.append(el('b',null,r.name),chip('st-draft','טיוטה'));const step=$('st'+Math.min(6,r.step||4)).textContent.replace(/^\d+\s*·\s*/,'');
-    c.append(t,el('div','pc-sub',[r.n===1?'חלק אחד':`${r.n} חלקים`,fmtDate(new Date(r.at)),`הגעתם לשלב: ${step}`].join(' · ')));if(r.here&&!r.cloud&&r.l)c.append(el('p','hint','הקבצים גדולים, ולכן הטיוטה שמורה רק במכשיר הזה.'));
+    c.append(t,el('div','pc-sub',[!r.n?'עוד בלי קבצים':r.n===1?'חלק אחד':`${r.n} חלקים`,fmtDate(new Date(r.at)),`הגעתם לשלב: ${step}`].join(' · ')));if(r.here&&!r.cloud&&r.l)c.append(el('p','hint','הקבצים גדולים, ולכן הטיוטה שמורה רק במכשיר הזה.'));
     const go1=el('button','pri grow','המשך ההזמנה'),x=el('button',null,'מחיקה');go1.type=x.type='button';go1.onclick=async()=>{go1.disabled=true;go1.textContent='פותח…';try{await udOpen(r);}catch(e){console.warn('draft open',e);go1.textContent='הטיוטה לא נפתחה';}};
     x.onclick=async()=>{if(x.dataset.sure){x.disabled=true;await udDrop(r.id);if(UD.id===r.id){UD.id=null;UD.sig=udSig();}renderDrafts();}else{x.dataset.sure=1;x.textContent='בטוח? למחוק';}};bs.append(go1,x);c.append(bs);box.append(c);}
   const tc=L.querySelector('.team');if(tc)tc.after(box);else L.prepend(box);}
