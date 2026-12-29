@@ -40,7 +40,7 @@ const PRICE={cutPerMm:0.02,perPierce:3,perKg:{steel:9,galv:12,ss:30,al:32},paint
 | `theme.js` | השורה העליונה, בחירת סוג החיתוך ודוגמת התלת־ממד |
 | `sample.js` | מציג התלת־ממד של הדוגמה, נטען בשלבים סוג חיתוך וחומר |
 | `assets/ui/` | תמונות קטנות של החומרים |
-| `mwstudio/` | MWstudio: סביבת עבודה לפתיחה, יצירה ועריכה של DXF ו-STEP (שרטוט 2D, פח ופח מכופף, פרופילים וצינורות, הרכבה). סגור ללקוחות: רק מנהל שמופיע ב-`admins` נכנס, וכל השאר רואים "בקרוב". פתיחה לכולם: `OPEN=true` ב-`mwstudio/index.html` ו-`CAD_ON=true` ב-`index.html` |
+| `mwstudio/` | MWstudio: סביבת עבודה לפתיחה, יצירה ועריכה של DXF ו-STEP (שרטוט 2D, פח ופח מכופף, פרופילים וצינורות, הרכבה). סגור ללקוחות: רק מנהל שמופיע ב-`admins` נכנס, וכל השאר רואים "בקרוב". מותקן כאפליקציה בטלפון ובמחשב (`app.webmanifest`, `sw.js`, `shell.js`); אחרי שינוי בקבצים מעלים את `V` ב-`mwstudio/index.html`. פתיחה לכולם: `OPEN=true` ב-`mwstudio/index.html` ו-`CAD_ON=true` ב-`index.html` |
 | `google-script/Code.gs` | סקריפט ששולח את ההזמנה למייל עם הקבצים, וקורא שרטוטים עם Claude |
 | `assets/` | הלוגו |
 

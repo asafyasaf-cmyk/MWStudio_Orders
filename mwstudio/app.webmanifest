@@ -1,0 +1,87 @@
+{
+ "id": "/mwstudio/",
+ "name": "MWstudio",
+ "short_name": "MWstudio",
+ "description": "פתיחה, יצירה ועריכה של קובצי DXF ו-STEP",
+ "lang": "he",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0B2E59",
+ "theme_color": "#0E3768",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "שרטוט DXF",
+   "url": "./?go=draw"
+  },
+  {
+   "name": "יצירת מוצר",
+   "url": "./?go=new"
+  },
+  {
+   "name": "הרכבה",
+   "url": "./?go=asm"
+  }
+ ],
+ "launch_handler": {
+  "client_mode": "focus-existing"
+ },
+ "file_handlers": [
+  {
+   "action": "./",
+   "accept": {
+    "application/dxf": [
+     ".dxf"
+    ],
+    "model/step": [
+     ".step",
+     ".stp"
+    ]
+   }
+  }
+ ],
+ "share_target": {
+  "action": "./share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "file",
+     "accept": [
+      ".dxf",
+      ".step",
+      ".stp",
+      "application/dxf",
+      "image/vnd.dxf",
+      "model/step",
+      "application/step",
+      "application/octet-stream"
+     ]
+    }
+   ]
+  }
+ }
+}
