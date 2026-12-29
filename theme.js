@@ -4,11 +4,11 @@
 const B=document.body,mk=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
 /* ---------- header: logo, steps, details and my area ---------- */
 const top=document.querySelector('.top'),nav=$('stages'),logo=top.querySelector('img'),side=mk('<div class="tside"></div>');
-window.MW_LOGO=logo.src;logo.classList.add('tlogo');top.prepend(logo);logo.after(nav);nav.after(side);side.append($('st1'),$('meBtn'));
-const SHORT={'קובץ ונסטינג':'קובץ','מחיר ושליחה':'מחיר','מחיר וסטטוס':'מחיר','כניסה ופרטים':'פרטים','פרטים ושמות':'פרטים','File and nesting':'File','Price and send':'Price','Type of work':'Work','Sign-in and details':'Details','Details and names':'Details','Price and status':'Price'};
+window.MW_LOGO=logo.src;logo.classList.add('tlogo');top.prepend(logo);logo.after(nav);nav.after(side);side.append($('meBtn'));
+const SHORT={'קובץ ונסטינג':'קובץ','מחיר ושליחה':'מחיר','מחיר וסטטוס':'מחיר','פרטי פרויקט':'פרטים','פרטים ושמות':'פרטים','File and nesting':'File','Price and send':'Price','Type of cutting':'Cutting','Project details':'Details','Details and names':'Details','Price and status':'Price'};
 const ATT=(e,k,v)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v);};
-function steps(){const v=B.classList.contains('viewing'),s=+B.dataset.stage||0,home=v?nav:side;if($('st1').parentElement!==home)home.prepend($('st1'));
-  for(let i=1;i<=7;i++){const b=$('st'+i),m=b.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/s),t=m?m[2]:b.textContent,n=m?+m[1]-(v?0:1):i;ATT(b,'data-n',!v&&(i<s||s===7)?'✓':String(n));ATT(b,'data-t',t);ATT(b,'data-s',SHORT[t]||t);}}
+function steps(){const v=B.classList.contains('viewing'),s=+B.dataset.stage||0;
+  for(let i=1;i<=7;i++){const b=$('st'+i),m=b.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/s),t=m?m[2]:b.textContent,n=m?+m[1]:i;ATT(b,'data-n',!v&&(i<s||s===7)?'✓':String(n));ATT(b,'data-t',t);ATT(b,'data-s',SHORT[t]||t);}}
 new MutationObserver(steps).observe(top,{subtree:true,childList:true,characterData:true});
 /* ---------- step 2: the job is marked first, and "continue" goes on with it ---------- */
 const jobs=$('jobSeg');let pick='sheet';
