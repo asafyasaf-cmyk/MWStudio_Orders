@@ -20,7 +20,7 @@
 <script>
 /* MWstudio on the order site. Closed to customers: only an administrator (a document in admins/ in Firestore, the same as admin.html) gets the workspace;
    everyone else sees "soon". To open it to everyone set OPEN to true (and the button on the order site: CAD_ON in ../index.html). */
-const OPEN=false,V='4',FB='https://cdn.jsdelivr.net/npm/firebase@10.12.2/',N='https://cdn.jsdelivr.net/npm/',$=i=>document.getElementById(i);
+const OPEN=false,V='5',FB='https://cdn.jsdelivr.net/npm/firebase@10.12.2/',N='https://cdn.jsdelivr.net/npm/',$=i=>document.getElementById(i);
 window.MW_OCC={'replicad_single.js':N+'replicad-opencascadejs@1.1.0/dist/replicad_single.js','replicad_single.wasm':N+'replicad-opencascadejs@1.1.0/dist/replicad_single.wasm','replicad.js':N+'replicad@1.1.0/+esm'};
 document.querySelector('#gate svg').innerHTML=$('mark').innerHTML;
 const load=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;if(/^https/.test(src))s.crossOrigin='anonymous';s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s);});
