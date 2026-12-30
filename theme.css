@@ -280,3 +280,6 @@ body::before{content:"";position:fixed;z-index:-1;pointer-events:none;left:var(-
  -webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.98) 34%,rgba(0,0,0,.9) 47%,rgba(0,0,0,.75) 59%,rgba(0,0,0,.54) 70%,rgba(0,0,0,.33) 79%,rgba(0,0,0,.16) 87%,rgba(0,0,0,.05) 94%,transparent 100%)}
 /* a phone: one and the same background on every page, whatever is on it */
 @media(max-width:699px){body::before{left:-46vw;top:-4vh;width:192vw;height:80vh}.pm .ovp{background:none}}
+
+/* links to the service pages, under the sign-in choices (Hebrew only, like the pages) */
+#gate .gsrv{order:10;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:14px}#gate .gsrv a{color:#DCEAF8;font-size:15px;padding:7px 0;text-decoration:none;border-bottom:1px solid rgba(214,234,255,.3)}#gate .gsrv a:hover{color:#fff}html[lang=en] #gate .gsrv{display:none}
