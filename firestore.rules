@@ -97,10 +97,10 @@ service cloud.firestore {
         && request.resource.data.invoices.size() == 0
         && (!('phones' in request.resource.data) || request.resource.data.phones.size() == 0 || request.auth.token.phone_number in request.resource.data.phones)
         && (!('acc' in request.resource.data) || request.auth.token.phone_number in get(/databases/$(database)/documents/accounts/$(request.resource.data.acc)).data.phones)
-        && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen']); }   // set only in the back office
+        && !request.resource.data.keys().hasAny(['discount', 'payAmt', 'drawingOpen', 'lines', 'priced']); }   // set only in the back office
       allow create: if isAdmin() || fresh();
       // until it is sent, its owner may save it again, send it or delete it
-      function myDraft(d) { return signedIn() && d.uid == request.auth.uid && d.status == 'draft'; }
+      function myDraft(d) { return signedIn() && (d.uid == request.auth.uid || (d.uid == null && request.auth.token.phone_number in d.phones)) && d.status == 'draft'; }
       allow update: if myDraft(resource.data) && fresh();
       allow delete: if myDraft(resource.data);
       allow update: if handsOver();
@@ -150,6 +150,10 @@ service cloud.firestore {
         // the model of a project is replaced each time it is saved, until it can no longer be changed
         allow update, delete: if isAdmin() || (order().uid == request.auth.uid && order().status == 'draft');
         allow create, update: if (mine(order()) || sharedEdit(order())) && editable(order());
+      }
+      // the price by part and by stage of work: only MW Studio (what the customer may see is copied to the order itself, 'lines')
+      match /shop/{n} {
+        allow read, write: if isAdmin();
       }
       // the working files of an order: its owner and whoever may edit it
       match /work/{n} {

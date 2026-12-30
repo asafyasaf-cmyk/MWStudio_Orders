@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=42"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=43"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
 <script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=5"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -153,6 +153,7 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 @media(max-width:700px){.tb:has(.edt:not([hidden])){gap:3px;padding:3px}.tb .edt{gap:3px}.tb .edt button,.tb #bEdit{padding:2px 6px}.tb .edt .ic{min-width:36px}.tb .edt input{width:42px}.edt label{font-size:0;gap:0}}
 .admnew .projsave{display:none!important}
 .vcube{position:absolute;top:50px;inset-inline-end:4px;width:88px;height:88px;z-index:2;cursor:grab;touch-action:none;border-radius:12px;-webkit-tap-highlight-color:transparent}.vcube:active{cursor:grabbing}.vcube[hidden],.pgbar[hidden]{display:none}.vcube:focus-visible{outline:2px solid var(--gold)}
+.plines{margin:8px 0}.plines summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--acc,#A8E6FF)}.plines summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 10px 4px}.plines[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}.plines .kv span{flex:1;min-width:0}.plines .kv b{white-space:nowrap;flex:none}.plines small{display:block;font-size:13px;opacity:.75;line-height:1.5}
 .pvseg{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:flex;padding:0}.pvseg[hidden]{display:none}.pvseg button{min-height:36px;padding:0 18px;border:0;background:none;color:var(--ink2);font:600 14px var(--ui);cursor:pointer;white-space:nowrap}.pvseg button+button{border-inline-start:1px solid rgba(255,255,255,.28)}.pvseg button:hover{background:rgba(168,230,255,.14)}.pvseg button[aria-pressed=true]{background:rgba(168,230,255,.24);color:#fff;box-shadow:inset 0 -3px #A8E6FF}.pvseg button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.pvseg button[hidden]{display:none}@media(max-width:700px){.fig:has(.pvseg:not([hidden])) .status{display:none}.pvseg{left:auto;transform:none;inset-inline-start:8px}.pvseg button{padding:0 14px}}
 .pgbar{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px;font-size:13px;z-index:3;white-space:nowrap;max-width:calc(100% - 16px)}
 .pgbar span{padding:0 6px;color:var(--ink)}.pgbar button{min-height:36px;min-width:40px;border:1px solid var(--line2);border-radius:6px;background:var(--wash);color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:0 8px}.pgbar #pgAll,.pgbar #pgFlat,#pgRel{font-size:13px;font-weight:600}.pgbar [hidden]{display:none}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--gold)}
@@ -3055,6 +3056,10 @@ async function signOut(){useSave();await USE.busy;USE.uid=null;try{await firebas
 const VAT=.18,r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 function sums(o){if(o.total==null||o.total==='')return null;const t=Number(o.total),d=o.discount,disc=!d||!(d.value>0)?0:r2(Math.min(t,d.type==='pct'?t*d.value/100:d.value)),net=r2(t-disc),vat=r2(net*VAT);return {total:t,disc,net,vat,due:r2(net+vat)};}
 const money2=n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+// the breakdown MW Studio chose to show: what each part costs, and each stage of its work. It is shown only while it adds up to the price of the order
+function priceLines(L){const D=el('details','plines'),r=(k,s,v)=>{const x=el('div','kv'),a=el('span',null,k);if(s)a.append(el('small',null,s));x.append(a,el('b',null,v));D.append(x);};D.append(el('summary',null,'פירוט המחיר'));
+  for(const R of L.rows){const u=r2(Object.values(R.p).reduce((a,v)=>a+v,0));if(u)r(`${R.id} · ${R.name}`,[R.qty>1?`${R.qty} × ${money2(u)}`:'',...L.stages.filter(s=>R.p[s.k]).map(s=>`${MW_LANG.t(s.n)} ${money2(R.p[s.k])}`)].filter(Boolean).join(' · '),money2(r2(u*R.qty)));}
+  for(const x of L.extra)r(x.t,'',money2(x.v));return D;}
 const linkOk=o=>{const s=sums(o);return !!(o.payUrl&&/^https:\/\//.test(o.payUrl)&&s&&s.due>0&&(o.payAmt==null||Math.abs(o.payAmt-s.due)<.005));};
 /* the personal area screen */
 function showPortal(openId){if(ADM&&admOn){if(ADMP)admPage().catch(e=>{console.warn('adm page',e);admBack();});else admBack();return;}if(UD.want){const at=UD.want;UD.want=0;keepOrder(at).then(()=>{reset();showPortal(openId);},e=>{console.warn('keep',e);go(at);leaveOrder(true);});return;}if(SHED)reset();if(!openId&&PEND){openId=PEND;PEND=null;}go(1);$('s1').hidden=true;$('portal').hidden=false;document.body.dataset.stage='p';
@@ -3123,7 +3128,7 @@ async function admMode(){if(admOn||!ADM)return;const D=$('modelDlg'),say=(t,bad)
     if(k==='d'){const d=await db.collection('users').doc(id).get(),r=d.exists&&(d.data().drafts||[]).find(x=>x.id===id2);if(!r)throw new Error('gone');admD={uid:id,rec:r};await udOpen({...r});UD.id=null;UD.orig=null;UD.base=edSig();$('sendBtn').textContent='שמירת הטיוטה אצל הלקוח';D.close();return;}
     // a new project the shop opens for a customer: the same steps as on the customer's side, kept under his name
     if(k==='n'){let c=null;try{c=JSON.parse(sessionStorage.getItem('mw_admnew')||'null');}catch(_){}if(!c||c.id!==id)throw new Error('new');admN=c;document.body.classList.add('admnew');reset();S.cust='member';fillDetails({...(c.client||{}),name:c.name,phone:c.phone,email:c.email});$('cProduct').value=c.product||'';$('cProject').value=c.project||'';S.id=id;if(detailsOk())go(2);else{go(1);setDetHead('פרויקט חדש ל'+(c.name||'לקוח'),'כתבו שם מוצר ושם פרויקט. פרטי הלקוח כבר כאן.');}D.close();return;}
-    if(k==='p'){await loadScript('ordend.js?v=1');await admPage();D.close();return;}
+    if(k==='p'){await loadScript('ordend.js?v=3');await admPage();D.close();return;}
     const q=await db.collection('orders').doc(id).get();if(!q.exists)throw new Error('gone');const o=Object.assign({id},q.data());
     if(k==='v'){await openView(o,el('button',null,''));if(!viewBack)throw new Error('view');D.close();return;}
     const w=el('div','card'),b=el('button');w.append(b);await projOpen(o,4,b);if(!WB)throw new Error((w.querySelector('.msg.err')||{}).textContent||'work');D.close();
@@ -3283,6 +3288,7 @@ async function openOrder(id){ovKill();const o=pOrders.find(x=>x.id===id);if(!o){
   const Z=sums(o),kvr=(k,v,c)=>{const x=el('div','kv'+(c||''));x.append(el('span',null,k),el('b',null,v));c3.append(x);};
   if(!Z)kvr('סה״כ','לאחר בדיקה',' tot');else{if(Z.disc){kvr('מחיר',money2(Z.total));kvr(`הנחה${o.discount.type==='pct'?` (${o.discount.value}%)`:''}`,'−'+money2(Z.disc));}
     kvr('לפני מע״מ',money2(Z.net));kvr('מע״מ 18%',money2(Z.vat));kvr('סה״כ לתשלום',money2(Z.due),' tot');}
+  if(Z&&o.lines&&Math.abs(o.lines.total-Z.total)<.005)c3.append(priceLines(o.lines));
   if(dr)c3.append(el('p','hint','המחיר חושב לפי הקבצים ויאושר אחרי השליחה.'));else c3.append(chip('pay-'+o.payment,PAY_NAME[o.payment]||''));
   if(o.status==='canceled')c3.append(el('p','hint','ההזמנה בוטלה.'));
   else if(o.payment==='required'){if(linkOk(o)){const a=el('a','pri payb',`תשלום באשראי · ${money2(Z.due)}`);a.href=o.payUrl;a.target='_blank';a.rel='noopener';c3.append(a,el('p','hint',FILES_ON?'אחרי התשלום MW Studio מאשרת אותו, והשרטוט נפתח להורדה.':'אחרי התשלום MW Studio מאשרת אותו ושולחת את השרטוט.'));}
@@ -3364,7 +3370,7 @@ async function putFiles(){const st=fbSt();
 async function saveOrderCloud(draft){await nestReady();const u=firebase.auth().currentUser;if(!u)throw new Error('no user');if(!ACC&&!admN)await loadAcc(u);S.id=S.id||newOrderId();const t=totals(),db=fbDb(),st=fbSt(),ref=db.collection('orders').doc(S.id);let was=null;try{const d=await ref.get();if(d.exists&&(d.data().status==='draft'||SHED&&SHED.sent&&canEdit(d.data())))was=d.data();else if(SHED)throw new Error('sent');}catch(e){if(SHED)throw e;}
   if(draft&&was&&was.workAt&&was.workBy!==u.uid&&was.workAt!==(WB&&WB.id===S.id?WB.at:0)&&!confirm(`${was.workName||'מישהו אחר'} שמר/ה שינויים בפרויקט בזמן שערכתם. לשמור את הגרסה שלכם במקומם?`))throw new Error('newer');
   if(SHED)return shSave(ref,was,t);
-  let dw=null;if(!draft&&FILES_ON&&t.geom){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${safeName(S.dwg.name)}`};}
+  let dw=null;if(!draft&&FILES_ON&&t.geom){await makeDrawing();if(S.dwg)dw={name:S.dwg.name,path:`orders/${S.id}/drawing/${Date.now()}_${safeName(S.dwg.name)}`};}
   if(dw)dw.auto=true;const g=matGrade(S.mat,S.job);let view=[];try{view=await packView();}catch(e){console.warn('view',e);}
   // a project that was saved before: its model is replaced while it is still open for changes
   if(was)try{await saveView(ref,view);}catch(e){console.warn('view not saved',e);if(draft)throw e;view=[];}
