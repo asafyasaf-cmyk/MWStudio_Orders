@@ -1702,7 +1702,11 @@ function flatGeo(P){const p=P.flat;let o=p.pts.map(q=>new THREE.Vector2(q.x-P.b.
 /* the bent shape of a flat part. Each bend is an arc with the inside radius and the K factor of the tool that suits this metal and thickness
    (bend.js), so the bent sizes shown here are the sizes that come out of the press brake. The outline is split by the bend lines into panels; the largest one stays flat, and every triangle is
    carried through the bends on the way from it. Returns null when a line does not cross the part. */
-function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
+// the finished shape is kept: the view is built again on every step, and a part with many bends takes about a second
+const FOLDS=new WeakMap();
+function foldGeo(P){if(!(P.bends||[]).length)return null;const bi=biOf(P),k=[P.t,bi?bi.I.r+'/'+bi.I.K:'',P.b.x0,P.b.y0,P.flat.pts.length,P.net,JSON.stringify(P.bends),JSON.stringify(P.eng||0)].join('|');let c=FOLDS.get(P);
+  if(!c||c.k!==k||c.f!==P.flat){c={k,f:P.flat,g:foldMake(P)};FOLDS.set(P,c);}if(!c.g)return null;const g=c.g.clone();if(c.g.userData.eng)g.userData={eng:c.g.userData.eng.clone()};return g;}
+function foldMake(P){const bs=P.bends||[];if(!bs.length)return null;try{
   const X=P.b.x0,Y=P.b.y0,t=P.t,bi=biOf(P),br=bi?bi.I.r:t,bK=bi?bi.I.K:.44,eps=.01;let rings=[P.flat.pts.map(q=>({x:q.x-X,y:q.y-Y}))];const B=[];
   for(const q of bs){const [x1,y1,x2,y2]=[q.s[0]-X,q.s[1]-Y,q.s[2]-X,q.s[3]-Y],L=Math.hypot(x2-x1,y2-y1),d=[(x2-x1)/L,(y2-y1)/L],n=[-d[1],d[0]],m={x:(x1+x2)/2,y:(y1+y2)/2},k=rings.findIndex(r=>inside(m,r));if(k<0)return null;
     const R=rings[k],hit=[],sd=p=>{const v=(p.x-m.x)*n[0]+(p.y-m.y)*n[1];return Math.abs(v)<1e-6?1e-6:v;};
@@ -1726,7 +1730,7 @@ function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
   // the wall of an outline or a hole stands on the edge of its panel: the point that decides is moved a hair into the metal
   const inP=r=>{const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;return at({x:(r[0]+r[3]+r[6])/3-nx/nl*2e-3,y:(r[1]+r[4]+r[7])/3-ny/nl*2e-3});};
   for(const b of B)slice(b,0);for(const r of T)r.p=inP(r);
-  for(const b of B){const K=Math.max(4,Math.round(b.th/(Math.PI/18)));for(let k=0;k<=K;k++)slice(b,-b.w/2+b.w*k/K,true);if(T.length>2e6)return null;}
+  for(const b of B){const K=Math.max(3,Math.round(b.th/(Math.PI/(B.length>6?10:18))));for(let k=0;k<=K;k++)slice(b,-b.w/2+b.w*k/K,true);if(T.length>2e6)return null;}
   const res=new Float32Array(T.length*9),sF=new Float32Array(T.length*9);let w=0;
   const E0=T.length;if(P.eng&&P.eng.length)T=T.concat(engTris(P,3).map(r=>r.map((v,i)=>i%3===2?t+ENG_UP:v)));const res2=new Float32Array((T.length-E0)*9);let ti=0;
   for(const r of T){const eng=ti++>=E0;const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;nx/=nl;ny/=nl;
