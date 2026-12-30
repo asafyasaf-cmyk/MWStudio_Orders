@@ -120,9 +120,7 @@ html[dir=ltr] .btns.next>button:first-child:not(.pri)::before{transform:none}htm
 .hu svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.hu small{display:none;font-size:15px;white-space:nowrap}
 .hu [data-v=flat]{display:none}body[data-stage="2"] .cf .hu [data-v=flat]{display:grid}.hu [data-v=thk]{display:none}body[data-stage="3"] .hu [data-v=thk]{display:grid}
 .hu [data-v=flat] svg,.hu [data-v=thk] svg{grid-area:auto}
-.qb{--q:62px;position:absolute;width:var(--q);height:var(--q);perspective:420px;direction:ltr}.qb div,.qb i{position:absolute;inset:0;transform-style:preserve-3d}
-.qb i{display:grid;place-items:center;font:700 21px var(--ui);color:#fff;text-shadow:0 1px 5px rgba(6,28,62,.8);border-radius:9px;background:linear-gradient(150deg,rgba(120,176,228,.9),rgba(52,104,166,.86));box-shadow:inset 0 0 0 1.5px rgba(226,243,255,.8),inset 0 0 12px rgba(200,232,255,.35);cursor:pointer;backface-visibility:hidden;user-select:none}.qb [data-f=top]{background:linear-gradient(150deg,rgba(186,222,250,.94),rgba(128,184,234,.9))}.qb :is([data-f=left],[data-f=right]){background:linear-gradient(150deg,rgba(78,134,194,.9),rgba(34,80,138,.88))}.qb i:hover{background:rgba(255,190,92,.92)}
-.qb [data-f=front]{transform:translateZ(calc(var(--q)/2))}.qb [data-f=back]{transform:rotateY(180deg) translateZ(calc(var(--q)/2))}.qb [data-f=right]{transform:rotateY(90deg) translateZ(calc(var(--q)/2))}.qb [data-f=left]{transform:rotateY(-90deg) translateZ(calc(var(--q)/2))}.qb [data-f=top]{transform:rotateX(90deg) translateZ(calc(var(--q)/2))}
+.qb{position:absolute;width:88px;height:88px}.qb canvas{display:block;width:100%;height:100%;cursor:pointer}
 
 /* ---------- step 1 ---------- */
 #gate{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}#gate[hidden]{display:none}#gate .hero,#gate .job{display:contents}#gate .hero>*{grid-column:1/-1;justify-self:center;margin:0}
@@ -197,7 +195,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .v3s{position:fixed;inset:76px 0 0;z-index:1}.top{position:relative;z-index:5}
  .v3s canvas{-webkit-mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(270deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}html[dir=ltr] .v3s canvas{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px));mask-image:linear-gradient(90deg,transparent calc(var(--pw) - 28px),#000 calc(var(--pw) + 60px))}
  .hu{left:calc(50% - var(--pw)/2);transform:translateX(-50%)}html[dir=ltr] .hu{left:calc(50% + var(--pw)/2)}.hu [data-v=flat],.hu [data-v=thk]{width:auto;padding:0 12px;grid-auto-flow:column;gap:8px}.hu [data-v=flat] small,.hu [data-v=thk] small{display:block}
- .qb{top:16px;left:38px;transform:scale(.8);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:38px;transform-origin:100% 0}
+ .qb{top:8px;left:24px}html[dir=ltr] .qb{left:auto;right:24px}
  /* continue and back float over the view */
  body:not(.minimal) .btns.next,body[data-stage="2"] .btns.next{position:fixed;z-index:6;bottom:26px;inset-inline-end:28px;margin:0;width:max-content;flex-direction:row;background:none}
  body:not(.minimal) .btns.next button,body[data-stage="2"] .btns.next button{height:52px;flex:none;font-size:17px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}body:not(.minimal) .btns.next .pri,body[data-stage="2"] .btns.next .pri{min-width:240px;padding:0 24px}
@@ -224,7 +222,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .btns.next{gap:6px!important;inset-inline-end:18px!important}body:not(.minimal) .btns.next button,body[data-stage="2"] .btns.next button,#detailsForm:has(#prodRows:not([hidden])) .btns.next button{height:48px;font-size:16px;padding:0 14px}body:not(.minimal) .btns.next .pri,body[data-stage="2"] .btns.next .pri{min-width:0;padding:0 18px}
  #jobSeg button[data-job]{min-height:116px}.tb #zm{width:90px}.fcard{padding:12px 10px 8px}.fhd{gap:6px}.fic{width:30px}.fqt{gap:0}.fqt .stepper button{width:28px}.fqt .stepper input{width:34px}.fmn summary{width:22px}.fcard .chks{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}.fcard .chks .chk{gap:6px;padding:0 4px}.ddrow{gap:14px}#s3 select.dd{font-size:16px;padding-inline-end:22px}.qb{left:18px}html[dir=ltr] .qb{right:18px}.mice{display:none}
 }
-@media(min-width:700px) and (max-width:860px) and (hover:hover) and (pointer:fine){:root{--pw:300px}#upTitle{font-size:18px!important}#s4>.card:first-child .btns label{padding:6px 10px;font-size:15px}.hu :is([data-v=fit],[data-v=top],[data-v=edge]){display:none}.qb{transform:scale(.66)}.btns.next .pri::after{display:none}.btns.next .projsave svg{display:none}body:not(.minimal) .btns.next button{padding:0 9px!important;font-size:15px!important}}
+@media(min-width:700px) and (max-width:860px) and (hover:hover) and (pointer:fine){:root{--pw:300px}#upTitle{font-size:18px!important}#s4>.card:first-child .btns label{padding:6px 10px;font-size:15px}.hu :is([data-v=fit],[data-v=top],[data-v=edge]){display:none}.qb{width:68px;height:68px}.btns.next .pri::after{display:none}.btns.next .projsave svg{display:none}body:not(.minimal) .btns.next button{padding:0 9px!important;font-size:15px!important}}
 
 /* ========== phone and tablet ========== */
 @media(max-width:699px),(max-width:959px) and (hover:none),(max-width:959px) and (pointer:coarse){
@@ -237,7 +235,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .stinfo{padding:0 20px 4px;font-size:13px}
  .fig,body .fig{margin:0;flex:1.25 1 0}.v3s{flex:1 1 0;min-height:150px}
  .hu{top:6px;right:16px}html[dir=ltr] .hu{right:auto;left:16px}.hu button{width:70px;height:48px;align-content:center;gap:2px}.hu small,.hu [data-v=flat] small{display:block;font-size:13px;line-height:1.1}.hu svg{width:21px}.hu :is([data-v=fit],[data-v=iso],[data-v=top],[data-v=edge]){display:none}
- .qb{top:10px;left:22px;transform:scale(.52);transform-origin:0 0}html[dir=ltr] .qb{left:auto;right:20px;transform-origin:100% 0}.d3{font-size:15px;padding:0 5px}
+ .qb{top:4px;left:12px;width:60px;height:60px}html[dir=ltr] .qb{left:auto;right:12px}.d3{font-size:15px;padding:0 5px}
  .vgrip{min-height:30px;margin:0;border:0!important;background:none!important;color:var(--mute);font-weight:400}.vgrip b{color:#fff}
  .panel{margin:0;padding:8px 20px 0}
  body[data-stage="2"] .panel,body[data-stage="3"] .panel,body[data-stage="2"].minimal .panel{flex:0 1 auto;max-height:64dvh;overflow:auto;padding-top:4px}body.nov3[data-stage="3"] .panel{flex:1 1 0}
@@ -246,7 +244,7 @@ dialog::backdrop{background:rgba(3,16,36,.6)!important}dialog h2{font-weight:500
  .btns.next>button:first-child:not(.pri){flex-direction:column;gap:2px;width:58px;padding:0;font-size:13px;line-height:1.1}.btns.next>button:first-child:not(.pri)::before{margin:0}.btns.next .projsave{font-size:14px;padding:0 12px;white-space:normal;line-height:1.15;max-width:120px}
  .btns.next:has(.projsave:not([hidden])) .pri::after{display:none}.btns.next:has(.projsave:not([hidden])) .pri{font-size:16px;padding:0 8px;white-space:normal;line-height:1.15}
  .tb{inset-inline:14px;bottom:2px;padding:0}.tb button{padding:2px 8px}.status{top:4px;inset-inline-start:20px;font-size:13px}.fbtn{top:2px;inset-inline-end:12px}.vcube{top:40px;inset-inline-end:12px}.pgbar{bottom:46px}.pvseg{top:4px;inset-inline-start:20px}
- body[data-stage="4"]:not(.vsize) .fig{flex:1 1 0;min-height:32dvh}body[data-stage="4"]:not(.vfold) .panel{flex:0 1 auto;max-height:58dvh}
+ body[data-stage="6"]:not(.vsize):not(.vfold) .fig{flex-basis:36dvh}body[data-stage="4"]:not(.vsize) .fig{flex:1 1 0;min-height:32dvh}body[data-stage="4"]:not(.vfold) .panel{flex:0 1 auto;max-height:58dvh}
  .ppanel{border-radius:10px 10px 0 0!important;background:rgba(15,58,110,.97)}
  body.minimal[data-stage="1"] .panel{padding:0 20px;overflow:auto;display:flex;flex-direction:column}body[data-stage="1"] #s1{margin:auto 0;width:100%;max-width:520px;align-self:center}#gate .hero img{height:112px}#gate .hero h2{font-size:38px}
  #s1 .btns.next{background:linear-gradient(rgba(11,44,87,0),var(--deep) 14px)}#loginForm .btns.next,#otpForm .btns.next{background:none!important}.ptools{flex-wrap:nowrap}.ptools button{padding:6px 12px!important;white-space:nowrap}

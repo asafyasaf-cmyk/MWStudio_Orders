@@ -1727,9 +1727,11 @@ function avClear(){if(!AV)return;root.remove(AV.g);AV.g.traverse(o=>{if(o.geomet
 function avBuild(){avClear();const g=new THREE.Group(),G=new Map(),me=[],b=new THREE.Box3();for(const x of S.asm||[]){const P=PI(x.id),I=P&&INST.find(I=>I.P===P);if(!I)continue;if(!G.has(x.id)){const q=partGeoFor(P);G.set(x.id,q);}const q=G.get(x.id),n=new THREE.Group(),m=new THREE.Mesh(q.geo,I.mat);m.castShadow=true;m.userData.pid=x.id;n.add(m,new THREE.LineSegments(q.edges,edgeMat));if(q.eng){const e=engObj(P,q.eng.clone());e.traverse(o=>{o.userData.own=true;});n.add(e);}n.matrix.fromArray(x.m);n.matrixAutoUpdate=false;n.userData.id=x.id;g.add(n);me.push(m);b.union(q.geo.boundingBox.clone().applyMatrix4(n.matrix));}
   if(!me.length)return false;g.position.y=-b.min.y;b.translate(g.position);root.add(g);AV={g,me,box:b};floorTo(b);return true;}
 function avSet(on,still){if(on&&S.iso)exitIso(true);if(on)on=avBuild();else avClear();applyLook();avUI();if(!still)fitView(null,true);}
-function avUI(){const n=asmN(),on=avOn&&!modelOn&&S.parts.some(P=>P.kind!=='quote')&&(n>0||!viewBack);$('pvSeg').hidden=!on||S.nv;$('pvP').setAttribute('aria-pressed',!AV);$('pvA').setAttribute('aria-pressed',!!AV);$('pvE').hidden=!AV||!!viewBack;}
-// entering or leaving the step
-function avStep(on){avOn=on;if(on&&avWant&&asmN())avSet(true,true);else if(AV)avSet(false,true);else avUI();}
+function avUI(){const on=avOn&&!modelOn&&asmN()>0;$('pvSeg').hidden=!on||S.nv;avBar();$('pvP').setAttribute('aria-pressed',!AV);$('pvA').setAttribute('aria-pressed',!!AV);$('pvE').hidden=!AV||!!viewBack;}
+// the bar under the parts: one by one, or all of them. The assembly is one picture and has no bar
+function avBar(){if(!avOn||S.nv)return;if(AV||modelOn)$('pgBar').hidden=true;else partsUI();}
+// entering or leaving the step: what was put together is shown put together; without an assembly there are only the parts
+function avStep(on){avOn=on;if(on)avWant=asmN()>0;if(on&&avWant&&asmN())avSet(true,true);else if(AV)avSet(false,true);else avUI();}
 function rebuildScene(){avClear();
   for(const I of INST){I.node.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==edgeMat)o.material.dispose();});root.remove(I.node);}
   INST=[];labels=labels.filter(l=>{if(l.g===root){l.el.remove();return false;}return true;});sceneDirty=false;[ground,shadowPlane,dimLines].forEach(o=>o&&root.remove(o));
@@ -1774,7 +1776,7 @@ function viewBox(test,withExp){if(AV)return AV.box;const b=new THREE.Box3();
 function fitDist(b,aspect){const r=b.getSize(new THREE.Vector3()).length()/2,v=THREE.MathUtils.degToRad(camera.fov)/2,h=Math.atan(Math.tan(v)*(aspect||camera.aspect));return r/Math.sin(Math.min(v,h))*1.08;}
 let camGoal=null;
 function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(AV&&!st?1.35:st&&S.ned&&S.nestAll?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
-  const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=(st||stage===RENDER)&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&(Math.abs(dir.y)<.99||S.flat))c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
+  const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=(st||stage===RENDER||avOn&&!AV)&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&(Math.abs(dir.y)<.99||S.flat))c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
   camGoal=null;controls.target.copy(c);camera.position.copy(pos);controls.update();$('zm').value=.3;zmPaint();}
@@ -1814,7 +1816,7 @@ function liveFrame(){const now=performance.now(),e=camera.matrixWorldInverse.ele
   controls.update();ringNow();if(!liveFrame())return;renderer.render(scene,camera);drawCube();
   const w=viewer.clientWidth,h=viewer.clientHeight;for(const l of labels){v3.copy(l.pos).project(camera);l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';l.el.style.visibility=v3.z>1||!l.g.visible||(l.g===root&&(S.exp||stage===RENDER))?'hidden':'visible';}})();
 /* ---------- view cube: turns with the model; drag it to orbit, tap a side, an edge or a corner to look from there ---------- */
-const cubeEl=$('vcube'),CUBE=MWCube(t=>MW_LANG.t(t)),cubeZ=CUBE.zones,cubeCam=CUBE.cam,cubeFaces=()=>CUBE.labels();let cubeHot=null;
+const cubeEl=$('vcube'),CUBE=MWCube(),cubeZ=CUBE.zones,cubeCam=CUBE.cam;let cubeHot=null;
 function drawCube(){if(cubeEl.hidden||cubeEl.offsetParent===null)return;const w=cubeEl.offsetWidth;CUBE.draw(renderer,camera.quaternion,cubeHot,cubeEl.offsetLeft,viewer.clientHeight-cubeEl.offsetTop-w,w,viewer.clientWidth,viewer.clientHeight);}
 function lookFrom(d){const v=d.clone().normalize();if(Math.abs(v.y)>.999)v.z=1e-3;fitView(null,true,v);}
 function orbitBy(dx,dy){camGoal=null;const o=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));o.theta-=dx;o.phi=Math.max(.001,Math.min(Math.PI-.001,o.phi-dy));camera.position.setFromSpherical(o).add(controls.target);controls.update();}
@@ -2158,7 +2160,7 @@ function nestUI(){{const id=S.nSel&&stage===4?S.nSel.P.fid:null;for(const c of d
   const ed=S.ned&&n>0,b=$('nSel'),hold=!ed&&!S.nSel&&stage===4&&n>0?nestHold():'';b.hidden=!S.nSel&&!ed&&!hold;const off=ed&&S.nSel&&!ED.msg&&isLoose(S.nSel.u);b.classList.toggle('bad',!!hold||ed&&!!(ED.bad||off));$('nIso').hidden=ed||!S.nSel;$('edAdd').hidden=!ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(hold)b.querySelector('span').textContent=hold;else if(ed)b.querySelector('span').textContent=ED.msg||(off?LOOSE:S.nSel?`${S.nSel.P.id} · גררו להזזה. ${S.grain?'הכפתורים הופכים אותו חצי סיבוב.':'לסיבוב 360° במקום גררו את הידית הצהובה.'}`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${partTitle(P)} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
   {const w=$('nBend'),P=S.nSel&&S.nSel.P;w.innerHTML='';w.className='bendui';w.hidden=ed||!P||S.nIso||stage!==4||!!viewBack;if(!w.hidden)w.append(...optsUI(P,()=>nestUI()).childNodes);}
   const v=$('bNest'),can=stage===RENDER&&nestPages()>0&&(!!S.nv||!!viewBack||nestPages()>1||bodies(S.parts)>1);v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
-  $('bExp').hidden=stage!==RENDER||!!S.nv||INST.length<2;if(S.job==='sheet')$('bExp').hidden=true;$('pgFlat').hidden=true;$('pgAll').hidden=false;if(stage===RENDER&&!S.nv)partsUI();
+  $('bExp').hidden=stage!==RENDER||!!S.nv||INST.length<2;if(S.job==='sheet')$('bExp').hidden=true;$('pgFlat').hidden=true;$('pgAll').hidden=false;if(avOn)avBar();else if(stage===RENDER&&!S.nv)partsUI();
   const bd=$('bDeep');bd.hidden=!(stage===4&&S.job==='sheet'&&n>0&&!ed&&!viewBack&&!S.nIso);bd.disabled=NQ.busy;bd.textContent=DEEP?`עצירה · ${DEEP.left}`:'נסטינג';bd.classList.toggle('on',!!DEEP);
   const be=$('bEdit'),canE=stage===4&&S.job==='sheet'&&n>0&&!viewBack&&!S.nIso;be.hidden=!canE;be.disabled=NQ.busy||!!DEEP;be.textContent=ed?'סיום':'הזזת חלקים';be.classList.toggle('on',ed);$('edt').hidden=!ed;$('zm').hidden=ed;$('zm').previousElementSibling.hidden=ed;
   if(ed){const u=S.nSel&&S.nSel.u;for(const i of ['edL','edR','edA'])$(i).disabled=!u;if(document.activeElement!==$('edA'))$('edA').value=u?Math.round(u.a*100)/100:'';$('edU').disabled=!ED.undo.length;$('edAuto').disabled=!S.nest.manual;}}
@@ -2251,11 +2253,11 @@ $('edA').addEventListener('change',e=>{if(S.nSel&&e.target.value!==''&&isFinite(
 $('edU').addEventListener('click',()=>{const e=ED.undo.pop();if(!e)return;ED.tok++;ED.msg='';ED.bad=false;let q=false;S.parts.forEach((p,i)=>{if(e.q[i]!=null&&p.qty!==e.q[i]){p.qty=e.q[i];q=true;}});if(q){S.dwg=null;renderFiles();}commitNest(e.z,null,ED.undo.length>0||!!ED.was);});
 $('edAuto').addEventListener('click',()=>{pushUndo();ED.msg='';ED.bad=false;commitNest([],null,false);});
 function nestGo(d){S.nestPage=Math.max(0,Math.min(nestPages()-1,S.nestPage+d));S.nSel=null;rebuildStock(true);nestUI();setStatus();}
-const inParts=()=>stage===RENDER&&!S.nv;
+const inParts=()=>!S.nv&&(stage===RENDER||avOn);
 $('pgPrev').addEventListener('click',()=>inParts()?partGo(-1):nestGo(-1));$('pgNext').addEventListener('click',()=>inParts()?partGo(1):nestGo(1));
 $('pgAll').addEventListener('click',()=>{if(inParts()){closePop();if(S.iso)exitIso();else enterIso(PI(lastIso)?lastIso:shownParts()[0].id);return;}S.nestAll=!S.nestAll;nestGo(0);});
 $('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>{selStock(null);zoomTo(null);});
-function setNestView(on){$('pvSeg').hidden=on||!avOn;if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
+function setNestView(on){$('pvSeg').hidden=on||!avOn||!asmN();if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
 $('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
   clearGroup(stockRoot);if(!S.job){stockBox=null;return;}
@@ -2491,7 +2493,7 @@ function flatMarks(){clearGroup(FLATG);const I=S.iso&&S.flat&&stage===RENDER&&!S
   for(const b of P.bends||[])addLabel(FLATG,`${b.dir==='up'?'Up':'Down'} ${fmt(b.ang)}°`,new THREE.Vector3(h.x+(b.s[0]+b.s[2])/2-P.b.x0,y,h.z-((b.s[1]+b.s[3])/2-P.b.y0)));}
 function partsUI(){const ps=shownParts(),pg=$('pgBar'),i=ps.findIndex(P=>P.id===S.iso),P=ps[i],prod=S.job==='prof';pg.hidden=!ps.length||(ps.length===1&&P&&P.kind!=='flat');if(pg.hidden)return;
   $('pgTxt').textContent=P?(ps.length>1?`${P.id}‏ · ${i+1} מתוך ${ps.length}`:P.id):prod?'המוצר השלם':`כל החלקים · ${ps.length}`;$('pgPrev').hidden=$('pgNext').hidden=ps.length<2||!P;$('pgPrev').disabled=i<=0;$('pgNext').disabled=i>=ps.length-1;
-  $('pgAll').hidden=ps.length<2;$('pgAll').textContent=P?(prod?'המוצר השלם':'כל החלקים'):'חלק בנפרד';$('pgAll').setAttribute('aria-pressed','false');const f=$('pgFlat');f.hidden=!P||P.kind!=='flat';f.disabled=!P||!(P.bends||[]).length;f.title=f.disabled?'פריסה קיימת רק בחלק מכופף':'';f.textContent=S.flat&&(P&&(P.bends||[]).length)?'מכופף':'פריסה';f.setAttribute('aria-pressed',!!S.flat);$('pgRel').hidden=!(P&&S.flat&&(P.bends||[]).length&&canBend(P));}
+  $('pgAll').hidden=ps.length<2;$('pgAll').textContent=P?(prod?'המוצר השלם':'כל החלקים'):'חלק בנפרד';$('pgAll').setAttribute('aria-pressed','false');const f=$('pgFlat');f.hidden=!P||P.kind!=='flat'||avOn;f.disabled=!P||!(P.bends||[]).length;f.title=f.disabled?'פריסה קיימת רק בחלק מכופף':'';f.textContent=S.flat&&(P&&(P.bends||[]).length)?'מכופף':'פריסה';f.setAttribute('aria-pressed',!!S.flat);$('pgRel').hidden=!(P&&!avOn&&S.flat&&(P.bends||[]).length&&canBend(P));}
 function partGo(d){const ps=shownParts(),i=ps.findIndex(P=>P.id===S.iso)+d;if(ps[i]){closePop();enterIso(ps[i].id);}}
 $('hidShow').addEventListener('click',showHid);$('pgFlat').addEventListener('click',()=>{if(!S.iso)return;S.flat=!S.flat;closePop();enterIso(S.iso);});
 const ctxEl=$('ctx');
@@ -2971,7 +2973,7 @@ async function getProfile(uid){const d=await fbDb().collection('users').doc(uid)
   if(p){const c=MW_LANG.chosen();if(!c&&p.lang)MW_LANG.save(p.lang);else if(c&&c!==p.lang)saveLang();}return p;}
 function saveLang(){const u=ME||(window.firebase&&firebase.apps.length&&firebase.auth().currentUser);if(u&&!u.isAnonymous)fbDb().collection('users').doc(u.uid).set({lang:MW_LANG.get()},{merge:true}).catch(e=>console.warn('lang',e));}
 /* the language of the site: chosen on the first screen and in the personal area. Drawings follow it, and can still be switched on the price step */
-function langUI(){const l=MW_LANG.get();for(const b of document.querySelectorAll('.lang [data-l]'))b.setAttribute('aria-pressed',b.dataset.l===l);S.lang=l;S.dwg=null;for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.lang===l);if(cubeFaces)cubeFaces();if(window.firebase&&firebase.apps.length)firebase.auth().languageCode=l;}
+function langUI(){const l=MW_LANG.get();for(const b of document.querySelectorAll('.lang [data-l]'))b.setAttribute('aria-pressed',b.dataset.l===l);S.lang=l;S.dwg=null;for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.lang===l);if(window.firebase&&firebase.apps.length)firebase.auth().languageCode=l;}
 document.addEventListener('DOMContentLoaded',langUI);document.addEventListener('mwlang',()=>{langUI();if(stage===6)makeDrawingSoon();});
 document.addEventListener('click',e=>{const b=e.target.closest('.lang [data-l]');if(!b||b.dataset.l===MW_LANG.get())return;MW_LANG.save(b.dataset.l);saveLang();});
 /* use of the site, for the statistics page of the back office: users/{uid}.act. A visit is counted once in half an hour; time counts only while the page is in front and in use.
@@ -3198,10 +3200,10 @@ function asmUI(){const b=$('asmBtn'),n=asmN(),ps=S.parts.filter(P=>P.kind!=='quo
 const asmSvg=P=>{if(P.kind!=='flat')return '';const b=P.b,d=p=>'M'+p.map(q=>`${(q.x-b.x0).toFixed(1)} ${(b.y1-q.y).toFixed(1)}`).join('L')+'Z',m=Math.max(b.w,b.h)*.05;return `<svg viewBox="${-m} ${-m} ${b.w+2*m} ${b.h+2*m}" aria-hidden="true"><path d="${[P.flat.pts,...P.flat.holes.map(h=>h.pts)].map(d).join('')}" fill="#A8E6FF" fill-rule="evenodd"/></svg>`;};
 async function asmOpen(){const b=$('asmBtn');b.disabled=true;try{if(!THREE.TransformControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js').catch(e=>console.warn('grips',e));if(!window.MWAsm)await loadScript('asm.js?v=3');await Promise.race([matReady(),new Promise(r=>setTimeout(r,5000))]);closePop();
     const parts=S.parts.filter(P=>P.kind!=='quote').map(P=>{const I=INST.find(I=>I.P===P),g=partGeoFor(P);return {id:P.id,name:partTitle(P),qty:P.qty*S.qty,geo:g.geo,eng:g.eng?()=>engObj(P,g.eng.clone()):null,svg:asmSvg(P),mat:()=>{if(!I)return partMat();const m=I.mat.clone();m.onBeforeCompile=I.mat.onBeforeCompile;m.customProgramCacheKey=I.mat.customProgramCacheKey;return m;}};});
-    window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:()=>{asmUI();if(!avOn)return;if(!asmN())avWant=false;avSet(avWant);}});}
+    window.ASM=MWAsm.open({parts,list:S.asm,view:!!viewBack,env:envFor,ask:()=>askLeave('לשמור את ההרכבה?','שיניתם את ההרכבה ועוד לא שמרתם.','שמירה ויציאה','יציאה בלי לשמור','המשך הרכבה'),save:l=>{S.asm=l.length?l:null;drSoon();udSoon();},closed:()=>{asmUI();if(!avOn)return;avWant=asmN()>0;avSet(avWant);}});}
   catch(e){console.warn('assembly',e);}b.disabled=false;}
 $('asmBtn').addEventListener('click',asmOpen);
-$('pvP').addEventListener('click',()=>{avWant=false;avSet(false);});$('pvA').addEventListener('click',()=>{if(AV)return;avWant=true;if(asmN())avSet(true);else asmOpen();});$('pvE').addEventListener('click',asmOpen);
+$('pvP').addEventListener('click',()=>{avWant=false;avSet(false);});$('pvA').addEventListener('click',()=>{if(AV||!asmN())return;avWant=true;avSet(true);});$('pvE').addEventListener('click',asmOpen);
 /* the ordered parts inside the order page: a small 3D window with its own picture. One finger turns it sideways and the page still scrolls;
    enlarged, it takes the whole screen and moves freely. The parts and the drawings below page together */
 let OV=null;
