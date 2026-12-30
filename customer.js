@@ -12,6 +12,14 @@ function cuThumb(text) {
   if (!d) return null; const w = b[2] - b[0], h = b[3] - b[1], m = Math.max(w, h) * .06 || 1; s.setAttribute('viewBox', `${b[0] - m} ${b[1] - m} ${w + 2 * m} ${h + 2 * m}`); p.setAttribute('d', d); s.append(p); return s; }
 const cuUnzip = async z => JSON.parse(z[0] === 'R' ? new TextDecoder().decode(b64u8(z.slice(1))) : await new Response(new Blob([b64u8(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 
+/* how a user came to the site: from something that was shared with his number, or by himself, to order. S = [{ at, who, what, id }] shared with him, mine = his own orders.
+   The link that brought him is kept since 12.2026 (act.from); before that it is worked out from the dates: a share that was there when he signed up */
+function cuFrom(u, S, mine) {
+  const a = u.act || {}, t = a.created || a.first || 0, first = mine.map(o => ({ o, at: o.born || +tsD(o.createdAt) || 0 })).filter(x => x.at).sort((x, y) => x.at - y.at)[0], L = S.filter(s => !t || !s.at || s.at <= t + 6e5).sort((x, y) => (x.at || 0) - (y.at || 0)), hit = (a.from && (S.find(s => s.id === a.from) || a.from === 'files' && S.find(s => s.file))) || (!(first && t && first.at < t - 6e4) && L[L.length - 1]) || (!t && !first && S[0]);
+  if (hit) return { k: 'share', t: `משיתוף · ${[hit.who ? `${hit.who} שיתף איתו` : '', hit.what ? `את "${hit.what}"` : '', hit.at ? cuDay(hit.at) : ''].filter(Boolean).join(' ')}` };
+  if (first && t && first.at < t - 6e4 && /MW ?Studio/i.test((first.o.by || {}).name || '')) return { k: 'shop', t: 'מהזמנה שפתחנו לו במסך הניהול' };
+  return first ? { k: 'order', t: `מהזמנה · ההזמנה הראשונה ${cuDay(first.at)}` } : { k: 'self', t: 'נרשם לבד באתר, עוד בלי הזמנה' }; }
+
 async function openCust(r) {
   const same = CU.key === custKey(r), n = ++CU.n; CU.key = custKey(r); if (!same) CU.tab = 'proj'; history.replaceState(null, '', '#c=' + CU.key);
   for (const i of ['cuTop', 'cuHint', 'cuList']) $(i).hidden = true; $('cuEd').innerHTML = ''; $('cuMsg').textContent = '';
@@ -19,17 +27,20 @@ async function openCust(r) {
   // the people of this customer, and everything that is theirs
   const U = users.filter(u => u.uid === (r.u && r.u.uid) || (u.phone && r.phones.includes(e164(u.phone)))), ids = U.map(u => u.uid), db = firebase.firestore(), bad = [];
   const get = (c, f, op, v) => db.collection(c).where(f, op, v).get().then(q => q.docs.map(d => Object.assign({ id: d.id }, d.data()))).catch(e => { console.warn(c, e); bad.push(c); return []; });
-  const [os, fs] = await Promise.all([Promise.all([...ids.map(i => get('orders', 'uid', '==', i)), ...r.phones.map(p => get('orders', 'phones', 'array-contains', p))]), Promise.all(ids.map(i => get('files', 'uid', '==', i)))]);
+  const [os, fs, so, sf] = await Promise.all([Promise.all([...ids.map(i => get('orders', 'uid', '==', i)), ...r.phones.map(p => get('orders', 'phones', 'array-contains', p))]), Promise.all(ids.map(i => get('files', 'uid', '==', i))), Promise.all(r.phones.map(p => get('orders', 'sharePhones', 'array-contains', p))), Promise.all(r.phones.map(p => get('files', 'sharePhones', 'array-contains', p)))]);
   if (n !== CU.n) return;
   const seen = new Map(ordersOf(r.a && r.a.id, r.phones).map(o => [o.id, o])); for (const o of os.flat()) if (!seen.has(o.id)) seen.set(o.id, o);
   const O = [...seen.values()].sort((a, b) => (+tsD(b.createdAt) || 0) - (+tsD(a.createdAt) || 0)), used = new Set(O.filter(o => o.status === 'draft').map(o => o.draftId));
   const D = U.flatMap(u => (u.drafts || []).filter(d => !used.has(d.id)).map(d => ({ ...d, u }))).sort((a, b) => b.at - a.at), F = fs.flat().sort((a, b) => b.at - a.at);
   const sent = O.filter(o => o.status !== 'draft'), sum = l => l.reduce((s, o) => { const z = sums(o); return s + (z ? z.net : 0); }, 0), ok = sent.filter(o => o.status !== 'canceled'), src = r.a || r.u, cl = r.a ? r.a.client || {} : r.u;
   const A = U.map(u => u.act || {}), add = k => A.reduce((s, a) => s + (a[k] || 0), 0), mon = k => A.reduce((s, a) => s + (((a.m || {})[stKey()] || {})[k] || 0), 0), last = Math.max(0, ...A.map(a => a.lastIn || a.last || 0));
+  const sharedWith = p => [...so.flat().map(o => ({ o, what: o.project || o.product })), ...sf.flat().map(o => ({ o, what: o.name, file: 1 }))].filter(x => (x.o.share || {})[p]).map(x => ({ id: x.o.id, file: x.file, what: x.what, who: (x.o.by || {}).name || x.o.name || '', at: x.o.share[p].at || 0 }));
+  const FROM = U.map(u => { const p = e164(u.phone || (u.act || {}).phone || ''); return { u, f: cuFrom(u, sharedWith(p), O.filter(o => o.uid === u.uid || (o.phones || []).includes(p) || e164(o.phone) === p)) }; });
   W.innerHTML = '';
   const B = (t, f, c) => { const b = el('button', c || null, t); b.type = 'button'; b.onclick = () => f(b); return b; };
   // head
   const hd = el('div', 'cuhd'), nm = el('div'), ac = el('div', 'al-b'); nm.append(el('h2', null, r.name), el('p', 'hint', [r.sub, ...r.phones.map(p => `\u2066${local(p)}\u2069`), src.email].filter(Boolean).join(' · ')));
+  for (const { u, f } of FROM.length ? FROM : [{ f: { k: 'shop', t: 'נפתח במסך הניהול, עוד לא נכנס לאתר' } }]) { const l = el('p', 'cufrom'); l.append(el('span', 'chip cuf-' + f.k, { share: 'נרשם משיתוף', order: 'נרשם מהזמנה', self: 'נרשם לבד', shop: 'נפתח אצלנו' }[f.k]), el('span', 'hint', (FROM.length > 1 ? `${u.name || local(e164(u.phone))}: ` : '') + f.t.replace(/^(משיתוף|מהזמנה) · |^נרשם לבד באתר, /, ''))); nm.append(l); }
   if (r.phones[0]) { const a = el('a', 'btn', 'וואטסאפ'); a.href = `https://wa.me/${r.phones[0].slice(1)}`; a.target = '_blank'; a.rel = 'noopener'; ac.append(a); }
   ac.append(B('+ פרויקט חדש', () => newProj({ name: r.name, phone: r.phones[0] ? local(r.phones[0]) : '', email: src.email, user: U[0] || (r.a ? { ...cl } : r.u) }, CU.key), 'pri'));
   ac.append(B('עריכת פרטים', () => { editCust(r); $('cuEd').scrollIntoView({ block: 'start' }); })); hd.append(nm, ac); W.append(B('כל הלקוחות', closeCust, 'back'), hd);
@@ -58,7 +69,7 @@ async function openCust(r) {
       const g = el('div', 'stgrid'), sec = (h, l) => { const c = el('div', 'stsec'), d = el('dl'); c.append(el('h3', null, h)); for (const [k, v] of l) if (v !== '' && v != null) d.append(el('dt', null, k), el('dd', null, String(v))); c.append(d); g.append(c); };
       sec('פרטי הלקוח', [['שם', src.name], ['חברה / עסק', cl.company], ['ח.פ / ע.מ', cl.taxId], ['מייל', src.email], ['כתובת', [cl.address, cl.city, cl.zip].filter(Boolean).join(', ')], ['מייל לחשבוניות', cl.billEmail]]);
       sec('הזמנות', [['נשלחו', sent.length], ['סכום לפני מע״מ', money(sum(ok))], ['שולם לפני מע״מ', money(sum(ok.filter(o => o.payment === 'paid')))], ['ממתינות לתשלום', ok.filter(o => o.payment === 'required').length], ['בייצור', ok.filter(o => o.status === 'production').length]]);
-      for (const u of U) { const a = u.act || {}, m = (a.m || {})[stKey()] || {}; sec(`שימוש באתר · ${u.name || a.name || local(e164(u.phone))}`, [['כניסה אחרונה', a.lastIn ? fdate(a.lastIn) : 'לא ידוע'], ['כניסות סה״כ', a.n || 0], ['זמן כולל', stTime(a.s)], [`כניסות ב${stMon(stKey())}`, m.n || 0], [`זמן ב${stMon(stKey())}`, stTime(m.s)], ['נרשם', a.created ? cuDay(a.created) : ''], ['טיוטות', (u.drafts || []).filter(d => !used.has(d.id)).length]]); }
+      for (const u of U) { const a = u.act || {}, m = (a.m || {})[stKey()] || {}; sec(`שימוש באתר · ${u.name || a.name || local(e164(u.phone))}`, [['כניסה אחרונה', a.lastIn ? fdate(a.lastIn) : 'לא ידוע'], ['כניסות סה״כ', a.n || 0], ['זמן כולל', stTime(a.s)], [`כניסות ב${stMon(stKey())}`, m.n || 0], [`זמן ב${stMon(stKey())}`, stTime(m.s)], ['נרשם', a.created ? cuDay(a.created) : ''], ['איך נרשם', (FROM.find(x => x.u === u) || { f: {} }).f.t], ['טיוטות', (u.drafts || []).filter(d => !used.has(d.id)).length]]); }
       box.append(g); } };
   const show = k => { CU.tab = k; for (const b of tb.children) b.setAttribute('aria-pressed', b.dataset.k === k); box.innerHTML = ''; DR[k](); };
   for (const [k, [t, c]] of Object.entries(P)) { const b = B(c == null ? t : `${t} · ${c}`, () => show(k)); b.dataset.k = k; tb.append(b); } W.append(tb, box); show(CU.tab); }
