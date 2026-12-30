@@ -9,7 +9,9 @@ const MWEnd = (() => {
   // the working files go first: if that is refused, nothing was touched yet. The order itself goes last, so a deletion that stopped can be run again
   async function drop(o) {
     const R = db().collection('orders').doc(o.id);
-    for (const c of ['work', 'view', 'shop']) for (const d of (await R.collection(c).get()).docs) await R.collection(c).doc(d.id).delete();
+    // the internal prices: where the rules do not know them yet there are none
+    try { for (const d of (await R.collection('shop').get()).docs) await R.collection('shop').doc(d.id).delete(); } catch (e) { if (!/permission/.test(e.code || '')) throw e; }
+    for (const c of ['work', 'view']) for (const d of (await R.collection(c).get()).docs) await R.collection(c).doc(d.id).delete();
     const P = [...(o.files || []), ...(o.invoices || []), o.drawing].filter(f => f && f.path).map(f => f.path);
     for (const p of P) try { const r = firebase.storage().ref(p); if (r.delete) await r.delete(); } catch (e) { if (e.code !== 'storage/object-not-found') throw e; }
     await R.delete(); }
