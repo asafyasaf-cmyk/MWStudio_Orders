@@ -3,6 +3,8 @@
 // ang = the only turns allowed for the part ([0,180] or [90,270]), when all parts must follow the grain of the sheet.
 // Answer: {sheets:[[ [type, x, y, angle], … ], …], score}. x,y = lower-left corner of the turned part on the sheet; angle in degrees: quarter turns,
 // and turns that lay a slanted side of the part along the sheet.
+// q.sizes = [[W,H]…]: the sheets that can be used. Then the sizes are chosen here, and one order may use several: the arrangement that takes the least
+// sheet metal wins, then the one with fewer sheets, then the one with the largest whole leftover. Every sheet of the answer carries its size: sheet.z = [W,H].
 // Two methods, the better result wins: rectangles (exact spacing) and true shape (parts go into each other's hollows and openings).
 (function (root) {
   const now = () => (root.performance || Date).now();
@@ -136,14 +138,15 @@
     }
     return out;
   }
-  // fewer sheets first, then the longest whole leftover on the last one
-  function score(q, S) { let best = Infinity;
-    for (const s of S) { let x = 0, y = 0; for (const [t, px, py, a] of s) { const o = spin(q.types[t], a); x = Math.max(x, px + o.w); y = Math.max(y, py + o.h); } best = Math.min(best, Math.min(x / q.W, y / q.H)); }
-    return S.length + best * .999; }
+  // the least sheet metal first, then fewer sheets, then the longest whole leftover on one of them
+  const m2 = z => z[0] * z[1] / 1e6;
+  function score(q, S) { let best = Infinity, A = 0;
+    for (const s of S) { const z = s.z || [q.W, q.H]; A += m2(z); let x = 0, y = 0; for (const [t, px, py, a] of s) { const o = spin(q.types[t], a); x = Math.max(x, px + o.w); y = Math.max(y, py + o.h); } best = Math.min(best, Math.min(x / z[0], y / z[1])); }
+    return A * 20 + S.length + best * .999; }
   function orders(q) { const id = q.types.map((_, i) => i), by = f => [...id].sort((a, b) => f(q.types[b]) - f(q.types[a])); return [by(t => Math.max(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w * t.h), by(t => Math.min(t.w, t.h) * 1e5 + t.w * t.h), by(t => t.w + t.h)]; }
   const flip = q => ({ ...q, W: q.H, H: q.W, types: q.types.map(T => ({ ...T, w: T.h, h: T.w, pts: T.pts.map(p => [p[1], p[0]]), holes: T.holes.map(R => R.map(p => [p[1], p[0]])) })) }); // mirrored about the diagonal
   const unflip = S => S.map(s => s.map(([t, x, y, a]) => [t, y, x, (360 - a) % 360]));
-  function solve(q, opt) {
+  function solve1(q, opt) {
     const t0 = now(), end = t0 + (opt.ms || 0); let best = null, runs = 0;
     let told = 0; const take = (S, how) => { if (!S) return; runs++; const v = score(q, S), up = !best || v < best.score - 1e-9; if (up) best = { sheets: S, score: v, how };
       // the page shows the search while it runs: now and then the layout just tried, and every new best one
@@ -167,6 +170,35 @@
     }
     best.runs = runs; best.took = now() - t0; return best;
   }
+  /* ---------- which sheets ---------- */
+  const fits = (T, z, m) => { const W = z[0] - 2 * m + 1e-6, H = z[1] - 2 * m + 1e-6, a = T.w <= W && T.h <= H, b = T.h <= W && T.w <= H; return T.ang ? (T.ang[0] ? b : a) : a || b; };
+  const tag = (S, z) => { for (const s of S) s.z = z; return S; }, on = (q, z) => ({ ...q, W: z[0], H: z[1], sizes: null });
+  // the parts of some sheets as a job of their own, laid on one sheet size; the types keep their numbers of the whole job in the answer
+  function part(q, n, z, ms, seed) { const ix = q.types.map((_, t) => t).filter(t => n[t] > 0); if (!ix.length || !ix.every(t => fits(q.types[t], z, q.margin))) return null; const p = { ...on(q, z), types: ix.map(t => ({ ...q.types[t], qty: n[t] })) }; let S = null;
+    if (ms) { const r = solve1(p, { ms, seed }); S = r && r.sheets; } else { let v = Infinity; const O = orders(p); for (const rule of [0, 3, 4, 2]) for (const o of O.slice(0, 3)) { const x = rects(p, o, rule), k = x && score(p, x); if (x && k < v) { v = k; S = x; } } }
+    return S && tag(S.map(s => s.map(([t, x, y, a]) => [ix[t], x, y, a])), z); }
+  const count = (q, L) => { const n = q.types.map(() => 0); for (const s of L) for (const u of s) n[u[0]]++; return n; }, area = L => L.reduce((a, s) => a + m2(s.z), 0);
+  // every sheet moves to a smaller size when its parts fit there; then the emptiest sheets are laid out again together, on any size
+  function trim(q, S, ms) { const end = now() + (ms || 0), Z = [...q.sizes].sort((a, b) => m2(a) - m2(b)), seen = new Map(), less = (a, b) => area(a) + a.length * .05 < area(b) + b.length * .05 - 1e-9;
+    const again = (L, t) => { let best = null; for (const z of Z) { if (!t && L.length === 1 && m2(z) >= m2(L[0].z) - 1e-9) break; for (const ms1 of t ? [0, t] : [0]) { const r = part(q, count(q, L), z, ms1); if (r && less(r, best || L)) best = r; } } return best; };
+    let out = S.flatMap(s => { const k = s.z + '|' + JSON.stringify(s); if (!seen.has(k)) seen.set(k, again([s], 0)); const r = seen.get(k); return r ? r.map(x => tag([x.map(u => u.slice())], x.z)[0]) : [s]; });
+    const fill1 = s => s.reduce((a, u) => a + q.types[u[0]].w * q.types[u[0]].h, 0) / m2(s.z);
+    for (let k = 1; k <= Math.min(3, out.length); k++) { const L = [...out].sort((a, b) => fill1(a) - fill1(b)).slice(0, k), r = again(L, ms ? Math.max(60, (end - now()) / ((4 - k) * Z.length)) : 0); if (r) { out = [...out.filter(s => !L.includes(s)), ...r]; k = 0; if (ms && now() > end) break; } }
+    return out; }
+  // the parts that need a big sheet go on one, small ones fill what is left of it, and only the rest takes smaller sheets
+  function split(q, z, big, ms) { const need = q.types.map(T => fits(T, z, q.margin) ? 0 : T.qty); if (!need.some(Boolean) || need.every((n, t) => n === q.types[t].qty)) return null; const A = part(q, need, big, 0); if (!A) return null; const left = q.types.map((T, t) => T.qty - need[t]);
+    for (const s of A) { if (!left.some(Boolean)) break; const fixed = s.flatMap(([t, x, y, a]) => spin(q.types[t], a).rings.map(R => R.map(p => [p[0] + x, p[1] + y]))); for (const u of fill(on(q, big), fixed, left, ms / A.length)) { s.push(u); left[u[0]]--; } }
+    if (!left.some(Boolean)) return A; const B = part(q, left, z, 0); return B ? [...A, ...B] : null; }
+  function solve(q, opt) {
+    if (!q.sizes) { const r = solve1(q, opt); if (r) tag(r.sheets, [q.W, q.H]); return r; }
+    const Z = [...q.sizes].sort((a, b) => m2(a) - m2(b)), cand = Z.filter(z => q.types.every(T => fits(T, z, q.margin))); if (!cand.length) return null; let best = null, runs = 0; const t0 = now();
+    const take = (S, how) => { if (!S) return; const v = score(q, S); if (!best || v < best.score - 1e-9) best = { sheets: S, score: v, how }; };
+    const first = cand.map(z => { const r = solve1(on(q, z), { quick: true }); if (!r) return null; const S = trim(q, tag(r.sheets, z), 0); take(S, 'rect'); return { z, v: score(q, S) }; }).filter(Boolean); if (!first.length) return null; if (opt.quick) return best;
+    first.sort((a, b) => a.v - b.v); let L = first.filter((f, i) => i < 3 && f.v < first[0].v * 1.4); if (opt.deep && L.length > 1) L = [L[(opt.seed || 0) % L.length]];
+    const each = opt.ms * .72 / L.length;
+    for (const { z } of L) { const r = solve1(on(q, z), { ...opt, ms: each, tell: opt.tell ? l => { const S = tag(l.sheets, z); opt.tell({ ...l, sheets: S, score: score(q, S) }); } : null }); if (!r) continue; runs += r.runs || 0; const S = tag(r.sheets, z); take(S, r.how); take(trim(q, S.map(s => tag([s.map(u => u.slice())], z)[0]), opt.ms * .12 / L.length), r.how + '+'); }
+    for (const z of Z) for (const b of cand) { if (m2(b) <= m2(z) || now() > t0 + opt.ms) continue; const S = split(q, z, b, Math.min(500, opt.ms * .06)); if (S) take(trim(q, S, 0), 'split'); }
+    if (opt.tell) opt.tell({ sheets: best.sheets, score: best.score, up: true, runs }); best.runs = runs; best.took = now() - t0; return best; }
   // put more parts into what is left free on one sheet. fixed = rings of the parts already there, in sheet millimetres (outline and
   // openings together); avail[t] = how many of type t may still go in. Answer: [[type,x,y,angle]…]
   function fill(q, fixed, avail, ms) {

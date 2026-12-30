@@ -10,8 +10,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=44"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
-<script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=5"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=45"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=6"></script><script src="vcube.js?v=1"></script>
+<script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=5"></script><script src="cutfiles.js?v=4"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -447,8 +447,7 @@ body.vfold:not(.minimal):not([data-stage="7"]) .fig{flex:0 0 0!important;height:
   <section id="s3" hidden>
     <div class="fld"><label for="matSel">חומר</label><select id="matSel" class="dd"></select></div>
     <div id="sheetCat">
-      <div class="ddrow"><div class="fld"><label for="sizeSel">מידת פח</label><select id="sizeSel" class="dd"></select></div>
-      <div class="fld"><label for="thickSel">עובי (מ״מ)</label><select id="thickSel" class="dd"></select></div></div><p class="hint" id="thickMax" style="margin:6px 0 0"></p>
+      <div class="ddrow"><div class="fld" style="grid-column:1/-1"><label for="thickSel">עובי (מ״מ)</label><select id="thickSel" class="dd"></select></div></div><p class="hint" id="thickMax" style="margin:6px 0 0"></p>
       <div class="ddrow" id="thickCustom" hidden><div class="fld"><label for="csT">מידה אחרת – עובי (מ״מ)</label><input id="csT" class="num" type="number" min="0.3" max="50" step="0.1" inputmode="decimal"></div><p class="hint" style="align-self:end;margin:0 0 8px">זמינות העובי תאושר אחרי בדיקה.</p><p class="msg err" id="csTErr" style="grid-column:1/-1;margin:0"></p></div>
     </div>
     <div id="profCat" hidden>
@@ -1658,7 +1657,7 @@ function piecePrice(P){const m=measure(P),r=ralOf(P);if(!m)return null;
 function totals(){let unit=0,kg=0,priced=0,quote=0,geom=0;
   for(const P of S.parts){const pp=piecePrice(P);if(!pp){quote++;continue;}geom++;if(!dropHost(P))kg+=pp.m.kg*P.qty;if(pp.unit==null){quote++;continue;}priced++;unit+=pp.unit*P.qty;}
   // leftover raw material = stock from the nesting minus the parts. It is charged; when the customer leaves it at the shop it is credited.
-  const N=S.nest,stockKg=N&&N.count?N.count*stockUnitKg():0,remKg=Math.max(0,stockKg-kg*S.qty),remCost=Math.ceil(remKg*(priceKg()||0));
+  const N=S.nest,stockKg=N&&N.count?nestKg(N):0,remKg=Math.max(0,stockKg-kg*S.qty),remCost=Math.ceil(remKg*(priceKg()||0));
   const credit=S.remCredit?Math.round(remCost*PRICE.remnantCredit):0;
   return {unit,total:unit*S.qty+remCost-credit,parts:unit*S.qty,kg,priced,quote,geom,bendOpen:PRICE.perBend==null&&S.parts.some(P=>(P.bends||[]).length),engOpen:PRICE.perEng==null&&S.parts.some(P=>(P.eng||[]).length),stockKg,remKg,remCost,credit};}
 
@@ -1819,7 +1818,7 @@ function viewBox(test,withExp){if(AV)return AV.box;const b=new THREE.Box3();
   return b.isEmpty()?box:b;}
 function fitDist(b,aspect){const r=b.getSize(new THREE.Vector3()).length()/2,v=THREE.MathUtils.degToRad(camera.fov)/2,h=Math.atan(Math.tan(v)*(aspect||camera.aspect));return r/Math.sin(Math.min(v,h))*1.08;}
 let camGoal=null;
-function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(AV&&!st?1.35:st&&S.ned&&S.nestAll?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
+function fitView(test,animate,from){const st=stage<5||nestOn();const b=st?stockBox:viewBox(test,stage===RENDER&&!S.iso);if(!b)return;const s=b.getSize(new THREE.Vector3()),M=Math.max(s.x,s.y,s.z),c=b.getCenter(new THREE.Vector3());baseDist=fitDist(b)*(viewer.clientWidth<500?(AV&&!st?1.35:st&&S.nestAll&&nestPages()>1?1.28:stage===RENDER&&!st?(S.flat?1.4:1.15):1):S.flat?1.12:1);
   const dir=(from?from.clone():st&&S.ned?new THREE.Vector3(0,1,.001):st?stockDir.clone():new THREE.Vector3(.55,.62,.85)).normalize(),sh=(st||stage===RENDER||avOn&&!AV)&&viewer.clientHeight?new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).cross(dir).negate().normalize().multiplyScalar(-(($('pgBar').hidden?4:46)/2)/viewer.clientHeight*2*baseDist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)):null;if(sh&&(Math.abs(dir.y)<.99||S.flat))c.add(sh);const pos=c.clone().add(dir.multiplyScalar(baseDist));
   camera.near=M/120;camera.far=M*60;camera.updateProjectionMatrix();
   if(animate&&!REDUCED){camGoal={t:c,p:pos};return;}
@@ -1930,8 +1929,8 @@ function famIcon(f){const s=f.sizes.find(x=>x.id===f.def)||f.sizes[0],sec=sectio
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="${path(sec.outer)}${sec.holes.map(path).join('')}"/></svg>`;}
 /* stock and prices: settings/shop, kept in the back office (admin.html → מלאי ומחירים) and readable by everyone.
    Sizes in stock are marked; with "only" the customer sees nothing else. A stock size that is not in the built-in catalog is added to it. */
-const stockQty=q=>INV.stock.filter(i=>i.kind===q.kind&&i.mat===q.mat&&(!i.grade||i.grade===q.grade)&&(q.kind==='prof'?i.fam===q.fam&&i.sid===q.sid:Math.max(i.w,i.h)===Math.max(q.w,q.h)&&Math.min(i.w,i.h)===Math.min(q.w,q.h)&&i.t===q.t)).reduce((a,i)=>a+(i.qty||0),0);
-const curStock=()=>S.job==='prof'?{kind:'prof',mat:S.mat,grade:matGrade(S.mat,S.job)[2],fam:S.prof.fam,sid:S.prof.size}:{kind:'sheet',mat:S.mat,grade:matGrade(S.mat,S.job)[2],w:S.sheet.w,h:S.sheet.h,t:S.sheet.t};
+const stockQty=q=>INV.stock.filter(i=>i.kind===q.kind&&i.mat===q.mat&&(!i.grade||i.grade===q.grade)&&(q.kind==='prof'?i.fam===q.fam&&i.sid===q.sid:i.t===q.t)).reduce((a,i)=>a+(i.qty||0),0);
+const curStock=()=>S.job==='prof'?{kind:'prof',mat:S.mat,grade:matGrade(S.mat,S.job)[2],fam:S.prof.fam,sid:S.prof.size}:{kind:'sheet',mat:S.mat,grade:matGrade(S.mat,S.job)[2],t:S.sheet.t};
 function shopMats(kind,list){if(!INV.only||!INV.stock.length)return list;const l=list.filter(m=>stockHas({kind,mat:m,fam:kind==='prof'?S.prof.fam:null}));return l.length?l:list;}
 function applyShop(d){if(!d)return;for(const [k,v] of Object.entries((d.prices||{}).perKg||{}))if(v>0&&MM[k])PRICE.perKg[k]=v;const pb=(d.prices||{}).perBend;PRICE.perBend=pb>0||pb===0?pb:null;const pe=(d.prices||{}).perEng;PRICE.perEng=pe>0||pe===0?pe:null;{const p=d.prices||{},n=(v,x)=>v>=0&&v!=null?v:x;PRICE.cutPerMm=n(p.perCut,20)/1000;PRICE.perPierce=n(p.perPierce,3);PRICE.paintPerM2=n(p.perPaint,70);}
   INV.bend=d.bend||null;INV.only=!!d.only;INV.stock=(d.stock||[]).filter(i=>MM[i.mat]);
@@ -1956,8 +1955,13 @@ function profNow(){const f=CATALOG.find(x=>x.id===S.prof.fam)||CATALOG[0];
   const kgm=s.kgm?s.kgm*dens()/MM.steel.d:sec.area*1000*dens();
   const sl=`⁦${s.label}⁩`;return {f,s,sec,t,kgm,sl,label:`${f.name} ${sl}`,grade:matGrade(S.mat,'prof')};}
 const JOB_NAME={sheet:'חיתוך פחים',prof:'חיתוך פרופילים וצינורות'};
-function stockLabel(){if(S.job==='prof'){const p=profNow();return `${p.label} · מוט 6 מ׳`;}const {w,h,t}=S.sheet;return `פח ⁦${w}×${h}⁩ · ${fmt(t)} מ״מ${S.sheet.cs||S.sheet.ct?' (מידה מיוחדת)':''}`;}
-function stockUnitKg(){if(S.job==='prof')return profNow().kgm*NEST.bar/1000;const {w,h,t}=S.sheet;return w*h*t*dens();}
+function stockLabel(){if(S.job==='prof'){const p=profNow();return `${p.label} · מוט 6 מ׳`;}return `פח ${fmt(S.sheet.t)} מ״מ${S.sheet.ct?' (עובי מיוחד)':''}`;}
+/* the sheets of an arrangement: the sizes are chosen by the nesting and can differ from sheet to sheet. Orders from before had one size for all of them */
+const sheetZ=(N,b)=>b&&b.W?[b.W,b.H]:[N.W,N.H];
+function sheetMix(N){const m=new Map();for(const b of N.sheets.length?N.sheets:Array(N.count).fill(null)){const [W,H]=sheetZ(N,b),k=`${H}×${W}`;m.set(k,(m.get(k)||0)+1);}return [...m].sort((a,b)=>b[1]-a[1]);}
+const mixText=N=>{const m=sheetMix(N);return m.length===1?`⁦${m[0][0]}⁩`:m.map(([k,n])=>n>1?`${n}\u00a0של\u00a0⁦${k}⁩`:`⁦${k}⁩`).join(' + ');};
+// weight of all the raw material of an arrangement
+function nestKg(N){if(N.kind!=='sheet')return N.count*profNow().kgm*NEST.bar/1000;return (N.sheets.length?N.sheets:Array(N.count).fill(null)).reduce((a,b)=>{const [W,H]=sheetZ(N,b);return a+W*H;},0)*S.sheet.t*dens();}
 // every part follows the chosen stock: sheet thickness, or the profile's wall
 /* ---------- bending: tools, radius, K factor and reliefs of every bent sheet part (bend.js) ----------
    P.flat0 = the outline as drawn by the customer, P.flat = with the reliefs cut in it, P.bi = the numbers shown, drawn and saved with the order */
@@ -2010,16 +2014,24 @@ function setDrop(n){S.nDrop=n;if(n)S.nSel=null;clearGroup(DROPG);const w=$('nDro
 /* the way the parts lie on the sheet: '' = any turn, 'x' = the long side of every part along the grain of the sheet, 'y' = across it */
 const grainTxt=()=>S.job!=='sheet'||!S.grain?'':S.grain==='x'?'לאורך, עם כיוון ההברשה':'לרוחב, בניצב לכיוון ההברשה';
 const grainAng=P=>S.job==='sheet'&&S.grain?(P.b.w>=P.b.h)===(S.grain==='x')?[0,180]:[90,270]:null;
-function nestJob(){const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0,turn=false;
-  for(const P of S.parts){if(P.kind!=='flat'||dropHost(P))continue;const w=P.b.w,h=P.b.h,UW=W-2*m+1e-6,UH=H-2*m+1e-6;const ang=grainAng(P),A0=w<=UW&&h<=UH,A1=h<=UW&&w<=UH;if(!(A0||A1)||ang&&!(ang[0]?A1:A0)){big.push(P.id);if(A0||A1)turn=true;continue;}
-    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*P.net;types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.filter((x,i)=>!dropOf(P,i)).map(x=>x.pts.map(f)),qty:q,...(ang?{ang}:{})});ps.push(P);}
-  return {q:{W,H,margin:m,gap:g,types},ps,big,n,area,turn};}
-function nestFrom(J,r){const {W,H,gap}=J.q,sheets=r.sheets.map(b=>({used:b.map(([t,x,y,a])=>({t,P:J.ps[t],x,y,a})),util:b.reduce((s,u)=>s+J.ps[u[0]].net,0)/(W*H)}));return {kind:'sheet',W,H,gap,sheets,count:sheets.length,util:J.area/(sheets.length*W*H),big:J.big,turn:J.turn,n:J.n,manual:!!r.manual,deep:!!r.deep};}
+// the sheets this job can be cut from: the standard sizes and what is in stock in this metal and thickness, long side first
+function sheetSizes(){const mine=INV.stock.filter(i=>i.kind==='sheet'&&i.qty>0&&i.mat===S.mat&&(!i.grade||i.grade===gradeOf())&&i.t===S.sheet.t),m=new Map();for(const [a,b] of [...(INV.only&&mine.length?[]:SHEETS),...mine.map(i=>[i.w,i.h])])m.set(Math.max(a,b)+'x'+Math.min(a,b),[Math.max(a,b),Math.min(a,b)]);return [...m.values()];}
+/* how full a sheet is: every part counts as the rectangle around it (the same way its material is weighed and charged). Where parts lie in each other's
+   hollows their rectangles overlap; the overlap is counted once, so a sheet is never more than full */
+const boxArea=P=>P.b.w*P.b.h,FULL=new WeakMap();
+function boxFill(b,ps,W,H){if(FULL.has(b))return FULL.get(b);const C=ClipperLib,K=100,R=b.map(([t,x,y,a])=>{const P=ps[t],o=MW_CUT.pose(P,a),w=P.b.w,h=P.b.h,q=[[0,0],[w,0],[w,h],[0,h]].map(([u,v])=>({X:Math.round((x+o.ox+u*o.c-v*o.s)*K),Y:Math.round((y+o.oy+u*o.s+v*o.c)*K)}));return q;}),c=new C.Clipper(),out=[],S=[[0,0],[W,0],[W,H],[0,H]].map(([X,Y])=>({X:X*K,Y:Y*K}));
+  c.AddPaths(R,C.PolyType.ptSubject,true);c.AddPath(S,C.PolyType.ptClip,true);c.Execute(C.ClipType.ctIntersection,out,C.PolyFillType.pftNonZero,C.PolyFillType.pftNonZero);const v=Math.abs(out.reduce((a,p)=>a+C.Clipper.Area(p),0))/K/K/(W*H);FULL.set(b,v);return v;}
+function nestJob(){const sizes=sheetSizes(),[W,H]=sizes.reduce((a,z)=>z[0]*z[1]>a[0]*a[1]?z:a),g=nestGap(),m=NEST.margin,types=[],ps=[],big=[],R=v=>Math.round(v*1000)/1000;let n=0,area=0,turn=false;
+  for(const P of S.parts){if(P.kind!=='flat'||dropHost(P))continue;const w=P.b.w,h=P.b.h,ang=grainAng(P),in0=(a,b)=>sizes.some(z=>a<=z[0]-2*m+1e-6&&b<=z[1]-2*m+1e-6),A0=in0(w,h),A1=in0(h,w);if(!(A0||A1)||ang&&!(ang[0]?A1:A0)){big.push(P.id);if(A0||A1)turn=true;continue;}
+    const q=P.qty*S.qty,f=p=>[R(p.x-P.b.x0),R(p.y-P.b.y0)];n+=q;area+=q*boxArea(P);types.push({w:R(w),h:R(h),pts:P.flat.pts.map(f),holes:P.flat.holes.filter((x,i)=>!dropOf(P,i)).map(x=>x.pts.map(f)),qty:q,...(ang?{ang}:{})});ps.push(P);}
+  return {q:{W,H,sizes,margin:m,gap:g,types},ps,big,n,area,turn};}
+function nestFrom(J,r){const {gap}=J.q,sheets=r.sheets.map(b=>{const [W,H]=b.z||[J.q.W,J.q.H];return {W,H,used:b.map(([t,x,y,a])=>({t,P:J.ps[t],x,y,a})),util:boxFill(b,J.ps,W,H)};}),all=sheets.reduce((a,b)=>a+b.W*b.H,0);
+  return {kind:'sheet',W:Math.max(...sheets.map(b=>b.W)),H:Math.max(...sheets.map(b=>b.H)),gap,sheets,count:sheets.length,util:sheets.reduce((a,b)=>a+b.util*b.W*b.H,0)/all,big:J.big,turn:J.turn,n:J.n,manual:!!r.manual,deep:!!r.deep};}
 function nestDone(){NQ.busy=false;NQ.wait.splice(0).forEach(f=>f());}
 const nestReady=()=>NQ.busy?new Promise(r=>NQ.wait.push(r)):Promise.resolve();
 function nestSheets(){const J=nestJob(),{W,H,gap}=J.q;clearTimeout(NQ.timer);
   if(!J.n){NQ.key='';nestDone();return {kind:'sheet',W,H,gap,sheets:[],count:0,util:0,big:J.big,turn:J.turn,n:0};}
-  if(J.n>4000){NQ.key='';nestDone();const count=Math.ceil(J.area/(W*H*.75));return {kind:'sheet',W,H,gap,sheets:[],count,util:J.area/(count*W*H),big:J.big,n:J.n,approx:true};}
+  if(J.n>4000){NQ.key='';nestDone();const count=Math.ceil(J.area/(W*H*.85));return {kind:'sheet',W,H,gap,sheets:[],count,util:J.area/(count*W*H),big:J.big,n:J.n,approx:true};}
   const key=JSON.stringify(J.q);if(NQ.cache.has(key)){NQ.key=key;nestDone();return nestFrom(J,NQ.cache.get(key));}
   const r=MW_NEST.solve(J.q,{quick:true});if(NQ.key!==key||!NQ.busy){NQ.key=key;NQ.busy=true;}NQ.timer=setTimeout(()=>nestImprove(J.q,key,r),120);return nestFrom(J,r);}
 function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!==NQ.key)return;const best=r&&!r.error&&r.sheets&&r.score<first.score-1e-9?r:first;NQ.cache.set(key,best);if(NQ.cache.size>12)NQ.cache.delete(NQ.cache.keys().next().value);nestDone();
@@ -2028,12 +2040,12 @@ function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!
   // a few workers look for a tight arrangement at the same time, each on its own way; the best one is taken
   try{for(const w of NQ.ws||[])w.terminate();const K=q.types.reduce((a,t)=>a+t.qty,0)<2?1:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)),ws=NQ.ws=[],got=[];let left=K,fin=false;
     const done=()=>{if(fin)return;fin=true;clearTimeout(stop);for(const w of ws)w.terminate();if(NQ.ws===ws)NQ.ws=[];got.sort((a,b)=>a.score-b.score);if(got.length)end(got[0]);else here();},stop=setTimeout(done,11000);
-    for(let k=0;k<K;k++){const w=new Worker('nest.js?v=5');ws.push(w);w.onmessage=e=>{const r=e.data.r;if(r&&!r.error&&r.sheets)got.push(r);if(!--left)done();};w.onerror=e=>{console.warn('nest worker',e.message);if(!--left)done();};w.postMessage({id,q,ms:K>1?3500:4500,seed:k});}}
+    for(let k=0;k<K;k++){const w=new Worker('nest.js?v=6');ws.push(w);w.onmessage=e=>{const r=e.data.r;if(r&&!r.error&&r.sheets)got.push(r);if(!--left)done();};w.onerror=e=>{console.warn('nest worker',e.message);if(!--left)done();};w.postMessage({id,q,ms:K>1?4500:5500,seed:k});}}
   catch(e){console.warn('nest worker',e);here();}}
 // the arrangement is saved with the order, so the back office sees exactly the sheets the customer saw
-function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
+function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n,...(N.kind==='sheet'?{z:N.sheets.map(b=>[b.W,b.H])}:{})};
   return N.kind==='sheet'?{...o,W:N.W,H:N.H,gap:N.gap,manual:!!N.manual,deep:!!N.deep,s:N.sheets.map(b=>[b.util,...b.used.map(u=>[ix(u.P),r(u.x),r(u.y),u.a])])}:{...o,s:N.bars.map(b=>[b.rest,...b.cuts.map(c=>[ix(c.P),r(c.x),r(c.L)])])};}
-function unpackNest(z,parts){if(!z)return null;const {s,...o}=z;o.big=[];if(z.kind==='sheet')o.sheets=s.map(([util,...u])=>({util,used:u.map(([i,x,y,a])=>({P:parts[i],x,y,a}))}));else o.bars=s.map(([rest,...c])=>({rest,cuts:c.map(([i,x,L])=>({P:parts[i],x,L}))}));return o;}
+function unpackNest(z,parts){if(!z)return null;const {s,...o}=z;o.big=[];if(z.kind==='sheet')o.sheets=s.map(([util,...u],i)=>({W:o.z?o.z[i][0]:o.W,H:o.z?o.z[i][1]:o.H,util,used:u.map(([i,x,y,a])=>({P:parts[i],x,y,a}))}));else o.bars=s.map(([rest,...c])=>({rest,cuts:c.map(([i,x,L])=>({P:parts[i],x,L}))}));return o;}
 /* bars: first fit decreasing; every cut takes its length plus the kerf, one end is trimmed */
 function partLen(P){return P.kind==='solid'?P.solid.dims[0]:0;}
 function nestBars(){
@@ -2048,30 +2060,30 @@ function nestBars(){
 function computeNest(){if(fixDrops()&&stage===4)setTimeout(renderFiles);setDrop(null);if(S.nSel&&!S.nIso)S.nSel=null;if(S.job!=='sheet'){NQ.key='';clearTimeout(NQ.timer);nestDone();}S.nest=S.job==='prof'?nestBars():S.job==='sheet'?nestSheets():null;S.nestPage=Math.min(S.nestPage||0,Math.max(0,nestPages()-1));renderNest();nestUI();}
 const nestPages=()=>{const N=S.nest;return N&&N.count&&!N.approx?(N.sheets||N.bars).length:0;};
 // the raw material with the parts on it is on screen: step 4, or step 5 after pressing the sheets / bars button
-const nestOn=()=>stage===4||(stage===RENDER&&!!S.nv);
+const nestOn=()=>stage===4||(stage>=RENDER&&!!S.nv);
 const nestWord=n=>S.job==='prof'?(n===1?'מוט':'מוטות'):(n===1?'פח':'פחים');
 const pct=v=>Math.round(v*100)+'%';
-function nestSummary(){const N=S.nest;if(!N||!N.count)return '';return N.kind==='sheet'?`${N.count} ${N.count===1?'פח':'פחים'} ⁦${N.H}×${N.W}×${fmt(S.sheet.t)}⁩ · ניצול ${pct(N.util)}`:`${N.count} ${N.count===1?'מוט':'מוטות'} ${profNow().label} 6 מ׳ · ניצול ${pct(N.util)}`;}
+function nestSummary(){const N=S.nest;if(!N||!N.count)return '';return N.kind==='sheet'?sheetMix(N).length===1?`${N.count} ${N.count===1?'פח':'פחים'} ⁦${sheetMix(N)[0][0]}×${fmt(S.sheet.t)}⁩ · ניצול ${pct(N.util)}`:`${N.count} פחים: ${mixText(N)}, עובי ${fmt(S.sheet.t)} מ״מ · ניצול ${pct(N.util)}`:`${N.count} ${N.count===1?'מוט':'מוטות'} ${profNow().label} 6 מ׳ · ניצול ${pct(N.util)}`;}
 const GRAINOPT=[['','חופשי'],['x','לאורך'],['y','לרוחב']];
 function setGrain(k){if((S.grain||'')===k)return;S.grain=k;S.dwg=null;if(S.ned)setNedit(false);S.nSel=null;computeNest();rebuildStock(true);update();setStatus();drSoon();}
 function grainSel(){const l=el('label','fgr'),e=el('select');e.setAttribute('aria-label','כיוון החלקים על הפח');for(const [k,t] of GRAINOPT)e.append(new Option(t,k));e.value=S.grain||'';e.disabled=!!DEEP;e.onchange=()=>setGrain(e.value);l.append(el('span',null,S.files.length>1?'כיוון על הפח, לכל הקבצים':'כיוון על הפח'),e);return l;}
 function grainSync(){for(const e of document.querySelectorAll('.fgr select')){e.value=S.grain||'';e.disabled=!!DEEP;}}
-const grainHint=()=>S.grain==='x'?'הצלע הארוכה של כל חלק עם כיוון ההברשה של הפח.':S.grain==='y'?'הצלע הארוכה של כל חלק בניצב לכיוון ההברשה של הפח.':'החלקים מסתובבים לניצול הטוב ביותר של הפח. ההברשה תמיד לאורך הפח.';
+const grainHint=()=>S.grain==='x'?'הצלע הארוכה של כל חלק עם כיוון ההברשה של הפח.':S.grain==='y'?'הצלע הארוכה של כל חלק בניצב לכיוון ההברשה של הפח.':'מידת הפח והסידור נבחרים לבד, כך שיישאר כמה שפחות חומר. ההברשה תמיד לאורך הפח.';
 let nestOpen=false;
 function renderNest(){const w=$('nestCard');if(!w)return;w.innerHTML='';grainSync();const N=S.nest;let c=w;
   if(!N||(!N.count&&!N.big.length)){c.append(el('p','hint','מעלים קובץ, והמערכת מסדרת את החלקים על חומר הגלם.'));return;}
   if(N.count){c=el('details','nsum');c.open=nestOpen;c.ontoggle=()=>{nestOpen=c.open;};const sm=el('summary');sm.append(el('span',null,`${N.count===1?(N.kind==='sheet'?'פח אחד':'מוט אחד'):`${N.count} ${N.kind==='sheet'?'פחים':'מוטות'}`}, ${N.n===1?'חלק אחד':`${N.n} חלקים`}, ניצול ${pct(N.util)}`));if(N.kind==='sheet'&&NQ.busy)sm.append(el('small',null,'מחפש סידור צפוף יותר…'));c.append(sm);w.append(c);const h=el('div','nest-big');h.append(el('b',null,`${N.count}`),el('span',null,N.kind==='sheet'?(N.count===1?'פח':'פחים'):(N.count===1?'מוט':'מוטות')));
-    const sub=el('div','nest-sub',N.kind==='sheet'?`⁦${N.H}×${N.W}⁩ · ${fmt(S.sheet.t)} מ״מ · ${matLabel()}`:`${profNow().label} · 6 מ׳ · ${matLabel()}`);
+    const sub=el('div','nest-sub',N.kind==='sheet'?`${mixText(N)} · ${fmt(S.sheet.t)} מ״מ · ${matLabel()}`:`${profNow().label} · 6 מ׳ · ${matLabel()}`);
     const bar=el('div','nest-bar');const fill=el('i');fill.style.width=pct(N.util);bar.append(fill);
     if(N.kind==='sheet'&&!viewBack)sub.append(el('br'),grainHint());const kv=el('div','kv');kv.append(el('span',null,'ניצול חומר גלם'),el('b',null,pct(N.util)));
     const kv2=el('div','kv');kv2.append(el('span',null,'חלקים לחיתוך'),el('b',null,String(N.n)));
-    const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${(N.count*stockUnitKg()).toFixed(1)} ק״ג`));
+    const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${nestKg(N).toFixed(1)} ק״ג`));
     c.append(h,sub,bar,kv,kv2,kv3);
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
-    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:S.grain?`כל החלקים ${S.grain==='x'?'לאורך':'לרוחב'} הפח. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח.':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ או עובי מסדר מחדש.`:S.grain?`כל החלקים ${S.grain==='x'?'לאורך':'לרוחב'} הפח. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
   if(N.kind==='sheet'&&N.count&&!viewBack&&S.parts.some(P=>P.kind==='flat'&&P.flat.holes.some((h,i)=>holeOk(h)&&!dropOf(P,i))))w.append(el('p','hint dhint','💡 לחצו על פתח בתוך חלק בפח כדי להוסיף להזמנה את החלק שנופל ממנו.'));
   gate();
-  if(N.big.length)w.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר או פח גדול יותר.':'גדול מהפח שנבחר. בחרו פח גדול יותר.':'ארוך ממוט של 6 מטר.'}`));
+  if(N.big.length)w.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר.':'גדול מהפח הגדול ביותר, ⁦'+sheetSizes().reduce((a,z)=>z[0]*z[1]>a[0]*a[1]?z:a).slice().reverse().join('×')+'⁩ מ״מ.':'ארוך ממוט של 6 מטר.'}`));
 }
 
 /* stock view: the chosen sheet or 6 m bar, then the nesting on it */
@@ -2203,31 +2215,31 @@ function nestUI(){{const id=S.nSel&&stage===4?S.nSel.P.fid:null;for(const c of d
   pg.hidden=n<2||S.nIso;if(!pg.hidden){const N=S.nest,w=nestWord(1);$('pgTxt').textContent=all?`כל ה${nestWord(2)} · ${n}`:`${w} ${S.nestPage+1} מתוך ${n}`;$('pgPrev').hidden=$('pgNext').hidden=all;$('pgPrev').disabled=S.nestPage<=0;$('pgNext').disabled=S.nestPage>=n-1;$('pgAll').textContent=all?`${w} אחד`:`כל ה${nestWord(2)}`;$('pgAll').setAttribute('aria-pressed',!!all);}
   const ed=S.ned&&n>0,b=$('nSel'),hold=!ed&&!S.nSel&&stage===4&&n>0?nestHold():'';b.hidden=!S.nSel&&!ed&&!hold;const off=ed&&S.nSel&&!ED.msg&&isLoose(S.nSel.u);b.classList.toggle('bad',!!hold||ed&&!!(ED.bad||off));$('nIso').hidden=ed||!S.nSel;$('edAdd').hidden=!ed||!S.nSel;$('nX').hidden=ed||!S.nSel||S.nIso;if(hold)b.querySelector('span').textContent=hold;else if(ed)b.querySelector('span').textContent=ED.msg||(off?LOOSE:S.nSel?`${S.nSel.P.id} · גררו להזזה. ${S.grain?'הכפתורים הופכים אותו חצי סיבוב.':'לסיבוב 360° במקום גררו את הידית הצהובה.'}`:'גררו חלק להזזה. לסיבוב לוחצים קודם על החלק.');else if(S.nSel){const P=S.nSel.P,c=S.parts.includes(P)?P.qty*S.qty:0;b.querySelector('span').textContent=`${P.id} · ${partTitle(P)} · ${c} יח׳`;$('nIso').textContent=S.nIso?`חזרה ל${nestWord(S.nestAll?2:1)}`:'בידוד';$('nX').hidden=S.nIso;}
   {const w=$('nBend'),P=S.nSel&&S.nSel.P;w.innerHTML='';w.className='bendui';w.hidden=ed||!P||S.nIso||stage!==4||!!viewBack;if(!w.hidden)w.append(...optsUI(P,()=>nestUI()).childNodes);}
-  const v=$('bNest'),can=stage===RENDER&&nestPages()>0&&(!!S.nv||!!viewBack||nestPages()>1||bodies(S.parts)>1);v.hidden=!can;if(can){v.textContent=S.nv?'חזרה למוצר':`תצוגת ${nestWord(nestPages())}`;v.classList.toggle('on',!!S.nv);}
+  const v=$('bNest'),can=(stage===RENDER||stage===6)&&nestPages()>0&&!modelOn;v.hidden=!can;if(can){v.textContent=S.nv?'חזרה לחלקים':'נסטינג';v.classList.toggle('on',!!S.nv);}
   $('bExp').hidden=stage!==RENDER||!!S.nv||INST.length<2;if(S.job==='sheet')$('bExp').hidden=true;$('pgFlat').hidden=true;$('pgAll').hidden=false;if(avOn)avBar();else if(stage===RENDER&&!S.nv)partsUI();
   const bd=$('bDeep');bd.hidden=!(stage===4&&S.job==='sheet'&&n>0&&!ed&&!viewBack&&!S.nIso);bd.disabled=NQ.busy;bd.textContent=DEEP?`עצירה · ${DEEP.left}`:'נסטינג';bd.classList.toggle('on',!!DEEP);
   const be=$('bEdit'),canE=stage===4&&S.job==='sheet'&&n>0&&!viewBack&&!S.nIso;be.hidden=!canE;be.disabled=NQ.busy||!!DEEP;be.textContent=ed?'סיום':'הזזת חלקים';be.classList.toggle('on',ed);$('edt').hidden=!ed;$('zm').hidden=ed;$('zm').previousElementSibling.hidden=ed;
   if(ed){const u=S.nSel&&S.nSel.u;for(const i of ['edL','edR','edA'])$(i).disabled=!u;if(document.activeElement!==$('edA'))$('edA').value=u?Math.round(u.a*100)/100:'';$('edU').disabled=!ED.undo.length;$('edAuto').disabled=!S.nest.manual;}}
 /* ---------- moving parts by hand (step 4). Every place is checked against the same spacing as the automatic arrangement ---------- */
-const nestQ=()=>({W:S.nest.W,H:S.nest.H,gap:S.nest.gap,margin:NEST.margin});
+const nestQ=i=>{const b=S.nest.sheets[i]||S.nest;return {W:b.W,H:b.H,gap:S.nest.gap,margin:NEST.margin};};
 const placedOf=(i,not)=>S.nest.sheets[i].used.filter(u=>u!==not).map(u=>MW_CUT.placed(u.P,u.x,u.y,u.a));
-const snapNest=()=>S.nest.sheets.map(b=>b.used.map(u=>[u.t,u.x,u.y,u.a]));
+const snapNest=()=>S.nest.sheets.map(b=>Object.assign(b.used.map(u=>[u.t,u.x,u.y,u.a]),{z:[b.W,b.H]}));
 function setNedit(on){deepSay('');S.ned=on;S.nSel=null;ED.undo=[];ED.was=!!(S.nest&&S.nest.manual);ED.msg='';ED.bad=false;ED.drag=null;rebuildStock();nestUI();setStatus();if(on)fitView(null,true,new THREE.Vector3(0,1,.001));else fitView(null,true);}
 // keep an arrangement made by hand: it replaces the automatic one for this order until the parts or the sheet change
-function commitNest(sheets,sel,manual,deep){const key=JSON.stringify(nestJob().q),c=NQ.cache.get(key),auto=c?c.auto||(c.manual?null:c):null,keep=sheets.filter(b=>b.length),n0=S.nest.count;
+function commitNest(sheets,sel,manual,deep){const key=JSON.stringify(nestJob().q),c=NQ.cache.get(key),auto=c?c.auto||(c.manual?null:c):null,keep=sheets.filter(b=>b.length),n0=S.nest.count;for(const b of keep)if(!b.z)b.z=[Math.max(S.sheet.w,S.sheet.h),Math.min(S.sheet.w,S.sheet.h)];
   if(!manual&&!auto){NQ.cache.delete(key);setNedit(false);computeNest();rebuildStock(true);update();nestUI();setStatus();return;}
   NQ.cache.delete(key);NQ.cache.set(key,manual?{sheets:keep,score:0,manual:true,deep:!!deep,auto}:auto);computeNest();if(sel){const i=sheets.slice(0,sel[0]).filter(b=>b.length).length,u=S.nest.sheets[i]&&S.nest.sheets[i].used[sel[1]];if(u){S.nSel={u,P:u.P};if(!S.nestAll)S.nestPage=i;}}
   rebuildStock(S.nest.count!==n0);update();nestUI();setStatus();gate();}
 // parts left outside a proper place: beyond the sheet or too close to others. They stay where they were put, in red, and hold the order until fixed
 const rowKey=r=>r.slice(0,4).join('|'),LOOSE='החלק לא במקום מאושר, ולכן הוא באדום. אפשר להשאיר אותו כאן בינתיים, ולהחזיר לפח לפני שממשיכים.';
-function nestBad(){const N=S.nest;if(!N||N.kind!=='sheet'||!N.manual||viewBack)return [];if(N._bad)return N._bad;const q=nestQ(),out=[];
-  N.sheets.forEach((b,i)=>{const kept=[];b.used.map(u=>({u,r:ED.loose.lastIndexOf(rowKey([u.t,u.x,u.y,u.a]))})).sort((a,b)=>a.r-b.r).forEach(({u})=>{const s=MW_CUT.placed(u.P,u.x,u.y,u.a);if(MW_CUT.free(s,kept,q))kept.push(s);else out.push({u,i});});});return N._bad=out;}
+function nestBad(){const N=S.nest;if(!N||N.kind!=='sheet'||!N.manual||viewBack)return [];if(N._bad)return N._bad;const out=[];
+  N.sheets.forEach((b,i)=>{const kept=[],q=nestQ(i);b.used.map(u=>({u,r:ED.loose.lastIndexOf(rowKey([u.t,u.x,u.y,u.a]))})).sort((a,b)=>a.r-b.r).forEach(({u})=>{const s=MW_CUT.placed(u.P,u.x,u.y,u.a);if(MW_CUT.free(s,kept,q))kept.push(s);else out.push({u,i});});});return N._bad=out;}
 const isLoose=u=>nestBad().some(b=>b.u===u);
 function nestHold(){const B=nestBad();if(!B.length)return '';const w=S.nest.sheets.length>1?` (פח ${[...new Set(B.map(b=>b.i+1))].join(', ')})`:'';return `${B.length===1?`החלק ${B[0].u.P.id} לא במקום מאושר, ולכן הוא באדום`:`${B.length} חלקים לא במקום מאושר, ולכן הם באדום`}${w}. כדי להמשיך לוחצים "הזזת חלקים" ומחזירים לפח, ביד או בכפתור "אוטומטי".`;}
 // put a part down where the hand left it; ok says if the place is allowed
 function putDown(Z,sel,row,ok,msg){if(!ok){ED.loose.push(rowKey(row));if(ED.loose.length>200)ED.loose.shift();}ED.msg=ok?msg||'':LOOSE;ED.bad=!ok;commitNest(Z,sel,true);}
 // the nearest allowed place, only when it is truly close to where the hand put the part (a part far outside the sheet is not pulled in)
-const closeTo=(P,x,y,a,oth,far)=>{const p=MW_CUT.nearest(P,x,y,a,oth,nestQ(),far);return p&&Math.hypot(p.x-x,p.y-y)<=far+1?p:null;};
+const closeTo=(P,x,y,a,oth,far,i)=>{const p=MW_CUT.nearest(P,x,y,a,oth,nestQ(i),far);return p&&Math.hypot(p.x-x,p.y-y)<=far+1?p:null;};
 /* "נסטינג": the customer sees that the parts could sit tighter and asks for another, longer search. Every press tries other orders and turns.
    The result is taken only when it needs fewer sheets, or leaves a bigger whole piece on the last one; the one before can be brought back */
 // The search is shown while it runs: all the sheets together, with the layouts it tries
@@ -2238,38 +2250,38 @@ function deepNest(){if(DEEP){DEEP.finish();return;}if(!S.nest||!S.nest.count||NQ
   const D=DEEP={view:null,runs:0,best:null,shown:0,lag:0,left:DEEP_S,ws:[],tick:0,finish(){if(DEEP!==D)return;deepStop();if(D.best)got.push(D.best);if(n0<2)S.nestAll=allWas;
     if(stage!==4||S.ned||JSON.stringify(nestJob().q)!==key){deepSay('');if(stage===4)rebuildStock(true);nestUI();return;}got.sort((a,b)=>a.score-b.score);const g=got[0];
     if(!g||g.score>=v0-.004){deepSay('חיפשנו עוד סידורים, והסידור הזה הוא הצפוף ביותר שמצאנו. אפשר לנסות שוב, או לסדר ביד ב"הזזת חלקים".');rebuildStock();nestUI();return;}
-    commitNest(g.sheets,null,true,true);rebuildStock(true);const d=n0-g.sheets.length;deepSay(bad?'החלקים סודרו מחדש, וכולם במקום.':d>0?`נמצא סידור צפוף יותר: ${d===1?'נחסך פח אחד':`נחסכו ${d} פחים`}.`:'נמצא סידור צפוף יותר: השארית השלמה בפח גדולה יותר.',()=>{deepSay('');if(JSON.stringify(nestJob().q)===key){commitNest(was,null,wasM,wasD);rebuildStock(true);}});}};
+    commitNest(g.sheets,null,true,true);rebuildStock(true);const d=n0-g.sheets.length,m2=L=>L.reduce((a,b)=>a+b.z[0]*b.z[1]/1e6,0),less=m2(was)-m2(g.sheets);deepSay(bad?'החלקים סודרו מחדש, וכולם במקום.':d>0?`נמצא סידור צפוף יותר: ${d===1?'נחסך פח אחד':`נחסכו ${d} פחים`}.`:less>.01?`נמצא סידור שחוסך ${less.toFixed(2)} מ״ר של פח.`:'נמצא סידור צפוף יותר: השארית השלמה בפח גדולה יותר.',()=>{deepSay('');if(JSON.stringify(nestJob().q)===key){commitNest(was,null,wasM,wasD);rebuildStock(true);}});}};
   // what the search is trying now, laid on as many sheets as there were at the start (an empty one = a sheet saved)
   const show=L=>{D.runs++;if(L.up&&(!D.best||L.score<D.best.score))D.best={sheets:L.sheets,score:L.score};const t=performance.now(),good=L.up&&D.best&&D.best.sheets===L.sheets;if(DEEP!==D||L.sheets.length>n0||t-D.shown<Math.max(good?250:420,D.lag*4))return;
-    const v=nestFrom(J,L);while(v.sheets.length<n0)v.sheets.push({used:[],util:0});D.view=v;rebuildStock();D.shown=performance.now();D.lag=D.shown-t;
+    const v=nestFrom(J,L);while(v.sheets.length<n0)v.sheets.push({used:[],util:0,W:v.W,H:v.H});D.view=v;rebuildStock();D.shown=performance.now();D.lag=D.shown-t;
     const win=D.best&&D.best.score<v0-.004;deepSay(`מחפש סידור צפוף יותר… ניסיון ${D.tries=(D.tries||0)+1}${win?' · כבר נמצא טוב יותר':''}`);};
   rebuildStock(true);nestUI();deepSay('מחפש סידור צפוף יותר…');let left=K;const one=r=>{if(r&&!r.error&&r.sheets)got.push(r);if(!--left)D.finish();};
-  try{for(let k=0;k<K;k++){const w=new Worker('nest.js?v=5');D.ws.push(w);w.onmessage=e=>e.data.live?show(e.data.live):one(e.data.r);w.onerror=()=>one(null);w.postMessage({id:round,q:J.q,ms:DEEP_S*1000-600,seed:round*10+k,deep:true,live:true});}
+  try{for(let k=0;k<K;k++){const w=new Worker('nest.js?v=6');D.ws.push(w);w.onmessage=e=>e.data.live?show(e.data.live):one(e.data.r);w.onerror=()=>one(null);w.postMessage({id:round,q:J.q,ms:DEEP_S*1000-600,seed:round*10+k,deep:true,live:true});}
     D.tick=setInterval(()=>{if(--D.left<-3)D.finish();else if(D.left>=0)nestUI();},1000);}
   catch(e){console.warn('nest',e);D.finish();}
   nestUI();}
 $('bDeep').addEventListener('click',deepNest);
 const pushUndo=()=>{ED.undo.push({z:snapNest(),q:S.parts.map(p=>p.qty)});if(ED.undo.length>40)ED.undo.shift();};
 // ask the worker for room on sheet i: list = rows already there, avail = how many of each type may come
-function askFill(list,avail){const J=nestJob(),fixed=list.flatMap(([t,x,y,a])=>MW_CUT.placed(J.ps[t],x,y,a).R),here=()=>{try{return MW_NEST.fill(J.q,fixed,avail,900);}catch(e){console.warn('fill',e);return [];}};
-  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=5');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
+function askFill(list,avail,z){const J=nestJob();if(z)Object.assign(J.q,{W:z[0],H:z[1]});const fixed=list.flatMap(([t,x,y,a])=>MW_CUT.placed(J.ps[t],x,y,a).R),here=()=>{try{return MW_NEST.fill(J.q,fixed,avail,900);}catch(e){console.warn('fill',e);return [];}};
+  return new Promise(ok=>{let w,t;const end=r=>{clearTimeout(t);if(w)w.terminate();ok(Array.isArray(r)?r:[]);};try{w=new Worker('nest.js?v=6');t=setTimeout(()=>end([]),6000);w.onmessage=e=>end(e.data.r);w.onerror=()=>{const r=here();end(r);};w.postMessage({q:J.q,fill:fixed,avail,ms:2500});}catch(e){end(here());}});}
 async function fillSheet(i,sel){if(nestBad().length)return;const Z=snapNest(),tok=++ED.tok,nT=nestJob().q.types.length;if(i>=Z.length-1)return;const avail=Array(nT).fill(0);for(let j=i+1;j<Z.length;j++)for(const r of Z[j])avail[r[0]]++;
-  const was=ED.msg,bad=ED.bad;if(!was)sayEd('בודק אם נכנסים עוד חלקים לפח…');ED.fill=tok;const add=await askFill(Z[i],avail);if(ED.fill===tok)ED.fill=0;if(tok!==ED.tok||!S.ned||ED.drag)return;if(!add.length){if(!was)sayEd('');return;}
+  const was=ED.msg,bad=ED.bad;if(!was)sayEd('בודק אם נכנסים עוד חלקים לפח…');ED.fill=tok;const add=await askFill(Z[i],avail,Z[i].z);if(ED.fill===tok)ED.fill=0;if(tok!==ED.tok||!S.ned||ED.drag)return;if(!add.length){if(!was)sayEd('');return;}
   Z[i].push(...add);for(const [t] of add)for(let j=Z.length-1;j>i;j--){const k=Z[j].findLastIndex(r=>r[0]===t);if(k>=0){Z[j].splice(k,1);break;}}
   const gone=Z.filter(b=>!b.length).length;ED.msg=`${add.length===1?'נכנס עוד חלק אחד':`נכנסו עוד ${add.length} חלקים`} מהפחים הבאים.${gone?gone===1?' נחסך פח אחד.':` נחסכו ${gone} פחים.`:''}`;ED.bad=bad&&false;commitNest(Z,sel,true);}
-async function addCopy(){const s=S.nSel;if(!s)return;const P=s.P,u=s.u,t=u.t,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;const tok=++ED.tok,k=S.nest.sheets[i].used.indexOf(u),need=S.qty,Z=snapNest(),avail=Array(nestJob().q.types.length).fill(0);avail[t]=need;sayEd('מחפש מקום…');const off=new Set(nestBad().map(b=>b.u)),add=await askFill(Z[i].filter((_,j)=>!off.has(S.nest.sheets[i].used[j])),avail);if(tok!==ED.tok||!S.ned||ED.drag)return;
+async function addCopy(){const s=S.nSel;if(!s)return;const P=s.P,u=s.u,t=u.t,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;const tok=++ED.tok,k=S.nest.sheets[i].used.indexOf(u),need=S.qty,Z=snapNest(),avail=Array(nestJob().q.types.length).fill(0);avail[t]=need;sayEd('מחפש מקום…');const off=new Set(nestBad().map(b=>b.u)),add=await askFill(Z[i].filter((_,j)=>!off.has(S.nest.sheets[i].used[j])),avail,Z[i].z);if(tok!==ED.tok||!S.ned||ED.drag)return;
   if(add.length<need){sayEd(need>1?`אין מקום בפח הזה לעוד ${need} יחידות (אחת לכל מוצר).`:`אין מקום בפח הזה לעוד ${P.id}.`,true);return;}
   pushUndo();P.qty++;for(const q of S.parts)if(q.fid===P.fid)delete q.base;S.dwg=null;Z[i].push(...add);ED.msg=`נוסף ${P.id}. עכשיו ${P.qty*S.qty} יח׳ בהזמנה, והמחיר עודכן.`;ED.bad=false;renderFiles();commitNest(Z,[i,k],true);}
 $('edAdd').addEventListener('click',addCopy);$('ndAdd').addEventListener('click',addDrop);$('ndX').addEventListener('click',()=>setDrop(null));$('ndRm').addEventListener('click',()=>{const n=S.nDrop,P=n&&dropOf(n.u.P,n.i);if(P)removeFile(P.fid);});
 const sayEd=(t,bad)=>{ED.msg=t;ED.bad=!!bad;nestUI();};
-function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;const ga=grainAng(u.P);if(ga&&!ga.some(z=>Math.abs(z-a)<.01)){sayEd(`כיוון החלקים נקבע ${S.grain==='x'?'לאורך':'לרוחב'}. לסיבוב לזווית אחרת בוחרים "חופשי".`,true);return;}if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),x=u.x+(o.w-n.w)/2,y=u.y+(o.h-n.h)/2,p=closeTo(u.P,x,y,a,placedOf(i,u),isLoose(u)?30:400)||{x,y,no:true};
+function turnSel(a){const s=S.nSel;if(!s)return;const u=s.u,i=S.nest.sheets.findIndex(b=>b.used.includes(u));if(i<0)return;a=((a%360)+360)%360;const ga=grainAng(u.P);if(ga&&!ga.some(z=>Math.abs(z-a)<.01)){sayEd(`כיוון החלקים נקבע ${S.grain==='x'?'לאורך':'לרוחב'}. לסיבוב לזווית אחרת בוחרים "חופשי".`,true);return;}if(Math.abs(a-u.a)<1e-6)return;const o=MW_CUT.pose(u.P,u.a),n=MW_CUT.pose(u.P,a),x=u.x+(o.w-n.w)/2,y=u.y+(o.h-n.h)/2,p=closeTo(u.P,x,y,a,placedOf(i,u),isLoose(u)?30:400,i)||{x,y,no:true};
   pushUndo();const S2=snapNest(),k=S.nest.sheets[i].used.indexOf(u),row=[u.t,p.x,p.y,a];S2[i][k]=row;putDown(S2,[i,k],row,!p.no);if(!p.no)fillSheet(i,[i,k]);}
 // where the pointer is on the sheets: sheet number and position on it
 function sheetAt(e){const L=ED.lay,r=renderer.domElement.getBoundingClientRect();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const v=new THREE.Vector3();if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return null;
   const {W,H}=S.nest,c=Math.max(0,Math.min(L.cols-1,Math.floor((v.x+(L.px-W)/2)/L.px))),w=Math.max(0,Math.floor((v.z+H+(L.pz-H)/2)/L.pz)),i=Math.min(L.n-1,w*L.cols+c),col=i%L.cols,row=Math.floor(i/L.cols);return {i:L.first+i,x:v.x-col*L.px,y:-(v.z-row*L.pz),dx:col*L.px,dz:row*L.pz};}
-function dragShow(){const d=ED.drag,o=MW_CUT.pose(d.u.P,d.a),ok=MW_CUT.free(MW_CUT.placed(d.u.P,d.x,d.y,d.a),d.others(d.i),nestQ());d.node.rotation.y=d.a*Math.PI/180;d.node.position.set(d.x+o.ox+d.dx,Math.max(2,S.nest.W/500),-(d.y+o.oy)+d.dz);d.mat.color.set(ok?'#FFC46B':'#FF6A4D').convertSRGBToLinear();d.ok=ok;}
+function dragShow(){const d=ED.drag,o=MW_CUT.pose(d.u.P,d.a),ok=MW_CUT.free(MW_CUT.placed(d.u.P,d.x,d.y,d.a),d.others(d.i),nestQ(d.i));d.node.rotation.y=d.a*Math.PI/180;d.node.position.set(d.x+o.ox+d.dx,Math.max(2,S.nest.W/500),-(d.y+o.oy)+d.dz);d.mat.color.set(ok?'#FFC46B':'#FF6A4D').convertSRGBToLinear();d.ok=ok;}
 function dragStart(){const d=ED.drag;d.on=true;d.a=d.u.a;d.cache=new Map();d.others=i=>{if(!d.cache.has(i))d.cache.set(i,placedOf(i,d.u));return d.cache.get(i);};rebuildStock();const g=boxUV(flatGeo(d.u.P));d.mat=cutMat(true);d.node=new THREE.Group();d.node.add(new THREE.Mesh(g,d.mat),new THREE.LineSegments(new THREE.EdgesGeometry(g,25),goldEdge));if((d.u.P.bends||[]).length)d.node.add(bendLines(d.u.P));addEng(d.node,d.u.P);d.node.rotation.y=d.u.a*Math.PI/180;stockRoot.add(d.node);}
-function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.on)return;const p=closeTo(d.u.P,d.x,d.y,d.u.a,d.others(d.i),30)||{x:d.x,y:d.y,no:true};
+function dragEnd(){const d=ED.drag;ED.drag=null;controls.enabled=true;if(!d||!d.on)return;const p=closeTo(d.u.P,d.x,d.y,d.u.a,d.others(d.i),30,d.i)||{x:d.x,y:d.y,no:true};
   pushUndo();const Z=snapNest(),k=S.nest.sheets[d.from].used.indexOf(d.u);let sel;const row=[d.u.t,p.x,p.y,d.u.a];if(d.i===d.from){Z[d.i][k]=row;sel=[d.i,k];}else{Z[d.from].splice(k,1);Z[d.i].push(row);sel=[d.i,Z[d.i].length-1];}
   const emptied=!Z[d.from].length&&d.from<d.i?1:0;putDown(Z,sel,row,!p.no,Math.hypot(p.x-d.x,p.y-d.y)>4?`הוצמד למקום הקרוב ששומר על ${S.nest.gap} מ״מ.`:'');if(!p.no)fillSheet(sel[0]-emptied,[sel[0]-emptied,sel[1]]);}
 {ED.ray=new THREE.Raycaster();const own=e=>S.ned&&nestOn()&&e.target===renderer.domElement;
@@ -2288,7 +2300,7 @@ function ringNow(){const k=$('rotK'),d=ED.drag,s=S.nSel,on=S.ned&&!S.grain&&nest
   k.addEventListener('pointermove',e=>{const d=ED.drag;if(!d||!d.rot)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)return;dragStart();}
     const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector3();ED.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);if(!ED.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-S.sheet.t),v))return;
     let a=Math.atan2(-(v.z-d.dz)-d.C.y,v.x-d.dx-d.C.x)*180/Math.PI-90;const n=Math.round(a/45)*45;a=Math.abs(a-n)<3?n:Math.round(a);d.a=((a%360)+360)%360;Object.assign(d,atMid(d.u.P,d.C,d.a));dragShow();$('edA').value=d.a;$('nSel').querySelector('span').textContent=`${d.u.P.id} · ⁦${d.a}°⁩${d.ok?'':' · אין מקום בזווית הזו'}`;});
-  const end=()=>{const d=ED.drag;if(!d||!d.rot)return;ED.drag=null;if(!d.on)return;const P=d.u.P,ok=a=>{const p=atMid(P,d.C,a);return MW_CUT.free(MW_CUT.placed(P,p.x,p.y,a),d.others(d.i),nestQ());};const a=d.a,C=atMid(P,d.C,a),fit=ok(a),near=fit?null:closeTo(P,C.x,C.y,a,d.others(d.i),40),p=near||C;
+  const end=()=>{const d=ED.drag;if(!d||!d.rot)return;ED.drag=null;if(!d.on)return;const P=d.u.P,ok=a=>{const p=atMid(P,d.C,a);return MW_CUT.free(MW_CUT.placed(P,p.x,p.y,a),d.others(d.i),nestQ(d.i));};const a=d.a,C=atMid(P,d.C,a),fit=ok(a),near=fit?null:closeTo(P,C.x,C.y,a,d.others(d.i),40,d.i),p=near||C;
     if(Math.abs(a-d.u.a)<1e-6){rebuildStock();S.nSel={u:d.u,P};paintPick();nestUI();return;}const Z=snapNest(),q=S.nest.sheets[d.i].used.indexOf(d.u),row=[d.u.t,p.x,p.y,a];pushUndo();Z[d.i][q]=row;putDown(Z,[d.i,q],row,fit||!!near,near?`החלק זז ⁦${fmt(Math.max(1,Math.round(Math.hypot(near.x-C.x,near.y-C.y))))}⁩ מ״מ כדי לשמור על המרווח.`:'');if(fit||near)fillSheet(d.i,[d.i,q]);};
   k.addEventListener('pointerup',end);k.addEventListener('pointercancel',()=>{if(ED.drag&&ED.drag.rot){const on=ED.drag.on;ED.drag=null;if(on)rebuildStock();nestUI();}});
   k.addEventListener('keydown',e=>{const t={ArrowLeft:1,ArrowUp:1,ArrowRight:-1,ArrowDown:-1}[e.key];if(t&&S.nSel){e.preventDefault();turnSel(S.nSel.u.a+t*(e.shiftKey?15:1));}});}
@@ -2301,20 +2313,20 @@ const inParts=()=>!S.nv&&(stage===RENDER||avOn);
 $('pgPrev').addEventListener('click',()=>inParts()?partGo(-1):nestGo(-1));$('pgNext').addEventListener('click',()=>inParts()?partGo(1):nestGo(1));
 $('pgAll').addEventListener('click',()=>{if(inParts()){closePop();if(S.iso)exitIso();else enterIso(PI(lastIso)?lastIso:shownParts()[0].id);return;}S.nestAll=!S.nestAll;nestGo(0);});
 $('nIso').addEventListener('click',()=>{S.nIso=!S.nIso;rebuildStock(true);nestUI();paintPick();});$('nX').addEventListener('click',()=>{selStock(null);zoomTo(null);});
-function setNestView(on){$('pvSeg').hidden=on||!avOn||!asmN();if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
+function setNestView(on){$('pvSeg').hidden=on||!avOn||!asmN();if(S.iso)exitIso(true);closePop();hideCtx();S.sel=null;S.nv=on;if(on)S.nestAll=nestPages()>1;S.nSel=null;S.nIso=false;root.visible=!on;stockRoot.visible=on;labelsEl.hidden=!on;for(const l of labels)if(l.g===root)l.el.style.visibility='hidden';if(on)rebuildStock(true);else if(PI(lastIso))S.iso=lastIso;flatMarks();nestUI();applyLook();fitView(null,true);setStatus();}
 $('bNest').addEventListener('click',()=>setNestView(!S.nv));
 function rebuildStock(fit){
   clearGroup(stockRoot);if(!S.job){stockBox=null;return;}
   const nested=nestOn()&&nestPages()>0;PICK=[];
   if(nested&&S.nIso&&S.nSel){isoStock(fit);return;}
   if(S.job==='sheet'){
-    const W=Math.max(S.sheet.w,S.sheet.h),H=Math.min(S.sheet.w,S.sheet.h),t=S.sheet.t;
-    const N=DEEP&&DEEP.view||S.nest,all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,box=new THREE.BoxGeometry(W,t,H),ms=(()=>{boxUV(box);const m=rawMat(1,null,true),e=capMat(1);return [e,e,m,m,e,e];})(),list=[];
-    show.forEach((b,i)=>{const dx=(i%cols)*px,dz=Math.floor(i/cols)*pz,sh=new THREE.Mesh(box,ms);sh.position.set(dx+W/2,t/2,dz-H/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
-      if(b)for(const u of b.used){u.dx=dx;u.dz=dz;if(!(ED.drag&&ED.drag.on&&ED.drag.u===u))list.push(u);}if(all)addLabel(stockRoot,`${i+1}`,new THREE.Vector3(dx+W/2,t,dz-H-70));});
+    const N=DEEP&&DEEP.view||S.nest,one=nested&&!(S.nestAll&&N.sheets.length>1)&&(N.sheets[S.nestPage]||N.sheets[0]),[W,H]=one?sheetZ(N,one):nested?[N.W,N.H]:[Math.max(S.sheet.w,S.sheet.h),Math.min(S.sheet.w,S.sheet.h)],t=S.sheet.t;
+    const all=nested&&S.nestAll&&N.sheets.length>1,show=all?N.sheets.slice(0,40):[nested?N.sheets[S.nestPage]||N.sheets[0]:null],cols=all?Math.max(1,Math.min(show.length,Math.round(Math.sqrt(show.length*H/W*Math.max(.6,Math.min(2.2,camera.aspect)))))):1,rows=Math.ceil(show.length/cols),px=W+200,pz=H+260,boxes=new Map(),boxOf=(w,h)=>{const k=w+'x'+h;if(!boxes.has(k))boxes.set(k,boxUV(new THREE.BoxGeometry(w,t,h)));return boxes.get(k);},ms=(()=>{const m=rawMat(1,null,true),e=capMat(1);return [e,e,m,m,e,e];})(),list=[];
+    show.forEach((b,i)=>{const dx=(i%cols)*px,dz=Math.floor(i/cols)*pz,[bw,bh]=b?sheetZ(N,b):[W,H],sh=new THREE.Mesh(boxOf(bw,bh),ms);sh.position.set(dx+bw/2,t/2,dz-bh/2);sh.receiveShadow=true;sh.castShadow=true;stockRoot.add(sh);
+      if(b)for(const u of b.used){u.dx=dx;u.dz=dz;if(!(ED.drag&&ED.drag.on&&ED.drag.u===u))list.push(u);}if(all)addLabel(stockRoot,`${i+1} · ⁦${bh}×${bw}⁩`,new THREE.Vector3(dx+bw/2,t,dz-bh-70));});
     ED.lay={cols,px,pz,n:show.length,first:all?0:S.nestPage,all};if(list.length)sheetParts(list);
     if(all&&N.sheets.length>show.length)addLabel(stockRoot,`+${N.sheets.length-show.length}`,new THREE.Vector3(((cols-1)*px+W)/2,t,(rows-1)*pz+140));
-    if(!all){addLabel(stockRoot,`${W}`,new THREE.Vector3(W/2,t,0));addLabel(stockRoot,`${H}`,new THREE.Vector3(W,t,-H/2));}
+    if(!all&&nested){addLabel(stockRoot,`${W}`,new THREE.Vector3(W/2,t,0));addLabel(stockRoot,`${H}`,new THREE.Vector3(W,t,-H/2));}
     stockBox=new THREE.Box3(new THREE.Vector3(0,0,-H-(all?70:0)),new THREE.Vector3((cols-1)*px+W,t,(rows-1)*pz));stockDir.set(all?0:.12,1,all?.35:.62);
     if(nested)for(const {u,i} of nestBad())if(all?i<40:i===S.nestPage){const o=MW_CUT.pose(u.P,u.a);stockBox.expandByPoint(new THREE.Vector3(u.x+u.dx,0,-u.y+u.dz)).expandByPoint(new THREE.Vector3(u.x+o.w+u.dx,t,-u.y-o.h+u.dz));}
   }else{
@@ -2344,8 +2356,8 @@ const sheetR=()=>{try{return MW_BEND.tool(S.mat,matGrade(S.mat,'sheet')[2],S.she
 function renderStockCard(){const c=$('stockCard');if(!c)return;c.innerHTML='';
   if(S.job==='prof'){const p=profNow();c.append(el('h2',null,p.label),el('div','id',`⁦${p.f.std} · ${p.grade[0]} (${p.grade[1]})⁩`));
     for(const [a,b] of [['אורך מוט','6000 מ״מ'],['משקל למטר',`${p.kgm.toFixed(2)} ק״ג`],['משקל מוט',`${(p.kgm*6).toFixed(1)} ק״ג`],[p.f.id==='round'?'קוטר':'עובי דופן',`${fmt(p.t)} מ״מ`],...(['shs','rhs'].includes(p.f.id)?[['רדיוס פינה חוץ / פנים',(q=>S.mat==='al'?'ללא רדיוס (פינה ישרה)':`${fmt(q.ro)} / ${fmt(q.ri)} מ״מ`)(tubeRadii(p.t,S.mat))]]:[])]){if(!b)continue;const kv=el('div','kv'+(/^משקל (פח|מוט)/.test(a)?' kw':''));kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
-  else{const {w,h,t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,tradeName(S.mat,g)),el('div','id',`⁦${g[0]} (${g[1]})⁩`));
-    for(const [a,b] of [['מידת פח',`⁦${w}×${h}⁩ מ״מ`],['עובי',`${fmt(t)} מ״מ`],['רדיוס כיפוף חוץ / פנים',(r=>r?`${fmt(r+t)} / ${fmt(r)} מ״מ`:'')(sheetR())],['שטח',`${(w*h/1e6).toFixed(2)} מ״ר`],['משקל פח',`${stockUnitKg().toFixed(1)} ק״ג`]]){if(!b)continue;const kv=el('div','kv'+(/^משקל (פח|מוט)/.test(a)?' kw':''));kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
+  else{const {t}=S.sheet;const g=matGrade(S.mat,'sheet');c.append(el('h2',null,tradeName(S.mat,g)),el('div','id',`⁦${g[0]} (${g[1]})⁩`));
+    for(const [a,b] of [['עובי',`${fmt(t)} מ״מ`],['רדיוס כיפוף חוץ / פנים',(r=>r?`${fmt(r+t)} / ${fmt(r)} מ״מ`:'')(sheetR())],['מידת הפח','נבחרת לפי הסידור']]){if(!b)continue;const kv=el('div','kv'+(/^משקל (פח|מוט)/.test(a)?' kw':''));kv.append(el('span',null,a),el('b',null,b));c.append(kv);}}
   if(INV.stock.length){const q=stockQty(curStock()),kv=el('div','kv kw');kv.append(el('span',null,'מלאי'),el('b',null,q>0?`במלאי ✓ ${q} ${S.job==='prof'?'מוטות':'פחים'}`:'לא במלאי – נבדוק זמינות'));c.append(kv);}}
 const opt=(v,t,sel)=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=!!sel;return o;};
 function fillSel(id,items){const e=$(id);e.innerHTML='';for(const [v,t,sel] of items)e.append(opt(v,t,sel));}
@@ -2373,21 +2385,19 @@ function renderCatalog(){
     $('wallBox').hidden=!p.f.split||!!cus;$('wallLbl').textContent=(p.f.id==='flat'||p.f.id==='angle'?'עובי':'עובי דופן')+' (מ״מ)';
     fillSel('wallSel',p.f.split?[...p.f.sizes.filter(x=>x.o===p.s.o).map(x=>[x.id,fmt(x.tt)+(stockHas({kind:'prof',mat:S.mat,fam:p.f.id,sid:x.id})?' ✓ במלאי':''),x.id===p.s.id]),...(CUSTOM_OK.includes(p.f.id)?[['__custom','מידה אחרת',false]]:[])]:[]);
     $('famStd').textContent=p.f.id==='round'?`${p.f.std} · מוט 6 מטר · ${MAT_NAME[S.mat]}: חיתוך מוט מלא עד קוטר ${fmt(maxT())} מ״מ`:`${p.f.std} · מוט 6 מטר · חיתוך עד ${p.f.id==='chs'?'קוטר':'גודל'} ${sideMax(p.f.id)} מ״מ, עובי עד ${fmt(maxT())} מ״מ`;}
-  else{const mine=INV.stock.filter(i=>i.kind==='sheet'&&i.qty>0&&i.mat===S.mat&&(!i.grade||i.grade===matGrade(S.mat,'sheet')[2])),only=INV.only&&mine.length,uniq=a=>[...new Map(a.map(x=>[x.join('x'),x])).values()];
-    const szs=uniq([...(only?[]:SHEETS),...mine.map(i=>[Math.min(i.w,i.h),Math.max(i.w,i.h)])]),ths=[...new Set([...(only?[]:THICK),...mine.map(i=>i.t)])].filter(t=>t<=maxT()).sort((a,b)=>a-b);
+  else{const mine=INV.stock.filter(i=>i.kind==='sheet'&&i.qty>0&&i.mat===S.mat&&(!i.grade||i.grade===matGrade(S.mat,'sheet')[2])),only=INV.only&&mine.length;
+    const ths=[...new Set([...(only?[]:THICK),...mine.map(i=>i.t)])].filter(t=>t<=maxT()).sort((a,b)=>a-b);
     if(stage===3&&S.sheet.t>maxT()){S.sheet.t=ths[ths.length-1]||maxT();S.sheet.ct=false;syncStock();}$('csT').max=maxT();$('thickMax').textContent=`${MAT_NAME[S.mat]}: חיתוך עד עובי ${fmt(maxT())} מ״מ.`;
-    if(only&&!mine.some(i=>stockHas({kind:'sheet',mat:S.mat,w:S.sheet.w,h:S.sheet.h,t:S.sheet.t}))){const i=mine[0];Object.assign(S.sheet,{w:Math.min(i.w,i.h),h:Math.max(i.w,i.h),t:i.t,cs:false,ct:false});syncStock();}
-    if(stage===3&&!szs.some(([w,h])=>S.sheet.w===w&&S.sheet.h===h)){Object.assign(S.sheet,{w:1250,h:2500});syncStock();}if(stage===3)S.sheet.cs=false;
-    const std=szs.some(([w,h])=>S.sheet.w===w&&S.sheet.h===h)&&!S.sheet.cs,stdT=ths.includes(S.sheet.t)&&!S.sheet.ct,g2=matGrade(S.mat,'sheet')[2];
-    fillSel('sizeSel',[...szs.map(([w,h])=>[`${w}x${h}`,`${w}×${h}${stockHas({kind:'sheet',mat:S.mat,grade:g2,w,h})?' ✓ במלאי':''}`,std&&S.sheet.w===w&&S.sheet.h===h]),...(std?[]:[[`${S.sheet.w}x${S.sheet.h}`,`${S.sheet.w}×${S.sheet.h}`,true]])]);
-    fillSel('thickSel',[...ths.map(t=>[t,String(t)+(stockHas({kind:'sheet',mat:S.mat,grade:g2,w:S.sheet.w,h:S.sheet.h,t})?' ✓ במלאי':''),stdT&&S.sheet.t===t]),...(only?[]:[['__custom','מידה אחרת',!stdT]])]);
+    if(only&&!mine.some(i=>i.t===S.sheet.t)){Object.assign(S.sheet,{t:mine[0].t,ct:false});syncStock();}
+    S.sheet.cs=false;
+    const stdT=ths.includes(S.sheet.t)&&!S.sheet.ct,g2=matGrade(S.mat,'sheet')[2];
+    fillSel('thickSel',[...ths.map(t=>[t,String(t)+(stockHas({kind:'sheet',mat:S.mat,grade:g2,t})?' ✓ במלאי':''),stdT&&S.sheet.t===t]),...(only?[]:[['__custom','מידה אחרת',!stdT]])]);
     $('thickCustom').hidden=stdT;if(!stdT)$('csT').value=S.sheet.t;$('csTErr').textContent='';}
   if(!mats.includes(S.mat)&&mats.length){S.mat=mats[0];S.grade='';}
   if(S.grade||stage===3)S.grade=matGrade(S.mat,S.job)[2];
   renderMats(mats);
   renderStockCard();}
 function stockChanged(){unfitStale();setTimeout(renderProfWarn);syncStock();for(const P of S.parts){delete P._bg;delete P._be;}renderCatalog();computeNest();rebuildStock(true);sceneDirty=true;update();stinfo();}
-$('sizeSel').addEventListener('change',e=>{const [w,h]=e.target.value.split('x').map(Number);S.sheet.cs=false;S.sheet.w=w;S.sheet.h=h;stockChanged();});
 $('thickSel').addEventListener('change',e=>{if(e.target.value==='__custom'){S.sheet.ct=true;stockChanged();$('csT').focus();$('csT').select();return;}S.sheet.ct=false;S.sheet.t=+e.target.value;stockChanged();});
 $('thickCustom').addEventListener('change',()=>{const t=+$('csT').value;if(t>=.3&&t<=maxT()){S.sheet.t=t;stockChanged();}else $('csTErr').textContent=`כתבו עובי בין 0.3 ל-${fmt(maxT())} מ״מ. כרגע מחושב ${fmt(S.sheet.t)} מ״מ.`;});
 $('famSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;S.prof.fam=b.dataset.fam;const f=CATALOG.find(x=>x.id===S.prof.fam);S.prof.size=f.def;stockChanged();});
@@ -2463,9 +2473,9 @@ $('bExp').addEventListener('click',()=>{S.exp=!S.exp;$('bExp').classList.toggle(
 const PI=id=>S.parts.find(p=>p.id===id);
 function setStatus(){const st=$('status');st.textContent='';
   {const P=stage===RENDER&&!S.nv&&PI(S.sel||S.iso);if(P){st.append(el('b',null,P.id),document.createTextNode(' '+shapeName(P)));return;}}
-  if(stage<=4){if(!S.job)return;const N=S.nest;
-    if(stage===4&&N&&N.count){if(S.nIso&&S.nSel){st.append(el('b',null,S.nSel.P.id),document.createTextNode(' '+shapeName(S.nSel.P)));return;}st.append(el('b',null,N.kind==='sheet'?(N.count===1?'פח אחד':`${N.count} פחים`):(N.count===1?'מוט אחד':`${N.count} מוטות`)),document.createTextNode(' '),el('span','k',N.kind==='sheet'&&N.sheets.length&&!(S.nestAll&&N.count>1)?`${N.count>1?`פח ${S.nestPage+1} · `:''}${nParts(N.sheets[S.nestPage].used.length)} · ניצול ${pct(N.sheets[S.nestPage].util)}`:`ניצול ${pct(N.util)}`));return;}
-    st.append(el('b',null,stockLabel()),document.createTextNode(' '),el('span','k',`${matLabel()} · ${stockUnitKg().toFixed(1)} ק״ג`));return;}
+  if(stage<=4||nestOn()){if(!S.job)return;const N=S.nest;
+    if(nestOn()&&N&&N.count){if(S.nIso&&S.nSel){st.append(el('b',null,S.nSel.P.id),document.createTextNode(' '+shapeName(S.nSel.P)));return;}st.append(el('b',null,N.kind==='sheet'?(N.count===1?'פח אחד':`${N.count} פחים`):(N.count===1?'מוט אחד':`${N.count} מוטות`)),document.createTextNode(' '),el('span','k',N.kind==='sheet'&&N.sheets.length&&!(S.nestAll&&N.count>1)?`${N.count>1?`פח ${S.nestPage+1} · `:''}${nParts(N.sheets[S.nestPage].used.length)} · ניצול ${pct(N.sheets[S.nestPage].util)}`:`ניצול ${pct(N.util)}`));return;}
+    st.append(el('b',null,stockLabel()),document.createTextNode(' '),el('span','k',matLabel()));return;}
   if(!S.parts.length)return;
   const t=totals(),n=S.parts.reduce((s,p)=>s+(p.kind==='quote'?0:p.qty),0);
   st.append(el('b',null,nParts(n)),document.createTextNode(' '+($('cProduct').value.trim()||'')+' '));
@@ -2931,7 +2941,7 @@ function shipLines(){const d=deliveryNow();return d.type==='ship'?[`קבלה: מ
 function newOrderId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `MW-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(1000+Math.random()*9000)}`;}
 // the short order message (WhatsApp, and the top of the e-mail): a work card for the shop, in the wording Asaf chose
 function orderCard(sent){const L=x=>`⁦${x}⁩`,t=totals(),N=S.nest,out=[`*מספר הזמנה · ${L(S.id)}*`,''],prof=S.job==='prof',p=prof?profNow():null,co=$('cCompany').value.trim(),v=i=>$(i).value.trim();
-  const kind=prof&&!['shs','rhs'].includes(p.f.id)?p.f.name+' ':'',size=prof?p.sl:L(`${S.sheet.w}×${S.sheet.h}×${fmt(S.sheet.t)}`),n=N&&N.count,
+  const kind=prof&&!['shs','rhs'].includes(p.f.id)?p.f.name+' ':'',n=N&&N.count,size=prof?p.sl:n?sheetMix(N).length===1?L(`${sheetMix(N)[0][0]}×${fmt(S.sheet.t)}`):`${mixText(N)}, עובי ${fmt(S.sheet.t)}`:`עובי ${fmt(S.sheet.t)}`,
     raw=prof?(n===1?'מוט אחד':n?`${n} מוטות`:'מוט'):(n===1?'פח אחד':n?`${n} פחים`:'פח');
   out.push(`☐ חומר: ${raw} ${kind}${matLabel()} ${size}${prof?', 6 מ׳':' מ״מ'}`);
   for(const P of S.parts){const m=measure(P);out.push(`☐ כמות: ${P.qty*S.qty} יח׳ · ${!m?'לבדיקה לפי השרטוט':prof?`אורך ${fmt(m.len)} מ״מ`:`${L(`${fmt(m.W)}×${fmt(m.D)}`)} מ״מ`} (${P.id})`);}
@@ -3481,7 +3491,7 @@ function viewGo(n){if(!viewBack||modelOn||!VNAV[n])return;closePop();const o=vie
   const lk=canEdit(o)?'תצוגה בלבד. לשינוי לוחצים "עריכת ההזמנה" בעמוד ההזמנה.':'';
   if(n===1){viewDetails(o,V);viewAddress(o,V);}
   if(n===3){lock(lk||'החומר נקבע בהזמנה ולא ניתן לשינוי.');const c=card(matLabel()),g=S.grade&&matGrade(S.mat,S.job);if(g)c.append(el('div','id',`⁦${g[0]} (${g[1]})⁩`));
-    if(S.job==='prof'){kv(c,'פרופיל',profNow().label);kv(c,'אורך מוט','6000 מ״מ');}else{kv(c,'מידת פח',`⁦${S.sheet.w}×${S.sheet.h}⁩ מ״מ`);kv(c,'עובי',`${fmt(S.sheet.t)} מ״מ`);}kv(c,'צבע',paintTxt());}
+    if(S.job==='prof'){kv(c,'פרופיל',profNow().label);kv(c,'אורך מוט','6000 מ״מ');}else{kv(c,'מידת פח',S.nest&&S.nest.count?mixText(S.nest)+' מ״מ':'');kv(c,'עובי',`${fmt(S.sheet.t)} מ״מ`);}kv(c,'צבע',paintTxt());}
   if(n===4){lock(lk||'הקובץ והנסטינג נקבעו בהזמנה ולא ניתנים לשינוי.');const N=S.nest;for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid);if(!ps.length)continue;const c=card(F.name);for(const P of ps){const m=measure(P);kv(c,`${P.id} · ${P.name.replace(/\s*⁦.*⁩/,'')}`,`${m?`⁦${fmt(m.W)}×${fmt(m.D)}⁩ · `:''}${P.qty*S.qty} יח׳`);if(bendText(P))kv(c,'כיפוף',bendText(P));if(engTxt(P))kv(c,'צריבה',engTxt(P));}}
     const c=card('נסטינג');if(N&&N.count){kv(c,nestWord(2),N.count);kv(c,'ניצול חומר גלם',pct(N.util));kv(c,'חלקים לחיתוך',N.n);kv(c,'כיוון החלקים',grainTxt());if(N.kind==='sheet')c.append(el('p','hint',`${N.manual&&!N.deep?'סידור ידני':'סידור אוטומטי'} · ${N.gap} מ״מ בין חלקים. אפשר לדפדף בין הפחים וללחוץ על חלק כדי לראות אותו.`));}else c.append(el('p','hint','הסידור על הפח לא נשמר בהזמנה הזו.'));}
   if(n===6){const Z=sums(o),c=card('מחיר');if(!Z)kv(c,'סה״כ','לאחר בדיקה',' tot');else{if(Z.disc){kv(c,'מחיר',money2(Z.total));kv(c,'הנחה','−'+money2(Z.disc));}kv(c,'לפני מע״מ',money2(Z.net));kv(c,'מע״מ 18%',money2(Z.vat));kv(c,'סה״כ לתשלום',money2(Z.due),' tot');}kv(c,'תשלום',PAY_NAME[o.payment]||'');kv(c,'סטטוס',STATUS_NAME[o.status]||o.status);
@@ -3580,7 +3590,7 @@ function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),shed:SHED,wb:WB,ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
-    man:S.nest&&S.nest.manual?snapNest():null,deep:!!(S.nest&&S.nest.deep),otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
+    man:S.nest&&S.nest.manual?snapNest().map(b=>({z:b.z,u:[...b]})):null,deep:!!(S.nest&&S.nest.deep),otp:!$('otpForm').hidden&&fbConfirm&&fbConfirm.verificationId?{id:fbConfirm.verificationId,phone:otpPhone,ret:otpReturn,hint:$('otpHint').textContent}:null};}
 /* ---------- drafts in the personal area: a signed-in customer who uploaded files and left finds the order there and goes on from the same step.
    Kept on this device (IndexedDB, files included) and, when it is not too big, in users/{uid}.drafts, so it opens on another phone or computer too ---------- */
 const UD={gone:new Set(),want:0,kept:false,base:'',orig:null,pin:false,id:null,t:0,last:0,sig:'',busy:false},UD_MAX=5,UD_Z=250000,UD_ALL=800000;
@@ -3637,7 +3647,7 @@ async function drBack(d){if(d.s.qty>1){for(const P of d.parts){P.qty*=d.s.qty;de
   if(d.stage===1){setDetMode('order');detReturn=d.detReturn;let v=d.view;
     if(v==='otp'){if(d.otp){try{await loadFirebase();const o=d.otp;fbConfirm={verificationId:o.id,confirm:c=>firebase.auth().signInWithCredential(firebase.auth.PhoneAuthProvider.credential(o.id,c))};otpPhone=o.phone;otpReturn=o.ret;$('otpHint').textContent=o.hint;$('otpChange').textContent=o.ret?'תיקון המספר':'שינוי מספר';resendCountdown(5);}catch(e){v='login';}}else v='login';}
     if(v==='details')setDetHead(...d.head);if(detReturn){$('toFile').textContent='שמירה וחזרה להזמנה';$('skipDet').textContent='חזרה בלי לשמור';}showS1(v);}
-  else{const rc=d.s.reach||d.stage;if(d.files.length)computeNest();go(Math.min(d.stage,6));S.reach=Math.max(rc,stage);tabsUI();if(d.man&&S.job==='sheet'&&S.nest&&S.nest.count)try{commitNest(d.man,null,true,d.deep);}catch(e){console.warn(e);}}}
+  else{const rc=d.s.reach||d.stage;if(d.files.length)computeNest();go(Math.min(d.stage,6));S.reach=Math.max(rc,stage);tabsUI();if(d.man&&S.job==='sheet'&&S.nest&&S.nest.count)try{commitNest(d.man.map(b=>b.u?Object.assign(b.u,{z:b.z}):b),null,true,d.deep);}catch(e){console.warn(e);}}}
 /* ---------- start ---------- */
 if(REDUCED){const a=document.getElementById('sweepAnim');if(a)a.remove();}
 go(1);if(window.indexedDB)drLoad();

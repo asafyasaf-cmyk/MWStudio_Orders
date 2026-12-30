@@ -10,7 +10,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <dialog id="alertDlg" aria-labelledby="alT"><h2 id="alT"></h2><div id="alList"></div></dialog>
-<script src="icons.js?v=1"></script><script src="firebase-config.js"></script><script src="materials.js?v=4"></script><script src="nest.js?v=5"></script><script src="cutfiles.js?v=3"></script><script src="cadgeo.js?v=1"></script><script src="bend.js?v=5"></script>
+<script src="icons.js?v=1"></script><script src="firebase-config.js"></script><script src="materials.js?v=4"></script><script src="nest.js?v=6"></script><script src="cutfiles.js?v=4"></script><script src="cadgeo.js?v=1"></script><script src="bend.js?v=5"></script>
 <style>
 /* two fonts only: --ui for everything, --mono only for the logo line, file types, codes and the dimensions on a drawing (Hebrew inside it falls back to --ui). Sizes: 11 12 13 14 16 18 20 22 and up */
 :root{--ui:Heebo,"Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",Heebo,ui-monospace,Consolas,monospace}
@@ -274,7 +274,7 @@ function saveAs(data,name,type){const a=document.createElement('a');a.href=URL.c
 // orders sent before the arrangement was saved: arrange the parts now
 function autoNest(m){const s=m.s.sheet,ps=m.parts.map((P,i)=>({P,i})).filter(x=>x.P.kind==='flat'&&!x.P.drop),q={W:Math.max(s.w,s.h),H:Math.min(s.w,s.h),margin:10,gap:s.t<=3?5:10};
   q.types=ps.map(({P})=>({w:P.b.w,h:P.b.h,qty:P.qty*(m.s.qty||1),pts:P.flat.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]),holes:P.flat.holes.map(h=>h.pts.map(p=>[p.x-P.b.x0,p.y-P.b.y0]))}));const r=MW_NEST.solve(q,{ms:1500});if(!r)throw new Error('nest');
-  return {kind:'sheet',W:q.W,H:q.H,gap:q.gap,count:r.sheets.length,made:true,s:r.sheets.map(b=>[b.reduce((a,u)=>a+ps[u[0]].P.net,0)/(q.W*q.H),...b.map(([t,x,y,a])=>[ps[t].i,x,y,a])])};}
+  return {kind:'sheet',W:q.W,H:q.H,gap:q.gap,count:r.sheets.length,made:true,s:r.sheets.map(b=>[b.reduce((a,u)=>a+ps[u[0]].P.b.w*ps[u[0]].P.b.h,0)/(q.W*q.H),...b.map(([t,x,y,a])=>[ps[t].i,x,y,a])])};}
 let shopIn=null;
 function orderModel(o){const mk=o.id+'|'+o.view+'|'+(o.files||[]).filter(f=>f.part).map(f=>f.path).join();let m=MODELS.get(mk);if(!m){m=loadModel(o);m.catch(()=>MODELS.delete(mk));MODELS.clear();MODELS.set(mk,m);}return m;}
 function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצים לייצור'));if(!(o.view>0)){c.append(el('p','hint','אין הדמיה שמורה. לחצו "הכנת הדמיה" למעלה, ואז הקבצים יופיעו כאן.'));return c;}
@@ -290,7 +290,7 @@ function production(o){const c=el('div','prod');c.append(el('h3',null,'קבצי�
       if(!N){if(m.s.job!=='sheet')return;box.append(el('div','igrp','נסטינג'));const b=btn('סידור אוטומטי עכשיו',()=>{b.disabled=true;b.textContent='מסדר…';setTimeout(()=>{try{N=autoNest(m);show();}catch(e){console.warn(e);b.textContent='לא הצליח';}},40);});add('אין סידור שמור',' ההזמנה נשלחה לפני שהסידור נשמר',b);return;}
       if(N.kind==='bar'){box.append(el('div','igrp','חיתוך מוטות לפי ההזמנה'));add(`${N.count} מוטות`,' סדר החיתוכים, אורכים ושאריות',btn('רשימת חיתוך (CSV)',()=>saveAs(MW_CUT.barsCSV(N,m.parts,`${o.id} · ${o.stock||''}`),`${o.id}_cutlist.csv`,'text/csv')));return;}
       box.append(el('div','igrp',N.made?'נסטינג (סידור אוטומטי, לא של הלקוח)':N.manual?'נסטינג לפי סידור הלקוח (הזיז חלקים ידנית)':'נסטינג לפי סידור הלקוח'));const nest=[];
-      for(const g of MW_CUT.groups(N)){const k=g.list.length,n=`${o.id}_nest_${g.list[0]}${k>1?`_x${k}`:''}.dxf`,d=MW_CUT.nestDXF(N,g.i,m.parts);nest.push([n,d]);add(k>1?`פחים ${g.list.join(', ')}`:`פח ${g.list[0]}`,` ⁦${N.W}×${N.H}⁩ · ${N.s[g.i].length-1} חלקים · ניצול ${Math.round(N.s[g.i][0]*100)}%${k>1?` · לחתוך ${k} פעמים`:''}`,btn('DXF',()=>saveAs(d,n,DX)));}
+      for(const g of MW_CUT.groups(N)){const k=g.list.length,n=`${o.id}_nest_${g.list[0]}${k>1?`_x${k}`:''}.dxf`,d=MW_CUT.nestDXF(N,g.i,m.parts);nest.push([n,d]);add(k>1?`פחים ${g.list.join(', ')}`:`פח ${g.list[0]}`,` ⁦${(N.z?N.z[g.i]:[N.W,N.H]).join('×')}⁩ · ${N.s[g.i].length-1} חלקים · ניצול ${Math.round(N.s[g.i][0]*100)}%${k>1?` · לחתוך ${k} פעמים`:''}`,btn('DXF',()=>saveAs(d,n,DX)));}
       box.append(btn('הורדת כל ה-DXF (ZIP)',()=>saveAs(MW_CUT.zip([...dxf.map(([n,d])=>['parts/'+n,d]),...nest.map(([n,d])=>['nesting/'+n,d])]),`${o.id}_production.zip`)),el('p','hint','לחיתוך: שכבת CUT בלבד. לצריבה: שכבת ENGRAVE. SHEET ו-INFO (מתאר הפח ומספרי החלקים) הן לעזר, לא לחיתוך.'));};
     show();})().catch(e=>{console.warn('production',e);w.remove();c.append(el('p','err','טעינת הקבצים נכשלה. סגרו ופתחו שוב את ההזמנה.'));});
   return c;}

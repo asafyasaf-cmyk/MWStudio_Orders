@@ -50,12 +50,12 @@
     for (const p of P.flat.pts) { const x = p.x - P.b.x0, y = p.y - P.b.y0, u = x * c - y * s, v = x * s + y * c; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; }
     return { c, s, ox: -x0, oy: -y0, w: x1 - x0, h: y1 - y0 }; }
   const move = (P, x, y, a) => { const o = pose(P, a); return p => { const u = p.x - P.b.x0, v = p.y - P.b.y0; return { x: x + o.ox + u * o.c - v * o.s, y: y + o.oy + u * o.s + v * o.c }; }; };
-  // nest = the saved arrangement {W,H,s:[[share,[part,x,y,angle]…]…]}
-  function nestDXF(nest, i, parts) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN', ...(parts.some(P => (P.eng || []).length) ? ['ENGRAVE'] : []), 'SHEET', 'INFO']), W = nest.W, H = nest.H; D.ring([{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }], 'SHEET');
+  // nest = the saved arrangement {W,H,z:[[W,H] of every sheet],s:[[share,[part,x,y,angle]…]…]}
+  function nestDXF(nest, i, parts) { const D = doc(['CUT', 'BEND_UP', 'BEND_DOWN', ...(parts.some(P => (P.eng || []).length) ? ['ENGRAVE'] : []), 'SHEET', 'INFO']), [W, H] = nest.z ? nest.z[i] : [nest.W, nest.H]; D.ring([{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }], 'SHEET');
     for (const [k, x, y, a] of nest.s[i].slice(1)) { const P = parts[k], m = move(P, x, y, a), o = pose(P, a); drawPart(D, P, m); const h = Math.max(4, Math.min(30, Math.min(o.w, o.h) / 6)); D.text(x + o.w / 2 - h, y + o.h / 2 - h / 2, h, P.id, 'INFO'); }
     return D.done(); }
   // identical sheets are one file, cut several times: [{i, list:[sheet numbers]}]
-  function groups(nest) { const m = new Map(); nest.s.forEach((b, i) => { const k = JSON.stringify(b.slice(1)); if (m.has(k)) m.get(k).list.push(i + 1); else m.set(k, { i, list: [i + 1] }); }); return [...m.values()]; }
+  function groups(nest) { const m = new Map(); nest.s.forEach((b, i) => { const k = JSON.stringify([nest.z && nest.z[i], ...b.slice(1)]); if (m.has(k)) m.get(k).list.push(i + 1); else m.set(k, { i, list: [i + 1] }); }); return [...m.values()]; }
   // bars: every cut in order, for a spreadsheet
   function barsCSV(nest, parts, label) { const q = v => `"${String(v).replace(/[⁦⁩‏]/g, '').replace(/"/g, '""')}"`, o = [['מוט', 'חיתוך', 'חלק', 'שם', 'אורך (מ"מ)', 'תחילת החלק במוט (מ"מ)', 'שארית המוט (מ"מ)'].map(q).join(',')];
     nest.s.forEach((b, i) => b.slice(1).forEach(([k, x, L], j) => o.push([i + 1, j + 1, parts[k].id, parts[k].name, f(L), f(x), j ? '' : Math.round(b[0])].map(q).join(',')))); return '\ufeff' + (label ? q(label) + '\n' : '') + o.join('\n'); }
