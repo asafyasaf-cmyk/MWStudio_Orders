@@ -31,7 +31,7 @@
       else if (o.legs) { const need = (maxA > 90 ? 1.2 : .75), s = Math.min(...o.legs); while (own[i] * need > s && own[i - 1] >= low && m[0] * own[i - 1] >= rmin) { i--; w = ['narrow']; } v = own[i]; r = m[0] * v; } }
     if (v < 4.9 * t) w.push('die');
     if (!pr) pr = PR.filter(q => q <= Math.max(.8, r)).pop(); const kn = 1.42 * m[2] * t * t / v, minLeg = v * (maxA > 90 ? 1.2 : .75);
-    return { V: v, r: r2(r), K: Math.round(K * 1000) / 1000, src, pr, pa: maxA > 90 ? 30 : t > 6 ? 80 : 88, kn, minLeg, rmin, w, near: v / 2 };
+    return { V: v, r: r2(r), K: Math.round(K * 1000) / 1000, src, pr, pa: maxA > 90 ? 30 : t > 6 ? 80 : 88, kn, minLeg, rmin, w, near: r2(2 * t + r) };   // near = the closest a hole may be to the bend line: twice the thickness + the inside radius
   }
   // the shop's own numbers from a test strip bent to 90°: flat length L, the two sides measured outside a, b, and the radius when it was measured
   function fromTest(mat, grade, t, v, L, a, b, r) { const m = M[grade] || M[FAM[mat]] || M.St37, R = r > 0 ? r : m[0] * v, D = a + b - L, K = ((2 * (R + t) - D) / (Math.PI / 2) - R) / t; return { V: v, r: r2(R), k: Math.round(K * 1000) / 1000, bd: r2(D), ok: K > .2 && K < .56 }; }
