@@ -1163,18 +1163,21 @@ async function addFile(f){
    F.st = thickness in the file, F.ft = the sheet thickness the customer asked to fit it to, F.fk = what the flat was made for. The solids stay in memory (SMF);
    after a reload the file is read again when the flat has to be made again */
 const SMF=new WeakMap();let smLib=null;
-function loadSM(){if(!smLib){smLib=(async()=>{for(const u of ['mwstudio/smgeo.js?v=9','mwstudio/stepgeo.js?v=9','foldstep.js?v=1'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error(u));document.head.append(s);});MW_STEP.use(await loadOCC());})();smLib.catch(()=>{smLib=null;});}return smLib;}
+function loadSM(){if(!smLib){smLib=(async()=>{for(const u of ['mwstudio/smgeo.js?v=9','mwstudio/stepgeo.js?v=10','foldstep.js?v=2'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error(u));document.head.append(s);});MW_STEP.use(await loadOCC());})();smLib.catch(()=>{smLib=null;});}return smLib;}
 const smKey=()=>[S.sheet.t,S.mat,gradeOf(),JSON.stringify(INV.bend||0)].join('|');
 const smOff=F=>F.kind==='sm'&&F.st>0&&Math.abs(F.st-S.sheet.t)>.06&&F.ft!==S.sheet.t;
 async function smRead(F){await loadSM();let M=SMF.get(F);if(!M){M=MW_FOLD.open(await MW_STEP.parse(F.file));SMF.set(F,M);}
   const r=MW_FOLD.make(M,{t:S.sheet.t,mat:S.mat,grade:gradeOf(),shop:INV.bend}),old=F.marks,c=bendCandidates(r.dxf).cand.filter(c=>c.layer);
-  F.st=M.t;F.fk=smKey();F.conv=F.dxf=r.dxf;F.dr=r.dr;F.sw=[M.not&&`${M.not===1?'גוף אחד':M.not+' גופים'} בקובץ לא חלק פח, ולכן לא נוספו.`,M.csk&&'שקע לראש בורג לא נחתך בלייזר. נחתך רק החור הקטן.',M.blind&&'שקע שלא עובר את כל הפח לא נחתך.',r.over&&'בפריסה יש דפנות שעולות אחת על השנייה. בדקו את החלק.'].filter(Boolean);
+  F.st=M.t;F.fk=smKey();F.conv=F.dxf=r.dxf;F.dr=r.dr;F.sum=r.sum;F.sw=[M.miss&&`הנפח של הפריסה שונה ב-${fmt(M.miss)}% מהקובץ. ייתכן שיש בחלק בליטה או פרט שלא נחתך בלייזר. בדקו את ההדמיה.`,M.not&&`${M.not===1?'גוף אחד':M.not+' גופים'} בקובץ לא חלק פח, ולכן לא נוספו.`,M.csk&&'שקע לראש בורג לא נחתך בלייזר. נחתך רק החור הקטן.',M.blind&&'שקע שלא עובר את כל הפח לא נחתך.',r.over&&'בפריסה יש דפנות שעולות אחת על השנייה. בדקו את החלק.'].filter(Boolean);
   // lines the customer changed keep the change; the order of the lines is always the same
   F.marks=c.length?c.map((z,i)=>{const o=F.fb0&&old?old.find(m=>m.ei===z.ei):null;return {ei:z.ei,...r.marks[i],...(o&&o.rel?{rel:o.rel}:{})};}):null;F.fb0=true;}
 const smNote=(F,parts)=>{const n=parts.reduce((s,p)=>s+p.qty,0),b=parts.reduce((s,p)=>s+(p.bends||[]).length,0);return `${n===1?'חלק אחד':n+' חלקים'}${parts.length===1&&b?` · ${b===1?'כיפוף אחד':b+' כיפופים'}`:''}`;};
-function smParts(F){const r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks,null);F.open=r.open;F.crumbs=r.crumbs||0;F.note=smNote(F,r.parts);return r.parts;}
+// nothing may be lost between the STEP and the parts on the sheet: the number of parts, the openings, the bends and the area are compared
+function smCheck(F,ps){const w=F.sum;if(!w)return '';const q=f=>ps.reduce((s,p)=>s+p.qty*f(p),0),n=q(()=>1),h=q(p=>(p.flat0||p.flat).holes.length),b=q(p=>(p.bends||[]).length),a=q(p=>p.net);
+  return n!==w.n?`בקובץ ${w.n} חלקים ובפריסה ${n}`:h!==w.h?`בקובץ ${w.h} חורים ופתחים ובפריסה ${h}`:b!==w.b?`בקובץ ${w.b} כיפופים ובפריסה ${b}`:Math.abs(a-w.a)>w.a*.004+2?'שטח הפריסה לא מתאים לקובץ':'';}
+function smParts(F){const r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks,null),no=smCheck(F,r.parts);if(no)throw Object.assign(new Error(`הפריסה לא יצאה שלמה: ${no}. שלחו לנו את הקובץ בוואטסאפ, או העלו פריסה ב-DXF.`),{own:true});F.open=r.open;F.crumbs=r.crumbs||0;F.note=smNote(F,r.parts);return r.parts;}
 // another material or thickness: another radius, so another flat length
-let smQ=0;function smSync(){if(S.job!=='sheet'||viewBack||modelOn||document.body.classList.contains('viewing'))return;for(const F of S.files)if(F.kind==='sm'&&F.fk!==smKey()&&!F.fq){F.fq=1;smQ++;busy=busy.then(async()=>{const k=smKey();try{if(!S.files.includes(F))return;$('loading').hidden=false;$('loadingT').textContent=`פורס מחדש את ${F.name}…`;await smRead(F);if(S.files.includes(F)){reparse(F);F.note=smNote(F,S.parts.filter(p=>p.fid===F.fid));}}catch(e){console.warn('refold',e);F.fk=k;F.bad=(e&&e.own&&e.message)||'לא הצלחנו לפרוס מחדש את הקובץ. העלו אותו שוב.';}finally{F.fq=0;smQ--;$('loading').hidden=true;renderFiles();}});}}
+let smQ=0;function smSync(){if(S.job!=='sheet'||viewBack||modelOn||document.body.classList.contains('viewing'))return;for(const F of S.files)if(F.kind==='sm'&&F.fk!==smKey()&&!F.fq){F.fq=1;smQ++;busy=busy.then(async()=>{const k=smKey();try{if(!S.files.includes(F))return;$('loading').hidden=false;$('loadingT').textContent=`פורס מחדש את ${F.name}…`;await smRead(F);if(S.files.includes(F)){smParts(F);reparse(F);F.bad='';F.note=smNote(F,S.parts.filter(p=>p.fid===F.fid));}}catch(e){console.warn('refold',e);F.fk=k;F.bad=(e&&e.own&&e.message)||'לא הצלחנו לפרוס מחדש את הקובץ. העלו אותו שוב.';}finally{F.fq=0;smQ--;$('loading').hidden=true;renderFiles();}});}}
 const smHold=()=>{if(S.job!=='sheet')return '';const b=S.files.find(F=>F.kind==='sm'&&F.bad);if(b)return `${b.name}: ${b.bad}`;if(smQ)return 'פורס מחדש לפי החומר והעובי…';const F=S.files.find(smOff);return F?`${F.name}: העובי בקובץ ${fmt(F.st)} מ״מ, והפח שנבחר ${fmt(S.sheet.t)} מ״מ. בחרו בכרטיס הקובץ מה לעשות.`:'';};
 function smUI(F){const w=el('div','smui');if(smOff(F)){w.append(el('p','bwarn',`העובי בקובץ ⁦${fmt(F.st)}⁩ מ״מ, והפח שנבחר ⁦${fmt(S.sheet.t)}⁩ מ״מ.`));const b=(t,f)=>{const x=el('button','bendb need',t);x.type='button';x.onclick=f;w.append(x);};
     if(F.st<=maxT())b(`החלפת הפח ל-${fmt(F.st)} מ״מ`,()=>{S.sheet.t=F.st;S.sheet.ct=!THICK.includes(F.st);stockChanged();afterParts();});b(`התאמת הקובץ לפח ${fmt(S.sheet.t)} מ״מ`,()=>{F.ft=S.sheet.t;afterParts();});w.append(el('p','hint','בהתאמה המידות החיצוניות נשארות כמו בקובץ, והמידות הפנימיות משתנות.'));}
@@ -1713,10 +1716,17 @@ function foldGeo(P){const bs=P.bends||[];if(!bs.length)return null;try{
   if(B.some(b=>b.from==null))return null;
   const o=P.flat.pts.map(q=>new THREE.Vector2(q.x-X,q.y-Y));if(P.flat.a<0)o.reverse();const sh=new THREE.Shape(o);P.flat.holes.forEach(h=>{const hp=h.pts.map(q=>new THREE.Vector2(q.x-X,q.y-Y));if(h.a>0)hp.reverse();sh.holes.push(new THREE.Path(hp));});
   let g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false,curveSegments:1});if(g.index)g=g.toNonIndexed();const src=g.attributes.position.array;let T=[];for(let i=0;i<src.length;i+=9)T.push(Array.from(src.slice(i,i+9)));
-  for(const b of B){const K=Math.max(4,Math.round(b.th/(Math.PI/18)));for(let k=0;k<=K;k++){const c=-b.w/2+b.w*k/K,out=[],f=(r,i)=>(r[i]-b.m.x)*b.n[0]+(r[i+1]-b.m.y)*b.n[1]-c;
-      for(const r of T){const v=[f(r,0),f(r,3),f(r,6)].map(z=>Math.abs(z)<1e-5?0:z);if(!(v.some(z=>z>0)&&v.some(z=>z<0))){out.push(r);continue;}
+  // the triangles are cut first along the bend lines, each only over its own length, so that every triangle belongs to one panel; then along the arc of a bend only
+  // in the two panels beside it. (Cut right across the part, ten long bends made too many triangles and the part was shown flat.)
+  const slice=(b,c,own)=>{const out=[],f=(r,i)=>(r[i]-b.m.x)*b.n[0]+(r[i+1]-b.m.y)*b.n[1]-c,U=(r,i)=>(r[i]-b.m.x)*b.d[0]+(r[i+1]-b.m.y)*b.d[1];
+      for(const r of T){if(own?r.p!==b.a&&r.p!==b.c:Math.max(U(r,0),U(r,3),U(r,6))<b.u0-.01||Math.min(U(r,0),U(r,3),U(r,6))>b.u1+.01){out.push(r);continue;}
+        const v=[f(r,0),f(r,3),f(r,6)].map(z=>Math.abs(z)<1e-5?0:z);if(!(v.some(z=>z>0)&&v.some(z=>z<0))){out.push(r);continue;}
         const pos=[],neg=[];for(let i=0;i<3;i++){const j=(i+1)%3,a=r.slice(3*i,3*i+3),e=r.slice(3*j,3*j+3);if(v[i]>=0)pos.push(a);if(v[i]<=0)neg.push(a);if(v[i]*v[j]<0){const q=v[i]/(v[i]-v[j]),p=a.map((z,h)=>z+(e[h]-z)*q);pos.push(p);neg.push(p);}}
-        for(const s of [pos,neg])for(let i=1;i+1<s.length;i++)out.push([...s[0],...s[i],...s[i+1]]);}T=out;}if(T.length>4e5)return null;}
+        for(const s of [pos,neg])for(let i=1;i+1<s.length;i++){const q=[...s[0],...s[i],...s[i+1]];q.p=r.p;out.push(q);}}T=out;};
+  // the wall of an outline or a hole stands on the edge of its panel: the point that decides is moved a hair into the metal
+  const inP=r=>{const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;return at({x:(r[0]+r[3]+r[6])/3-nx/nl*2e-3,y:(r[1]+r[4]+r[7])/3-ny/nl*2e-3});};
+  for(const b of B)slice(b,0);for(const r of T)r.p=inP(r);
+  for(const b of B){const K=Math.max(4,Math.round(b.th/(Math.PI/18)));for(let k=0;k<=K;k++)slice(b,-b.w/2+b.w*k/K,true);if(T.length>2e6)return null;}
   const res=new Float32Array(T.length*9),sF=new Float32Array(T.length*9);let w=0;
   const E0=T.length;if(P.eng&&P.eng.length)T=T.concat(engTris(P,3).map(r=>r.map((v,i)=>i%3===2?t+ENG_UP:v)));const res2=new Float32Array((T.length-E0)*9);let ti=0;
   for(const r of T){const eng=ti++>=E0;const ax=r[3]-r[0],ay=r[4]-r[1],az=r[5]-r[2],bx=r[6]-r[0],by=r[7]-r[1],bz=r[8]-r[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz;const nl=Math.hypot(nx,ny,ax*by-ay*bx)||1;nx/=nl;ny/=nl;
@@ -1768,7 +1778,7 @@ function rebuildScene(){avClear();
   const blocks=[];
   for(const F of S.files){const ps=S.parts.filter(p=>p.fid===F.fid&&p.kind!=='quote');if(!ps.length)continue;
     if(F.kind==='step'){const local=[];for(const P of ps)for(const m of P.solid.inst)local.push({P,g:meshGeo(m)});if(local.length===1)layDown(local[0].g);blocks.push({F,local});}
-    else for(const P of ps){const fold=foldGeo(P);blocks.push({F,local:[{P,g:fold||flatGeo(P),fold:!!fold}]});}}
+    else for(const P of ps){const fold=foldGeo(P);P.nf=!!((P.bends||[]).length&&!fold);blocks.push({F,local:[{P,g:fold||flatGeo(P),fold:!!fold}]});}}
   // rows of about the same width, big ones first at the back, so everything is seen together and not in one long line
   for(const b of blocks){b.box=new THREE.Box3();b.local.forEach(L=>b.box.union(L.g.boundingBox));const z=b.box.getSize(new THREE.Vector3());b.w=z.x;b.d=z.z;}
   {const g=Math.max(25,Math.max(0,...blocks.map(b=>Math.max(b.w,b.d)))*.06),A=blocks.reduce((a,b)=>a+(b.w+g)*(b.d+g),0),lim=Math.max(Math.sqrt(A*1.35),...blocks.map(b=>b.w))+1;let x=0,z=0,row=0;
@@ -1966,7 +1976,7 @@ const REL_NAME={none:'ללא שחרור',rect:'מרובע',round:'מוארך',ci
 const relText=(k,w,d,corner)=>k==='none'?'ללא':`${REL_NAME[k]} ⁦${corner||k==='circle'?`Ø${fmt(corner?w:Math.max(w,2*d))}`:`${fmt(w)}×${fmt(d)}`}⁩`.replace(corner&&k==='rect'?'Ø':'\u0000',corner&&k==='rect'?'□':'');
 function relSum(P){const b=biOf(P),m=new Map();if(!b)return '';for(const r of b.rel){if(r.k==='none')continue;const k=relText(r.k,r.w,r.d,r.corner);m.set(k,(m.get(k)||0)+1);}return [...m].map(([k,n])=>`${k}${n>1?` ×${n}`:''}`).join(' · ');}
 // what the customer should know before ordering a bent part
-function bendWarn(P){const b=biOf(P),o=[];if(!b)return o;const I=b.I,no=b.rel.filter(r=>r.state==='need'&&r.k==='none').length,sh=b.rel.filter(r=>r.state==='short').length;
+function bendWarn(P){const b=biOf(P),o=[];if(!b)return o;if(P.nf)o.push('לא הצלחנו להציג את החלק מכופף בהדמיה. קווי הכיפוף והפריסה נשמרו.');const I=b.I,no=b.rel.filter(r=>r.state==='need'&&r.k==='none').length,sh=b.rel.filter(r=>r.state==='short').length;
   if(b.short)o.push(`יש דופן קצרה מדי לכיפוף. המינימום ⁦${fmt(I.minLeg)}⁩ מ״מ מבחוץ, אחרי כיפוף.`);if(I.w.includes('radius'))o.push(`החומר הזה נסדק ברדיוס קטן. צריך רדיוס פנימי של ⁦${fmt(I.r)}⁩ מ״מ לפחות וסכין מתאימה.`);
   if(I.w.includes('die'))o.push('העובי הזה דורש פריזמה גדולה יותר מזו שיש במפעל. נבדוק ונחזור אליכם.');if(b.holes)o.push(b.hole?`${b.holes===1?'חור':`${b.holes} חורים או פתחים, הקרוב ביותר`} במרחק ⁦${fmt(b.hole[1])}⁩ מ״מ מקו K${b.hole[0]+1}. צריך לפחות ⁦${fmt(I.near)}⁩ מ״מ (פעמיים העובי ועוד הרדיוס הפנימי), אחרת הוא מתעוות בכיפוף.`:'יש חור או פתח קרוב מדי לקו כיפוף, והוא עלול להתעוות.');if(sh)o.push('יש קו כיפוף שנגמר באמצע החלק. קו כיפוף חייב להגיע משפה לשפה.');if(no)o.push(`${no===1?'קצה אחד':no+' קצוות'} בלי שחרור, והחומר עלול להיקרע שם.`);if(b.rel.some(r=>r.small))o.push('יש שחרור קטן מהמינימום המומלץ לעובי ולחומר האלה.');if(b.split)o.push('השחרור שנבחר חותך את החלק לשניים, ולכן לא נוסף. הקטינו אותו.');if(b.deep)o.push('פרופיל U צר ועמוק. צריך לבדוק שהסכין נכנסת.');return o;}
 function syncStock(){const t=S.job==='prof'?profNow().t:S.sheet.t;for(const P of S.parts)if(P.kind==='flat'||(S.job==='prof'&&P.kind==='solid'))P.t=t;for(const P of S.parts)bendSync(P);S.dwg=null;}
@@ -3561,7 +3571,7 @@ var DR={key:'',fk:null,on:false,t:0,busy:false,again:false};
 const drDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mw_orders',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((res,rej)=>{const t=d.transaction('draft',mode),q=f(t.objectStore('draft'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{d.close();}};
 const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
-function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,crumbs:F.crumbs,broken:F.broken,drop:F.drop,mult:F.mult,...(F.kind==='sm'?{st:F.st,ft:F.ft,fk:F.fk,dr:F.dr,sw:F.sw,fb0:F.fb0}:{}),ai:F.ai,aiDxf:F.aiDxf}));
+function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,crumbs:F.crumbs,broken:F.broken,drop:F.drop,mult:F.mult,...(F.kind==='sm'?{st:F.st,ft:F.ft,fk:F.fk,dr:F.dr,sw:F.sw,sum:F.sum,fb0:F.fb0}:{}),ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),shed:SHED,wb:WB,ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
