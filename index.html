@@ -1160,11 +1160,12 @@ async function addFile(f){
   $('loading').hidden=true;afterParts();
 }
 /* ---------- a STEP of a bent sheet (foldstep.js) ----------
+   smKey starts with the version of the unfolding: flats made by an older one are made again when the project is opened.
    F.st = thickness in the file, F.ft = the sheet thickness the customer asked to fit it to, F.fk = what the flat was made for. The solids stay in memory (SMF);
    after a reload the file is read again when the flat has to be made again */
 const SMF=new WeakMap(),SMR=new WeakMap();let smLib=null;
 function loadSM(){if(!smLib){smLib=(async()=>{for(const u of ['mwstudio/smgeo.js?v=10','mwstudio/stepgeo.js?v=10','foldstep.js?v=3'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error(u));document.head.append(s);});MW_STEP.use(await loadOCC());})();smLib.catch(()=>{smLib=null;});}return smLib;}
-const smKey=()=>[S.sheet.t,S.mat,gradeOf(),JSON.stringify(INV.bend||0)].join('|');
+const smKey=()=>['2',S.sheet.t,S.mat,gradeOf(),JSON.stringify(INV.bend||0)].join('|');
 const smOff=F=>F.kind==='sm'&&F.st>0&&Math.abs(F.st-S.sheet.t)>.06&&F.ft!==S.sheet.t;
 async function smRead(F){await loadSM();let M=SMF.get(F);if(!M){M=MW_FOLD.open(await MW_STEP.parse(F.file));SMF.set(F,M);}
   const r=MW_FOLD.make(M,{t:S.sheet.t,mat:S.mat,grade:gradeOf(),shop:INV.bend}),old=F.marks,c=bendCandidates(r.dxf).cand.filter(c=>c.layer);
