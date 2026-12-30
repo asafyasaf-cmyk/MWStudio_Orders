@@ -1045,7 +1045,7 @@ window.MW_EN=[
 ["רדיוס פנימי:","Inside radius:"],
 ["פריזמה וסכין:","Die and punch:"],
 ["שמירה","Save"],
-["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"],
+["MW Studio | הזמנת חיתוך לייזר וכיפוף","MW Studio | Laser cutting and bending orders"],["חיתוך לייזר וכיפוף פחים – מחיר אונליין | MW STUDIO","Laser cutting and sheet bending – online price | MW STUDIO"],
 ["האתר עודכן. ההזמנה שלכם נשמרת.","The site was updated. Your order is kept."],
 ["טעינת הגרסה החדשה","Load the new version"],
 ["שחרור לקו הכיפוף · {0}","Relief for the bend line · {0}"],
