@@ -1,0 +1,41 @@
+/* MW Studio – a STEP of a bent sheet in the sheet order: every solid is measured (thickness, bends, inside radius), unfolded for our own press and written as
+   a DXF with its bend lines, which goes on like any other drawing. The outside sizes stay as in the file: the flat length comes from the radius and the
+   K factor of the material that was chosen (bend.js), not from those of the program that made the file. Needs smgeo.js, stepgeo.js, bend.js, clipper.js. */
+(function (root) {
+  const rad = a => a * Math.PI / 180, SB = (r, t, a) => (r + t) * (a > 90 ? 1 : Math.tan(rad(a) / 2)), say = m => Object.assign(new Error(m), { own: true });
+  // the thickness: the largest plane and the nearest plane behind it that is large as well (the floor of a pocket is not the other side of the sheet)
+  function gauge(A) { const b = A.planes[0]; let t = 1 / 0; if (b) for (const o of A.planes) { if (dot(o.n, b.n) > -.999 || o.area < b.area * .3) continue; const g = dot(b.n, [0, 1, 2].map(i => b.c[i] - o.c[i])); if (g > .05 && g < t) t = g; } return isFinite(t) ? Math.round(t * 1000) / 1000 : A.t; }
+  // one entry per solid: what does not depend on the material
+  function open(solids) { const X = root.MW_STEP, L = []; let not = 0; for (const s of solids) { const A = X.read(s); let U = null; A.t = gauge(A); try { if (A.t > .25 && A.t <= 26 && A.planes[0]) U = X.unfold(A, (a, r) => rad(a) * (Math.max(0, r) + A.t * .44)); } catch (e) { root.console.warn('unfold', e); } if (!U) { not++; continue; } const H = openings(A); L.push({ A, t: Math.round(A.t * 100) / 100, bends: U.bends, H }); }
+    if (!L.length) throw say('הקובץ הוא לא חלק פח בעובי אחיד, ולכן אי אפשר לפרוס אותו. צינורות ופרופילים מעלים ב"חיתוך פרופילים וצינורות".');
+    const ts = [...new Set(L.map(q => q.t))].sort((a, b) => a - b); if (ts[ts.length - 1] - ts[0] > .06) throw say(`בקובץ יש חלקים בעוביים שונים: ${ts.map(t => +t.toFixed(2)).join(', ')} מ״מ. מעלים קובץ נפרד לכל עובי.`);
+    for (const q of L) for (const b of q.bends) if (b.r > 25 * q.t && b.r > 40) throw say(`בקובץ יש קשת ברדיוס ${Math.round(b.r)} מ״מ. זה ערגול ולא כיפוף, ולכן הוא דורש בדיקה אצלנו.`);
+    return { L, t: ts[0], not, csk: L.reduce((s, q) => s + q.H.csk, 0), blind: L.reduce((s, q) => s + q.H.blind, 0) }; }
+  /* openings that are not straight through: of a hole that is wider on one side (countersink, counterbore) the small diameter is cut, a pocket that does not
+     go through is not cut. The same opening is looked for on the other face of the sheet */
+  function openings(A) { const swap = new Map(), mid = (f, k) => f.circ[k] ? [0, 1, 2].map(j => f.S[j] + f.F.x[j] * f.circ[k].c[0] + f.F.y[j] * f.circ[k].c[1]) : [0, 1, 2].map(j => f.L[k].reduce((s, p) => s + p[j], 0) / f.L[k].length); let csk = 0, blind = 0;
+    for (const f of A.planes) for (let k = 1; k < f.L.length; k++) { const c = f.circ[k], m = mid(f, k); let hit = null; for (const o of A.planes) if (!hit && dot(o.n, f.n) < -.999) for (let j = 1; j < o.L.length; j++) { const q = mid(o, j), e = [0, 1, 2].map(i => q[i] - m[i]), h = -dot(e, f.n); if (Math.abs(h - A.t) < .06 && Math.hypot(...e.map((v, i) => v + f.n[i] * h)) < (c ? .1 : 1)) { hit = { r: o.circ[j] ? o.circ[j].r : 0 }; break; } }
+      if (hit) { if (c && hit.r && Math.abs(hit.r - c.r) > .02) { csk++; if (hit.r < c.r) swap.set(f.i + '/' + k, hit.r); } } else if (root.MW_STEP.depth(A, f, k) < A.t - .06) { swap.set(f.i + '/' + k, 0); blind++; } } return { swap, csk: Math.ceil(csk / 2), blind }; }
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // the flat pattern of one solid for sheet t1, bent with I (inside radius and K of the press)
+  function flat(q, t1, I) { const G = root.MW_SM, B = root.MW_BEND, C = root.ClipperLib.ClipType, U = root.MW_STEP.unfold(q.A, (a, r) => B.ba(I, t1, a) + 2 * (SB(r, q.A.t, a) - SB(I.r, t1, a)), q.H.swap); if (!U) throw say('לא הצלחנו לפרוס את החלק.');
+    const un = G.bool(C.ctUnion, U.polys, []); if (!un.length || un.length > 1 && Math.abs(G.area(un[1].pts)) > 1) throw say('הפריסה לא יצאה חלק אחד שלם.');
+    const sum = U.polys.reduce((s, p) => s + Math.abs(G.area(p)), 0), got = un.reduce((s, p) => s + Math.abs(G.area(p.pts)) - p.holes.reduce((a, h) => a + Math.abs(G.area(h)), 0), 0), over = sum - got > Math.max(2, U.bends.reduce((s, b) => s + b.w, 0) * (Math.max(0, SB(I.r, t1, 90) * 2 - B.ba(I, t1, 90)) + .1));
+    const f = G.bool(C.ctDifference, [un[0].pts], [...un[0].holes, ...U.holes])[0]; return turn({ pts: f.pts, holes: f.holes, lines: U.lines, over }); }
+  // equal parts lie in the assembly in different directions: the flat gets one fixed direction, so that they are counted as one part
+  function turn(f) { const G = root.MW_SM, map = m => { for (const k of ['pts']) f[k] = f[k].map(m); f.holes = f.holes.map(h => h.map(m)); f.lines = f.lines.map(l => ({ ...l, a: m(l.a), b: m(l.b) })); }, box = () => { const x = f.pts.map(p => p[0]), y = f.pts.map(p => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+    // seen from the side most of the bends go up to
+    if (f.lines.reduce((s, l) => s + (l.up ? 1 : -1) * Math.hypot(l.a[0] - l.b[0], l.a[1] - l.b[1]), 0) < -.05) { map(p => [-p[0], p[1]]); f.lines = f.lines.map(l => ({ ...l, up: !l.up })); }
+    let b = box(); if (b[3] - b[1] > b[2] - b[0] + .05) { map(p => [p[1], -p[0]]); b = box(); } map(p => [p[0] - b[0], p[1] - b[1]]); const W = b[2] - b[0], H = b[3] - b[1];
+    const S = [...f.holes.flatMap(h => { const a = Math.abs(G.area(h)); return [[h.reduce((s, p) => s + p[0], 0) / h.length, h.reduce((s, p) => s + p[1], 0) / h.length, a]]; }), ...f.lines.map(l => [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2, (l.up ? 1.3 : .7) * Math.hypot(l.a[0] - l.b[0], l.a[1] - l.b[1])]), cen(f.pts)], m = i => S.reduce((s, q) => s + (q[i] - [W, H][i] / 2) * q[2], 0) / S.reduce((s, q) => s + q[2], 0); const mx = m(0), my = m(1);
+    if (mx > .02 || Math.abs(mx) <= .02 && my > .02) map(p => [W - p[0], H - p[1]]); f.W = W; f.H = H; return f; }
+  const cen = p => { let a = 0, x = 0, y = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length], c = p[i][0] * q[1] - q[0] * p[i][1]; a += c; x += (p[i][0] + q[0]) * c; y += (p[i][1] + q[1]) * c; } return [x / 3 / a, y / 3 / a, Math.abs(a) / 2]; };
+  /* every solid laid out in one DXF. o: { t, mat, grade, shop }. The die follows the radius in the file, and the short sides when they ask for a narrower one:
+     then the flat is made again for the radius of that die */
+  function make(M, o) { const B = root.MW_BEND, out = [], marks = []; let x = 0, over = 0, dr = null; const text = []; M.L.forEach(q => { const n = q.bends.length, ang = Math.max(1, ...q.bends.map(b => b.ang)), fr = n ? q.bends.reduce((a, b) => a.w > b.w ? a : b).r : 0; let I = B.tool(o.mat, o.grade, o.t, { shop: o.shop, ang, fr: Math.max(.01, fr) }), f = flat(q, o.t, I);
+      if (n) for (let k = 0; k < 3; k++) { const P = { t: o.t, flat: path(f), bends: f.lines.map(l => ({ s: [...l.a, ...l.b], dir: l.up ? 'up' : 'down', ang: l.ang, fr: I.r })) }; const J = B.plan(P, o.mat, o.grade, o.shop).I; if (Math.abs(J.r - I.r) < .011 && Math.abs(J.K - I.K) < .001) break; I = J; f = flat(q, o.t, I); }
+      if (n && Math.abs(fr - I.r) > .3 && (!dr || Math.abs(fr - I.r) > Math.abs(dr[0] - dr[1]))) dr = [Math.max(0, fr), I.r]; if (f.over) over++; const mv = p => [p[0] + x, p[1]]; out.push({ flat: { pts: f.pts.map(mv), holes: f.holes.map(h => h.map(mv)) }, lines: f.lines.map(l => ({ ...l, a: mv(l.a), b: mv(l.b) })) }); f.lines.forEach(l => marks.push({ dir: l.up ? 'up' : 'down', ang: Math.round(l.ang * 100) / 100, fr: I.r })); x += f.W + 25; });
+    let ei = 0; out.forEach((q, i) => { const d = root.MW_SM.dxf(q).split('\n'), a = d.lastIndexOf('ENTITIES') + 1, e = d.length - 4; if (!i) text.push(...d.slice(0, a)); text.push(...d.slice(a, e)); }); text.push('0', 'ENDSEC', '0', 'EOF'); return { dxf: text.join('\n'), marks, over, dr }; }
+  const path = f => { const z = p => ({ pts: p.map(q => ({ x: q[0], y: q[1] })) }), G = root.MW_SM, a = p => ({ ...z(p), abs: Math.abs(G.area(p)) }); return { ...a(f.pts), holes: f.holes.map(a) }; };
+  root.MW_FOLD = { open, make };
+})(typeof self !== 'undefined' ? self : globalThis);

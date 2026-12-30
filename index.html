@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=43"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=44"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
 <script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=5"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -865,7 +865,7 @@ function section(fam,d){
    (an assembly keeps its positions), a photo or PDF one part read by Claude, or a row for manual review.
    Identical parts are grouped and counted. */
 const S={asm:null,cust:null,job:null,sheet:{w:1250,h:2500,t:3},prof:{fam:'shs',size:'40x40x3'},nest:null,nestPage:0,nestAll:false,nSel:null,nIso:false,nv:false,mat:'steel',grade:'',paint:false,ral:'7016',finish:'matte',lang:'he',qty:1,id:null,files:[],parts:[],dwg:null,sel:null,iso:null,hid:new Set(),exp:false,flat:false,pstage:0,grain:''};
-const KIND_LABEL={dxf:'DXF',dwg:'DWG',step:'STEP',pdf:'PDF',image:'תמונה'};
+const KIND_LABEL={dxf:'DXF',dwg:'DWG',step:'STEP',sm:'STEP',pdf:'PDF',image:'תמונה'};
 const RENDER=5;let sceneDirty=true;
 let fidSeq=0;
 const r1=v=>Math.round(v*10)/10;
@@ -878,7 +878,7 @@ function flatPartsFromDXF(text,fid,src,thick,nameHint,marks,engr){
   const engOf=new Map();for(const e of d.engr){const m=e.pts[e.pts.length>>1],n=e.pts.length===2?{x:(e.pts[0].x+e.pts[1].x)/2,y:(e.pts[0].y+e.pts[1].y)/2}:m,p=d.parts.findLast(p=>inside(n,p.pts));if(p)engOf.set(p,[...(engOf.get(p)||[]),{pts:e.pts,closed:!!e.closed}]);}
   for(const p of d.parts){const b=bbox(p.pts),net=p.abs-p.holes.reduce((s,h)=>s+h.abs,0),eng=engOf.get(p)||[];
     const own=lines.filter(q=>inside(mid(q),p.pts)),bends=mk?own.map(q=>({s:q.s,dir:mk.get(q.ei).dir,ang:mk.get(q.ei).ang,rel:mk.get(q.ei).rel||null,...(mk.get(q.ei).fr?{fr:mk.get(q.ei).fr}:{})})):[],eis=mk?own.map(q=>q.ei):[],want=!mk&&own.length>0;
-    const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort(),...eng.map(e=>['e',r1(plen(e.pts,e.closed)),r1(e.pts[0].x-b.x0),r1(e.pts[0].y-b.y0)].join(',')).sort()].join('|');
+    const key=[r1(net),r1(b.w),r1(b.h),p.holes.length,...(bends.length?p.holes.map(h=>{const q=bbox(h.pts);return Math.round((q.x0+q.x1)/2-b.x0)+','+Math.round((q.y0+q.y1)/2-b.y0);}).sort():[]),...bends.map(q=>[r1(q.s[0]-b.x0),r1(q.s[1]-b.y0),r1(q.s[2]-b.x0),r1(q.s[3]-b.y0),q.dir,q.ang].join(',')).sort(),...eng.map(e=>['e',r1(plen(e.pts,e.closed)),r1(e.pts[0].x-b.x0),r1(e.pts[0].y-b.y0)].join(',')).sort()].join('|');
     if(groups.has(key)){const g=groups.get(key);g.qty++;g.n0++;g.eis.push(...eis);g.wantBend=g.wantBend||want;continue;}
     const W=Math.max(b.w,b.h),D=Math.min(b.w,b.h);
     groups.set(key,{fid,src,kind:'flat',qty:1,n0:1,...(eng.length?{eng}:{}),t:thick||3,tAuto:thick||null,flat:p,b,net,bends,eis:[...eis],eis0:eis,wantBend:want,
@@ -1135,14 +1135,15 @@ function showErr(m){$('dropErr').textContent=m;$('dropErr').hidden=!m;}
 let busy=Promise.resolve();
 function takeFiles(list){[...list].forEach(f=>{busy=busy.then(()=>addFile(f));});}
 async function addFile(f){
-  showErr('');const k=kindOf(f);
-  const ok=S.job==='prof'?['step']:['dxf','dwg'];
-  if(!k||!ok.includes(k)){showErr(`${f.name}: ${S.job==='prof'?'בחיתוך פרופילים וצינורות מעלים קובץ STEP.':k==='step'?'בחיתוך פחים מעלים DXF או DWG. ל-STEP של צינורות בחרו "חיתוך פרופילים וצינורות".':'בחיתוך פחים מעלים רק DXF או DWG.'}`);return;}
+  showErr('');let k=kindOf(f);if(k==='step'&&S.job==='sheet')k='sm';
+  const ok=S.job==='prof'?['step']:['dxf','dwg','sm'];
+  if(!k||!ok.includes(k)){showErr(`${f.name}: ${S.job==='prof'?'בחיתוך פרופילים וצינורות מעלים קובץ STEP.':'בחיתוך פחים מעלים DXF, DWG או STEP.'}`);return;}
   if(f.size>20*1024*1024){showErr(`${f.name}: גדול מ-20MB. שלחו אותו בוואטסאפ.`);return;}
-  $('loading').hidden=false;$('loadingT').textContent=k==='step'?`קורא ${f.name}… (בפעם הראשונה כמה שניות)`:k==='dxf'?`קורא ${f.name}…`:k==='dwg'?`ממיר ${f.name} ל-DXF… (בפעם הראשונה כמה שניות)`:ORDERS_ENDPOINT?`קורא את השרטוט ${f.name}… (עד חצי דקה)`:`מוסיף ${f.name}…`;
+  $('loading').hidden=false;$('loadingT').textContent=k==='step'||k==='sm'?`קורא ${f.name}… (בפעם הראשונה כמה שניות)`:k==='dxf'?`קורא ${f.name}…`:k==='dwg'?`ממיר ${f.name} ל-DXF… (בפעם הראשונה כמה שניות)`:ORDERS_ENDPOINT?`קורא את השרטוט ${f.name}… (עד חצי דקה)`:`מוסיף ${f.name}…`;
   const F={fid:++fidSeq,file:f,name:f.name,kind:k,ai:null,aiDxf:null,note:''};if(f.drop)F.drop=f.drop;let parts=[];
   try{
-    if(k==='dxf'||k==='dwg'){const txt=straight(k==='dwg'?await dwgToDXF(f):await f.text());if(k==='dwg')F.conv=txt;F.dxf=txt;let r;{const b=[...bendsOf(F).values()];if(b.length&&b.every(o=>o.sure&&o.dir))F.marks=b.map(markOf);const en=parseDXF(txt).ents.map((e,i)=>isEngLayer(e)&&!isBendLayer(e)&&/LINE|CIRCLE|ARC|ELLIPSE/.test(e.type)?i:-1).filter(i=>i>=0);if(en.length)F.engr=en;}
+    if(k==='sm'){await smRead(F);parts=smParts(F);}
+    else if(k==='dxf'||k==='dwg'){const txt=straight(k==='dwg'?await dwgToDXF(f):await f.text());if(k==='dwg')F.conv=txt;F.dxf=txt;let r;{const b=[...bendsOf(F).values()];if(b.length&&b.every(o=>o.sure&&o.dir))F.marks=b.map(markOf);const en=parseDXF(txt).ents.map((e,i)=>isEngLayer(e)&&!isBendLayer(e)&&/LINE|CIRCLE|ARC|ELLIPSE/.test(e.type)?i:-1).filter(i=>i>=0);if(en.length)F.engr=en;}
       try{try{r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks,F.engr);}catch(e){if(!F.engr)throw e;F.engr=null;r=flatPartsFromDXF(txt,F.fid,'dxf',S.sheet.t,null,F.marks);}}catch(e){F.marks=null;if(!bendCandidates(txt).cand.length)throw e;F.broken=true;r={parts:[],open:0,bends:0};}
       parts=r.parts;F.open=r.open;F.crumbs=r.crumbs||0;if(f.dropQty)for(const p of parts)p.qty=f.dropQty;
       F.note=F.broken?'לא נמצא קו מתאר סגור. אם יש בקובץ קווי כיפוף, סמנו אותם.':`${(n=>n===1?'חלק אחד':n+' חלקים')(parts.reduce((s,p)=>s+p.qty,0))}${r.open?` · ${r.open} קווים פתוחים`:''}`;}
@@ -1153,10 +1154,30 @@ async function addFile(f){
       catch(e){console.warn('drawing not read',e);}}
     if(!parts.length&&(k==='image'||k==='pdf')){parts=[{fid:F.fid,src:'quote',kind:'quote',qty:1,t:3,name:f.name.replace(/\.[^.]+$/,''),cut:0,pierces:0}];F.note=ORDERS_ENDPOINT?'לא נקרא אוטומטית · מחיר לאחר בדיקה':'מחיר לאחר בדיקה';}
     if(!parts.length&&!F.broken)throw new Error('לא נמצאו חלקים בקובץ.');
-  }catch(e){console.warn(e);$('loading').hidden=true;showErr(`${f.name}: ${k==='step'?'לא הצלחנו לקרוא את ה-STEP.':(e&&e.message)||'לא הצלחנו לקרוא את הקובץ.'}`);return;}
+  }catch(e){console.warn(e);$('loading').hidden=true;showErr(`${f.name}: ${k==='step'||k==='sm'&&!e.own?'לא הצלחנו לקרוא את ה-STEP.':(e&&e.message)||'לא הצלחנו לקרוא את הקובץ.'}`);return;}
   S.files.push(F);S.parts.push(...parts);renumber();syncStock();sceneDirty=true;
   $('loading').hidden=true;afterParts();
 }
+/* ---------- a STEP of a bent sheet (foldstep.js) ----------
+   F.st = thickness in the file, F.ft = the sheet thickness the customer asked to fit it to, F.fk = what the flat was made for. The solids stay in memory (SMF);
+   after a reload the file is read again when the flat has to be made again */
+const SMF=new WeakMap();let smLib=null;
+function loadSM(){if(!smLib){smLib=(async()=>{for(const u of ['mwstudio/smgeo.js?v=9','mwstudio/stepgeo.js?v=9','foldstep.js?v=1'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error(u));document.head.append(s);});MW_STEP.use(await loadOCC());})();smLib.catch(()=>{smLib=null;});}return smLib;}
+const smKey=()=>[S.sheet.t,S.mat,gradeOf(),JSON.stringify(INV.bend||0)].join('|');
+const smOff=F=>F.kind==='sm'&&F.st>0&&Math.abs(F.st-S.sheet.t)>.06&&F.ft!==S.sheet.t;
+async function smRead(F){await loadSM();let M=SMF.get(F);if(!M){M=MW_FOLD.open(await MW_STEP.parse(F.file));SMF.set(F,M);}
+  const r=MW_FOLD.make(M,{t:S.sheet.t,mat:S.mat,grade:gradeOf(),shop:INV.bend}),old=F.marks,c=bendCandidates(r.dxf).cand.filter(c=>c.layer);
+  F.st=M.t;F.fk=smKey();F.conv=F.dxf=r.dxf;F.dr=r.dr;F.sw=[M.not&&`${M.not===1?'גוף אחד':M.not+' גופים'} בקובץ לא חלק פח, ולכן לא נוספו.`,M.csk&&'שקע לראש בורג לא נחתך בלייזר. נחתך רק החור הקטן.',M.blind&&'שקע שלא עובר את כל הפח לא נחתך.',r.over&&'בפריסה יש דפנות שעולות אחת על השנייה. בדקו את החלק.'].filter(Boolean);
+  // lines the customer changed keep the change; the order of the lines is always the same
+  F.marks=c.length?c.map((z,i)=>{const o=F.fb0&&old?old.find(m=>m.ei===z.ei):null;return {ei:z.ei,...r.marks[i],...(o&&o.rel?{rel:o.rel}:{})};}):null;F.fb0=true;}
+const smNote=(F,parts)=>{const n=parts.reduce((s,p)=>s+p.qty,0),b=parts.reduce((s,p)=>s+(p.bends||[]).length,0);return `${n===1?'חלק אחד':n+' חלקים'}${parts.length===1&&b?` · ${b===1?'כיפוף אחד':b+' כיפופים'}`:''}`;};
+function smParts(F){const r=flatPartsFromDXF(F.dxf,F.fid,'dxf',S.sheet.t,null,F.marks,null);F.open=r.open;F.crumbs=r.crumbs||0;F.note=smNote(F,r.parts);return r.parts;}
+// another material or thickness: another radius, so another flat length
+let smQ=0;function smSync(){if(S.job!=='sheet'||viewBack||modelOn||document.body.classList.contains('viewing'))return;for(const F of S.files)if(F.kind==='sm'&&F.fk!==smKey()&&!F.fq){F.fq=1;smQ++;busy=busy.then(async()=>{const k=smKey();try{if(!S.files.includes(F))return;$('loading').hidden=false;$('loadingT').textContent=`פורס מחדש את ${F.name}…`;await smRead(F);if(S.files.includes(F)){reparse(F);F.note=smNote(F,S.parts.filter(p=>p.fid===F.fid));}}catch(e){console.warn('refold',e);F.fk=k;F.bad=(e&&e.own&&e.message)||'לא הצלחנו לפרוס מחדש את הקובץ. העלו אותו שוב.';}finally{F.fq=0;smQ--;$('loading').hidden=true;renderFiles();}});}}
+const smHold=()=>{if(S.job!=='sheet')return '';const b=S.files.find(F=>F.kind==='sm'&&F.bad);if(b)return `${b.name}: ${b.bad}`;if(smQ)return 'פורס מחדש לפי החומר והעובי…';const F=S.files.find(smOff);return F?`${F.name}: העובי בקובץ ${fmt(F.st)} מ״מ, והפח שנבחר ${fmt(S.sheet.t)} מ״מ. בחרו בכרטיס הקובץ מה לעשות.`:'';};
+function smUI(F){const w=el('div','smui');if(smOff(F)){w.append(el('p','bwarn',`העובי בקובץ ⁦${fmt(F.st)}⁩ מ״מ, והפח שנבחר ⁦${fmt(S.sheet.t)}⁩ מ״מ.`));const b=(t,f)=>{const x=el('button','bendb need',t);x.type='button';x.onclick=f;w.append(x);};
+    if(F.st<=maxT())b(`החלפת הפח ל-${fmt(F.st)} מ״מ`,()=>{S.sheet.t=F.st;S.sheet.ct=!THICK.includes(F.st);stockChanged();afterParts();});b(`התאמת הקובץ לפח ${fmt(S.sheet.t)} מ״מ`,()=>{F.ft=S.sheet.t;afterParts();});w.append(el('p','hint','בהתאמה המידות החיצוניות נשארות כמו בקובץ, והמידות הפנימיות משתנות.'));}
+  if(F.dr&&!smOff(F))w.append(el('p','hint',`רדיוס פנימי: בקובץ ⁦${fmt(F.dr[0])}⁩ מ״מ, בכיפוף אצלנו ⁦${fmt(F.dr[1])}⁩ מ״מ. הפריסה חושבה כך שהמידות החיצוניות יישארו כמו בקובץ.`));for(const t of F.sw||[])w.append(el('p','bwarn',t));return w.childNodes.length?w:null;}
 /* ---------- does the STEP match the chosen profile? ----------
    Each part's cross-section = the two smaller sides of its box; its section area = volume / length.
    A part matches when both sides are within 1 mm and the area within 12% (that catches a different wall thickness). */
@@ -1332,10 +1353,10 @@ function overLimit(){const m=MAT_NAME[S.mat];if(document.body.classList.contains
   if(!cutOk(p.f.id,p.s.d))return what+'.';
   for(const P of S.parts)if(P.kind==='solid'){const a=partSec(P).a;if(a>M+.5)return `${P.id}: ${what}, ובקובץ ⁦${fmt(a)}⁩ מ״מ.`;}
   return '';}
-function fileHold(){const lim=S.parts.length?overLimit():'';if(lim)return lim;const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
+function fileHold(){const lim=S.parts.length?overLimit():'';if(lim)return lim;const sm=smHold();if(sm)return sm;const b=S.files.find(F=>F.broken);if(b)return `${b.name}: קו המתאר לא סגור. סמנו את קווי הכיפוף או החליפו קובץ.`;
   const c=S.files.find(F=>F.clr&&!RAL[String(F.clr.ral).replace(/\D/g,'')]);if(c)return `${c.name}: מספר RAL לא מוכר. בחרו גוון מהמניפה או בטלו את הצביעה.`;const P=S.parts.find(P=>P.wantBend&&!(P.bends||[]).length);return P?`${P.id} · ${fileOf(P).name}: הוסיפו קווי כיפוף, או בטלו את הסימון "כיפוף".`:(q=>q?`${q.name}: בחרו קווי צריבה, או בטלו את הסימון "צריבה".`:'')(S.job==='sheet'&&S.files.find(F=>F.engr&&!F.engr.length));}
 /* "bent part" on a part: in the file list, on the sheet and in the part window. The tick opens the button that leads to the bend lines */
-const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&!viewBack&&!modelOn;};
+const canBend=P=>{const F=fileOf(P);return P.kind==='flat'&&!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg'||F.kind==='sm')&&!viewBack&&!modelOn;};
 const isBent=P=>!!P.wantBend||(P.bends||[]).length>0;
 function setBent(P,on){const F=fileOf(P);if(on){P.wantBend=true;renderFiles();}else{P.wantBend=false;if((P.eis||[]).length){F.marks=(F.marks||[]).filter(m=>!P.eis.includes(m.ei));if(!F.marks.length)F.marks=null;reparse(F);}else renderFiles();}gate();}
 function bendUI(P,again){const w=el('div','bendui'),l=el('label','chk'),k=el('input'),n=(P.bends||[]).length;k.type='checkbox';k.checked=isBent(P);l.append(k,document.createTextNode('כיפוף'));w.append(l);k.onchange=()=>{const id=P.id;setBent(P,k.checked);if(again)again(id);};
@@ -1354,7 +1375,7 @@ function nameUI(F){const w=el('div','fname'),h=el('h2',null,F.name),b=el('button
 function partTitle(P){const F=fileOf(P);if(P.kind!=='flat'||!F.name||F.drop)return shapeName(P);const b=baseOf(F.name);return S.parts.filter(p=>p.fid===P.fid).length>1?`${b} · ${shapeName(P)}`:boxReal(P)?`${b} · ${P.name}`:b;}
 /* engraving: the tick is per file, F.engr = the lines of the file that are engraved on the face and not cut (null = no engraving).
    The mark comes out black on steel, galvanized and stainless, white on aluminium, brass and copper */
-const canEng=F=>!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg')&&S.job==='sheet'&&!viewBack&&!modelOn;
+const canEng=F=>!!F.dxf&&(F.kind==='dxf'||F.kind==='dwg'||F.kind==='sm')&&S.job==='sheet'&&!viewBack&&!modelOn;
 const engWhite=()=>['al','brass','copper'].includes(S.mat),engName=()=>engWhite()?'לבן':'שחור';
 const engLen=P=>(P.eng||[]).reduce((a,e)=>a+plen(e.pts,e.closed),0),lenTxt=l=>l>=1000?`${(l/1000).toFixed(1)} מ׳`:`${Math.max(1,Math.round(l))} מ״מ`;
 const engTxt=P=>(P.eng||[]).length?`${engName()} · ${lenTxt(engLen(P))}`:'';
@@ -1393,11 +1414,12 @@ function renderFiles(){
     if(S.job==='prof'&&F.kind==='step'&&ps.some(P=>P.kind==='solid'&&P.solid.shapes)&&!viewBack)item('edit','עריכה',()=>editProf(F),`עריכת הפרופיל ${F.name}`);item('del','הסרה',()=>removeFile(F.fid),`הסרה ${F.name}`);
     if(ps.length){const k=el('div','chks'),[l,pn]=clrUI(F);l.lastChild.data='צבע';const [el0,...eo]=canEng(F)?engUI(F):[];if(one&&canBend(ps[0])){const u=bendUI(ps[0]);k.append(u.firstChild);if(el0)k.append(el0);k.append(l);c.append(k,u,...eo,pn);}else{if(el0)k.append(el0);k.append(l);c.append(k,...eo,pn);}for(const x of k.children)x.classList.toggle('on',x.firstChild.checked);
       if(S.job==='sheet'&&!viewBack&&!F.drop)c.append(grainSel());}
+    if(F.kind==='sm'&&!viewBack){const u=smUI(F);if(u){if(smOff(F))head.after(u);else c.append(u);}}
     if(F.broken){const b=el('button','bendb need','סימון קווי כיפוף');b.type='button';b.onclick=()=>openBends(F);c.append(b);}
     if(F.ai){const x=el('div','aibox');x.innerHTML='<b>קראנו את השרטוט:</b> ';x.append(F.ai.reply||'');if((F.ai.assumptions||[]).length){const ul=el('ul');F.ai.assumptions.slice(0,5).forEach(z=>ul.append(el('li',null,z)));x.append(ul);}
       if(F.ai.question)x.append(el('div','q',`שאלה: ${F.ai.question} (אפשר לענות בהערות)`));c.append(x);}
     c.append(act);w.append(c);}
-  $('nestBox').hidden=!S.parts.length;gate();
+  $('nestBox').hidden=!S.parts.length;smSync();gate();
 }
 document.addEventListener('change',e=>{const l=e.target.closest&&e.target.closest('#fileList .chks>.chk');if(l)l.classList.toggle('on',e.target.checked);});
 // the file is read again with the marked bend lines taken out of the cut
@@ -2384,13 +2406,13 @@ function editFile(F,b){const ps=S.parts.filter(p=>p.fid===F.fid),bends=ps.flatMa
 // Computers: the file picker shows only the job's files (DXF/DWG for sheets, STEP for profiles).
 // Phones: a filter breaks the picker (Android files DXF/DWG as images and opens the photo picker without Downloads;
 // iPhone greys out file types it does not know), so phones see all files and any other file is refused with a message.
-const ACCEPT={sheet:'.dxf,.dwg',prof:'.step,.stp'};
+const ACCEPT={sheet:'.dxf,.dwg,.step,.stp',prof:'.step,.stp'};
 const PHONE=/Android|iP(hone|ad|od)/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function setupUpload(){const sheet=S.job==='sheet',acc=PHONE?'':ACCEPT[S.job]||'';for(const id of ['file','file2']){if(acc)$(id).setAttribute('accept',acc);else $(id).removeAttribute('accept');}
-  $('upTitle').textContent=sheet?'קובץ DXF או DWG':'קובץ STEP';
-  $('upHint').textContent=sheet?`החלקים לחיתוך מ${stockLabel()}. מעלים DXF או DWG, אפשר כמה קבצים.${PHONE?' בטלפון מוצגים כל הקבצים: בחרו את קובץ ה-DXF או ה-DWG (למשל מתיקיית ההורדות).':''}`:`החלקים לחיתוך מ${stockLabel()}. ${PHONE?'בטלפון מוצגים כל הקבצים: בחרו את קובץ ה-STEP. ':''}STEP של מסגרת מתפרק לחלקים, וכל חלק נחתך מהמוט.`;
-  $('dropTitle').textContent=sheet?'גררו לכאן DXF או DWG, או לחצו לבחירה':'גררו לכאן STEP, או לחצו לבחירה';
-  $('dropFmts').innerHTML=sheet?'<span>DXF</span><span>DWG</span>':'<span>STEP</span><span>STP</span>';
+  $('upTitle').textContent=sheet?'קובץ DXF, DWG או STEP':'קובץ STEP';
+  $('upHint').textContent=sheet?`החלקים לחיתוך מ${stockLabel()}. מעלים DXF או DWG של הפריסה, או STEP של חלק מכופף והמערכת פורסת אותו לבד.${PHONE?' בטלפון מוצגים כל הקבצים: בחרו את הקובץ שלכם, למשל מתיקיית ההורדות.':''}`:`החלקים לחיתוך מ${stockLabel()}. ${PHONE?'בטלפון מוצגים כל הקבצים: בחרו את קובץ ה-STEP. ':''}STEP של מסגרת מתפרק לחלקים, וכל חלק נחתך מהמוט.`;
+  $('dropTitle').textContent=sheet?'גררו לכאן DXF, DWG או STEP, או לחצו לבחירה':'גררו לכאן STEP, או לחצו לבחירה';
+  $('dropFmts').innerHTML=sheet?'<span>DXF</span><span>DWG</span><span>STEP</span>':'<span>STEP</span><span>STP</span>';
   $('lede').textContent=sheet?'המערכת קוראת את החלקים ומסדרת אותם על הפח.':'המערכת מזהה את אורך כל חלק ומסדרת אותם על מוטות של 6 מטר.';}
 
 /* DWG → DXF in the browser (LibreDWG, loaded on the first DWG) */
@@ -3538,7 +3560,7 @@ var DR={key:'',fk:null,on:false,t:0,busy:false,again:false};
 const drDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mw_orders',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const drDo=async(mode,f)=>{const d=await drDb();try{return await new Promise((res,rej)=>{const t=d.transaction('draft',mode),q=f(t.objectStore('draft'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error);});}finally{d.close();}};
 const DR_IN=['cName','cPhone','cEmail','cProduct','cProject','cNote','lPhone','dAddr','dNote',...Object.values(BIZ)];
-function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,crumbs:F.crumbs,broken:F.broken,drop:F.drop,mult:F.mult,ai:F.ai,aiDxf:F.aiDxf}));
+function drPack(){const flat=S.job!=='prof',F=S.files.map(F=>({fid:F.fid,name:F.name,kind:F.kind,note:F.note,dxf:F.dxf,conv:F.conv,marks:F.marks,engr:F.engr||null,clr:F.clr||null,open:F.open,crumbs:F.crumbs,broken:F.broken,drop:F.drop,mult:F.mult,...(F.kind==='sm'?{st:F.st,ft:F.ft,fk:F.fk,dr:F.dr,sw:F.sw,fb0:F.fb0}:{}),ai:F.ai,aiDxf:F.aiDxf}));
   const parts=S.parts.map(P=>{const {solid,_bg,_be,_tube,_tk,...o}=P;return flat?o:{fid:P.fid,qty:P.qty,kind:P.kind};});
   return {v:1,at:Date.now(),shed:SHED,wb:WB,ud:UD.id,pin:UD.pin,stage,view:['gate','login','otp','details'].find((v,i)=>!$(['gate','loginForm','otpForm','detailsForm'][i]).hidden)||'gate',cust:S.cust,detReturn,detMode,head:[$('detTitle').textContent,$('detSub').textContent],
     s:Object.fromEntries([...VIEW_KEYS,'id','remCredit','reach'].map(k=>[k,S[k]])),fid:fidSeq,files:F,parts,inp:Object.fromEntries(DR_IN.filter(i=>$(i)).map(i=>[i,$(i).value])),ship:{type:SHIP.type,pin:SHIP.pin},notes:S.checkNotes,ack:[...S.ack],
