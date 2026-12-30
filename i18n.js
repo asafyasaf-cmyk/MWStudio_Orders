@@ -515,6 +515,7 @@ window.MW_EN=[
 ["קובץ DXF או DWG","DXF or DWG file"],
 ["בחיתוך פחים מעלים DXF, DWG או STEP.","For sheet cutting, upload DXF, DWG or STEP."],
 ["קובץ DXF, DWG או STEP","DXF, DWG or STEP file"],
+["המערכת קוראת את החלקים, פורסת חלקים מכופפים ומסדרת הכול על הפח.","The parts are read, bent parts are unfolded, and everything is arranged on the sheet."],
 ["גררו לכאן DXF, DWG או STEP, או לחצו לבחירה","Drag DXF, DWG or STEP here, or tap to choose"],
 ["החלקים לחיתוך מ{0}. מעלים DXF או DWG של הפריסה, או STEP של חלק מכופף והמערכת פורסת אותו לבד.{1}","The parts to cut from {0}. Upload a DXF or DWG of the flat pattern, or a STEP of a bent part and it is unfolded for you.{1}"],
 ["בטלפון מוצגים כל הקבצים: בחרו את הקובץ שלכם, למשל מתיקיית ההורדות.","Your phone shows all files: choose your file, for example from Downloads."],
