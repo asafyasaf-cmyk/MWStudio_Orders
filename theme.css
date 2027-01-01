@@ -315,3 +315,4 @@ body[data-stage="5"]:not(.viewing) .stinfo{display:none}
 .cki:empty{display:none}
 body.cvs .isobar{top:112px}body.cvs .hidn{top:112px}@media(max-width:959px){body.cvs .isobar,body.cvs .hidn{top:50px}}
 body.viewing #nestBox{display:none}
+body.cvs #nBend{display:none!important}
