@@ -283,3 +283,35 @@ body::before{content:"";position:fixed;z-index:-1;pointer-events:none;left:var(-
 
 /* links to the service pages, under the sign-in choices (Hebrew only, like the pages) */
 #gate .gsrv{order:10;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:14px}#gate .gsrv a{color:#DCEAF8;font-size:15px;padding:7px 0;text-decoration:none;border-bottom:1px solid rgba(214,234,255,.3)}#gate .gsrv a:hover{color:#fff}html[lang=en] #gate .gsrv{display:none}
+
+/* ========== the short flow: details, material, files, check, order ========== */
+.stages button[hidden]{display:none!important}
+#s3>#jobSeg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;max-height:none!important;margin:2px 0 16px}
+#s3>#jobSeg button[data-job]{display:grid!important;aspect-ratio:auto!important;max-height:none!important;grid-template:auto auto/1fr!important;gap:3px!important;min-height:0!important;padding:13px 16px!important;border:1px solid var(--line2);background:none;color:#DCEAF8;text-align:start;align-content:start;align-items:start;cursor:pointer}
+#s3>#jobSeg button::before,#s3>#jobSeg button::after,#s3>#jobSeg .jd{display:none!important}
+#s3>#jobSeg b{grid-area:1/1!important;font-size:18px!important;font-weight:500!important;line-height:1.25}#s3>#jobSeg .jf{grid-area:2/1!important;display:block!important;position:static!important;margin:0!important;font-size:13px!important;color:var(--mute)}
+#s3>#jobSeg button[aria-pressed=true]{background:rgba(150,204,248,.2)!important;border-color:#E8F6FF!important;color:#fff;box-shadow:none!important}
+#sheetCat .ddrow:has([hidden]>label[for=sizeSel]){grid-template-columns:1fr}.fld[hidden]{display:none!important}
+/* files */
+.dirb{position:relative;cursor:pointer}.dirb input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:0}.dir1{margin:0 0 14px}.dir1 .dirb{flex:1;text-align:center}#s4:has(#drop[hidden]) .dir1{display:none}
+@media(pointer:coarse){.dirb{display:none!important}}
+#docList:not(:empty){margin-bottom:14px}.dcr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.dcr em{flex:none;width:46px;padding:4px 0;border:1px solid var(--line2);border-radius:4px;text-align:center;font:400 12px/1.2 var(--ui);color:#DCEAF8}.dct{flex:1;min-width:0}.dct b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500}.dct small{font-size:13px;color:var(--mute)}.dct small.wa{color:#FFD9A6}.dcr .x{min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer}#docList>.bendb{width:100%;margin-top:12px}
+/* check */
+#cvSeg{z-index:4}#cvE{opacity:.85}body.cvs #pvSeg,body.cvs #bNest,body.ckon #card,body.ckon #asmBtn{display:none!important}
+body:not(.viewing) #nestBox{display:none}body:not(.viewing).cnv #nestBox{display:block}body.cnv #s5>.grp,body.cnv #pstages,body.cav #pstages,body.cav #s5>.grp,body.ldg #s5>:not(#chkBox):not(.btns.next),body.cav #bExp,body.cav #pgBar{display:none!important}
+body.ldg :is(#tb,#pgBar,#nSel,#mice,#cvSeg,#deepMsg){display:none!important}
+.ckh{margin-bottom:12px}.ckh h2{margin:0 0 2px;font-size:26px;font-weight:300}.ckh .hint{margin:0}.ckn{margin:0 0 10px;font-size:14px;color:#FFD9A6}
+.ckp{border-bottom:1px solid var(--line)}.ckr,.orr{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 2px;border:0;background:none;color:#fff;font:inherit;text-align:start}button.ckr,.orr{cursor:pointer}button.ckr:hover,.orr:hover{background:rgba(150,204,248,.1)}
+.cki{flex:none;display:grid;place-items:center;width:52px;height:42px}.cki svg{width:52px;height:42px}.cki path,.cki circle,.cki rect{fill:rgba(168,230,255,.16);stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+.ckx{flex:1;min-width:0}.ckx b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.ckx small{font-size:14px;color:var(--mute)}
+.ckr em{flex:none;font:400 14px var(--ui);color:#BFE6C9}.ckr em.wa{padding:3px 10px;border:1px solid #FFBE6E;border-radius:5px;background:rgba(255,190,110,.16);color:#FFE2BD}.ckr em.no{color:var(--mute)}
+.ckd2{padding:2px 0 14px}.ckt{width:100%;margin:0 0 12px;border-collapse:collapse;font-size:14px;table-layout:fixed}.ckt th{padding:6px 4px;font-weight:400;color:var(--mute);text-align:start}.ckt td{padding:6px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}.ckt tr>th:first-child{width:58px}.ckt tr+tr th{border-top:1px solid var(--line)}.ckt .bad{color:#FFD9A6;background:rgba(255,190,110,.14)}
+.ckq{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,190,110,.6);border-radius:5px;background:rgba(255,190,110,.08)}.ckq p{margin:0;font-size:15px;line-height:1.45}.ckq .btns{margin:10px 0 0;flex-wrap:wrap;align-items:center}.ckq .btns button{min-height:44px;flex:1 1 auto;padding:6px 14px;font-size:15px}.ckq.ok{padding:10px 14px;border-color:var(--line2);background:none}.ckq.ok p{color:var(--mute);font-size:14px}.ckq.ok .btns{margin:4px 0 0;justify-content:space-between}.ckq.ok .btns button{flex:none;min-height:36px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}.ckd{font-size:15px;color:#fff}
+.ckl{position:absolute;z-index:5;inset-inline:24px;bottom:104px;max-width:560px;margin-inline:auto;padding:12px 16px;background:rgba(14,59,108,.86)}.ckl[hidden]{display:none}.ckl div{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}.ckl div span+span{color:var(--mute)}.ckl p{height:6px;margin:10px 0 0;border-radius:3px;background:rgba(190,220,248,.22);overflow:hidden}.ckl i{display:block;width:0;height:100%;background:#fff}
+/* order */
+body:not(.viewing) #priceBox>.pcar{display:none}.orl{border-top:1px solid var(--line)}.orr{border-bottom:1px solid var(--line)}.orp{flex:none;font-size:15px}.orq{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.5;color:#DCEAF8}.orq li{margin-bottom:6px}
+@media(max-width:959px){.ckl{bottom:12px;inset-inline:12px}#s3>#jobSeg b{font-size:16px!important}.ckh h2{font-size:22px}}
+body[data-stage="5"]:not(.viewing) .stinfo{display:none}
+.cki:empty{display:none}
+body.cvs .isobar{top:112px}body.cvs .hidn{top:112px}@media(max-width:959px){body.cvs .isobar,body.cvs .hidn{top:50px}}
+body.viewing #nestBox{display:none}

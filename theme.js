@@ -1,4 +1,4 @@
-/* The look of the order site: the header with the five steps, the 3D sample of steps 2 and 3, and the picking of the job.
+/* The look of the order site: the header with the five steps, the 3D sample of steps 2 and 3, and the texts of the two jobs.
    No order logic here: everything goes through the buttons and lists of index.html. The styles are in theme.css. */
 (function(){
 const B=document.body,mk=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
@@ -13,13 +13,10 @@ const ATT=(e,k,v)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v);};
 function steps(){const v=B.classList.contains('viewing'),s=+B.dataset.stage||0;
   for(let i=1;i<=7;i++){const b=$('st'+i),m=b.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/s),t=m?m[2]:b.textContent,n=m?+m[1]:i;ATT(b,'data-n',!v&&(i<s||s===7)?'✓':String(n));ATT(b,'data-t',t);ATT(b,'data-s',SHORT[t]||t);}}
 new MutationObserver(steps).observe(top,{subtree:true,childList:true,characterData:true});
-/* ---------- step 2: the job is marked first, and "continue" goes on with it ---------- */
-const jobs=$('jobSeg');let pick='sheet';
-const pressed=()=>jobs.querySelectorAll('[data-job]').forEach(b=>ATT(b,'aria-pressed',String(b.dataset.job===pick)));
-jobs.addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b||!e.isTrusted)return;e.stopImmediatePropagation();e.preventDefault();pick=b.dataset.job;pressed();sample();},true);
-$('thGo').addEventListener('click',()=>jobs.querySelector(`[data-job=${pick}]`).click());
+/* ---------- material step: what each job can take ---------- */
+const jobs=$('jobSeg');
 function jobText(){const L=window.MW_LIMIT||{t:{steel:20},prof:160,pipe:220},big=SHEETS[SHEETS.length-1],w=jobs.querySelector('[data-job=sheet]'),p=jobs.querySelector('[data-job=prof]'),put=(b,a,f)=>{const d=b.querySelector('.jd');d.replaceChildren(...a.flatMap((x,i)=>i?[document.createElement('br'),x]:[x]).map(x=>typeof x==='string'?document.createTextNode(x):x));b.querySelector('.jf').textContent=f;};
-  put(w,[`עד ⁦${big[0]}×${big[1]}⁩`,`עובי עד ${Math.max(...Object.values(L.t))} מ״מ`],'קבצים DXF, DWG');put(p,[`פרופיל עד ${L.prof} מ״מ`,`צינור עד ⁦Ø${L.pipe}⁩`],'קבצים STEP');}
+  put(w,[`עד ⁦${big[0]}×${big[1]}⁩`,`עובי עד ${Math.max(...Object.values(L.t))} מ״מ`],'DXF, DWG, STEP');put(p,[`פרופיל עד ${L.prof} מ״מ`,`צינור עד ⁦Ø${L.pipe}⁩`],'STEP');}
 /* ---------- the 3D sample ---------- */
 const I=(k,t,d)=>`<button type="button" data-v="${k}" title="${t}" aria-label="${t}"${k==='dim'||k==='edge'?' aria-pressed="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><small>${t}</small></button>`;
 const box=mk(`<section class="v3s" id="v3" aria-label="דוגמת החומר בתלת־ממד. גוררים כדי לסובב"><canvas id="v3c"></canvas>${['L','W','H','F','T','R'].map(k=>`<em class="d3" id="d3${k}" hidden></em>`).join('')}<em class="d3 bn" id="d3A" hidden>כיפוף 90°</em><em class="d3 bn" id="d3B" hidden>כיפוף 90°</em>
@@ -30,10 +27,9 @@ let load=null;const bad=()=>B.classList.add('nov3');
 function lib(){return load=load||new Promise(r=>{const x=document.createElement('script');x.src='sample.js?v=2';x.onload=()=>{r(!!window.V3);if(window.V3)try{MWCubeOn($('v3q'),k=>V3.view(k));}catch(e){console.warn('cube',e);}};x.onerror=()=>r(false);document.head.append(x);});}
 const MI={steel:0,galv:1,ss:2,ss316:3,ss430:3,al:4,brass:6,copper:7};
 let last='';
-function sample(){const s=B.dataset.stage,on=!B.classList.contains('viewing')&&!B.classList.contains('nov3')&&(s==='2'||s==='3');B.classList.toggle('v3on',on);if(!on){last='';return;}
+function sample(){const s=B.dataset.stage,on=!B.classList.contains('viewing')&&!B.classList.contains('nov3')&&s==='3';B.classList.toggle('v3on',on);if(!on){last='';return;}
   lib().then(ok=>{if(!ok||box.classList.contains('nogl')){bad();B.classList.remove('v3on');if(B.dataset.stage==='3')requestAnimationFrame(()=>{resize();fitView();});return;}if(B.dataset.stage!==s)return;
-    try{if(s==='2'){const i=pick==='prof'?1:0;if(last!=='j'+i){last='j'+i;V3.part(i);V3.show();}}
-      else{const prof=S.job==='prof',b=box.querySelector('[data-v=thk]'),t=prof?'מוט מלא':'פח מלא',T=window.MW_LANG?MW_LANG.t(t):t;b.title=T;b.setAttribute('aria-label',T);b.lastElementChild.textContent=t;const mi=S.mat==='steel'&&S.grade==='DC01'?5:MI[S.mat]||0;
+    try{{const prof=S.job==='prof',b=box.querySelector('[data-v=thk]'),t=prof?'מוט מלא':'פח מלא',T=window.MW_LANG?MW_LANG.t(t):t;b.title=T;b.setAttribute('aria-label',T);b.lastElementChild.textContent=t;const mi=S.mat==='steel'&&S.grade==='DC01'?5:MI[S.mat]||0;
         if(prof){const p=profNow(),d={...p.s.d},f=p.f.id;if(S.mat==='al')d.al=true;V3.prof({f,d,m:mi});}
         else V3.set({i:mi,w:Math.min(S.sheet.w,S.sheet.h),l:Math.max(S.sheet.w,S.sheet.h),t:S.sheet.t,r:sheetR()});const k=prof?'p':'s';if(last!==k){last=k;V3.show();}}}
     catch(e){console.warn('sample',e);bad();B.classList.remove('v3on');requestAnimationFrame(()=>{resize();fitView();});}});}
@@ -45,7 +41,7 @@ function cat(){if(B.dataset.stage!=='3')return;const i=S.mat==='steel'&&S.grade=
   if(S.job==='prof'){const e=fs.lastElementChild;e.replaceChildren(...CATALOG.map(f=>new Option(f.name,f.id)));e.value=profNow().f.id;}}
 {const o=renderStockCard;renderStockCard=function(){o.apply(this,arguments);cat();sample();};}
 /* ---------- follow the steps ---------- */
-function stageNow(){steps();const s=B.dataset.stage;if(s==='2'){if(S.job)pick=S.job;jobText();pressed();}sample();}
+function stageNow(){steps();const s=B.dataset.stage;if(s==='3')jobText();sample();}
 new MutationObserver(stageNow).observe(B,{attributes:true,attributeFilter:['data-stage']});
 {let was=B.classList.contains('viewing');new MutationObserver(()=>{const v=B.classList.contains('viewing');if(v!==was){was=v;stageNow();}}).observe(B,{attributes:true,attributeFilter:['class']});}
 document.addEventListener('mwlang',steps);
