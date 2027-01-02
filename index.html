@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#164A8A">
-<script src="icons.js?v=1"></script><script src="i18n.js?v=45"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
+<script src="icons.js?v=1"></script><script src="i18n.js?v=46"></script><script src="materials.js?v=4"></script><script src="ral.js?v=1"></script><script src="nest.js?v=5"></script><script src="vcube.js?v=1"></script>
 <script src="dims.js?v=7"></script><script src="clipper.js?v=1"></script><script src="bend.js?v=5"></script><script src="cutfiles.js?v=3"></script><script src="firebase-config.js"></script>
 <meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1375,7 +1375,7 @@ const isBent=P=>!!P.wantBend||(P.bends||[]).length>0;
 function setBent(P,on){const F=fileOf(P);if(on){P.wantBend=true;renderFiles();}else{P.wantBend=false;if((P.eis||[]).length){F.marks=(F.marks||[]).filter(m=>!P.eis.includes(m.ei));if(!F.marks.length)F.marks=null;reparse(F);}else renderFiles();}gate();}
 function bendUI(P,again){const w=el('div','bendui'),l=el('label','chk'),k=el('input'),n=(P.bends||[]).length;k.type='checkbox';k.checked=isBent(P);l.append(k,document.createTextNode('כיפוף'));w.append(l);k.onchange=()=>{const id=P.id;setBent(P,k.checked);if(again)again(id);};
   if(isBent(P)){const b=el('button','bendb'+(n?'':' need'),n?`עריכת קווי כיפוף · ${n}`:'הוסף קווי כיפוף');b.type='button';b.onclick=()=>openBends(fileOf(P),P);w.append(b);if(n){const r=el('button','bendb','שחרורי כיפוף');r.type='button';r.onclick=()=>openRel(P);w.append(r,el('p','hint',`${bendText(P)}${relSum(P)?` · ${relSum(P)}`:''}`));for(const t of bendWarn(P))w.append(el('p','bwarn',t));const F=fileOf(P),off=bendOff(F,P);if(off.length){const h=el('p','bwarn',`בקובץ כתוב כיפוף אחר: ${off.map(([,o])=>`⁦${o.dir==='up'?'Up':'Down'} ${fmt(o.ang)}°⁩`).join(', ')}. `),u=el('button','linkbtn','לעדכן לפי הקובץ');u.type='button';u.onclick=()=>{for(const [k,o] of off){Object.assign(k,markOf(o));k.rel=null;}reparse(F);};h.append(u);w.append(h);}}}return w;}
-function gate(){const N=S.nest,b=N&&N.big.length?`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר.':'גדול מהפח הגדול ביותר שלנו.':'ארוך ממוט של 6 מטר.'}`:'',h=fileHold()||nestHold()||profHold()||b,c=CK('hold'),run=CK('running');$('toRender').disabled=!S.parts.length||!!h;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;$('to5').disabled=!!h||!!c||!!run||NQ.busy;$('holdMsg5').hidden=!h;$('holdMsg5').textContent=h;}
+function gate(){const N=S.nest,b=N&&N.big.length?`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר.':'גדול מהפח הגדול ביותר שלנו.':`ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד ${barMax()} מ״מ, כי ${NEST.grip} מ״מ נשארים בתפיסת המכונה.`}`:'',h=fileHold()||nestHold()||profHold()||b,c=CK('hold'),run=CK('running');$('toRender').disabled=!S.parts.length||!!h;$('holdMsg').hidden=!h;$('holdMsg').textContent=h;$('to5').disabled=!!h||!!c||!!run||NQ.busy;$('holdMsg5').hidden=!h;$('holdMsg5').textContent=h;}
 function stepper(v,label,set){const w=el('div','stepper sm'),i=el('input','num'),b=(t,d,l)=>{const x=el('button',null,t);x.type='button';x.setAttribute('aria-label',l);x.onclick=()=>go2(+i.value+d);return x;},go2=n=>{n=Math.max(1,Math.min(100000,Math.round(n)||1));i.value=n;set(n);};
   i.type='number';i.min=1;i.value=v;i.inputMode='numeric';i.setAttribute('aria-label',label);i.onchange=()=>go2(+i.value);w.append(b('−',-1,'פחות'),i,b('+',1,'יותר'));return w;}
 // the name of a file, as the customer wants to call it. The ending stays
@@ -1898,7 +1898,7 @@ function showHid(){if(S.iso)S.hid.delete(S.iso);else S.hid.clear();applyLook();r
 
 /* ---------- raw material: sheet and profile catalogs, nesting, stock view ---------- */
 const SHEETS=[[1000,2000],[1250,2500],[1500,3000]];      // standard sheet sizes, mm
-const NEST={thin:3,gapThin:5,gapThick:10,margin:10,kerf:3,trim:10,bar:6000};    // part spacing: 5 mm up to 3 mm thick, 10 mm above; sheet edge (mm); saw/laser kerf and end trim for bars
+const NEST={thin:3,gapThin:5,gapThick:10,margin:10,kerf:3,trim:10,grip:180,bar:6000};    // part spacing: 5 mm up to 3 mm thick, 10 mm above; sheet edge (mm); saw/laser kerf and end trim for bars; grip = the end of a bar that the machine holds and cannot cut
 // Aluminium sizes: Alucenter standard-profile catalog (S-1.pdf, 2024), sharp-corner tables. Only rows whose catalog weight agrees with
 // the section's own calculation were taken. Steel tubes also carry the extended RHS table of edrey.co.il (sides up to 200).
 const AL_SIZES={shs:[[10,1],[10.1,1.45],[12.4,1.2],[12.7,1.6],[14,1],[19.05,3.2],[20,1.5],[20,2],[25,1.5],[25,2],[25,3],[25.4,1.6],[25.4,3.2],[27.5,1.05],[27.5,1.25],[27.9,1.4],[30,1.5],[30,2],[30,3],[31.75,3.2],[35,3],[38.1,3.25],[40,1.3],[40,1.5],[40,2],[40,2.5],[40,3],[40,5],[42.85,2.3],[44,2],[50,2],[50,3],[50,4],[50,5],[50.8,2.25],[50.8,3.2],[50.8,6.35],[60,2],[70,2],[70,4],[76.2,6.35],[80,2],[80,4],[85,2],[100,3],[100,4],[100,5],[101.6,3.25],[101.6,6.35],[101.6,9.5],[101.6,12.7],[123,2.6],[150,5],[152.4,6.35],[152.4,12.7]],
@@ -1972,7 +1972,7 @@ function boxReal(P){if(P.kind!=='flat')return true;if(P.rb&&P.rb.f===(P.flat0||P
 const shapeName=P=>boxReal(P)?P.name:P.name.replace(/\s*\u2066?[\d.]+×[\d.]+\u2069?/,'').trim()||P.name;
 // is this a length of a real side, flat or after bending?
 const realLen=(P,v)=>P.kind!=='flat'||(sideLens(P)||[]).some(s=>Math.abs(s.L-v)<.06)||((biOf(P)||{sides:[]}).sides).some(l=>Math.abs(l.out-v)<.06);
-const BUILD='261230172521';
+const BUILD='270102040500';
 /* a phone can keep an old copy of the page open for days. When the site was updated, a line offers to load the new one; the order in progress is kept */
 async function newBuild(){if(document.hidden||DEMO_OFF())return;try{const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\w{4,40}$/.test(v)||v===BUILD||sessionStorage.mwTried===v)return;$('upBar').hidden=false;$('upGo').onclick=async()=>{sessionStorage.mwTried=v;$('upGo').disabled=true;BYE=true;try{await drSave();}catch(e){}try{await fetch(location.pathname+location.search,{cache:'reload'});}catch(e){}location.reload();};}catch(e){}}
 const DEMO_OFF=()=>BUILD==='0'||!!viewBack;
@@ -2039,11 +2039,12 @@ function nestImprove(q,key,first){const id=++NQ.seq,end=r=>{if(id!==NQ.seq||key!
 function packNest(){const N=S.nest;if(!N||!N.count||N.approx)return null;const ix=P=>S.parts.indexOf(P),r=v=>Math.round(v*100)/100,o={kind:N.kind,count:N.count,util:N.util,n:N.n};
   return N.kind==='sheet'?{...o,W:N.W,H:N.H,gap:N.gap,manual:!!N.manual,deep:!!N.deep,s:N.sheets.map(b=>[b.util,...b.used.map(u=>[ix(u.P),r(u.x),r(u.y),u.a])])}:{...o,s:N.bars.map(b=>[b.rest,...b.cuts.map(c=>[ix(c.P),r(c.x),r(c.L)])])};}
 function unpackNest(z,parts){if(!z)return null;const {s,...o}=z;o.big=[];if(z.kind==='sheet')o.sheets=s.map(([util,...u])=>({util,used:u.map(([i,x,y,a])=>({P:parts[i],x,y,a}))}));else o.bars=s.map(([rest,...c])=>({rest,cuts:c.map(([i,x,L])=>({P:parts[i],x,L}))}));return o;}
-/* bars: first fit decreasing; every cut takes its length plus the kerf, one end is trimmed */
+/* bars: first fit decreasing; every cut takes its length plus the kerf, one end is trimmed, and the last NEST.grip mm stay in the chuck */
+const barMax=()=>NEST.bar-NEST.trim-NEST.kerf-NEST.grip;
 function partLen(P){return P.kind==='solid'?P.solid.dims[0]:0;}
 function nestBars(){
-  const cap=NEST.bar-NEST.trim,items=[],big=[];
-  for(const P of S.parts){if(P.kind!=='solid')continue;const L=partLen(P);if(L>cap){big.push(P.id);continue;}for(let i=0;i<P.qty*S.qty;i++)items.push({P,L});}
+  const cap=NEST.bar-NEST.grip-NEST.kerf,items=[],big=[];
+  for(const P of S.parts){if(P.kind!=='solid')continue;const L=partLen(P);if(L>barMax()){big.push(P.id);continue;}for(let i=0;i<P.qty*S.qty;i++)items.push({P,L});}
   items.sort((a,b)=>b.L-a.L);const bars=[];
   for(const it of items){let b=bars.find(b=>b.used+it.L<=cap+1e-6);if(!b){b={cuts:[],used:NEST.trim};bars.push(b);}b.cuts.push({P:it.P,x:b.used,L:it.L});b.used+=it.L+NEST.kerf;}
   const len=items.reduce((s,it)=>s+it.L,0);
@@ -2073,10 +2074,10 @@ function renderNest(){const w=$('nestCard');if(!w)return;w.innerHTML='';grainSyn
     const kv3=el('div','kv');kv3.append(el('span',null,'משקל חומר גלם'),el('b',null,`${(N.count*stockUnitKg()).toFixed(1)} ק״ג`));
     c.append(h,sub,bar,kv,kv2,kv3);
     if(N.kind==='bar'){const rests=N.bars.map(b=>Math.round(b.rest)).filter(r=>r>0);if(rests.length){const kv4=el('div','kv');kv4.append(el('span',null,'שאריות'),el('b',null,rests.slice(0,8).join(' · ')+(rests.length>8?' …':'')+' מ״מ'));c.append(kv4);}}
-    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:S.grain?`כל החלקים ${S.grain==='x'?'לאורך':'לרוחב'} הפח. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט.`));}
+    c.append(el('p','hint',N.approx?'הרבה חלקים: הכמות מוערכת לפי שטח (75% ניצול).':N.kind==='sheet'?NQ.busy?'מחפש סידור צפוף יותר…':N.deep?`הסידור הצפוף ביותר שנמצא בחיפוש המורחב. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:N.manual?`סידור ידני. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח. שינוי כמות, קובץ, עובי או מידת פח מסדר מחדש.`:S.grain?`כל החלקים ${S.grain==='x'?'לאורך':'לרוחב'} הפח. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`סידור לפי צורת החלק, עם סיבוב לכל זווית שמתאימה לצלעות שלו. ${N.gap} מ״מ בין חלקים ו-${NEST.margin} מ״מ משולי הפח.`:`חיתוך ${NEST.kerf} מ״מ בין חלקים ו-${NEST.trim} מ״מ ניקוי בקצה המוט. ${NEST.grip} מ״מ בקצה השני נשארים בתפיסת המכונה, והם חלק מהשארית.`));}
   if(N.kind==='sheet'&&N.count&&!viewBack&&S.parts.some(P=>P.kind==='flat'&&P.flat.holes.some((h,i)=>holeOk(h)&&!dropOf(P,i))))w.append(el('p','hint dhint','💡 לחצו על פתח בתוך חלק בפח כדי להוסיף להזמנה את החלק שנופל ממנו.'));
   gate();
-  if(N.big.length)w.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר.':'גדול מהפח הגדול ביותר שלנו.':'ארוך ממוט של 6 מטר.'}`));
+  if(N.big.length)w.append(el('div','msg err',`${N.big.join(', ')}: ${N.kind==='sheet'?N.turn?'לא נכנס בפח בכיוון שנבחר. בחרו כיוון אחר.':'גדול מהפח הגדול ביותר שלנו.':`ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד ${barMax()} מ״מ, כי ${NEST.grip} מ״מ נשארים בתפיסת המכונה.`}`));
 }
 
 /* stock view: the chosen sheet or 6 m bar, then the nesting on it */
@@ -2330,7 +2331,9 @@ function rebuildStock(fit){
       for(const c of b.cuts){const g=barPartGeo(c.P);g.userData.keep=true;const on=partMatches(c.P);
         if(!c.P._be){c.P._be=on?cutEdges(g):new THREE.EdgesGeometry(g,25);c.P._be.userData.keep=true;}
         const n=new THREE.Group(),m=new THREE.Mesh(g,on?rawMat(1):cutMat());m.castShadow=true;PICK.push({o:m,u:c});n.add(m,new THREE.LineSegments(c.P._be,on?cutLine:goldEdge));n.position.set(c.x,0,z);stockRoot.add(n);}
-      if(b.rest>1){const m=new THREE.Mesh(sectionGeo(sec,b.rest),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
+      const gr=b.rest>=NEST.grip-.01?NEST.grip:0,rs=b.rest-gr; // the end that stays in the chuck has its own colour
+      if(rs>1){const m=new THREE.Mesh(sectionGeo(sec,rs),barMats(.38));m.position.set(L-b.rest,0,z);stockRoot.add(m);}
+      if(gr){const g=sectionGeo(sec,gr),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color('#FF8A70').convertSRGBToLinear(),roughness:.7,metalness:.1,transparent:true,opacity:.5,depthWrite:false}));m.position.set(L-gr,0,z);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:0xFFC2B0})));stockRoot.add(m);if(!i)addLabel(stockRoot,`${gr} תפיסת מכונה`,new THREE.Vector3(L-gr/2,sec.h+230,z));}
       if(NEST.trim>0){const m=new THREE.Mesh(sectionGeo(sec,NEST.trim),barMats(.38));m.position.set(0,0,z);stockRoot.add(m);}
       const tag=el('div','dim-label',`${(all?i:S.nestPage)+1}`);labelsEl.appendChild(tag);labels.push({el:tag,pos:new THREE.Vector3(-60,sec.h/2,z),g:stockRoot});});
     const zMax=(bars.length-1)*step;
@@ -2966,7 +2969,7 @@ function orderText(){
     t.geom&&$('okDim').checked?'הלקוח בדק את המידות בשרטוט ואישר לייצר לפיהן.':'',...S.parts.filter(P=>biOf(P)).map(P=>{const I=P.bi.I;return `כיפוף ${P.id}: ⁦${bendText(P).replace(/[⁦⁩]/g,'')} · R${I.r} · K ${I.K} · V${I.V} · סכין R${I.pr}⁩ · שחרורים: ${relSum(P)||'ללא'}`;}),...S.parts.flatMap(P=>bendWarn(P).map(t=>`לבדיקה ${P.id}: ${t}`)),...shipLines(),$('cNote').value.trim()?`הערות: ${$('cNote').value.trim()}`:''].filter(x=>x!=='').join('\n');
 }
 async function mailBody(){
-      const files=[];for(const F of [...S.files,...CK('files')])files.push({name:F.name,type:F.file.type||'application/octet-stream',data:await b64(F.file)});
+      const files=[];let mb=S.files.reduce((a,F)=>a+F.file.size,0);for(const F of [...S.files,...CK('files').filter(D=>(mb+=D.file.size)<14e6)])files.push({name:F.name,type:F.file.type||'application/octet-stream',data:await b64(F.file)}); // the mail takes 20 MB in all
       for(const F of S.files)if(F.conv)files.push({name:`${S.id}_${asciiBase(F.name)}_converted.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(F.conv)))});
       for(const F of S.files)if(F.aiDxf)files.push({name:`${S.id}_${asciiBase(F.name.replace(/\./g,'_'))}_from-drawing.dxf`,type:'image/vnd.dxf',data:btoa(unescape(encodeURIComponent(F.aiDxf)))});
       for(const x of fittedFiles())files.push({name:x.name,type:x.type||'application/step',data:await b64(x.blob)});
@@ -3688,7 +3691,7 @@ function makeSheetBG(){
 makeSheetBG();
 </script>
 <script src="profedit.js?v=1"></script>
-<script src="check.js?v=1"></script>
+<script src="check.js?v=2"></script>
 <script src="theme.js?v=6"></script>
 </body>
 </html>

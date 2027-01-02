@@ -1,6 +1,11 @@
 // The English texts of the order site: [Hebrew as written in index.html / materials.js, English]. {0}, {1}… = the changing parts of a text.
 // A new Hebrew text in the site needs a line here; without one it stays in Hebrew.
 window.MW_EN=[
+["ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד {0} מ״מ, כי {1} מ״מ נשארים בתפיסת המכונה.","too long. A part cut from a 6 m bar can be up to {0} mm, because {1} mm stay in the machine chuck."],
+["{0}: ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד {1} מ״מ, כי {2} מ״מ נשארים בתפיסת המכונה.","{0}: too long. A part cut from a 6 m bar can be up to {1} mm, because {2} mm stay in the machine chuck."],
+["ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד {0} מ״מ.","Too long. A part cut from a 6 m bar can be up to {0} mm."],
+["חיתוך {0} מ״מ בין חלקים ו-{1} מ״מ ניקוי בקצה המוט. {2} מ״מ בקצה השני נשארים בתפיסת המכונה, והם חלק מהשארית.","{0} mm cut between parts and {1} mm trimmed at the end of the bar. {2} mm at the other end stay in the machine chuck and are part of the offcut."],
+["{0} תפיסת מכונה","{0} machine chuck"],
 ["הזמנה","Order"],
 ["המשך לקבצים","Continue to files"],
 ["הוספת קבצים","Add files"],

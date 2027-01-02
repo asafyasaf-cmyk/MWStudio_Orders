@@ -100,7 +100,7 @@ function issues(){const K=link(),out=new Map(),G=[],prof=S.job==='prof',add=(P,x
       for(const e of H){const c=A.filter(d=>h[e]?a[d]===h[e]:Math.abs(d-e)<=Math.max(2,e*.25)).sort((x,y)=>Math.abs(x-e)-Math.abs(y-e))[0];if(c==null||Math.abs(c-e)>Math.max(3,e*.3))continue;A.splice(A.indexOf(c),1);
         add(P,{k:`h|${n}|${c}|${e}`,f:'hole',t:`קוטר החורים שונה: בקובץ ${LTR('Ø'+mm(c))}, בשרטוט ${LTR('Ø'+mm(e))}. מה קובע?`,o:[{t:`לפי הקובץ, ${LTR('Ø'+mm(c))}`},canDia(P,c)?{t:`לפי השרטוט, ${LTR('Ø'+mm(e))}`,f:()=>dia(P,c,e)}:fix]});}}
   }
-  const L=K.left.map(r=>{const n=r.no||r.name,mk=can(r);return {r,i:{k:`r|${n}|${r.qty}`,t:mk?S.job==='prof'?'לא צורף קובץ. אפשר לבנות את החלק לפי האורך שבכתב הכמויות, בחיתוך ישר ובלי חורים.':'לא צורף קובץ. אפשר לבנות את החלק לפי המידות שבכתב הכמויות, כמלבן בלי חורים.':r.holes?'לא צורף קובץ, ובכתב הכמויות יש חורים בלי מיקום. צריך קובץ.':'לא צורף קובץ, ואין בכתב הכמויות את כל המידות.',o:[...(mk?[{t:'לבנות את החלק',f:()=>build([r])}]:[{t:'אעלה קובץ',go:4}]),{t:'לא להזמין'}]}};});
+  const L=K.left.map(r=>{const n=r.no||r.name,mk=can(r);return {r,i:{k:`r|${n}|${r.qty}`,t:mk?S.job==='prof'?'לא צורף קובץ. אפשר לבנות את החלק לפי האורך שבכתב הכמויות, בחיתוך ישר ובלי חורים.':'לא צורף קובץ. אפשר לבנות את החלק לפי המידות שבכתב הכמויות, כמלבן בלי חורים.':r.holes?'לא צורף קובץ, ובכתב הכמויות יש חורים בלי מיקום. צריך קובץ.':S.job==='prof'&&r.len>barMax()?`ארוך מדי. ממוט של 6 מטר אפשר לחתוך חלק באורך עד ${barMax()} מ״מ.`:'לא צורף קובץ, ואין בכתב הכמויות את כל המידות.',o:[...(mk?[{t:'לבנות את החלק',f:()=>build([r])}]:[{t:'אעלה קובץ',go:4}]),{t:'לא להזמין'}]}};});
   return {K,G,P:out,L};}
 let late=0;
 const put=()=>{S.dwg=null;qtyChanged();renderFiles();if(nestOn())rebuildStock(true);};
@@ -111,7 +111,7 @@ const circ=(txt,c,e)=>{const L=txt.split(/\r\n|\n|\r/);let t='',n=0;for(let i=0;
 function unit(F){const m=/\$INSUNITS\s*[\r\n]+\s*70\s*[\r\n]+\s*(\d+)/.exec(F.dxf||'');return {1:25.4,5:10,6:1000}[m&&+m[1]]||1;}
 function canDia(P,d){const F=fileOf(P);return !!F.dxf&&F.kind!=='sm'&&S.parts.filter(p=>p.fid===P.fid).length===1&&circ(F.dxf,{d,u:unit(F)}).n===(rounds(P)[d]||0)*(P.n0||1);}
 function dia(P,c,e){const F=fileOf(P),was=F.dxf,wc=F.conv;F.dxf=F.conv=circ(was,{d:c,u:unit(F)},e).txt;reparse(F);redo();return ()=>{F.dxf=was;F.conv=wc;reparse(F);redo();};}
-function can(r){if(r.holes)return false;if(S.job==='prof')return r.len>0&&r.len<6000&&['shs','rhs','chs','flat','round'].includes(profNow().f.id);return !!r.d&&Math.min(...r.d)>=5&&Math.max(...r.d)<=3000;}
+function can(r){if(r.holes)return false;if(S.job==='prof')return r.len>0&&r.len<=barMax()&&['shs','rhs','chs','flat','round'].includes(profNow().f.id);return !!r.d&&Math.min(...r.d)>=5&&Math.max(...r.d)<=3000;}
 // a part with no file, made from its line in the bill of quantities
 async function build(l){for(const r of l){const n=[r.no,r.name].filter(Boolean).join(' ').slice(0,60).replace(/[\\/:*?"<>|]+/g,' ').trim()||'part';let f;
     if(S.job==='prof'){const R=await loadOCC(),{f:fm,s}=profNow(),d=s.d,q=['shs','rhs'].includes(fm.id)?tubeRadii(d.t,S.mat):null,rr=(w,h,x)=>x>.01?R.drawRoundedRectangle(w,h,x):R.drawRectangle(w,h);
